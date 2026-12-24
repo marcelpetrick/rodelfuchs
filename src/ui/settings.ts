@@ -34,8 +34,8 @@ export interface Settings {
 
 /** From Munich in the north to the main Alpine ridge in the south. */
 export const START_VIEW: MapViewState = { lat: 47.45, lon: 11.5, zoom: 8 };
-/** On a phone the list covers the lower half, so the middle of the map lies further south. */
-export const START_VIEW_PHONE: MapViewState = { lat: 46.85, lon: 11.6, zoom: 8 };
+/** A phone shows a smaller part, so it starts at the hills between Munich and Tyrol. */
+export const START_VIEW_PHONE: MapViewState = { lat: 47.6, lon: 11.6, zoom: 8 };
 
 export const COUNTRIES: readonly Country[] = ['DE', 'AT', 'IT'];
 export const SORT_KEYS: readonly SortKey[] = [
