@@ -22,6 +22,21 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.2.0 (2026-12-24)
+
+| Check                                     | Result                                                                                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                              | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51682458927)                                                       |
+| Release workflow                          | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51682462022), with the check of the public page                    |
+| `version.json`                            | 0.2.0, commit 912e92b                                                                                                               |
+| Release page                              | [zip, checksums, SBOM, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.2.0)                                  |
+| Live check, Chrome 159 and Firefox 162    | all good, 677 records                                                                                                               |
+| Pictures of the public page               | 320, 390 and 1440 px, light and dark, no sideways scrolling                                                                         |
+| Five snow values (page = source, rounded) | Raucheggen 65 cm (source 64.9), Dresdner Hütte 55, Obertilliach 18, Graun Schöneben 69, Campill Kreuzkofeljoch 87; 2026-12-25 00:01 |
+| Links                                     | 77 of 78 links in the place data answer; `www.blombergbahn.de` did not answer from here                                             |
+| Three family prices                       | Ladurns 17/12 €, Obere Firstalm parking 8/11 €, Alpsee 21/15/7 €: equal to the pages of the operators                               |
+| Real phone                                | not checked, needs the owner                                                                                                        |
+
 ### v0.1.0 (2026-12-24)
 
 | Check                     | Result                                                                                                           |

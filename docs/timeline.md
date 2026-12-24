@@ -3,6 +3,12 @@
 Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.2.0
+
+2026-12-24 23:00 UTC. Ten new hills in and around Munich, quick filters, and the pages that recommend each tip.
+
+![The map of v0.2.0 with the filter for local tips](img/timeline/v0.2.0.png)
+
 ## v0.1.0
 
 2026-12-24 22:50 UTC. First public version: map with 42 checked places, live snow stations, straight line from
