@@ -292,6 +292,37 @@ export function renderFilters(tr: Translator, settings: Settings, actions: Filte
       ),
     ),
     radios(
+      'cost',
+      tr.t('filters.cost'),
+      [
+        ['all', tr.t('filters.all')],
+        ['free', tr.t('quick.free')],
+        ['paid', tr.t('quick.paid')],
+      ],
+      filters.cost,
+      (cost) => actions.filters({ cost }),
+    ),
+    radios(
+      'category',
+      tr.t('filters.category'),
+      [
+        ['all', tr.t('filters.all')],
+        ['official', tr.t('quick.official')],
+        ['local-tip', tr.t('quick.local-tip')],
+      ],
+      filters.category,
+      (category) => actions.filters({ category }),
+    ),
+    h(
+      'div',
+      { class: 'toggles' },
+      ...(['smallChildren', 'recommended'] as const).map((key) =>
+        toggle(tr.t(`quick.${key}`), filters[key], `filter-${key}`, (checked) =>
+          actions.filters({ [key]: checked }),
+        ),
+      ),
+    ),
+    radios(
       'kind',
       tr.t('filters.kind'),
       (['all', 'hill', 'trail'] as const).map((kind) => [kind, tr.t(`kind.${kind}`)]),

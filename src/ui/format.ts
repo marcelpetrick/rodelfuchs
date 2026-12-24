@@ -127,6 +127,11 @@ export function directionsUrl(point: LatLon): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${point.lat.toFixed(6)},${point.lon.toFixed(6)}&travelmode=driving`;
 }
 
+/** Opens the place in Google Maps, where visitors leave ratings. We never copy them. */
+export function mapsSearchUrl(name: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
+}
+
 export const DEPTH_STEPS = [1, 20, 50, 100, 200] as const;
 
 /** Colour step 0 (no snow) to 5 (200 cm and more). */

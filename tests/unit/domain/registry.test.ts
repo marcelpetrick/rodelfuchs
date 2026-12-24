@@ -55,6 +55,18 @@ describe('registry file', () => {
     }
   });
 
+  it('gives each local tip a source and never a status', () => {
+    const tips = places.filter(({ category }) => category === 'local-tip');
+    expect(tips.length).toBeGreaterThanOrEqual(13);
+    for (const { id, recommendations, status } of tips) {
+      expect(recommendations.length, id).toBeGreaterThan(0);
+      expect(new Set(recommendations.map(({ title }) => title)).size, id).toBe(
+        recommendations.length,
+      );
+      expect(status.value, id).toBeNull();
+    }
+  });
+
   it('shows no curated place as open on Christmas morning after the limit', () => {
     const trips = buildTrips(places, snapshot(), {
       ...context,

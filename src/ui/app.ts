@@ -10,7 +10,7 @@ import type {
   Station,
   Trip,
 } from '../contract/types';
-import { DEFAULT_FAMILY, DEFAULT_FILTERS, MUNICH, type TripContext } from '../domain';
+import { DEFAULT_FAMILY, DEFAULT_FILTERS, isExcluded, MUNICH, type TripContext } from '../domain';
 import { createTranslator, type TextKey, type Translator } from '../i18n';
 import { MapView } from '../map/map-view';
 import { renderDetail, renderStation } from './detail';
@@ -146,6 +146,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const originPoint = (): LatLon =>
     origin === 'me' && position ? position : origin === 'trudering' ? TRUDERING : MUNICH;
   const originName = (): string => tr.t(`origin.${origin}`);
+  /** The open place stays on the map, also when a filter rules it out. */
+  const visibleTrips = (): Trip[] =>
+    trips.filter((trip) => !isExcluded(trip) || trip.destination.id === selectedId);
   const findTrip = (id: string | null): Trip | undefined =>
     trips.find((trip) => trip.destination.id === id);
 
@@ -259,12 +262,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     renderMap();
   }
 
+  function changeFilters(change: Partial<Settings['filters']>): void {
+    settings.filters = { ...settings.filters, ...change };
+    changed();
+  }
+
   function openFilters(): void {
     const actions = {
-      filters: (change: Partial<Settings['filters']>) => {
-        settings.filters = { ...settings.filters, ...change };
-        changed();
-      },
+      filters: changeFilters,
       family: (family: Settings['family']) => {
         settings.family = family;
         changed();
@@ -560,7 +565,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         { 'data-theme-choice': settings.theme },
       ),
       tool('fit', tr.t('tool.fit'), 'tool.fit.tip', 'fit', () =>
-        fit(trips.map((trip) => trip.destination.location)),
+        fit(visibleTrips().map((trip) => trip.destination.location)),
       ),
       tool('home', tr.t('tool.home'), 'tool.home.tip', 'home', () => map.home(startView())),
       tool('share', tr.t('tool.share'), 'tool.share.tip', 'share', () => void share()),
@@ -774,6 +779,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     banner.hidden = message === null;
     banner.textContent = message === null ? '' : tr.t(message);
     const view = trip ? 'detail' : station ? 'station-detail' : 'list';
+    // The row of quick filters must not jump back when the list is drawn again.
+    const quickScroll = body.querySelector('.quick')?.scrollLeft ?? 0;
     replaceContent(
       body,
       h(
@@ -832,6 +839,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                   },
                   favourite,
                   openFilters,
+                  filters: changeFilters,
                   sort: (key) => {
                     settings.sort = key as SortKey;
                     changed();
@@ -845,12 +853,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
               )),
       ),
     );
+    const quick = body.querySelector('.quick');
+    if (quick) quick.scrollLeft = quickScroll;
   }
 
   function renderMap(): void {
     map.update({
       tr,
-      trips,
+      trips: visibleTrips(),
       stations: snapshot.stations,
       layers: settings.layers,
       selectedId,

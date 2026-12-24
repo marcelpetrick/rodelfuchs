@@ -113,6 +113,22 @@
         "de": "Der Parkplatz ist klein und an schönen Tagen früh voll. Schlitten zum Leihen oben auf der Alm (7 €).",
         "en": "The car park is small and fills early on fine days. Sleds for hire at the hut at the top (€7)."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        },
+        {
+          "title": "mux.de",
+          "url": "https://www.mux.de/info/die-schoensten-rodelbahnen-im-muenchner-umland/"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2025/rodelstrecken-muenchner-umland"
+        }
+      ],
       "origin": "curated"
     },
     {
@@ -207,6 +223,26 @@
         "de": "Gäste der Bergbahn parken kostenlos: Code vor der Ausfahrt am Automaten scannen.",
         "en": "Lift guests park free of charge: scan the code at the machine before you leave."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        },
+        {
+          "title": "mux.de",
+          "url": "https://www.mux.de/info/die-schoensten-rodelbahnen-im-muenchner-umland/"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2025/rodelstrecken-muenchner-umland"
+        }
+      ],
       "origin": "curated"
     },
     {
@@ -297,6 +333,14 @@
         "de": "Aufstieg zu Fuß nur über die Fahrstraße, nicht auf der Rodelbahn. Die Bahn wird beschneit. Bei Dauerregen oder Sturm ist alles zu.",
         "en": "Walk up on the road only, not on the sled run. The run has snow cannons. Everything closes in steady rain or storm."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        }
+      ],
       "origin": "curated"
     },
     {
@@ -391,6 +435,9 @@
         "de": "Zwei Bahnen mit je 3,5 km. Kinder bis 5 Jahre fahren in der Bergbahn frei.",
         "en": "Two runs of 3.5 km each. Children up to 5 ride the cable car free of charge."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -482,6 +529,9 @@
         "de": "Aufstieg auf dem Fahrweg vom Parkplatz zwischen Oberjoch und Unterjoch. Schwierigkeit und Höhe stammen von einer privaten Tourenseite.",
         "en": "Walk up the track from the car park between Oberjoch and Unterjoch. Difficulty and height come from a private touring page."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -607,6 +657,9 @@
         "de": "Nur Naturschnee, deshalb nicht die ganze Saison offen.",
         "en": "Natural snow only, so it is not open all season."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -694,6 +747,9 @@
         "de": "Der Punkt auf der Karte zeigt den Fuß der normalen Bahn. Die genaue Lage der Ersatzbahn ist nicht geprüft.",
         "en": "The point on the map shows the foot of the regular run. The exact place of the replacement run is not checked."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -780,6 +836,9 @@
         "de": "Hochgebirge auf etwa 2.600 m: sehr warm anziehen. Ein Förderband bringt euch wieder hinauf.",
         "en": "High mountains at about 2,600 m: dress very warmly. A moving carpet takes you back up."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -940,6 +999,9 @@
         "de": "Nur mit der Kabinenbahn erreichbar, nicht zu Fuß. Die Bahn wird beschneit.",
         "en": "Only by cable car, not on foot. The run has snow cannons."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -1027,6 +1089,9 @@
         "de": "Aufstieg etwa eine Stunde, im Winter Abfahrt mit dem Rodel.",
         "en": "About one hour to walk up, sled ride down in winter."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -1097,15 +1162,15 @@
         }
       },
       "tariffs": {
-        "value": null,
-        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "value": [],
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Öffentlicher Park. Die Seite der Stadt nennt weder einen Preis noch Parkgebühren.",
-          "en": "Public park. The city page mentions neither a price nor parking fees."
+          "de": "Rodeln ist kostenlos. Die Quelle nennt keine Parkgebühren.",
+          "en": "Sledding is free. The source does not mention parking fees."
         }
       },
       "webcamUrl": null,
@@ -1114,6 +1179,26 @@
         "de": "Achtung: Einige steile Flanken enden an einer Straße oder am See. Mit Kindern die flachen Stellen nehmen.",
         "en": "Careful: some steep sides end at a road or at the lake. With children, use the gentle parts."
       },
+      "category": "local-tip",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "Abendzeitung",
+          "url": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html"
+        },
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        },
+        {
+          "title": "Kindaling",
+          "url": "https://kindaling.de/magazin/rodeln-in-muenchen"
+        }
+      ],
       "origin": "curated"
     },
     {
@@ -1184,15 +1269,15 @@
         }
       },
       "tariffs": {
-        "value": null,
-        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "value": [],
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Öffentlicher Park. Die Seite der Stadt nennt weder einen Preis noch Parkgebühren.",
-          "en": "Public park. The city page mentions neither a price nor parking fees."
+          "de": "Rodeln ist kostenlos. Die Quelle nennt keine Parkgebühren.",
+          "en": "Sledding is free. The source does not mention parking fees."
         }
       },
       "webcamUrl": null,
@@ -1201,6 +1286,26 @@
         "de": "Eine der steilsten Stellen der Stadt. Am schattigen Nordhang bleibt der Schnee länger liegen.",
         "en": "One of the steepest spots in the city. Snow stays longer on the shady north side."
       },
+      "category": "local-tip",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "Abendzeitung",
+          "url": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html"
+        },
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren"
+        }
+      ],
       "origin": "curated"
     },
     {
@@ -1271,15 +1376,15 @@
         }
       },
       "tariffs": {
-        "value": null,
-        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "value": [],
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Öffentlicher Park. Die Seite der Stadt nennt weder einen Preis noch Parkgebühren.",
-          "en": "Public park. The city page mentions neither a price nor parking fees."
+          "de": "Rodeln ist kostenlos. Die Quelle nennt keine Parkgebühren.",
+          "en": "Sledding is free. The source does not mention parking fees."
         }
       },
       "webcamUrl": null,
@@ -1288,6 +1393,26 @@
         "de": "Sehr kurzer Hügel mitten in der Stadt.",
         "en": "A very short hill in the middle of the city."
       },
+      "category": "local-tip",
+      "smallChildrenUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "Abendzeitung",
+          "url": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html"
+        },
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren"
+        }
+      ],
       "origin": "curated"
     },
     {
@@ -1378,6 +1503,26 @@
         "de": "Nur bei genug Naturschnee. Der „Blomberg Blitz“ ist eine Bahn auf Schienen und kein Ersatz für den eigenen Schlitten.",
         "en": "Only with enough natural snow. The “Blomberg Blitz” is a coaster on rails, not a run for your own sled."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        },
+        {
+          "title": "Kindaling",
+          "url": "https://kindaling.de/magazin/rodeln-in-muenchen"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2025/rodelstrecken-muenchner-umland"
+        }
+      ],
       "origin": "curated"
     },
     {
@@ -1464,6 +1609,9 @@
         "de": "Für den Aufstieg zu Fuß gibt es einen eigenen Winterweg. Ab 8 Uhr stehen die Öffnungszeiten auf der Startseite.",
         "en": "There is a separate winter path for walking up. The opening times are on the home page from 8:00."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -1547,6 +1695,9 @@
         "de": "Nur Naturschnee. Vom Ende der Bahn bringt euch ein Sessellift zurück; er ist im Ticket enthalten.",
         "en": "Natural snow only. A chairlift takes you back up from the end of the run; it is included in the ticket."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -1641,6 +1792,9 @@
         "de": "Letzte sinnvolle Auffahrt gegen 14:30 Uhr. Ein Bus bringt euch vom Ziel zurück; er ist im Ticket enthalten.",
         "en": "Last sensible ride up at about 14:30. A bus takes you back from the finish; it is included in the ticket."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -1799,6 +1953,9 @@
         "en": "From 26 December daily 9:00 to 16:00"
       },
       "hints": null,
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -1932,6 +2089,9 @@
         "de": "Oben gibt es auch einen kurzen Rutschhügel mit Förderband.",
         "en": "There is also a short sliding hill with a moving carpet at the top."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -2077,6 +2237,9 @@
         "de": "Zwei lange Bahnen ab der Bergstation: eine nach Neustift, eine durch das Pinnistal nach Neder. Die Bahn nach Neustift wird beschneit.",
         "en": "Two long runs from the top station: one to Neustift, one through the Pinnis valley to Neder. The run to Neustift has snow cannons."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -2164,6 +2327,9 @@
         "de": "Der Punkt zeigt die Issenangeralm. Bis dorthin müsst ihr erst von Neder heraufgehen oder mit der Elferbahn und dem Rodel kommen. Dieser Weg ist in Zeit und Preis nicht enthalten.",
         "en": "The point shows the hut Issenangeralm. First you walk up there from Neder, or come by the Elfer lift and sled. That way is not included in time and price."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -2251,6 +2417,9 @@
         "de": "Start am Parkplatz Josef. Die Hütte hat dienstags und mittwochs zu, außer an Feiertagen.",
         "en": "Starts at the car park Josef. The hut is closed on Tuesdays and Wednesdays, except on holidays."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -2381,6 +2550,9 @@
         "en": "Daily 9:00 to 16:00"
       },
       "hints": null,
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -2472,6 +2644,9 @@
         "de": "Die zweite Bahn, die Sportrodelbahn, ist mit etwa 4,7 km länger und schwieriger.",
         "en": "The second run, the sport run, is longer at about 4.7 km and harder."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -2559,6 +2734,9 @@
         "de": "Den oberen Teil bis zur Alm nur bei sicherer Lawinenlage gehen.",
         "en": "Walk the upper part to the hut only when the avalanche situation is safe."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -2647,6 +2825,9 @@
       "webcamUrl": null,
       "openingHours": null,
       "hints": null,
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -2727,6 +2908,9 @@
       "webcamUrl": null,
       "openingHours": null,
       "hints": null,
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -2881,6 +3065,9 @@
         "de": "Die Bahn wird beschneit und endet an der Mittelstation. Die Talfahrt von dort ist im Preis enthalten.",
         "en": "The run has snow cannons and ends at the middle station. The ride down from there is included."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -2968,6 +3155,9 @@
         "de": "Die Bergstraße ist 14 km lang: Winterreifen und eventuell Schneeketten. Kurze Bahn, abends beleuchtet.",
         "en": "The mountain road is 14 km long: winter tyres and maybe snow chains. A short run, lit in the evening."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -3052,6 +3242,9 @@
       "webcamUrl": null,
       "openingHours": null,
       "hints": null,
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -3176,6 +3369,9 @@
         "de": "Oben gibt es keinen Verleih.",
         "en": "There is no rental at the top."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -3343,6 +3539,9 @@
         "de": "Die leichtere Mondrodelbahn daneben hat nur abends offen, Mittwoch bis Samstag; am 24.12. war sie geschlossen gemeldet.",
         "en": "The easier moon run (Mondrodelbahn) next to it opens only in the evening, Wednesday to Saturday; it was reported closed on 24 December."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -3514,6 +3713,9 @@
         "de": "Zu Fuß geht es ab der Kirche in Ellmau über die Fahrstraße.",
         "en": "On foot, start at the church in Ellmau and follow the road."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -3601,6 +3803,9 @@
         "en": "Planned daily 9:00 to 15:30 until 7 March 2027"
       },
       "hints": null,
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -3746,6 +3951,9 @@
         "de": "Sehr lang: 14 km und 1.300 Höhenmeter. Plant mit Kindern genug Zeit und Pausen ein.",
         "en": "Very long: 14 km and 1,300 m of height. Plan enough time and breaks with children."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -3913,6 +4121,9 @@
         "de": "Sehr lange Bahn mit Beschneiung, geplant von Mitte Dezember bis Anfang März.",
         "en": "A very long run with snow cannons, planned from mid-December to early March."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -3996,6 +4207,9 @@
         "de": "Start am ersten großen Wanderparkplatz (Hufnagelstube) im Suttengebiet. Die Sibli-Winterstube ist nicht bewirtschaftet.",
         "en": "Starts at the first large car park (Hufnagelstube) in the Sutten area. The Sibli hut does not serve food."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -4083,6 +4297,9 @@
         "de": "Start im Söllbachtal. Oben könnt ihr in der Aueralm einkehren.",
         "en": "Starts in the Söllbach valley. The hut Aueralm at the top serves food."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
       "origin": "curated"
     },
     {
@@ -4166,6 +4383,14 @@
         "de": "Auf der Bahn können euch einzelne Fahrzeuge entgegenkommen.",
         "en": "Single vehicles may come towards you on the run."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2025/rodelstrecken-muenchner-umland"
+        }
+      ],
       "origin": "curated"
     },
     {
@@ -4253,6 +4478,22 @@
         "de": "Achtung: Auf dem Weg können Forstfahrzeuge fahren.",
         "en": "Careful: forestry vehicles may use the way."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "mux.de",
+          "url": "https://www.mux.de/info/die-schoensten-rodelbahnen-im-muenchner-umland/"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2025/rodelstrecken-muenchner-umland"
+        }
+      ],
       "origin": "curated"
     },
     {
@@ -4340,6 +4581,18 @@
         "de": "Achtung: Auf dem Weg können Forstfahrzeuge fahren.",
         "en": "Careful: forestry vehicles may use the way."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "mux.de",
+          "url": "https://www.mux.de/info/die-schoensten-rodelbahnen-im-muenchner-umland/"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2025/rodelstrecken-muenchner-umland"
+        }
+      ],
       "origin": "curated"
     },
     {
@@ -4427,6 +4680,1013 @@
         "de": "Oben eher flach, unten etwas steiler. Auf dem Weg können Forstfahrzeuge fahren.",
         "en": "Rather gentle at the top, a little steeper at the bottom. Forestry vehicles may use the way."
       },
+      "category": "official",
+      "smallChildrenUrl": null,
+      "recommendations": [],
+      "origin": "curated"
+    },
+    {
+      "id": "ostpark",
+      "name": "Ostpark (München)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+      "location": {
+        "lat": 48.11416,
+        "lon": 11.64066,
+        "elevationM": null
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih.",
+          "en": "Public hill without rental."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Es gibt flache Stellen für kleine Kinder.",
+          "en": "There are gentle parts for small children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diesen Hügel gefunden.",
+          "en": "No snow report found for this hill."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Tipp gibt es keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "There is no report for this tip. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": [],
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Rodeln ist kostenlos. Die Quelle nennt keine Parkgebühren.",
+          "en": "Sledding is free. The source does not mention parking fees."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Südhang: Hier taut der Schnee früher als an Nordhängen.",
+        "en": "South slope: snow melts earlier here than on north slopes."
+      },
+      "category": "local-tip",
+      "smallChildrenUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        },
+        {
+          "title": "Kindaling",
+          "url": "https://kindaling.de/magazin/rodeln-in-muenchen"
+        }
+      ],
+      "origin": "curated"
+    },
+    {
+      "id": "westpark",
+      "name": "Westpark (München)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+      "location": {
+        "lat": 48.12439,
+        "lon": 11.52229,
+        "elevationM": null
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih.",
+          "en": "Public hill without rental."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Es gibt flache Stellen für kleine Kinder.",
+          "en": "There are gentle parts for small children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diesen Hügel gefunden.",
+          "en": "No snow report found for this hill."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Tipp gibt es keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "There is no report for this tip. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": [],
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Rodeln ist kostenlos. Die Quelle nennt keine Parkgebühren.",
+          "en": "Sledding is free. The source does not mention parking fees."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Der Punkt zeigt die Mitte des Parks. Hügel gibt es im Ostteil und, steiler, im Westteil.",
+        "en": "The point shows the middle of the park. There are hills in the east and, steeper ones, in the west."
+      },
+      "category": "local-tip",
+      "smallChildrenUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "Abendzeitung",
+          "url": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html"
+        },
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren"
+        }
+      ],
+      "origin": "curated"
+    },
+    {
+      "id": "riemer-park",
+      "name": "Rodelhügel im Riemer Park",
+      "region": "München",
+      "country": "DE",
+      "website": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+      "location": {
+        "lat": 48.13061,
+        "lon": 11.71042,
+        "elevationM": null
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih.",
+          "en": "Public hill without rental."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle sagt nichts Klares zu Familien.",
+          "en": "The source says nothing clear about families."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diesen Hügel gefunden.",
+          "en": "No snow report found for this hill."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Tipp gibt es keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "There is no report for this tip. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle nennt keinen Preis.",
+          "en": "The source mentions no price."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Der Hang nach Nordwesten ist der schnellste, die anderen sind ruhiger.",
+        "en": "The north-west side is the fastest, the others are calmer."
+      },
+      "category": "local-tip",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "Abendzeitung",
+          "url": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren"
+        }
+      ],
+      "origin": "curated"
+    },
+    {
+      "id": "neuhofener-berg",
+      "name": "Neuhofener Berg (Sendling)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+      "location": {
+        "lat": 48.11014,
+        "lon": 11.54189,
+        "elevationM": null
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih.",
+          "en": "Public hill without rental."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Abfahrten für Kinder in verschiedenem Alter.",
+          "en": "Runs for children of different ages."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diesen Hügel gefunden.",
+          "en": "No snow report found for this hill."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Tipp gibt es keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "There is no report for this tip. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": [],
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Rodeln ist kostenlos. Die Quelle nennt keine Parkgebühren.",
+          "en": "Sledding is free. The source does not mention parking fees."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Am Rand stehen Bäume. Auf dem Hang wird man schnell.",
+        "en": "There are trees at the side. Sleds get fast on this slope."
+      },
+      "category": "local-tip",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "Abendzeitung",
+          "url": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html"
+        },
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren"
+        }
+      ],
+      "origin": "curated"
+    },
+    {
+      "id": "maximiliansanlagen",
+      "name": "Maximiliansanlagen (Isarhochufer)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+      "location": {
+        "lat": 48.14039,
+        "lon": 11.59588,
+        "elevationM": null
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih.",
+          "en": "Public hill without rental."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Es gibt flache Stellen für kleine Kinder.",
+          "en": "There are gentle parts for small children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diesen Hügel gefunden.",
+          "en": "No snow report found for this hill."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Tipp gibt es keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "There is no report for this tip. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": [],
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Rodeln ist kostenlos. Die Quelle nennt keine Parkgebühren.",
+          "en": "Sledding is free. The source does not mention parking fees."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Der Punkt zeigt die Mitte des Parks. Achtung: Am Hang stehen Bäume.",
+        "en": "The point shows the middle of the park. Careful: there are trees on the slope."
+      },
+      "category": "local-tip",
+      "smallChildrenUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren"
+        }
+      ],
+      "origin": "curated"
+    },
+    {
+      "id": "aubinger-lohe",
+      "name": "Aubinger Lohe (München)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+      "location": {
+        "lat": 48.17055,
+        "lon": 11.4,
+        "elevationM": 541
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih.",
+          "en": "Public hill without rental."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle sagt nichts Klares zu Familien.",
+          "en": "The source says nothing clear about families."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diesen Hügel gefunden.",
+          "en": "No snow report found for this hill."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Tipp gibt es keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "There is no report for this tip. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle nennt keinen Preis.",
+          "en": "The source mentions no price."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": null,
+      "category": "local-tip",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "Abendzeitung",
+          "url": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren"
+        }
+      ],
+      "origin": "curated"
+    },
+    {
+      "id": "bavaria-theresienwiese",
+      "name": "Hang an der Bavaria (Theresienwiese)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+      "location": {
+        "lat": 48.13068,
+        "lon": 11.54594,
+        "elevationM": null
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "easy",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih.",
+          "en": "Public hill without rental."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kurze, leichte Abfahrten.",
+          "en": "Short, easy runs."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diesen Hügel gefunden.",
+          "en": "No snow report found for this hill."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Tipp gibt es keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "There is no report for this tip. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle nennt keinen Preis.",
+          "en": "The source mentions no price."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": null,
+      "category": "local-tip",
+      "smallChildrenUrl": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html",
+      "recommendations": [
+        {
+          "title": "muenchen.de",
+          "url": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren"
+        },
+        {
+          "title": "Abendzeitung",
+          "url": "https://www.abendzeitung-muenchen.de/inhalt.schlittenfahren-in-muenchen-die-besten-rodelpisten.51ccf505-499b-44ce-afb6-82922aff0513.html"
+        },
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren"
+        }
+      ],
+      "origin": "curated"
+    },
+    {
+      "id": "froettmaninger-berg",
+      "name": "Fröttmaninger Berg (München)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+      "location": {
+        "lat": 48.21418,
+        "lon": 11.63045,
+        "elevationM": 562
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih.",
+          "en": "Public hill without rental."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle sagt nichts Klares zu Familien.",
+          "en": "The source says nothing clear about families."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diesen Hügel gefunden.",
+          "en": "No snow report found for this hill."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Tipp gibt es keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "There is no report for this tip. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle nennt keinen Preis.",
+          "en": "The source mentions no price."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Lange Abfahrt vom Gipfel. Nur eine Quelle empfiehlt diesen Hang.",
+        "en": "Long run from the top. Only one source recommends this slope."
+      },
+      "category": "local-tip",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren"
+        }
+      ],
+      "origin": "curated"
+    },
+    {
+      "id": "perlacher-mugl",
+      "name": "Perlacher Mugl (Perlacher Forst)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+      "location": {
+        "lat": 48.0692,
+        "lon": 11.57683,
+        "elevationM": 587
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih.",
+          "en": "Public hill without rental."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Es gibt flache Stellen für kleine Kinder.",
+          "en": "There are gentle parts for small children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diesen Hügel gefunden.",
+          "en": "No snow report found for this hill."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Tipp gibt es keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "There is no report for this tip. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle nennt keinen Preis.",
+          "en": "The source mentions no price."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Etwa 30 Minuten zu Fuß durch den Wald.",
+        "en": "About 30 minutes on foot through the forest."
+      },
+      "category": "local-tip",
+      "smallChildrenUrl": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren",
+      "recommendations": [
+        {
+          "title": "Mit Vergnügen",
+          "url": "https://muenchen.mitvergnuegen.com/2017/orte-schlitten-fahren"
+        }
+      ],
+      "origin": "curated"
+    },
+    {
+      "id": "waldsportpark-ebersberg",
+      "name": "Waldsportpark Ebersberg",
+      "region": "Ebersberg",
+      "country": "DE",
+      "website": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+      "location": {
+        "lat": 48.0938,
+        "lon": 11.95916,
+        "elevationM": null
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "unknown",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle sagt nichts zu eigenen Schlitten.",
+          "en": "The source says nothing about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle sagt nichts Klares zu Familien.",
+          "en": "The source says nothing clear about families."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diesen Hügel gefunden.",
+          "en": "No snow report found for this hill."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Tipp gibt es keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "There is no report for this tip. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:41:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Quelle nennt keinen Preis.",
+          "en": "The source mentions no price."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Nur mit genug Naturschnee in Betrieb. Der Punkt zeigt den Sportpark.",
+        "en": "Only open with enough natural snow. The point shows the sports park."
+      },
+      "category": "local-tip",
+      "smallChildrenUrl": null,
+      "recommendations": [
+        {
+          "title": "in-muenchen.de",
+          "url": "https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html"
+        }
+      ],
       "origin": "curated"
     }
   ]

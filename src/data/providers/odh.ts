@@ -161,6 +161,9 @@ export function parseOdhSled(answer: unknown, now: number): Destination[] {
       webcamUrl: null,
       openingHours: null,
       hints: null,
+      category: 'official',
+      smallChildrenUrl: null,
+      recommendations: [],
       origin: 'live',
     };
     return [expireStatus(destination, now)];

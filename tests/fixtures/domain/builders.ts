@@ -55,6 +55,9 @@ export function destination(more: Partial<Destination> = {}): Destination {
     webcamUrl: null,
     openingHours: null,
     hints: null,
+    category: 'official',
+    smallChildrenUrl: null,
+    recommendations: [],
     origin: 'curated',
     ...more,
   };

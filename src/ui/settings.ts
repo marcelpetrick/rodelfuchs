@@ -134,6 +134,10 @@ export function sanitize(input: unknown): Settings {
       access: oneOf(filters['access'], ['all', 'walk', 'lift'], 'all'),
       snowingNow: bool(filters['snowingNow'], false),
       freshSnow: bool(filters['freshSnow'], false),
+      cost: oneOf(filters['cost'], ['all', 'free', 'paid'], 'all'),
+      category: oneOf(filters['category'], ['all', 'official', 'local-tip'], 'all'),
+      smallChildren: bool(filters['smallChildren'], false),
+      recommended: bool(filters['recommended'], false),
     },
     sort: oneOf(input['sort'], SORT_KEYS, base.sort),
     origin: oneOf(input['origin'], ['munich', 'trudering'], base.origin),
@@ -167,7 +171,15 @@ export function saveSettings(settings: Settings): void {
 }
 
 const DEFAULTS = defaultSettings();
-const FLAGS = ['openOnly', 'ownSledOnly', 'familyOnly', 'snowingNow', 'freshSnow'] as const;
+const FLAGS = [
+  'openOnly',
+  'ownSledOnly',
+  'familyOnly',
+  'snowingNow',
+  'freshSnow',
+  'smallChildren',
+  'recommended',
+] as const;
 
 /** The part of the address after "#". It names only what differs from the defaults. */
 export function encodeUrl(settings: Settings, view: MapViewState, place: string | null): string {
@@ -196,6 +208,8 @@ export function encodeUrl(settings: Settings, view: MapViewState, place: string 
     params.set('countries', filters.countries.join('.') || '-');
   if (filters.kind !== 'all') params.set('kind', filters.kind);
   if (filters.access !== 'all') params.set('access', filters.access);
+  if (filters.cost !== 'all') params.set('cost', filters.cost);
+  if (filters.category !== 'all') params.set('category', filters.category);
   if (settings.sort !== DEFAULTS.sort) params.set('sort', settings.sort);
   return params.toString().replaceAll('%2F', '/');
 }
@@ -224,6 +238,8 @@ export function decodeUrl(hash: string, stored: Settings): UrlState {
     countries: params.get('countries')?.split('.'),
     kind: params.get('kind'),
     access: params.get('access'),
+    cost: params.get('cost'),
+    category: params.get('category'),
   };
   for (const flag of FLAGS) {
     const value = params.get(flag);

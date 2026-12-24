@@ -39,6 +39,11 @@ export const ICONS = {
   rain: 'M7 14c-5 0-5-7 0-7 1-6 11-5 11 0 4 0 4 7 0 7ZM8 17l-1 4M13 17l-1 4M18 17l-1 4',
   snow: 'M7 13c-5 0-5-7 0-7 1-6 11-5 11 0 4 0 4 7 0 7ZM8 17v.5M12 20v.5M16 17v.5',
   storm: 'M7 13c-5 0-5-7 0-7 1-6 11-5 11 0 4 0 4 7 0 7ZM13 13l-3 5h4l-2 4',
+  tag: 'M3 12V4h8l10 10-8 8ZM7.5 8v.5',
+  flag: 'M6 21V4h12l-3 4 3 4H6',
+  heart: 'M12 20C1 13 4 5 8.5 5 11 5 12 7.5 12 7.5S13 5 15.5 5C20 5 23 13 12 20Z',
+  child: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8.5 9.5v.5M15.5 9.5v.5M8 14c2 3 6 3 8 0',
+  thumb: 'M7 11v9H3v-9ZM7 11l4-8c2.5 0 3 2 2 6h7l-2 11H7',
 } as const;
 
 export type IconName = keyof typeof ICONS;

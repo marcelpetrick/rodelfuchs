@@ -12,5 +12,5 @@ export { priceFor } from './price';
 export { loadRegistry } from './registry';
 export { STATION_MAX_DISTANCE_KM, STATION_MAX_ELEVATION_DIFF_M, snowEstimate } from './snow';
 export { sortTrips } from './sort';
-export { buildTrips } from './trips';
+export { MIN_RECOMMENDATIONS, buildTrips, isExcluded } from './trips';
 export type { TripContext } from './trips';

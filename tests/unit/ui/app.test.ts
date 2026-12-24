@@ -21,6 +21,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** Six invented places. One is too far away, so the filter leaves it out. */
+const SHOWN = 5;
 const bodyText = (): string => document.querySelector('.panel-body')?.textContent ?? '';
 const openCard = (index: number): void =>
   document.querySelectorAll<HTMLElement>('.card-open')[index]?.click();
@@ -41,7 +43,7 @@ describe('page', () => {
     click('filters-open');
     choose('filter-snow', '80', 'input');
     expect(byId('empty-pass').textContent).toContain('Kein Ziel ist sicher bestätigt');
-    expect(all('card')).toHaveLength(6);
+    expect(all('card')).toHaveLength(SHOWN);
     click('filter-done');
     byId('empty-pass').querySelector('button')?.click();
     expect(all('filters')).toHaveLength(1);
@@ -56,7 +58,7 @@ describe('page', () => {
     expect(bodyText()).toContain('231 m höher');
     expect(location.hash).toContain('place=place-1');
     click('detail-back');
-    expect(all('card')).toHaveLength(6);
+    expect(all('card')).toHaveLength(SHOWN);
     expect(location.hash).not.toContain('place=');
   });
 
@@ -96,7 +98,7 @@ describe('page', () => {
         throw new Error('broken');
       },
     });
-    expect(all('card')).toHaveLength(6);
+    expect(all('card')).toHaveLength(SHOWN);
     expect(byId('banner').textContent).toContain('Live-Daten');
   });
 
@@ -110,7 +112,7 @@ describe('page', () => {
     });
     broken = true;
     emit({});
-    expect(all('card')).toHaveLength(6);
+    expect(all('card')).toHaveLength(SHOWN);
     expect(byId('banner').hidden).toBe(false);
     broken = false;
     emit({});

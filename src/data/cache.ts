@@ -7,7 +7,7 @@ import { LIMITS } from './config';
 const DB_NAME = 'rodelfuchs-data';
 const STORE = 'sources';
 /** Raise this number when the shape of the records changes. Old records are dropped. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface CachedWeather {
   /** Position the forecast belongs to. */

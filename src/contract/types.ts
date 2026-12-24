@@ -49,6 +49,13 @@ export interface Tariff {
   conditions?: Record<Lang, string>;
 }
 
+export type PlaceCategory = 'official' | 'local-tip';
+
+export interface Recommendation {
+  title: string;
+  url: string;
+}
+
 export interface Destination {
   id: string;
   name: string;
@@ -75,6 +82,12 @@ export interface Destination {
   webcamUrl: string | null;
   openingHours: Record<Lang, string> | null;
   hints: Record<Lang, string> | null;
+  /** 'official' = a run with an operator or a signed trail, 'local-tip' = a public hill that people recommend. */
+  category: PlaceCategory;
+  /** A page that calls the place good for small children; null = we found none. */
+  smallChildrenUrl: string | null;
+  /** Independent pages that recommend the place. Only the name of the page and the link. */
+  recommendations: Recommendation[];
   /** 'curated' = checked by a person, 'live' = from an open data API. */
   origin: 'curated' | 'live';
 }
@@ -250,7 +263,12 @@ export type ReasonCode =
   | 'wrong-access'
   | 'too-young'
   | 'not-snowing'
-  | 'no-fresh-snow';
+  | 'no-fresh-snow'
+  | 'not-free'
+  | 'not-paid'
+  | 'wrong-category'
+  | 'not-small-children'
+  | 'few-recommendations';
 
 /** strict = confirmed at the hill, estimated = station or model values count too. */
 export type SnowMode = 'strict' | 'estimated';
@@ -268,6 +286,11 @@ export interface Filters {
   access: 'all' | 'walk' | 'lift';
   snowingNow: boolean;
   freshSnow: boolean;
+  cost: 'all' | 'free' | 'paid';
+  category: 'all' | PlaceCategory;
+  smallChildren: boolean;
+  /** Only places that at least two pages recommend. */
+  recommended: boolean;
 }
 
 export type SortKey = 'recommended' | 'distance' | 'price' | 'snow' | 'freshness';

@@ -17,6 +17,28 @@ import { snowEstimate } from './snow';
 /** The filter "fresh snow" needs at least this much within 24 hours. */
 export const FRESH_SNOW_MIN_CM = 1;
 
+/** The filter "recommended" needs at least this many independent pages. */
+export const MIN_RECOMMENDATIONS = 2;
+
+/** The user ruled these places out. Unknown facts are not in this list: such places stay visible. */
+const EXCLUDING: ReadonlySet<ReasonCode> = new Set<ReasonCode>([
+  'too-far',
+  'too-expensive',
+  'wrong-country',
+  'wrong-kind',
+  'wrong-access',
+  'not-free',
+  'not-paid',
+  'wrong-category',
+  'not-small-children',
+  'few-recommendations',
+]);
+
+/** True when a filter rules the place out for sure. The list and the map then leave it out. */
+export function isExcluded(trip: Trip): boolean {
+  return trip.reasons.some((reason) => EXCLUDING.has(reason));
+}
+
 export interface TripContext {
   origin: LatLon;
   family: Family;
@@ -62,6 +84,28 @@ function priceReasons({ price }: Facts, limitCents: number): ReasonCode[] {
   return price.kind === 'unknown' || price.kind === 'partial' ? ['price-unknown'] : [];
 }
 
+/** An unknown or incomplete price never counts as free. */
+function costReasons({ price }: Facts, cost: Filters['cost']): ReasonCode[] {
+  if (cost === 'all') return [];
+  if (price.kind === 'free') return cost === 'free' ? [] : ['not-paid'];
+  if (price.minCents !== null && price.minCents > 0) return cost === 'paid' ? [] : ['not-free'];
+  return ['price-unknown'];
+}
+
+function tipReasons(destination: Destination, filters: Filters): ReasonCode[] {
+  const reasons: ReasonCode[] = [];
+  if (filters.category !== 'all' && filters.category !== destination.category) {
+    reasons.push('wrong-category');
+  }
+  if (filters.smallChildren && destination.smallChildrenUrl === null) {
+    reasons.push('not-small-children');
+  }
+  if (filters.recommended && destination.recommendations.length < MIN_RECOMMENDATIONS) {
+    reasons.push('few-recommendations');
+  }
+  return reasons;
+}
+
 function reasonsFor(facts: Facts, { filters, family }: TripContext): ReasonCode[] {
   const { destination, weather } = facts;
   const reasons = snowReasons(facts, filters);
@@ -81,7 +125,8 @@ function reasonsFor(facts: Facts, { filters, family }: TripContext): ReasonCode[
   if (filters.freshSnow && (weather?.freshSnow24hCm ?? 0) < FRESH_SNOW_MIN_CM) {
     reasons.push('no-fresh-snow');
   }
-  return reasons;
+  reasons.push(...costReasons(facts, filters.cost), ...tipReasons(destination, filters));
+  return [...new Set(reasons)];
 }
 
 /** Joins registry, live destinations, stations and weather into trips. */

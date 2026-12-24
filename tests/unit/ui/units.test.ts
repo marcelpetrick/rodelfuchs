@@ -250,6 +250,10 @@ describe('settings', () => {
         countries: ['DE', 'IT'],
         kind: 'hill',
         access: 'walk',
+        cost: 'free',
+        category: 'local-tip',
+        smallChildren: true,
+        recommended: true,
       },
     });
     const hash = encodeUrl(settings, { lat: 47.5, lon: 11.25, zoom: 9 }, 'a&b');
@@ -467,6 +471,7 @@ describe('other parts', () => {
           select: vi.fn(),
           favourite: vi.fn(),
           openFilters: vi.fn(),
+          filters: vi.fn(),
           sort: vi.fn(),
           onlyFavourites: vi.fn(),
         },

@@ -55,6 +55,9 @@ export function destination(change: Partial<Destination> = {}): Destination {
     webcamUrl: 'https://example.org/webcam',
     openingHours: { de: 'täglich 9 bis 16 Uhr', en: 'daily 9 am to 4 pm' },
     hints: { de: 'Stirnlampe mitnehmen.', en: 'Bring a head torch.' },
+    category: 'official',
+    smallChildrenUrl: null,
+    recommendations: [],
     origin: 'curated',
     ...change,
   };

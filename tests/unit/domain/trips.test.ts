@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
 import type { Destination, Filters, Snapshot } from '../../../src/contract/types';
-import { DEFAULT_FAMILY, DEFAULT_FILTERS, MUNICH, buildTrips } from '../../../src/domain';
+import {
+  DEFAULT_FAMILY,
+  DEFAULT_FILTERS,
+  MUNICH,
+  buildTrips,
+  isExcluded,
+} from '../../../src/domain';
 import { snowEstimate } from '../../../src/domain/snow';
 import {
   NOW,
@@ -270,5 +276,47 @@ describe('buildTrips', () => {
       const result = trips([destination(), north], {}, { liveDestinations: [report] });
       expect(result.map((trip) => trip.status)).toEqual(['open', 'closed']);
     });
+  });
+});
+
+describe('filters for cost and tips', () => {
+  const page = { title: 'Seite', url: 'https://example.org/tip' };
+  const free = { tariffs: observation([]) };
+  const paid = { tariffs: observation([tariff('parking', 5)]) };
+  const unknown = { tariffs: observation<never[]>(null) };
+
+  it('never counts an unknown price as free or as paid', () => {
+    expect(reasons(free, { cost: 'free' })).toEqual([]);
+    expect(reasons(paid, { cost: 'free' })).toEqual(['not-free']);
+    expect(reasons(unknown, { cost: 'free' })).toEqual(['price-unknown']);
+    expect(reasons(free, { cost: 'paid' })).toEqual(['not-paid']);
+    expect(reasons(paid, { cost: 'paid' })).toEqual([]);
+    expect(reasons(unknown, { cost: 'paid', maxPriceCents: 100 })).toEqual(['price-unknown']);
+  });
+
+  it('filters by type, small children and number of recommendations', () => {
+    const tip = {
+      category: 'local-tip',
+      smallChildrenUrl: page.url,
+      recommendations: [page, page],
+    } as const satisfies Partial<Destination>;
+    const wanted = { category: 'local-tip', smallChildren: true, recommended: true } as const;
+    const more = { ...tip, recommendations: [...tip.recommendations] };
+    expect(reasons(more, wanted)).toEqual([]);
+    expect(reasons({ ...more, recommendations: [page] }, wanted)).toEqual(['few-recommendations']);
+    expect(reasons({}, wanted)).toEqual([
+      'wrong-category',
+      'not-small-children',
+      'few-recommendations',
+    ]);
+    expect(reasons(more, { category: 'official' })).toEqual(['wrong-category']);
+  });
+
+  it('leaves out only places that a filter rules out for sure', () => {
+    const excluded = (more: Partial<Destination>, filters: Partial<Filters>) =>
+      trips([destination(more)], filters).map(isExcluded);
+    expect(excluded(paid, { cost: 'free' })).toEqual([true]);
+    expect(excluded(unknown, { cost: 'free' })).toEqual([false]);
+    expect(excluded({ status: observation('closed') }, {})).toEqual([false]);
   });
 });

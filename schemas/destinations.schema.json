@@ -46,6 +46,9 @@
         "webcamUrl",
         "openingHours",
         "hints",
+        "category",
+        "smallChildrenUrl",
+        "recommendations",
         "origin"
       ],
       "properties": {
@@ -469,6 +472,36 @@
               "type": "null"
             }
           ]
+        },
+        "category": {
+          "enum": ["official", "local-tip"]
+        },
+        "smallChildrenUrl": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/webUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "url"],
+            "properties": {
+              "title": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "url": {
+                "$ref": "#/$defs/webUrl"
+              }
+            }
+          }
         },
         "origin": {
           "const": "curated"

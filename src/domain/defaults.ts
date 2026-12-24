@@ -19,4 +19,8 @@ export const DEFAULT_FILTERS: Filters = {
   access: 'all',
   snowingNow: false,
   freshSnow: false,
+  cost: 'all',
+  category: 'all',
+  smallChildren: false,
+  recommended: false,
 };

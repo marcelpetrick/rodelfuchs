@@ -40,19 +40,21 @@ These checks used an `Origin` header from the command line. The check from the d
 | D-011 | Local tips are a separate kind of place with the source of the tip, status "unknown" and no snow promise                                                                                                                                               | A report by a visitor does not prove permission, safety or opening                                 | coordinator           |
 | D-012 | Places, local tips, prices and recommendations are part of the app build; the page never fetches them. Only snow, weather and open status from open data load live                                                                                     | Works at once and offline; static facts do not need a request                                      | owner, 2026-12-24     |
 | D-013 | Only sources with a licence or terms that allow our use. From web pages we take single facts and a link, never text, pictures, ratings or whole lists. Places from OpenStreetMap carry its credit and the ODbL. A source with unclear rights stays out | Respect copyright, database rights and terms of use                                                | owner, 2026-12-24     |
+| D-014 | A place that a filter rules out for sure (too far, not free, other type) leaves the list and the map. A place with an unknown fact stays, with the reason                                                                                              | A filter must shorten the list; an unknown fact must not hide a place silently                     | coordinator           |
+| D-015 | No Google Maps ratings in the data. The page links to Google Maps, and "recommended more than once" counts independent pages                                                                                                                           | The terms of Google do not allow a copy                                                            | coordinator           |
 
 ## Steps
 
 | Step | Delivers                                                                 | Files                                     | Status  |
 | ---- | ------------------------------------------------------------------------ | ----------------------------------------- | ------- |
 | P0   | Scaffold, shared contract, plan                                          | root, `src/contract`                      | done    |
-| P1-A | Live data: providers, web worker, cache                                  | `src/data`                                | running |
-| P1-B | Page: map, list, details, themes, languages, snowfall, foxes             | `src/ui`, `src/map`, `src/i18n`, `public` | running |
-| P1-C | Destination registry, prices, filters, distance                          | `registry`, `src/domain`                  | running |
-| P1-D | Pipeline, release, browser tests, SBOM, project documents                | `.github`, `scripts`, `tests/e2e`, `docs` | running |
-| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox | all                                       | open    |
+| P1-A | Live data: providers, web worker, cache                                  | `src/data`                                | done    |
+| P1-B | Page: map, list, details, themes, languages, snowfall, foxes             | `src/ui`, `src/map`, `src/i18n`, `public` | done    |
+| P1-C | Destination registry, prices, filters, distance                          | `registry`, `src/domain`                  | done    |
+| P1-D | Pipeline, release, browser tests, SBOM, project documents                | `.github`, `scripts`, `tests/e2e`, `docs` | done    |
+| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox | all                                       | done    |
 | P3   | Reviews in a fresh context: code, design and usability, facts, security  | all                                       | open    |
-| P4   | Fixes and features in small releases                                     | all                                       | open    |
+| P4   | Fixes and features in small releases                                     | all                                       | running |
 | P5   | GitHub description and topics, maintenance pass, release checklist       | docs                                      | open    |
 
 ## Owner feedback log

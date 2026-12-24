@@ -7,11 +7,12 @@ import {
   directionsUrl,
   familyText,
   kmText,
+  mapsSearchUrl,
   nextDay,
   priceText,
   weatherView,
 } from './format';
-import { reasonChips, starButton, statusBadge } from './list';
+import { reasonChips, starButton, statusBadge, tipBadges } from './list';
 import type { Settings } from './settings';
 
 export interface DetailModel {
@@ -65,6 +66,29 @@ function section(title: string, ...children: Child[]): HTMLElement {
 }
 
 const staleTag = (tr: Translator): HTMLElement => h('span', { class: 'stale' }, tr.t('time.stale'));
+
+function tipSection(tr: Translator, { destination }: Trip): HTMLElement | null {
+  const { recommendations, smallChildrenUrl, category } = destination;
+  if (recommendations.length === 0) return null;
+  return section(
+    tr.t('tips.title'),
+    h(
+      'div',
+      { class: 'chips', attrs: { 'data-testid': 'recommendations' } },
+      ...recommendations.map(({ title, url }) =>
+        externalLink(url, { class: 'chip' }, title, icon('link', 13)),
+      ),
+    ),
+    smallChildrenUrl !== null &&
+      h(
+        'p',
+        { class: 'provenance' },
+        `${tr.t('tips.children')}: `,
+        sourceLink(tr, smallChildrenUrl),
+      ),
+    category === 'local-tip' && h('p', { class: 'muted' }, tr.t('tips.hint')),
+  );
+}
 
 function snowSection(tr: Translator, trip: Trip): HTMLElement {
   const { snow, destination } = trip;
@@ -291,6 +315,7 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
       trip.statusStale && trip.status !== 'unknown' && staleTag(tr),
       h('span', { class: 'muted' }, tr.t(`detail.origin.${d.origin}`)),
     ),
+    tipBadges(tr, trip),
     provenance(tr, d.status),
     trip.reasons.length > 0 &&
       h(
@@ -305,7 +330,7 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
       externalLink(
         d.website,
         { class: 'button primary', attrs: { 'data-testid': 'website', 'data-focus': 'website' } },
-        tr.t('detail.website'),
+        tr.t(d.category === 'local-tip' ? 'detail.tipPage' : 'detail.website'),
         icon('link', 16),
       ),
       externalLink(
@@ -315,12 +340,19 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
         tr.t('detail.directions'),
       ),
       externalLink(
+        mapsSearchUrl(d.name),
+        { class: 'button', attrs: { 'data-testid': 'ratings', 'data-focus': 'ratings' } },
+        icon('star', 16),
+        tr.t('detail.ratings'),
+      ),
+      externalLink(
         d.webcamUrl,
         { class: 'button', attrs: { 'data-testid': 'webcam', 'data-focus': 'webcam' } },
         icon('camera', 16),
         tr.t('detail.webcam'),
       ),
     ),
+    tipSection(tr, trip),
     snowSection(tr, trip),
     priceSection(tr, trip, settings),
     trip.weather
@@ -371,7 +403,7 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
       ]),
     ),
     h('p', { class: 'warning' }, icon('warn', 16), tr.t('detail.safety')),
-  ].filter((part) => part !== false);
+  ].filter((part) => part instanceof HTMLElement);
 }
 
 /** Everything about one snow station. */

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { ReasonCode, Trip } from '../contract/types';
+import type { Filters, ReasonCode, Trip } from '../contract/types';
+import { isExcluded, MIN_RECOMMENDATIONS } from '../domain';
 import type { Translator } from '../i18n';
 import { h, hiddenText, icon, type Child } from './dom';
 import { depthText, kmText, priceText, statusView, weatherView } from './format';
+import { renderChoice, renderQuickFilters } from './quick';
 import { SORT_KEYS, type Settings } from './settings';
 
 export interface ListModel {
@@ -18,6 +20,7 @@ export interface ListActions {
   select(id: string): void;
   favourite(id: string): void;
   openFilters(): void;
+  filters(change: Partial<Filters>): void;
   sort(key: string): void;
   onlyFavourites(on: boolean): void;
 }
@@ -33,6 +36,25 @@ export function reasonChips(tr: Translator, reasons: ReasonCode[]): HTMLElement 
     { class: 'reasons' },
     ...reasons.map((reason) => h('li', {}, tr.t(`reason.${reason}`))),
   );
+}
+
+/** Coloured labels: local tip, good for small children, recommended more than once. */
+export function tipBadges(tr: Translator, { destination }: Trip): HTMLElement | null {
+  const { category, smallChildrenUrl, recommendations } = destination;
+  const badges = [
+    category === 'local-tip' &&
+      h('li', { class: 'tip-local' }, icon('heart', 13), tr.t('quick.local-tip')),
+    smallChildrenUrl !== null &&
+      h('li', { class: 'tip-children' }, icon('child', 13), tr.t('quick.smallChildren')),
+    recommendations.length >= MIN_RECOMMENDATIONS &&
+      h(
+        'li',
+        { class: 'tip-count' },
+        icon('thumb', 13),
+        tr.t('tips.badge', { count: recommendations.length }),
+      ),
+  ].filter((badge) => badge !== false);
+  return badges.length === 0 ? null : h('ul', { class: 'tips' }, ...badges);
 }
 
 export function starButton(
@@ -115,6 +137,7 @@ function card(model: ListModel, trip: Trip, actions: ListActions): HTMLElement {
       ),
       starButton(tr, trip, model.settings, () => actions.favourite(destination.id)),
     ),
+    tipBadges(tr, trip),
     h(
       'div',
       { class: 'card-body' },
@@ -152,9 +175,11 @@ function mascot(text: string): HTMLElement {
 
 export function renderList(model: ListModel, actions: ListActions): HTMLElement[] {
   const { tr, settings } = model;
-  const trips = settings.onlyFavourites
+  const chosen = settings.onlyFavourites
     ? model.trips.filter((trip) => settings.favourites.includes(trip.destination.id))
     : model.trips;
+  const trips = chosen.filter((trip) => !isExcluded(trip));
+  const hidden = chosen.length - trips.length;
   const pass = trips.filter((trip) => trip.reasons.length === 0);
   const check = trips.filter((trip) => trip.reasons.length > 0);
 
@@ -205,14 +230,19 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
         tr.t('list.favourites'),
       ),
     ),
+    renderQuickFilters(tr, settings.filters, model.trips, (change) => actions.filters(change)),
+    renderChoice(tr, settings.filters, hidden, (change) => actions.filters(change)),
   );
 
   if (trips.length === 0) {
-    const text = settings.onlyFavourites
-      ? 'list.noFavourites'
-      : model.loading
-        ? 'welcome.loading'
-        : 'list.none';
+    const text =
+      hidden > 0
+        ? 'list.noMatch'
+        : settings.onlyFavourites
+          ? 'list.noFavourites'
+          : model.loading
+            ? 'welcome.loading'
+            : 'list.none';
     return [head, mascot(tr.t(text))];
   }
 
@@ -228,7 +258,7 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
   const empty = h(
     'div',
     { class: 'notice', attrs: { 'data-testid': 'empty-pass' } },
-    h('img', { attrs: { src: './mascot.svg', alt: '', width: 64, height: 64 } }),
+    h('img', { attrs: { src: './mascot.svg', alt: '', width: 48, height: 48 } }),
     h(
       'div',
       {},

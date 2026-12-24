@@ -60,7 +60,7 @@ export function destinationIcon(tr: Translator, trip: Trip, look: DestinationLoo
     html: h(
       'span',
       { class: 'place-sign' },
-      icon('sled', 16),
+      icon(trip.destination.category === 'local-tip' ? 'heart' : 'sled', 16),
       h(
         'span',
         { class: 'place-depth', attrs: { 'aria-hidden': 'true' } },
@@ -84,12 +84,8 @@ export function clusterIcon(
       'span',
       {},
       kind === 'destination' && icon('sled', 16),
-      // The "×" separates a number of stations from a snow depth.
-      h(
-        'span',
-        { attrs: { 'aria-hidden': 'true' } },
-        kind === 'station' ? `×${count}` : String(count),
-      ),
+      // The "×" separates a number of points from a snow depth.
+      h('span', { attrs: { 'aria-hidden': 'true' } }, `×${count}`),
       hiddenText(label),
     ),
   });
