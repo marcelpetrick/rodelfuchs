@@ -10,6 +10,23 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.2.0',
+    notes: {
+      de: [
+        'Zehn neue Rodelhügel in und um München',
+        'Schnellfilter: kostenlos, für kleine Kinder, Tipp von Locals, mehrfach empfohlen',
+        'Jeder Tipp zeigt, wer ihn empfiehlt',
+        'Orte, die nicht zur Auswahl passen, verschwinden aus Liste und Karte',
+      ],
+      en: [
+        'Ten new sledding hills in and around Munich',
+        'Quick filters: free, for small children, local tip, recommended more than once',
+        'Each tip shows who recommends it',
+        'Places that do not fit your choice leave the list and the map',
+      ],
+    },
+  },
+  {
     version: '0.1.0',
     notes: {
       de: [
