@@ -78,7 +78,7 @@ More in [docs/workflow.md](docs/workflow.md).
 [Requirements](docs/requirements.md) · [Architecture](docs/architecture.md) ·
 [Decisions](docs/decisions.md) · [Operations](docs/operations.md) · [Workflow](docs/workflow.md) ·
 [Release checklist](docs/release-checklist.md) · [Timeline](docs/timeline.md) ·
-[Plan](docs/plan.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+[Plan](docs/plan.md) · [Changelog](docs/CHANGELOG.md) · [Security](.github/SECURITY.md)
 
 ## Help
 
