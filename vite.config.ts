@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { defineConfig } from 'vitest/config';
+
+const version = readFileSync('VERSION', 'utf8').trim();
+
+function commit(): string {
+  try {
+    return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
+  } catch {
+    return 'unknown';
+  }
+}
+
+export default defineConfig({
+  // Relative URLs work under any GitHub Pages project path.
+  base: './',
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __APP_COMMIT__: JSON.stringify(process.env['GITHUB_SHA'] ?? commit()),
+  },
+  worker: { format: 'es' },
+  build: { target: 'es2022', sourcemap: true },
+  test: {
+    environment: 'jsdom',
+    include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.d.ts', 'src/contract/types.ts'],
+      reporter: ['text', 'html', 'json-summary', 'lcov'],
+      thresholds: { lines: 99, statements: 99, functions: 99, branches: 95 },
+    },
+  },
+});

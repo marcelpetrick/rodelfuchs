@@ -1,0 +1,78 @@
+# Plan
+
+Status: 2026-12-24 22:55 CET. Phase 1 starts. Deadline: 2026-12-25 08:00 CET.
+
+## Verdict
+
+A static page can do the job. The browser reads open snow data directly, without a server.
+The first release is a small working map. Small releases follow until the deadline.
+
+## What was measured before the plan (2026-12-24)
+
+| Source                            | Browser access (CORS)  | Content                                                  |
+| --------------------------------- | ---------------------- | -------------------------------------------------------- |
+| avalanche.report station file     | yes, `*`               | 261 stations, 146 with snow depth, minutes old           |
+| South Tyrol weather service       | yes, `*`               | 40 mountain stations, 25 with snow depth                 |
+| GeoSphere Austria TAWES           | yes, `*`               | 288 stations, parameter `SCHNEE` in cm                   |
+| Open Data Hub South Tyrol         | yes, echoes the origin | 81 sledding entries, 85 snow measuring points            |
+| Open-Meteo                        | yes, `*`               | weather and modelled snow depth, many places per request |
+| Bright Sky (DWD warnings)         | yes, `*`               | official DWD warnings, no snow depth                     |
+| DWD map server                    | yes, `*`               | snow layers still to be checked                          |
+| DWD open data files               | **no**                 | cannot be read from a browser                            |
+| Operator pages (Firstalm, Kühtai) | **no**                 | curated values with a check date instead                 |
+
+These checks used an `Origin` header from the command line. The check from the deployed page follows after the first deploy.
+
+## Decisions
+
+| ID    | Decision                                                                      | Reason                                                                                             | Source                |
+| ----- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------- |
+| D-001 | TypeScript, Vite, Leaflet, no UI framework                                    | The page is a browser program; the vision gives free choice of stack. Exception to "Shell, Python" | vision, final mandate |
+| D-002 | Licence GPL-3.0-or-later                                                      | The project instructions require it; MIT was only a proposal                                       | AGENTS.md             |
+| D-003 | Deploy only from a version tag                                                | The project instructions require it                                                                | AGENTS.md             |
+| D-004 | Coverage gate starts at 99 % lines, goal 100 %                                | A usable page comes first; the gap is reported                                                     | AGENTS.md, vision     |
+| D-005 | No mutation tests                                                             | Rule of the owner                                                                                  | AGENTS.md             |
+| D-006 | Snowfall animation over the page, with an off switch, off with reduced motion | Replaces the vision's "never over the entire map"                                                  | owner, 2026-12-24     |
+| D-007 | Pipeline parts: `checks`, `e2e-chrome`, `e2e-firefox`                         | The six parts in the instructions belong to a game with touch and scene tests                      | coordinator           |
+| D-008 | TypeScript 6.0.3 instead of 7.1.2                                             | typescript-eslint 8.77.0 supports only versions below 6.1.0                                        | npm registry          |
+| D-009 | Curated status is never shown as current                                      | Operator pages cannot be read live. Yesterday's "open" is not today's "open"                       | vision, section 4     |
+
+## Steps
+
+| Step | Delivers                                                                 | Files                                     | Status  |
+| ---- | ------------------------------------------------------------------------ | ----------------------------------------- | ------- |
+| P0   | Scaffold, shared contract, plan                                          | root, `src/contract`                      | done    |
+| P1-A | Live data: providers, web worker, cache                                  | `src/data`                                | running |
+| P1-B | Page: map, list, details, themes, languages, snowfall, foxes             | `src/ui`, `src/map`, `src/i18n`, `public` | running |
+| P1-C | Destination registry, prices, filters, distance                          | `registry`, `src/domain`                  | running |
+| P1-D | Pipeline, release, browser tests, SBOM, project documents                | `.github`, `scripts`, `tests/e2e`, `docs` | running |
+| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox | all                                       | open    |
+| P3   | Reviews in a fresh context: code, design and usability, facts, security  | all                                       | open    |
+| P4   | Fixes and features in small releases                                     | all                                       | open    |
+| P5   | GitHub description and topics, maintenance pass, release checklist       | docs                                      | open    |
+
+## Owner feedback log
+
+| Date       | Wish                                                                  | Step       |
+| ---------- | --------------------------------------------------------------------- | ---------- |
+| 2026-12-24 | Usable page by 08:00 on 2026-12-25                                    | P2         |
+| 2026-12-24 | Many GitHub releases                                                  | P2, P4     |
+| 2026-12-24 | Review of design and usability                                        | P3         |
+| 2026-12-24 | Overview map of where to go sledding                                  | P1-B       |
+| 2026-12-24 | Fitting, pretty look; snowfall animation with an off switch           | P1-B       |
+| 2026-12-24 | Links between page, SBOM, used components, releases and Pages deploys | P1-B, P1-D |
+| 2026-12-24 | Proof that the web workers work                                       | P1-A, P1-D |
+| 2026-12-24 | Tool: straight-line distance in km from the centre of Munich          | P1-B, P1-C |
+| 2026-12-24 | Map can be zoomed and panned; layout for phone and desktop            | P1-B       |
+| 2026-12-24 | Dark and light mode                                                   | P1-B       |
+| 2026-12-24 | Modern web technologies                                               | P1-B       |
+| 2026-12-24 | Check the GitHub Pages site in a real browser                         | P2, P3     |
+
+## Risks
+
+| Risk                                           | Answer                                                                                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Few places are confirmed open on Christmas Day | Show an honest "check before you drive" list with the official link and phone page; never relax the strict filter silently |
+| Snow depth in Bavaria is missing               | Check the DWD map server; otherwise show the modelled value, marked with `~`                                               |
+| A source changes or fails                      | Each source is separate; the last good value stays visible, marked as stale                                                |
+| Rain and thaw at low altitude                  | Show the forecast and a rain warning next to the snow depth                                                                |
