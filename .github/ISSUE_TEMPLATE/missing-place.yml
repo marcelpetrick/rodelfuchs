@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Rodelplatz fehlt / Missing place
+description: Schlage einen Rodelhang oder eine Rodelbahn vor. / Suggest a sledding hill or run.
+title: 'Rodelplatz fehlt / Missing place: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke! Bitte keine privaten Daten eintragen, denn dieser Eintrag ist öffentlich.
+        Thank you! Please add no private data, because this entry is public.
+  - type: input
+    id: name
+    attributes:
+      label: Name des Platzes / Name of the place
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Ort oder Link zur Karte / Town or map link
+      placeholder: '47.6321, 11.8846'
+    validations:
+      required: true
+  - type: input
+    id: website
+    attributes:
+      label: Offizielle Webseite / Official website
+      description: >-
+        Betreiber, Gemeinde oder Tourismusbüro. Ohne offizielle Quelle können wir den Platz nicht prüfen.
+        / Operator, town or tourist office. We cannot check a place without an official source.
+      placeholder: https://
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Art / Kind
+      options:
+        - Rodelhang / Hill
+        - Rodelbahn / Run
+        - Weiß nicht / Do not know
+    validations:
+      required: true
+  - type: dropdown
+    id: own-sled
+    attributes:
+      label: Eigener Schlitten erlaubt? / Own sled allowed?
+      options:
+        - Weiß nicht / Do not know
+        - Ja / Yes
+        - Nein / No
+  - type: textarea
+    id: more
+    attributes:
+      label: Mehr / More
+      description: Preise, Parkplatz, Länge, Alter der Kinder / Prices, parking, length, age of the children

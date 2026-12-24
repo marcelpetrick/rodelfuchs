@@ -1,0 +1,946 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import 'leaflet/dist/leaflet.css';
+import '../styles/main.css';
+import type {
+  DataClient,
+  Destination,
+  LatLon,
+  Snapshot,
+  SortKey,
+  Station,
+  Trip,
+} from '../contract/types';
+import { DEFAULT_FAMILY, DEFAULT_FILTERS, MUNICH, type TripContext } from '../domain';
+import { createTranslator, type TextKey, type Translator } from '../i18n';
+import { MapView } from '../map/map-view';
+import { renderDetail, renderStation } from './detail';
+import { openDialog } from './dialog';
+import { h, hiddenText, icon, replaceContent, type Child } from './dom';
+import {
+  createSnowfall,
+  createTheme,
+  installTooltips,
+  prefersReducedMotion,
+  Sheet,
+} from './effects';
+import { DEPTH_STEPS, kmText } from './format';
+import { renderFilters, toggle } from './filters';
+import type { IconName } from './icons';
+import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
+import { renderList } from './list';
+import {
+  decodeUrl,
+  encodeUrl,
+  loadSettings,
+  saveSettings,
+  START_VIEW,
+  START_VIEW_PHONE,
+  type Settings,
+  type ThemeChoice,
+} from './settings';
+
+export interface AppDeps {
+  createClient(): DataClient;
+  loadRegistry(): Destination[];
+  buildTrips(registry: Destination[], snapshot: Snapshot, context: TripContext): Trip[];
+  sortTrips(trips: Trip[], key: SortKey): Trip[];
+  distanceKm(a: LatLon, b: LatLon): number;
+  now(): Date;
+}
+
+type OriginChoice = 'munich' | 'trudering' | 'me';
+
+const TRUDERING: LatLon = { lat: 48.126, lon: 11.6634 };
+const MAX_COMPARE = 4;
+const THEMES: Record<ThemeChoice, { next: ThemeChoice; icon: IconName }> = {
+  system: { next: 'light', icon: 'auto' },
+  light: { next: 'dark', icon: 'sun' },
+  dark: { next: 'system', icon: 'moon' },
+};
+
+const EMPTY: Snapshot = {
+  stations: [],
+  liveDestinations: [],
+  weather: {},
+  sources: [],
+  worker: { mode: 'main-thread', messages: 0, lastRunMs: null },
+  loading: false,
+  online: true,
+  lastSuccessAt: null,
+};
+
+export interface App {
+  map: MapView;
+  dispose(): void;
+}
+
+export function startApp(root: HTMLElement, deps: AppDeps): App {
+  const url = decodeUrl(location.hash, loadSettings());
+  const settings: Settings = url.settings;
+  let tr: Translator = createTranslator(settings.lang);
+  let snapshot: Snapshot = EMPTY;
+  let trips: Trip[] = [];
+  let registry: Destination[] = [];
+  let selectedId: string | null = url.place;
+  let stationId: string | null = null;
+  let problem: TextKey | null = null;
+  let broken = false;
+  let origin: OriginChoice = settings.origin;
+  let position: LatLon | null = null;
+  let measuring = false;
+  let target: { point: LatLon; name: string | null } | null = null;
+  let compared: string[] = [];
+  let awaitingRefresh = false;
+  let refreshSources: (() => void) | null = null;
+  const requested = new Set<string>();
+
+  const theme = createTheme(settings.theme);
+  const snowfall = createSnowfall();
+  const snowing = (): boolean => settings.snowfall ?? !prefersReducedMotion();
+
+  // The fixed frame of the page. Its content is drawn again when the language changes.
+  const header = h('header', { class: 'toolbar' });
+  const mapBox = h('div', { class: 'map', attrs: { 'data-testid': 'map', role: 'region' } });
+  const distanceBox = h('div', {
+    class: 'distance-panel',
+    attrs: { 'data-testid': 'distance-panel', hidden: true },
+  });
+  const legendBox = h('details', { class: 'legend', attrs: { 'data-testid': 'legend' } });
+  const wide = (): boolean => window.matchMedia('(min-width: 900px)').matches;
+  const startView = (): typeof START_VIEW => (wide() ? START_VIEW : START_VIEW_PHONE);
+  const overlay = h('div', { class: 'map-overlay' }, distanceBox, legendBox);
+  const handle = h('button', {
+    class: 'sheet-handle',
+    attrs: { type: 'button', 'data-testid': 'sheet-handle', 'aria-controls': 'panel-body' },
+  });
+  const banner = h('div', { class: 'banner', attrs: { 'data-testid': 'banner', hidden: true } });
+  const body = h('div', { class: 'panel-body', attrs: { id: 'panel-body' } });
+  const compareBar = h('div', { class: 'compare-bar', attrs: { hidden: true } });
+  const panel = h(
+    'section',
+    { class: 'panel', attrs: { 'data-testid': 'panel', 'aria-labelledby': 'list-title' } },
+    handle,
+    banner,
+    body,
+    compareBar,
+  );
+  const live = h('div', {
+    class: 'toast',
+    attrs: { role: 'status', 'aria-live': 'polite', 'data-testid': 'live-region' },
+  });
+  const skip = h('a', { class: 'skip', attrs: { href: '#panel-body' } });
+  skip.addEventListener('click', (event) => {
+    event.preventDefault();
+    body.querySelector<HTMLElement>('h2')?.focus();
+  });
+  root.replaceChildren(skip, header, h('main', {}, panel, mapBox, overlay), live);
+
+  let toastTimer = 0;
+  const announce = (text: string): void => {
+    live.textContent = text;
+    live.classList.add('is-open');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => live.classList.remove('is-open'), 5000);
+  };
+
+  const originPoint = (): LatLon =>
+    origin === 'me' && position ? position : origin === 'trudering' ? TRUDERING : MUNICH;
+  const originName = (): string => tr.t(`origin.${origin}`);
+  const findTrip = (id: string | null): Trip | undefined =>
+    trips.find((trip) => trip.destination.id === id);
+
+  const map = new MapView(mapBox, url.view ?? startView(), {
+    onDestination: (id) => {
+      const trip = findTrip(id);
+      if (measuring && trip) setTarget(trip.destination.location, trip.destination.name);
+      else select(id);
+    },
+    onStation: (station: Station) => {
+      if (measuring) setTarget(station.location, station.name);
+      else select(null, station.id);
+    },
+    onPoint: (point) => {
+      if (measuring) setTarget(point, null);
+    },
+    onMove: () => writeUrl(),
+  });
+  const sheet = new Sheet(panel, handle, () => map.resize());
+
+  function writeUrl(): void {
+    history.replaceState(null, '', `#${encodeUrl(settings, map.view(), selectedId)}`);
+  }
+
+  function save(): void {
+    saveSettings(settings);
+    writeUrl();
+  }
+
+  function setTarget(point: LatLon, name: string | null): void {
+    target = { point, name };
+    renderDistance();
+  }
+
+  /** The boxes lie above the points on a phone and to the right of them on a wide screen. */
+  function fit(points: LatLon[]): void {
+    const box = overlay.getBoundingClientRect();
+    map.fit(points, wide() ? { top: 0, right: box.width + 70 } : { top: box.height, right: 0 });
+  }
+
+  function setMeasuring(on: boolean): void {
+    measuring = on;
+    // The line needs the map, so the list makes room for it on a phone.
+    if (on && !wide()) sheet.set('peek');
+    if (!on) target = null;
+    renderHeader();
+    renderDistance();
+  }
+
+  /** Leaves the panel in a state where the new content is visible, and moves the focus to it. */
+  function showPanel(): void {
+    if (sheet.state === 'peek') sheet.set('half');
+    body.scrollTop = 0;
+    body.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  }
+
+  function select(id: string | null, station: string | null = null): void {
+    selectedId = id;
+    stationId = station;
+    renderPanel();
+    renderMap();
+    writeUrl();
+    showPanel();
+  }
+
+  function flip(list: string[], id: string): string[] {
+    return list.includes(id) ? list.filter((entry) => entry !== id) : [...list, id];
+  }
+
+  function favourite(id: string): void {
+    settings.favourites = flip(settings.favourites, id);
+    save();
+    renderPanel();
+    renderMap();
+  }
+
+  function compare(id: string): void {
+    const next = flip(compared, id);
+    if (next.length > MAX_COMPARE) {
+      announce(tr.t('compare.full'));
+      return;
+    }
+    compared = next;
+    renderPanel();
+    renderCompareBar();
+  }
+
+  function recompute(): void {
+    try {
+      trips = deps.sortTrips(
+        deps.buildTrips(registry, snapshot, {
+          origin: originPoint(),
+          family: settings.family,
+          filters: settings.filters,
+          now: deps.now(),
+        }),
+        settings.sort,
+      );
+      broken = false;
+    } catch {
+      // Keep the last good list and say that something is wrong.
+      broken = true;
+    }
+  }
+
+  /** After a change of filters, family, order or origin. */
+  function changed(): void {
+    save();
+    recompute();
+    renderPanel();
+    renderMap();
+  }
+
+  function openFilters(): void {
+    const actions = {
+      filters: (change: Partial<Settings['filters']>) => {
+        settings.filters = { ...settings.filters, ...change };
+        changed();
+      },
+      family: (family: Settings['family']) => {
+        settings.family = family;
+        changed();
+      },
+    };
+    const form = h('div', { class: 'form' }, ...renderFilters(tr, settings, actions));
+    const dialog = openDialog(
+      tr,
+      { title: tr.t('filters.title'), testid: 'filters', shape: 'side' },
+      [form],
+      [
+        h(
+          'button',
+          {
+            class: 'button',
+            attrs: { type: 'button', 'data-testid': 'filter-reset' },
+            on: {
+              click: () => {
+                settings.filters = structuredClone(DEFAULT_FILTERS);
+                settings.family = structuredClone(DEFAULT_FAMILY);
+                changed();
+                form.replaceChildren(
+                  ...renderFilters(tr, settings, actions).filter((part) => part instanceof Node),
+                );
+              },
+            },
+          },
+          tr.t('filters.reset'),
+        ),
+        h(
+          'button',
+          {
+            class: 'button primary',
+            attrs: { type: 'button', 'data-testid': 'filter-done' },
+            on: { click: () => dialog.close() },
+          },
+          tr.t('filters.done'),
+        ),
+      ],
+    );
+  }
+
+  function openSources(): void {
+    const list = h('div', {}, ...renderSources(tr, snapshot));
+    refreshSources = () => replaceContent(list, ...renderSources(tr, snapshot));
+    openDialog(
+      tr,
+      {
+        title: tr.t('sources.title'),
+        testid: 'source-panel',
+        shape: 'side',
+        onClose: () => {
+          refreshSources = null;
+        },
+      },
+      [list],
+      [
+        h(
+          'button',
+          {
+            class: 'button',
+            attrs: {
+              type: 'button',
+              'data-testid': 'clear-cache',
+              'data-tip': tr.t('sources.clear.tip'),
+            },
+            on: { click: () => void clearCache() },
+          },
+          tr.t('sources.clear'),
+        ),
+        h(
+          'button',
+          {
+            class: 'button primary',
+            attrs: { type: 'button', 'data-testid': 'source-refresh' },
+            on: { click: () => void refresh() },
+          },
+          icon('refresh', 16),
+          tr.t('tool.refresh'),
+        ),
+      ],
+    );
+  }
+
+  function announceRefresh(): void {
+    awaitingRefresh = false;
+    const ok = snapshot.sources.filter((source) => source.status === 'ok').length;
+    announce(
+      tr.t('refresh.done', {
+        ok,
+        total: snapshot.sources.length,
+        stations: tr.number(snapshot.stations.length),
+      }),
+    );
+  }
+
+  async function refresh(): Promise<void> {
+    if (!client) return;
+    announce(tr.t('refresh.started'));
+    try {
+      const started = await client.refresh();
+      if (!started) announce(tr.t('refresh.cooldown'));
+      else if (snapshot.loading) awaitingRefresh = true;
+      else announceRefresh();
+    } catch {
+      announce(tr.t('refresh.failed'));
+    }
+  }
+
+  async function clearCache(): Promise<void> {
+    try {
+      await client?.clearCache();
+      announce(tr.t('sources.cleared'));
+    } catch {
+      announce(tr.t('sources.clearFailed'));
+    }
+  }
+
+  async function share(): Promise<void> {
+    writeUrl();
+    try {
+      await navigator.clipboard.writeText(location.href);
+      announce(tr.t('share.done'));
+    } catch {
+      announce(tr.t('share.failed'));
+    }
+  }
+
+  function chooseOrigin(choice: OriginChoice): void {
+    if (choice !== 'me') {
+      origin = choice;
+      settings.origin = choice;
+      changed();
+      renderDistance();
+      return;
+    }
+    const denied = (): void => {
+      announce(tr.t('distance.denied', { origin: originName() }));
+      renderDistance();
+    };
+    if (!('geolocation' in navigator)) {
+      denied();
+      return;
+    }
+    announce(tr.t('distance.locating'));
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        position = { lat: coords.latitude, lon: coords.longitude };
+        origin = 'me';
+        // The position is never stored and never part of the address.
+        changed();
+        renderDistance();
+      },
+      denied,
+      { timeout: 15_000, maximumAge: 60_000 },
+    );
+  }
+
+  function renderDistance(): void {
+    distanceBox.hidden = !measuring;
+    mapBox.classList.toggle('is-measuring', measuring);
+    if (!measuring) {
+      map.measure(null);
+      return;
+    }
+    const km = target ? kmText(tr, deps.distanceKm(originPoint(), target.point)) : null;
+    if (target && km) {
+      map.measure({
+        from: originPoint(),
+        to: target.point,
+        label: tr.t('distance.result', { km }),
+      });
+    }
+    replaceContent(
+      distanceBox,
+      h(
+        'div',
+        { class: 'distance-head' },
+        h('strong', {}, tr.t('distance.title')),
+        h(
+          'button',
+          {
+            class: 'icon-button',
+            attrs: { type: 'button', 'data-testid': 'distance-close', 'data-focus': 'close' },
+            on: { click: () => setMeasuring(false) },
+          },
+          icon('close', 18),
+          hiddenText(tr.t('app.close')),
+        ),
+      ),
+      h(
+        'label',
+        { class: 'field' },
+        h('span', {}, tr.t('distance.origin')),
+        h(
+          'select',
+          {
+            attrs: { 'data-testid': 'origin', 'data-focus': 'origin' },
+            on: {
+              change: (event) =>
+                chooseOrigin((event.target as HTMLSelectElement).value as OriginChoice),
+            },
+          },
+          ...(['munich', 'trudering', 'me'] as const).map((choice) =>
+            h(
+              'option',
+              { attrs: { value: choice, selected: choice === origin } },
+              tr.t(`origin.${choice}`),
+            ),
+          ),
+        ),
+      ),
+      h(
+        'div',
+        { attrs: { 'aria-live': 'polite', 'data-testid': 'distance-result' } },
+        target && km
+          ? h(
+              'p',
+              { class: 'distance-value' },
+              h('strong', {}, tr.t('distance.result', { km })),
+              h(
+                'span',
+                {},
+                tr.t('distance.fromTo', {
+                  origin: originName(),
+                  target: target.name ?? tr.t('distance.point'),
+                }),
+              ),
+            )
+          : h('p', {}, tr.t('distance.hint')),
+      ),
+      h('p', { class: 'muted' }, tr.t('distance.notDriving')),
+      origin === 'me' && h('p', { class: 'muted' }, tr.t('distance.privacy')),
+    );
+  }
+
+  function tool(
+    name: IconName,
+    label: string,
+    tip: TextKey,
+    testid: string,
+    onClick: () => void,
+    attrs: Record<string, string> = {},
+    className = '',
+  ): HTMLElement {
+    return h(
+      'button',
+      {
+        class: `tool ${className}`,
+        attrs: {
+          type: 'button',
+          'data-testid': testid,
+          'data-focus': testid,
+          'data-tip': tr.t(tip),
+          ...attrs,
+        },
+        on: { click: onClick },
+      },
+      icon(name),
+      h('span', {}, label),
+    );
+  }
+
+  function renderHeader(): void {
+    const ok = snapshot.sources.filter((source) => source.status === 'ok').length;
+    const total = snapshot.sources.length;
+    const progress = total > 0 ? tr.t('progress.sources', { ok, total }) : tr.t('progress.loading');
+    const updated = snapshot.lastSuccessAt
+      ? tr.t('progress.updated', { time: tr.dateTime(snapshot.lastSuccessAt) })
+      : tr.t('progress.never');
+    const look = THEMES[settings.theme];
+    const wasOpen = header.querySelector('.more')?.matches(':popover-open') ?? false;
+    const more = h(
+      'div',
+      { class: 'more', attrs: { id: 'more', popover: 'auto', 'data-testid': 'more' } },
+      tool('refresh', tr.t('tool.refresh'), 'tool.refresh.tip', 'refresh', () => void refresh()),
+      tool('globe', tr.t('tool.lang'), 'tool.lang.tip', 'lang-switch', () => {
+        settings.lang = settings.lang === 'de' ? 'en' : 'de';
+        save();
+        renderAll();
+      }),
+      tool(
+        look.icon,
+        tr.t('tool.theme', { name: tr.t(`theme.${settings.theme}`) }),
+        'tool.theme.tip',
+        'theme-switch',
+        () => {
+          settings.theme = look.next;
+          theme.set(settings.theme);
+          save();
+          renderHeader();
+        },
+        { 'data-theme-choice': settings.theme },
+      ),
+      tool('fit', tr.t('tool.fit'), 'tool.fit.tip', 'fit', () =>
+        fit(trips.map((trip) => trip.destination.location)),
+      ),
+      tool('home', tr.t('tool.home'), 'tool.home.tip', 'home', () => map.home(startView())),
+      tool('share', tr.t('tool.share'), 'tool.share.tip', 'share', () => void share()),
+      tool('print', tr.t('tool.print'), 'tool.print.tip', 'print', () => window.print()),
+      tool('help', tr.t('tool.help'), 'tool.help.tip', 'help', () =>
+        openDialog(tr, { title: tr.t('help.title'), testid: 'help-dialog' }, renderHelp(tr)),
+      ),
+      tool('info', tr.t('tool.about'), 'tool.about.tip', 'about', () =>
+        openDialog(
+          tr,
+          { title: tr.t('about.title'), testid: 'about-dialog', shape: 'wide' },
+          renderAbout(tr, snapshot.sources),
+        ),
+      ),
+    );
+    replaceContent(
+      header,
+      h(
+        'div',
+        { class: 'brand' },
+        h('img', { attrs: { src: './favicon.svg', alt: '', width: 40, height: 40 } }),
+        h(
+          'div',
+          {},
+          h('h1', {}, tr.t('app.title')),
+          h('p', { class: 'tagline' }, tr.t('app.tagline')),
+        ),
+      ),
+      h(
+        'button',
+        {
+          class: `progress${snapshot.loading ? ' is-loading' : ''}`,
+          attrs: {
+            type: 'button',
+            'data-testid': 'sources',
+            'data-focus': 'sources',
+            'data-tip': tr.t('tool.sources.tip'),
+          },
+          on: { click: openSources },
+        },
+        icon('database', 16),
+        h(
+          'span',
+          {},
+          h('b', { attrs: { 'data-testid': 'progress' } }, progress),
+          h('small', {}, updated),
+        ),
+      ),
+      h(
+        'nav',
+        { class: 'tools', attrs: { 'aria-label': tr.t('tool.menu') } },
+        tool(
+          'filter',
+          tr.t('tool.filters'),
+          'tool.filters.tip',
+          'filters-open',
+          openFilters,
+          {},
+          'is-main',
+        ),
+        tool(
+          'ruler',
+          tr.t('tool.distance'),
+          'tool.distance.tip',
+          'distance-tool',
+          () => setMeasuring(!measuring),
+          { 'aria-pressed': String(measuring) },
+          'is-main',
+        ),
+        tool(
+          'flake',
+          tr.t('tool.snowfall'),
+          'tool.snowfall.tip',
+          'snowfall-switch',
+          () => {
+            settings.snowfall = !snowing();
+            snowfall.set(settings.snowfall);
+            save();
+            renderHeader();
+          },
+          { role: 'switch', 'aria-checked': String(snowing()) },
+        ),
+        tool(
+          'menu',
+          tr.t('tool.menu'),
+          'tool.menu.tip',
+          'menu',
+          () => undefined,
+          { popovertarget: 'more' },
+          'menu-button',
+        ),
+        more,
+      ),
+    );
+    if (wasOpen) more.showPopover();
+  }
+
+  function renderLegend(): void {
+    const layer = (key: keyof Settings['layers'], testid: string): HTMLElement =>
+      toggle(
+        tr.t(`layers.${key}`),
+        settings.layers[key],
+        testid,
+        (checked) => {
+          settings.layers = { ...settings.layers, [key]: checked };
+          save();
+          renderMap();
+        },
+        tr.t('tool.layers.tip'),
+      );
+    const sample = (className: string, ...children: Child[]): HTMLElement =>
+      h('span', { class: `sample ${className}`, attrs: { 'aria-hidden': 'true' } }, ...children);
+    legendBox.replaceChildren(
+      h(
+        'summary',
+        { attrs: { 'data-tip': tr.t('legend.tip') } },
+        icon('pin', 18),
+        tr.t('legend.title'),
+      ),
+      h(
+        'div',
+        { class: 'legend-body' },
+        h('h3', {}, tr.t('layers.title')),
+        layer('destinations', 'layer-destinations'),
+        layer('stations', 'layer-stations'),
+        layer('empty', 'layer-empty'),
+        h('h3', {}, tr.t('legend.title')),
+        h('p', {}, sample('sample-place', icon('sled', 14), '35'), tr.t('legend.destination')),
+        h('p', {}, sample('sample-station depth-3', '80'), tr.t('legend.station')),
+        h('p', {}, sample('sample-cluster', '×12'), tr.t('legend.cluster')),
+        h('p', {}, tr.t('legend.estimate')),
+        h('p', {}, tr.t('legend.unknown')),
+        h(
+          'ul',
+          { class: 'legend-status' },
+          ...(
+            [
+              ['open', 'check'],
+              ['partial', 'half'],
+              ['closed', 'cross'],
+              ['scheduled', 'clock'],
+              ['unknown', 'question'],
+            ] as const
+          ).map(([status, name]) =>
+            h(
+              'li',
+              { class: `tone-${status}` },
+              h('span', { class: 'badge' }, icon(name, 12)),
+              tr.t(`status.${status}`),
+            ),
+          ),
+        ),
+        h('p', {}, tr.t('legend.scale')),
+        h(
+          'div',
+          { class: 'scale' },
+          ...[0, ...DEPTH_STEPS].map((from, index) =>
+            h('span', { class: `depth-${index}` }, index === 5 ? `${from}+` : String(from)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  function renderCompareBar(): void {
+    compareBar.hidden = compared.length === 0;
+    replaceContent(
+      compareBar,
+      h(
+        'button',
+        {
+          class: 'button primary',
+          attrs: { type: 'button', 'data-testid': 'compare-open', 'data-focus': 'compare-open' },
+          on: {
+            click: () =>
+              openDialog(
+                tr,
+                { title: tr.t('compare.title'), testid: 'compare-dialog', shape: 'wide' },
+                renderCompare(
+                  tr,
+                  trips.filter((trip) => compared.includes(trip.destination.id)),
+                ),
+              ),
+          },
+        },
+        icon('compare', 16),
+        tr.t('compare.open', { count: compared.length }),
+      ),
+      h(
+        'button',
+        {
+          class: 'chip',
+          attrs: { type: 'button', 'data-testid': 'compare-clear' },
+          on: {
+            click: () => {
+              compared = [];
+              renderPanel();
+              renderCompareBar();
+            },
+          },
+        },
+        tr.t('compare.clear'),
+      ),
+    );
+  }
+
+  function renderPanel(): void {
+    const trip = findTrip(selectedId);
+    const station = snapshot.stations.find((entry) => entry.id === stationId);
+    const message = problem ?? (broken ? 'app.dataError' : snapshot.online ? null : 'app.offline');
+    banner.hidden = message === null;
+    banner.textContent = message === null ? '' : tr.t(message);
+    const view = trip ? 'detail' : station ? 'station-detail' : 'list';
+    replaceContent(
+      body,
+      h(
+        'div',
+        { class: 'view', attrs: { 'data-testid': view } },
+        ...(trip
+          ? renderDetail(
+              {
+                tr,
+                settings,
+                trip,
+                originName: originName(),
+                comparing: compared.includes(trip.destination.id),
+                now: deps.now(),
+              },
+              {
+                back: () => {
+                  const previous = selectedId;
+                  select(null);
+                  body.querySelector<HTMLElement>(`[data-focus="card-${previous ?? ''}"]`)?.focus();
+                },
+                favourite,
+                compare,
+                measure: (id) => {
+                  const measured = findTrip(id);
+                  setMeasuring(true);
+                  if (measured) {
+                    setTarget(measured.destination.location, measured.destination.name);
+                    fit([originPoint(), measured.destination.location]);
+                  }
+                },
+                showOnMap: (id) => {
+                  const shown = findTrip(id);
+                  if (!shown) return;
+                  if (sheet.state === 'full') sheet.set('half');
+                  map.focus(shown.destination.location);
+                },
+              },
+            )
+          : station
+            ? renderStation(tr, station, () => select(null))
+            : renderList(
+                {
+                  tr,
+                  settings,
+                  trips,
+                  originName: originName(),
+                  selectedId,
+                  loading: snapshot.loading,
+                },
+                {
+                  select: (id) => {
+                    select(id);
+                    const chosen = findTrip(id);
+                    if (chosen) map.focus(chosen.destination.location);
+                  },
+                  favourite,
+                  openFilters,
+                  sort: (key) => {
+                    settings.sort = key as SortKey;
+                    changed();
+                  },
+                  onlyFavourites: (on) => {
+                    settings.onlyFavourites = on;
+                    save();
+                    renderPanel();
+                  },
+                },
+              )),
+      ),
+    );
+  }
+
+  function renderMap(): void {
+    map.update({
+      tr,
+      trips,
+      stations: snapshot.stations,
+      layers: settings.layers,
+      selectedId,
+      selectedStationId: stationId,
+      favourites: settings.favourites,
+      origin: { ...originPoint(), name: originName() },
+    });
+  }
+
+  function renderAll(): void {
+    tr = createTranslator(settings.lang);
+    document.documentElement.lang = settings.lang;
+    document.title = `${tr.t('app.title')} – ${tr.t('app.tagline')}`;
+    skip.textContent = tr.t('app.skip');
+    mapBox.setAttribute('aria-label', tr.t('app.mapLabel'));
+    handle.replaceChildren(h('span', {}), hiddenText(tr.t('list.toggle')));
+    renderHeader();
+    renderLegend();
+    renderDistance();
+    renderCompareBar();
+    renderPanel();
+    renderMap();
+  }
+
+  function onSnapshot(next: Snapshot): void {
+    snapshot = next;
+    recompute();
+    // Live destinations arrive after the start and need their own weather.
+    const fresh = next.liveDestinations.filter(({ id }) => !requested.has(id));
+    if (fresh.length > 0) {
+      for (const { id } of fresh) requested.add(id);
+      client?.requestWeather(fresh.map(({ id, location: place }) => ({ id, location: place })));
+    }
+    renderHeader();
+    renderPanel();
+    renderMap();
+    refreshSources?.();
+    if (awaitingRefresh && !next.loading) announceRefresh();
+  }
+
+  installTooltips();
+  // In the wide layout the menu is part of the bar and must not stay open as a window.
+  window.matchMedia('(min-width: 900px)').addEventListener('change', () => {
+    header.querySelector<HTMLElement>('.more:popover-open')?.hidePopover();
+  });
+  let client: DataClient | null = null;
+  let unsubscribe = (): void => undefined;
+  try {
+    registry = deps.loadRegistry();
+  } catch {
+    problem = 'app.registryError';
+  }
+  // The known places are there at once, also when no source ever answers.
+  recompute();
+  renderAll();
+  snowfall.set(snowing());
+
+  // Several sources often answer together: draw once for all of them.
+  let timer = 0;
+  let latest: Snapshot = EMPTY;
+  const draw = (): void => {
+    // A new button under a pressed finger would lose the tap.
+    if (document.querySelector('button:active, a:active, select:active')) {
+      timer = window.setTimeout(draw, 100);
+      return;
+    }
+    timer = 0;
+    onSnapshot(latest);
+  };
+  try {
+    client = deps.createClient();
+    unsubscribe = client.subscribe((next) => {
+      latest = next;
+      if (timer === 0) timer = window.setTimeout(draw, 40);
+    });
+    client.start(registry.map(({ id, location: place }) => ({ id, location: place })));
+  } catch {
+    problem = 'app.dataError';
+    renderPanel();
+  }
+
+  return {
+    map,
+    dispose() {
+      window.clearTimeout(timer);
+      window.clearTimeout(toastTimer);
+      unsubscribe();
+      client?.dispose();
+      snowfall.set(false);
+      map.map.remove();
+    },
+  };
+}

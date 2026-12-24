@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Falsche Angabe / Wrong data
+description: Eine Angabe stimmt nicht oder ist zu alt. / Something is wrong or too old.
+title: 'Falsche Angabe / Wrong data: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke! Bitte keine privaten Daten eintragen, denn dieser Eintrag ist öffentlich.
+        Thank you! Please add no private data, because this entry is public.
+  - type: input
+    id: place
+    attributes:
+      label: Rodelplatz oder Messstation / Sledding place or station
+    validations:
+      required: true
+  - type: dropdown
+    id: field
+    attributes:
+      label: Was ist falsch? / What is wrong?
+      options:
+        - Offen oder geschlossen / Open or closed
+        - Schneehöhe / Snow depth
+        - Preis / Price
+        - Ort auf der Karte / Position on the map
+        - Link / Link
+        - Etwas anderes / Something else
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Was ist richtig? / What is right?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Woher weißt du das? / How do you know?
+      description: Am besten ein Link zur offiziellen Seite. / A link to the official page is best.
+  - type: input
+    id: version
+    attributes:
+      label: Version der Karte / Version of the map
+      placeholder: 0.1.0

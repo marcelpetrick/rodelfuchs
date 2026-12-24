@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import type { Destination, Family, PriceLine, PriceResult, Tariff } from '../contract/types';
+
+/** Adults give no age. This age avoids youth and senior tickets. */
+const ADULT_AGE = 40;
+
+/** Tickets that together are valid for some people. */
+interface Purchase {
+  cents: number;
+  tickets: Tariff[];
+}
+
+const NOTHING: Purchase = { cents: 0, tickets: [] };
+
+function buy(base: Purchase, tariff: Tariff): Purchase {
+  return { cents: base.cents + tariff.amountCents, tickets: [...base.tickets, tariff] };
+}
+
+function cheapest(options: Purchase[]): Purchase | null {
+  return options.reduce<Purchase | null>(
+    (best, option) => (best === null || option.cents < best.cents ? option : best),
+    null,
+  );
+}
+
+function berlinYear(date: Date): number {
+  return Number(
+    new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(date),
+  );
+}
+
+/** All limits are inclusive. */
+function fits(tariff: Tariff, age: number, birthYear: number): boolean {
+  return (
+    age >= (tariff.minAge ?? 0) &&
+    age <= (tariff.maxAge ?? Number.POSITIVE_INFINITY) &&
+    birthYear >= (tariff.minBirthYear ?? 0) &&
+    birthYear <= (tariff.maxBirthYear ?? Number.POSITIVE_INFINITY)
+  );
+}
+
+/**
+ * Cheapest tickets of one product for the whole family; null when somebody has no ticket.
+ * birthYearOffset 0 or 1: a child of a known age was born in one of two years.
+ */
+function coverFamily(
+  tariffs: Tariff[],
+  family: Family,
+  year: number,
+  birthYearOffset: 0 | 1,
+): Purchase | null {
+  const suits = (tariff: Tariff, age: number): boolean =>
+    fits(tariff, age, year - age - birthYearOffset);
+  const single = (age: number): Purchase | null =>
+    cheapest(
+      tariffs
+        .filter((tariff) => tariff.unit === 'person' && suits(tariff, age))
+        .map((tariff) => buy(NOTHING, tariff)),
+    );
+  /** A child without a single ticket needs the family ticket most. */
+  const need = (age: number): number => single(age)?.cents ?? Number.MAX_SAFE_INTEGER;
+
+  const singles = (ages: number[]): Purchase[] => {
+    let total = NOTHING;
+    for (const age of ages) {
+      const own = single(age);
+      if (own === null) return [];
+      total = { cents: total.cents + own.cents, tickets: [...total.tickets, ...own.tickets] };
+    }
+    return [total];
+  };
+
+  const cover = (adults: number, childAges: number[]): Purchase | null => {
+    const options = singles([...Array<number>(adults).fill(ADULT_AGE), ...childAges]);
+    for (const ticket of tariffs) {
+      const { unit, maxAdults, maxChildren } = ticket;
+      // A family ticket without its limits says too little to use it.
+      if (unit !== 'family' || maxAdults === undefined || maxChildren === undefined) continue;
+      const covered = childAges
+        .filter((age) => suits(ticket, age))
+        .sort((a, b) => need(b) - need(a))
+        .slice(0, maxChildren);
+      if (covered.length === 0) continue;
+      const others = [...childAges];
+      for (const age of covered) others.splice(others.indexOf(age), 1);
+      for (let used = 1; used <= Math.min(adults, maxAdults); used += 1) {
+        const rest = cover(adults - used, others);
+        if (rest !== null) options.push(buy(rest, ticket));
+      }
+    }
+    return cheapest(options);
+  };
+  return cover(family.adults, family.childAges);
+}
+
+/** Needs of a visit. The products of one need replace each other. */
+const NEEDS: Tariff['product'][][] = [
+  ['single-ascent', 'day-pass'],
+  ['entry'],
+  ['parking'],
+  ['toll'],
+];
+
+/** Every valid way to pay for one product. */
+function purchases(tariffs: Tariff[], family: Family, year: number): Purchase[] {
+  // Per vehicle: once. Several vehicle prices (5 hours, whole day) replace each other.
+  const vehicle = tariffs
+    .filter((tariff) => tariff.unit === 'vehicle')
+    .map((tariff) => buy(NOTHING, tariff));
+  const personal = tariffs.filter((tariff) => tariff.unit !== 'vehicle');
+  if (personal.length === 0) return vehicle;
+  const people = ([0, 1] as const)
+    .map((offset) => coverFamily(personal, family, year, offset))
+    .filter((purchase) => purchase !== null);
+  return [...vehicle, ...people];
+}
+
+function linesOf({ tickets }: Purchase, required: boolean): PriceLine[] {
+  return [...new Set(tickets)].map((tariff) => ({
+    product: tariff.product,
+    amountCents: tariff.amountCents,
+    count: tickets.filter((ticket) => ticket === tariff).length,
+    required,
+    ...(tariff.conditions ? { conditions: tariff.conditions } : {}),
+  }));
+}
+
+/**
+ * Price of one visit for the family.
+ *
+ * - The lines with required = true are the cheapest valid visit; their sum is minCents.
+ * - The lines with required = false are extras or replacements, for example a day pass
+ *   instead of one ascent. maxCents is the dearest valid total with them.
+ * - A price list without any parking entry leaves the parking price open, so the result
+ *   is "partial". Free parking needs its own entry with the amount 0.
+ * - "partial": minCents is a lower limit and maxCents is null.
+ * - A birth-year rule can give two prices for one age. minCents uses the lower one,
+ *   maxCents the higher one.
+ */
+export function priceFor(destination: Destination, family: Family, date: Date): PriceResult {
+  const tariffs = destination.tariffs.value;
+  if (tariffs === null) return { kind: 'unknown', minCents: null, maxCents: null, lines: [] };
+  if (tariffs.length === 0) return { kind: 'free', minCents: 0, maxCents: 0, lines: [] };
+
+  const year = berlinYear(date);
+  let complete = tariffs.some((tariff) => tariff.product === 'parking');
+  let knownPart = false;
+  let minCents = 0;
+  let maxCents = 0;
+  const required: PriceLine[] = [];
+  const optional: PriceLine[] = [];
+
+  for (const products of NEEDS) {
+    const offers = products.flatMap((product) =>
+      purchases(
+        tariffs.filter((tariff) => tariff.product === product),
+        family,
+        year,
+      ),
+    );
+    const compulsory = tariffs.some(
+      (tariff) => tariff.required && products.includes(tariff.product),
+    );
+    offers.sort((a, b) => a.cents - b.cents);
+    const low = offers[0];
+    const high = offers.at(-1);
+    if (low === undefined || high === undefined) {
+      if (compulsory) complete = false;
+      continue;
+    }
+    maxCents += high.cents;
+    if (!compulsory) {
+      optional.push(...linesOf(low, false));
+      continue;
+    }
+    knownPart = true;
+    minCents += low.cents;
+    required.push(...linesOf(low, true));
+    if (high.cents > low.cents) optional.push(...linesOf(high, false));
+  }
+
+  const lines = [...required, ...optional];
+  if (complete) {
+    return { kind: maxCents === 0 ? 'free' : 'known', minCents, maxCents, lines };
+  }
+  return knownPart
+    ? { kind: 'partial', minCents, maxCents: null, lines }
+    : { kind: 'unknown', minCents: null, maxCents: null, lines };
+}

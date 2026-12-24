@@ -1,0 +1,87 @@
+{
+  "features": [
+    {
+      "id": "02cc5845-5c98-46fb-04e2-d9b2a7678a53",
+      "geometry": {
+        "coordinates": [11.751717, 47.181266, 2020.0],
+        "type": "Point"
+      },
+      "properties": {
+        "Beobachtungsbeginn": "1994",
+        "HS": 122.8,
+        "HSD24": 60.2,
+        "HSD48": 52.75,
+        "HSD72": 51.913,
+        "LT": -2.0,
+        "LT_MAX": 0.4,
+        "LT_MIN": -4.9,
+        "LWD-Nummer": "TLAE2",
+        "LWD-Region": "AT-07-16 Tuxer Alpen Ost",
+        "OFT": -2.3,
+        "RH": 97.3,
+        "TD": -2.369,
+        "date": "2026-12-24T22:40:00+01:00",
+        "name": "Lämmerbichlalm",
+        "operator": "LWD Tirol",
+        "operatorLink": "https://lawine.tirol.gv.at/",
+        "plot": "laemmerbichlalm"
+      },
+      "type": "Feature"
+    },
+    {
+      "id": "4d6ece93-0b3f-3ec6-a51f-00a8ae8be3e0",
+      "geometry": {
+        "coordinates": [11.8950135920223, 47.4897175664567, 920.0],
+        "type": "Point"
+      },
+      "properties": {
+        "Beobachtungsbeginn": "1967",
+        "HS": 0.0,
+        "HSD24": 0.0,
+        "HSD48": 0.0,
+        "HSD72": 0.0,
+        "LT": 1.6,
+        "LT_MAX": 2.9,
+        "LT_MIN": -0.2,
+        "LWD-Region": "AT-07-05 Brandenberger Alpen",
+        "N24": 27.92,
+        "N48": 28.36,
+        "N6": 12.84,
+        "N72": 28.49,
+        "date": "2026-12-24T22:00:00+01:00",
+        "name": "Brandenberg",
+        "operator": "HD Tirol",
+        "operatorLink": "https://www.tirol.gv.at/umwelt/wasserwirtschaft/wasserkreislauf/",
+        "plot": "brandenberg"
+      },
+      "type": "Feature"
+    },
+    {
+      "id": "028f3167-5aa0-3ca4-b63b-52e0621f3a32",
+      "geometry": {
+        "coordinates": [11.1109, 46.9772, 3160.0],
+        "type": "Point"
+      },
+      "properties": {
+        "Beobachtungsbeginn": "2012",
+        "LT": -8.5,
+        "LT_MAX": -6.2,
+        "LT_MIN": -12.8,
+        "LWD-Nummer": "NSGS1",
+        "LWD-Region": "AT-07-22 Stubaier Alpen Mitte",
+        "RH": 99.5,
+        "TD": -8.564,
+        "WG": 20.314,
+        "WG_BOE": 60.984,
+        "WR": 126.262,
+        "date": "2026-12-24T22:40:00+01:00",
+        "name": "Schaufeljoch",
+        "operator": "LWD Tirol",
+        "operatorLink": "https://lawine.tirol.gv.at/",
+        "plot": "schaufeljoch"
+      },
+      "type": "Feature"
+    }
+  ],
+  "type": "FeatureCollection"
+}

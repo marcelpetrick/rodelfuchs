@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import type { Evidence, Family, LatLon, Status, Trip, Weather } from '../contract/types';
+import { munichHour, type TextKey, type Translator } from '../i18n';
+import type { IconName } from './icons';
+
+/** These values do not come from the hill itself, so they carry a "~". */
+const ESTIMATED: Record<Evidence, boolean> = {
+  direct: false,
+  'trail-report': false,
+  station: true,
+  resort: true,
+  model: true,
+  unknown: true,
+};
+
+export function depthText(tr: Translator, depthCm: number | null, evidence: Evidence): string {
+  if (depthCm === null) return '?';
+  return `${ESTIMATED[evidence] ? '~' : ''}${tr.number(depthCm)} cm`;
+}
+
+export const STATUS_ICONS: Record<Status, IconName> = {
+  open: 'check',
+  closed: 'cross',
+  partial: 'half',
+  scheduled: 'clock',
+  unknown: 'question',
+};
+
+export interface StatusView {
+  text: string;
+  icon: IconName;
+  /** Colour class. */
+  tone: Status;
+}
+
+/**
+ * Only a fresh report from a live source counts as the status of now. Everything else is shown as
+ * "last known". An old "closed" keeps its symbol: that is the careful direction.
+ */
+export function statusView(tr: Translator, trip: Trip): StatusView {
+  const { status } = trip;
+  if (status === 'unknown') {
+    return { text: tr.t('status.unknown'), icon: 'question', tone: 'unknown' };
+  }
+  const label = tr.t(`status.${status}`);
+  if (trip.destination.origin === 'live' && !trip.statusStale) {
+    return { text: label, icon: STATUS_ICONS[status], tone: status };
+  }
+  const tone = status === 'closed' ? 'closed' : 'unknown';
+  return { text: tr.t('status.old', { status: label }), icon: STATUS_ICONS[tone], tone };
+}
+
+export function priceText(tr: Translator, trip: Trip): string {
+  const { kind, minCents, maxCents } = trip.price;
+  if (kind === 'free') return tr.t('price.free');
+  if (kind === 'unknown' || minCents === null) return tr.t('price.unknown');
+  if (kind === 'partial') return tr.t('price.partial', { price: tr.euro(minCents) });
+  if (maxCents === null || maxCents === minCents) return tr.euro(minCents);
+  return `${tr.euro(minCents)} – ${tr.euro(maxCents)}`;
+}
+
+export function familyText(tr: Translator, family: Family): string {
+  const { adults, childAges } = family;
+  const parts = [
+    adults === 1 ? tr.t('family.adults.one') : tr.t('family.adults.other', { count: adults }),
+  ];
+  const ages = childAges.join(', ');
+  if (childAges.length === 1) parts.push(tr.t('family.children.one', { ages }));
+  if (childAges.length > 1)
+    parts.push(tr.t('family.children.other', { count: childAges.length, ages }));
+  return parts.join(', ');
+}
+
+export function kmText(tr: Translator, km: number): string {
+  return tr.number(km, km < 10 ? 1 : 0);
+}
+
+/** WMO weather code to a word and an icon. */
+export function weatherView(code: number | null): { key: TextKey; icon: IconName } {
+  if (code === null) return { key: 'wmo.unknown', icon: 'question' };
+  if (code <= 1) return { key: 'wmo.clear', icon: 'sun' };
+  if (code <= 3) return { key: 'wmo.cloudy', icon: 'cloud' };
+  if (code === 45 || code === 48) return { key: 'wmo.fog', icon: 'fog' };
+  if ([56, 57, 66, 67].includes(code)) return { key: 'wmo.freezing', icon: 'rain' };
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86)
+    return { key: 'wmo.snow', icon: 'snow' };
+  if (code >= 95 && code <= 99) return { key: 'wmo.storm', icon: 'storm' };
+  if (code >= 51 && code <= 82) return { key: 'wmo.rain', icon: 'rain' };
+  return { key: 'wmo.unknown', icon: 'question' };
+}
+
+export interface WeatherSlot {
+  hour: string;
+  temperatureC: number | null;
+  snowfallCm: number | null;
+  rainMm: number | null;
+  weatherCode: number | null;
+}
+
+const sum = (values: (number | null)[]): number | null => {
+  const known = values.filter((value) => value !== null);
+  return known.length === 0 ? null : known.reduce((a, b) => a + b, 0);
+};
+
+/** The next 24 hours in eight steps of three hours. */
+export function nextDay(weather: Weather, now: Date): WeatherSlot[] {
+  const start = munichHour(now);
+  const hours = weather.hourly.filter((entry) => munichHour(entry.time) >= start).slice(0, 24);
+  const slots: WeatherSlot[] = [];
+  for (let i = 0; i < hours.length; i += 3) {
+    const group = hours.slice(i, i + 3);
+    const codes = group.map((entry) => entry.weatherCode).filter((code) => code !== null);
+    slots.push({
+      hour: munichHour(group[0]?.time ?? '').slice(11, 13),
+      temperatureC: group[0]?.temperatureC ?? null,
+      snowfallCm: sum(group.map((entry) => entry.snowfallCm)),
+      rainMm: sum(group.map((entry) => entry.rainMm)),
+      // The highest code is the strongest weather in these three hours.
+      weatherCode: codes.length === 0 ? null : Math.max(...codes),
+    });
+  }
+  return slots;
+}
+
+/** Opens the navigation of the visitor's choice with a plain web address. */
+export function directionsUrl(point: LatLon): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${point.lat.toFixed(6)},${point.lon.toFixed(6)}&travelmode=driving`;
+}
+
+export const DEPTH_STEPS = [1, 20, 50, 100, 200] as const;
+
+/** Colour step 0 (no snow) to 5 (200 cm and more). */
+export function depthStep(depthCm: number): number {
+  return DEPTH_STEPS.filter((step) => depthCm >= step).length;
+}

@@ -1,0 +1,330 @@
+{
+  "TotalResults": 70,
+  "TotalPages": 1,
+  "CurrentPage": 1,
+  "PreviousPage": null,
+  "NextPage": null,
+  "Seed": null,
+  "Items": [
+    {
+      "Id": "BB7C00D024A1FE834D3FEEC7706A4310",
+      "Shortname": "1.600 m - Falzeben",
+      "Active": true,
+      "Detail.de.Title": "1.600 m - Falzeben",
+      "SnowHeight": "65",
+      "newSnowHeight": "10",
+      "Temperature": null,
+      "LastUpdate": "2026-12-21T10:27:31.81",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1640.0,
+          "Geometry": null,
+          "Latitude": 46.66630172729492,
+          "Longitude": 11.241499900817871,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "9053CC55A4404040A5C119245F1A9497",
+      "Shortname": "Bergstation",
+      "Active": true,
+      "Detail.de.Title": "Bergstation",
+      "SnowHeight": "0",
+      "newSnowHeight": "40",
+      "Temperature": null,
+      "LastUpdate": "2026-12-24T21:13:09.68",
+      "GpsInfo": null,
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "8F659AEFD9DE298BDB79926DB973C129",
+      "Shortname": "Bergstation Watles",
+      "Active": true,
+      "Detail.de.Title": "Bergstation Watles",
+      "SnowHeight": "0",
+      "newSnowHeight": null,
+      "Temperature": null,
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 2150.0,
+          "Geometry": null,
+          "Latitude": 46.70800018310547,
+          "Longitude": 10.492899894714355,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "CDF55F302DB470B250BB9FC15FFC3227",
+      "Shortname": "Ferienregion Reschenpass",
+      "Active": true,
+      "Detail.de.Title": "Ferienregion Reschenpass",
+      "SnowHeight": "60",
+      "newSnowHeight": null,
+      "Temperature": "-2.4",
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 2080.0,
+          "Geometry": null,
+          "Latitude": 46.804100036621094,
+          "Longitude": 10.48740005493164,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "B19E8A8B5914E4C7542CCB3E8E852D06",
+      "Shortname": "Gampenalm",
+      "Active": true,
+      "Detail.de.Title": "Gampenalm",
+      "SnowHeight": "40",
+      "newSnowHeight": null,
+      "Temperature": null,
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 2067.0,
+          "Geometry": null,
+          "Latitude": 46.63359832763672,
+          "Longitude": 11.795999526977539,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "65CE3027EE5E5991DF1462705A318DC1",
+      "Shortname": "Halsl Hütte",
+      "Active": true,
+      "Detail.de.Title": "Halsl Hütte",
+      "SnowHeight": "40",
+      "newSnowHeight": null,
+      "Temperature": null,
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1843.0,
+          "Geometry": null,
+          "Latitude": 46.66709899902344,
+          "Longitude": 11.770600318908691,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "50281D75D87D1F433A44ED3F15A14CD0",
+      "Shortname": "Jochgrimm",
+      "Active": true,
+      "Detail.de.Title": "Jochgrimm",
+      "SnowHeight": "10",
+      "newSnowHeight": "0",
+      "Temperature": "0 °",
+      "LastUpdate": "2017-12-18T09:05:01",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 2000.0,
+          "Geometry": null,
+          "Latitude": 46.346854,
+          "Longitude": 11.453365,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "072832A45103CB968C9F2E9E76A23F06",
+      "Shortname": "Kristallalm (1.600m)",
+      "Active": true,
+      "Detail.de.Title": "Kristallalm (1.600m)",
+      "SnowHeight": "161",
+      "newSnowHeight": "12",
+      "Temperature": "-4",
+      "LastUpdate": "2026-12-24T10:11:29.35",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1591.0,
+          "Geometry": null,
+          "Latitude": 46.984901428222656,
+          "Longitude": 11.985099792480469,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "1211F0FC7934F19119328B94EC8F42B7",
+      "Shortname": "Pichlerlift / Angerer - Rein in Taufers",
+      "Active": true,
+      "Detail.de.Title": "Pichlerlift / Angerer - Rein in Taufers",
+      "SnowHeight": "10",
+      "newSnowHeight": null,
+      "Temperature": "-1",
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1600.0,
+          "Geometry": null,
+          "Latitude": 46.94340133666992,
+          "Longitude": 12.08180046081543,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "60886E2DA1F5BF6920996258DC5801F6",
+      "Shortname": "Pustertal Kiens",
+      "Active": true,
+      "Detail.de.Title": "Pustertal Kiens",
+      "SnowHeight": null,
+      "newSnowHeight": null,
+      "Temperature": "-2",
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 796.0,
+          "Geometry": null,
+          "Latitude": 46.80590057373047,
+          "Longitude": 11.837800025939941,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "1C9E5C4C9FCBE2276B6991159FB75864",
+      "Shortname": "Skilift Maders",
+      "Active": true,
+      "Detail.de.Title": "Skilift Maders",
+      "SnowHeight": "20",
+      "newSnowHeight": null,
+      "Temperature": "8",
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1112.0,
+          "Geometry": null,
+          "Latitude": 46.68009948730469,
+          "Longitude": 11.59280014038086,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "B1514ACD4326A257BB953AF112DA4260",
+      "Shortname": "St. Magdalena",
+      "Active": true,
+      "Detail.de.Title": "St. Magdalena",
+      "SnowHeight": "10",
+      "newSnowHeight": null,
+      "Temperature": null,
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1257.0,
+          "Geometry": null,
+          "Latitude": 46.64080047607422,
+          "Longitude": 11.715200424194336,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "D555826423B0F67E346169666267279A",
+      "Shortname": "Verkehrsamt Bozen",
+      "Active": true,
+      "Detail.de.Title": "Verkehrsamt Bozen",
+      "SnowHeight": "0",
+      "newSnowHeight": null,
+      "Temperature": null,
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 265.0,
+          "Geometry": null,
+          "Latitude": 46.49530029296875,
+          "Longitude": 11.35509967803955,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "8603F52C6FB7864662B4A37AC100E5D1",
+      "Shortname": "Watles Umlaufbahn",
+      "Active": true,
+      "Detail.de.Title": "Watles Umlaufbahn",
+      "SnowHeight": "0",
+      "newSnowHeight": null,
+      "Temperature": null,
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 2500.0,
+          "Geometry": null,
+          "Latitude": 46.71969985961914,
+          "Longitude": 10.485300064086914,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    },
+    {
+      "Id": "A96B0263A3882659FB5665774E2E4924",
+      "Shortname": "Zans",
+      "Active": true,
+      "Detail.de.Title": "Zans",
+      "SnowHeight": "30",
+      "newSnowHeight": null,
+      "Temperature": null,
+      "LastUpdate": "2026-12-15T00:02:51.25",
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1676.0,
+          "Geometry": null,
+          "Latitude": 46.635799407958984,
+          "Longitude": 11.765899658203125,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "LicenseInfo.License": "CC0"
+    }
+  ]
+}

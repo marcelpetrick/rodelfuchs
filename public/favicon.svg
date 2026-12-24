@@ -1,0 +1,14 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<rect width="64" height="64" rx="15" fill="#1b5c9e"/><path d="M0 47q18-9 34-2t30-3v7a15 15 0 0 1-15 15H15A15 15 0 0 1 0 49Z" fill="#e6f1fb"/><g transform="translate(-39.6 6.5) scale(.484)"><g id="face">
+<path d="M106 46 100 4q0-5 5-3l34 21Z" fill="#e8651a"/><path d="M110 36 106 12l20 13Z" fill="#4a2415"/>
+<path d="M190 46l6-42q0-5-5-3l-34 21Z" fill="#e8651a"/><path d="M186 36l4-24-20 13Z" fill="#4a2415"/>
+<path d="M98 52c0-26 24-36 50-36s50 10 50 36c0 22-24 30-42 43q-8 6-16 0c-18-13-42-21-42-43Z" fill="#f47b2a"/>
+<path d="M148 16c-8 0-15 1-21 3 6 12 12 22 21 34 9-12 15-22 21-34-6-2-13-3-21-3Z" fill="#fb9142"/>
+<path d="M98 54c16-2 36 4 50 26 14-22 34-28 50-26-2 20-25 28-42 41q-8 6-16 0C123 82 100 74 98 54Z" fill="#fffaf3"/>
+<path d="M120 55q8-11 16 0M160 55q8-11 16 0" fill="none" stroke="#2b1710" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="148" cy="80" rx="8.5" ry="6.5" fill="#2b1710"/><ellipse cx="145" cy="78" rx="2.6" ry="1.6" fill="#8d6a5c"/>
+<path d="M148 86v3q-7 7-13 1M148 89q7 7 13 1" fill="none" stroke="#2b1710" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="116" cy="68" rx="7" ry="4.5" fill="#ffc19c" opacity=".8"/><ellipse cx="180" cy="68" rx="7" ry="4.5" fill="#ffc19c" opacity=".8"/>
+</g></g>
+</svg>

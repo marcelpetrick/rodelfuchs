@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-24",
+  "audit": "docs/source-audit.md",
+  "active": [
+    {
+      "id": "tirol-ogd",
+      "name": "Land Tirol: Wetterstationen",
+      "url": "https://www.data.gv.at/katalog/datasets/bb43170b-30fb-48aa-893f-51c60d27056f",
+      "endpoints": ["https://wiski.tirol.gv.at/lawine/produkte/ogd.geojson"],
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://www.tirol.gv.at/data/nutzungsbedingungen/",
+      "attribution": "Datenquelle: Land Tirol - data.tirol.gv.at",
+      "provides": ["stations"],
+      "cors": "*"
+    },
+    {
+      "id": "siag",
+      "name": "Wetterdienst Südtirol",
+      "url": "https://wetter.provinz.bz.it/",
+      "endpoints": [
+        "https://api-weather.services.siag.it/api/v2/station?categoryId=3&lang=de&format=json"
+      ],
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Landeswetterdienst Südtirol",
+      "provides": ["stations"],
+      "cors": "*"
+    },
+    {
+      "id": "geosphere",
+      "name": "GeoSphere Austria",
+      "url": "https://data.hub.geosphere.at/dataset/tawes-v1-10min",
+      "endpoints": [
+        "https://dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min/metadata",
+        "https://dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min"
+      ],
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "GeoSphere Austria",
+      "provides": ["stations"],
+      "cors": "*"
+    },
+    {
+      "id": "odh-snow",
+      "name": "Open Data Hub Südtirol: Schnee",
+      "url": "https://opendatahub.com/",
+      "endpoints": ["https://tourism.opendatahub.com/v1/Weather/Measuringpoint"],
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Open Data Hub Südtirol, LTS",
+      "provides": ["stations"],
+      "cors": "echoes the origin"
+    },
+    {
+      "id": "odh-sledding",
+      "name": "Open Data Hub Südtirol: Rodelbahnen",
+      "url": "https://opendatahub.com/",
+      "endpoints": ["https://tourism.opendatahub.com/v1/ODHActivityPoi"],
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Open Data Hub Südtirol, LTS",
+      "provides": ["destinations"],
+      "cors": "echoes the origin"
+    },
+    {
+      "id": "open-meteo",
+      "name": "Open-Meteo",
+      "url": "https://open-meteo.com/",
+      "endpoints": ["https://api.open-meteo.com/v1/forecast"],
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://open-meteo.com/en/licence",
+      "attribution": "Weather data by Open-Meteo.com",
+      "provides": ["weather"],
+      "cors": "*"
+    }
+  ],
+  "rejected": [
+    {
+      "name": "avalanche.report",
+      "endpoints": ["https://wiski.tirol.gv.at/lawine/produkte/ogd.geojson"],
+      "reason": "Browser access works, but no licence was found. The open data file of Land Tirol replaces it."
+    },
+    {
+      "name": "Lawinenwarndienst Bayern",
+      "endpoints": ["https://api-la-dok.bayern.de/public/weather"],
+      "reason": "The server refuses other origins: HTTP 400, \"NO cors allowed\"."
+    },
+    {
+      "name": "SLF Switzerland (IMIS)",
+      "endpoints": ["https://measurement-api.slf.ch/public/api/imis/measurements"],
+      "reason": "No Access-Control-Allow-Origin header."
+    },
+    {
+      "name": "DWD map server",
+      "endpoints": ["https://maps.dwd.de/geoserver/dwd/ows"],
+      "reason": "No layer with snow depth. TOTSNOW is modelled snowfall since the start of the model run."
+    },
+    {
+      "name": "DWD open data files",
+      "endpoints": ["https://opendata.dwd.de/"],
+      "reason": "No Access-Control-Allow-Origin header."
+    },
+    {
+      "name": "Bavarian flood service and hydrology service",
+      "endpoints": [
+        "https://www.hnd.bayern.de/schnee/inn",
+        "https://www.gkd.bayern.de/de/meteo/schnee"
+      ],
+      "reason": "HTML pages without Access-Control-Allow-Origin header."
+    },
+    {
+      "name": "Bright Sky",
+      "endpoints": ["https://api.brightsky.dev/current_weather"],
+      "reason": "Browser access works, but the answer has no snow depth."
+    }
+  ]
+}

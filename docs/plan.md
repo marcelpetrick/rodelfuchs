@@ -1,6 +1,6 @@
 # Plan
 
-Status: 2026-12-24 22:55 CET. Phase 1 starts. Deadline: 2026-12-25 08:00 CET.
+Status: 2026-12-24 23:35 CET. Phase 1 is merged. v0.1.0 is in the final checks. The subagent account is at its limit until 01:40; the coordinator goes on alone. Deadline: 2026-12-25 08:00 CET.
 
 ## Verdict
 

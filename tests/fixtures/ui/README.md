@@ -1,0 +1,29 @@
+# Fixtures and hooks of the page
+
+The data in `fixture.ts` is invented. It never becomes part of the build.
+
+To see the page with this data, run `npm run dev` and open `/tests/fixtures/ui/index.html`.
+The step is complete when the list shows six places.
+
+## Hooks for browser tests
+
+Use `[data-testid="…"]`. These names stay stable.
+
+| Area           | Names                                                                                                                                                                                                           |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frame          | `map`, `panel` (holds `list`, `detail` or `station-detail`), `sheet-handle`, `banner`, `live-region`                                                                                                            |
+| List           | `group-pass`, `group-check`, `empty-pass`, `card` (with `data-id`), `list-count`, `sort`, `only-favourites`                                                                                                     |
+| Detail         | `detail-back`, `detail-reasons`, `website`, `directions`, `webcam`, `nearby`, `weather-strip`, `compare-toggle`                                                                                                 |
+| Station        | `station-detail`                                                                                                                                                                                                |
+| Filters        | `filters-open`, `filters` (window), `filter-snow`, `filter-snow-mode`, `filter-openOnly`, `filter-ownSledOnly`, `filter-familyOnly`, `filter-snowingNow`, `filter-freshSnow`, `filter-price`, `filter-distance` |
+| Filters        | `filter-countries`, `filter-country-DE`, `filter-country-AT`, `filter-country-IT`, `filter-kind`, `filter-access`, `filter-reset`, `filter-done`                                                                |
+| Family         | `family`, `adults`, `adults-less`, `adults-more`, `child-age`, `add-child`, `remove-child`                                                                                                                      |
+| Toolbar        | `menu`, `more`, `lang-switch`, `theme-switch` (with `data-theme-choice`), `snowfall-switch` (with `aria-checked`), `snowfall-canvas`, `refresh`, `fit`, `home`, `share`, `print`, `help`, `about`               |
+| Sources        | `sources`, `progress`, `source-panel`, `source`, `worker-state`, `source-refresh`, `clear-cache`                                                                                                                |
+| Distance tool  | `distance-tool`, `distance-panel`, `origin`, `distance-result`, `distance-close`                                                                                                                                |
+| Map layers     | `legend`, `layer-destinations`, `layer-stations`, `layer-empty`                                                                                                                                                 |
+| About and help | `about-dialog`, `about-release`, `about-commit`, `about-deployments`, `about-sbom`, `about-missing`, `help-dialog`, `dialog-close`                                                                              |
+| Compare        | `compare-open`, `compare-clear`, `compare-dialog`                                                                                                                                                               |
+
+Below 900 px width, the tools inside `more` are hidden. Click `menu` first.
+On the map, a sledding place has the class `place` and a station has the class `station`.

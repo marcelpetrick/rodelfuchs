@@ -1,0 +1,4433 @@
+{
+  "$schema": "../schemas/destinations.schema.json",
+  "schemaVersion": 1,
+  "destinations": [
+    {
+      "id": "obere-firstalm",
+      "name": "Obere Firstalm (Spitzingsee)",
+      "region": "Schliersee",
+      "country": "DE",
+      "website": "https://mondscheinrodeln.de/",
+      "location": {
+        "lat": 47.67257,
+        "lon": 11.88669,
+        "elevationM": 1122
+      },
+      "parking": {
+        "lat": 47.67191,
+        "lon": 11.88645,
+        "name": "Parkplatz Spitzingsattel"
+      },
+      "kind": "trail",
+      "lengthM": 2500,
+      "ascentMinutes": 45,
+      "elevationGainM": 250,
+      "access": "walk",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.tegernsee-schliersee.de/a-rodelbahn",
+        "observedAt": "2026-12-23T16:36:00+01:00",
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Seite nennt den Verleih als Zusatz; eigene Schlitten sind der Normalfall.",
+          "en": "The page offers rental as an extra; own sleds are the normal case."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.tegernsee-schliersee.de/a-rodelbahn",
+        "observedAt": "2026-12-23T16:36:00+01:00",
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://mondscheinrodeln.de/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://mondscheinrodeln.de/",
+        "observedAt": "2026-12-24T11:06:17+01:00",
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": "2026-12-24T23:59:59+01:00",
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Am 24.12. bis 14:00 Uhr offen, danach zur Pistenpflege gesperrt. Für den 25.12. gab es noch keine Meldung.",
+          "en": "Open until 14:00 on 24 December, then closed for grooming. No report for 25 December yet."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "parking",
+            "amountCents": 800,
+            "currency": "EUR",
+            "unit": "vehicle",
+            "required": true,
+            "conditions": {
+              "de": "Bis 5 Stunden. Preis von einer privaten Infoseite, bitte am Automaten prüfen.",
+              "en": "Up to 5 hours. Price from a private information page, please check at the machine."
+            }
+          },
+          {
+            "product": "parking",
+            "amountCents": 1100,
+            "currency": "EUR",
+            "unit": "vehicle",
+            "required": true,
+            "conditions": {
+              "de": "Ganzer Tag. Preis von einer privaten Infoseite, bitte am Automaten prüfen.",
+              "en": "Whole day. Price from a private information page, please check at the machine."
+            }
+          }
+        ],
+        "sourceUrl": "https://www.spitzingsee-schliersee.de/parkplatz-spitzingsattel/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Eine Gebühr für die Bahn selbst ist nicht genannt.",
+          "en": "No fee for the run itself is mentioned."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Bei Betrieb bis 22:30 Uhr, abends beleuchtet",
+        "en": "Until 22:30 when open, lit in the evening"
+      },
+      "hints": {
+        "de": "Der Parkplatz ist klein und an schönen Tagen früh voll. Schlitten zum Leihen oben auf der Alm (7 €).",
+        "en": "The car park is small and fills early on fine days. Sleds for hire at the hut at the top (€7)."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "wallberg",
+      "name": "Wallberg (Rottach-Egern)",
+      "region": "Tegernsee",
+      "country": "DE",
+      "website": "https://www.wallbergbahn.de/de/die-rodelbahn.html",
+      "location": {
+        "lat": 47.65663,
+        "lon": 11.79054,
+        "elevationM": 1488
+      },
+      "parking": {
+        "lat": 47.67509,
+        "lon": 11.77664,
+        "name": "Talstation Wallbergbahn"
+      },
+      "kind": "trail",
+      "lengthM": 6500,
+      "ascentMinutes": null,
+      "elevationGainM": 825,
+      "access": "lift",
+      "difficulty": "hard",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.wallbergbahn.de/de/die-rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": false,
+        "sourceUrl": "https://www.wallbergbahn.de/de/die-rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Steil und sportlich. Laut Betreiber nicht für Kleinkinder.",
+          "en": "Steep and sporty. Not for small children, says the operator."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.wallbergbahn.de/de/die-rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "closed",
+        "sourceUrl": "https://www.wallbergbahn.de/de/infos-zur-rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Zu wenig Naturschnee. Die Meldung trägt kein Datum.",
+          "en": "Not enough natural snow. The notice has no date."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.wallbergbahn.de/de/die-rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": "https://www.wallbergbahn.de/de/webcams.html",
+      "openingHours": {
+        "de": "Bei genug Schnee 9 bis 16 Uhr",
+        "en": "9:00 to 16:00 when there is enough snow"
+      },
+      "hints": {
+        "de": "Gäste der Bergbahn parken kostenlos: Code vor der Ausfahrt am Automaten scannen.",
+        "en": "Lift guests park free of charge: scan the code at the machine before you leave."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "hocheck-oberaudorf",
+      "name": "Hocheck (Oberaudorf)",
+      "region": "Inntal",
+      "country": "DE",
+      "website": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
+      "location": {
+        "lat": 47.64849,
+        "lon": 12.14999,
+        "elevationM": 798
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 3000,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "both",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Der Sessellift nimmt eigene Schlitten mit.",
+          "en": "The chairlift carries your own sled."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Keine Angabe zum Betrieb gefunden. Bitte vor der Fahrt nachfragen.",
+          "en": "No opening report found. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": "https://www.hocheck.com/#webcam",
+      "openingHours": {
+        "de": "Sessellift 9:30 bis 16:30 Uhr",
+        "en": "Chairlift 9:30 to 16:30"
+      },
+      "hints": {
+        "de": "Aufstieg zu Fuß nur über die Fahrstraße, nicht auf der Rodelbahn. Die Bahn wird beschneit. Bei Dauerregen oder Sturm ist alles zu.",
+        "en": "Walk up on the road only, not on the sled run. The run has snow cannons. Everything closes in steady rain or storm."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "hornbahn-hindelang",
+      "name": "Hornbahn (Bad Hindelang)",
+      "region": "Allgäu",
+      "country": "DE",
+      "website": "https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html",
+      "location": {
+        "lat": 47.48885,
+        "lon": 10.36381,
+        "elevationM": 1305
+      },
+      "parking": {
+        "lat": 47.50042,
+        "lon": 10.366,
+        "name": "Talstation Hornbahn"
+      },
+      "kind": "trail",
+      "lengthM": 3500,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Der Betreiber empfiehlt die blaue Bahn für Familien.",
+          "en": "The operator recommends the blue run for families."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "partial",
+        "sourceUrl": "https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Bahnen ins Tal sind wegen des Wetters gesperrt. Offen ist nur die 50 m lange Kinderrodelbahn an der Bergstation. Die Meldung trägt kein Datum.",
+          "en": "The runs to the valley are closed because of the weather. Only the 50 m children’s run at the top station is open. The notice has no date."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": "https://www.hornbahn-hindelang.de/infos/wetter-webcam-horn.html",
+      "openingHours": {
+        "de": "Bergbahn 9 bis 16 Uhr",
+        "en": "Cable car 9:00 to 16:00"
+      },
+      "hints": {
+        "de": "Zwei Bahnen mit je 3,5 km. Kinder bis 5 Jahre fahren in der Bergbahn frei.",
+        "en": "Two runs of 3.5 km each. Children up to 5 ride the cable car free of charge."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "buchelalpe",
+      "name": "Buchelalpe (Oberjoch)",
+      "region": "Allgäu",
+      "country": "DE",
+      "website": "https://www.oberjoch.info/wintererlebnisse/rodeln/",
+      "location": {
+        "lat": 47.53968,
+        "lon": 10.415,
+        "elevationM": 1060
+      },
+      "parking": {
+        "lat": 47.53968,
+        "lon": 10.415,
+        "name": "Parkplatz Obergschwend (kostenpflichtig)"
+      },
+      "kind": "trail",
+      "lengthM": null,
+      "ascentMinutes": 60,
+      "elevationGainM": 200,
+      "access": "walk",
+      "difficulty": "easy",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.oberjoch.info/wintererlebnisse/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://bergparadiese.de/rodelspass-an-der-buchel-alpe-bei-unterjoch",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Angabe einer privaten Tourenseite.",
+          "en": "Stated by a private touring page."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.oberjoch.info/wintererlebnisse/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.oberjoch.info/wintererlebnisse/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Keine Angabe zum Betrieb gefunden. Bitte vor der Fahrt nachfragen.",
+          "en": "No opening report found. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.oberjoch.info/wintererlebnisse/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Der Parkplatz kostet etwas; der Betrag ist nicht genannt.",
+          "en": "The car park costs money; the amount is not stated."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Aufstieg auf dem Fahrweg vom Parkplatz zwischen Oberjoch und Unterjoch. Schwierigkeit und Höhe stammen von einer privaten Tourenseite.",
+        "en": "Walk up the track from the car park between Oberjoch and Unterjoch. Difficulty and height come from a private touring page."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "ofterschwang",
+      "name": "Ofterschwang (Ossi-Reichert-Bahn)",
+      "region": "Allgäu",
+      "country": "DE",
+      "website": "https://www.go-ofterschwang.de/rodelbahn.html",
+      "location": {
+        "lat": 47.49867,
+        "lon": 10.2136,
+        "elevationM": 1285
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 1000,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.go-ofterschwang.de/rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Leihschlitten sind nur für Gäste ohne eigenen Schlitten.",
+          "en": "Rental sleds are only for guests without their own sled."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.go-ofterschwang.de/rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.go-ofterschwang.de/rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:59:32+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "closed",
+        "sourceUrl": "https://www.go-ofterschwang.de/home.html",
+        "observedAt": "2026-12-24T16:50:00+01:00",
+        "fetchedAt": "2026-12-24T22:59:32+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Der Betreiber zeigt die Rodelbahn als geschlossen.",
+          "en": "The operator shows the sled run as closed."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "day-pass",
+            "amountCents": 3200,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true,
+            "conditions": {
+              "de": "Tageskarte Rodeln",
+              "en": "Sledding day pass"
+            }
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 2400,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2009,
+            "maxBirthYear": 2010,
+            "required": true,
+            "conditions": {
+              "de": "Jahrgang 2009 bis 2010",
+              "en": "Born 2009 to 2010"
+            }
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 1920,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2011,
+            "maxBirthYear": 2020,
+            "required": true,
+            "conditions": {
+              "de": "Jahrgang 2011 bis 2020",
+              "en": "Born 2011 to 2020"
+            }
+          }
+        ],
+        "sourceUrl": "https://go-ofterschwang.de/preise-betriebszeiten-winter.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Eigene Tageskarte für Rodler. Preis für jüngere Kinder und Parken nicht gesehen.",
+          "en": "Special day pass for sledders. Price for younger children and parking not seen."
+        }
+      },
+      "webcamUrl": "https://www.go-ofterschwang.de/webcams.html",
+      "openingHours": {
+        "de": "8:30 bis 16 Uhr, je nach Wetter",
+        "en": "8:30 to 16:00, depending on the weather"
+      },
+      "hints": {
+        "de": "Nur Naturschnee, deshalb nicht die ganze Saison offen.",
+        "en": "Natural snow only, so it is not open all season."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "kuehtai",
+      "name": "Kühtai",
+      "region": "Sellraintal",
+      "country": "AT",
+      "website": "https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/",
+      "location": {
+        "lat": 47.21118,
+        "lon": 11.01556,
+        "elevationM": 1957
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 1400,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "easy",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Der Betreiber schreibt zum Schnee: keine Meldung.",
+          "en": "The operator states no snow report."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Offen ist die Ersatzrodelbahn. Die Meldung trägt kein Datum. Das Graf-Ferdinand-Haus ist seit 30.11.2026 vorerst zu.",
+          "en": "The replacement run is open. The report has no date. The Graf-Ferdinand-Haus has been closed since 30 November 2026."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": "https://www.kuehtai.info/winter/webcams-wetter/",
+      "openingHours": null,
+      "hints": {
+        "de": "Der Punkt auf der Karte zeigt den Fuß der normalen Bahn. Die genaue Lage der Ersatzbahn ist nicht geprüft.",
+        "en": "The point on the map shows the foot of the regular run. The exact place of the replacement run is not checked."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "zugspitzplatt",
+      "name": "Zugspitzplatt (Familienrodelbahn)",
+      "region": "Zugspitze",
+      "country": "DE",
+      "website": "https://zugspitze.de/de/Unsere-Bergwelten/Winter/Rodeln",
+      "location": {
+        "lat": 47.41347,
+        "lon": 10.97864,
+        "elevationM": 2563
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "easy",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://zugspitze.de/de/Unsere-Bergwelten/Winter/Rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Holzrodel dürfen in die Bahnen mit. Tubes sind verboten.",
+          "en": "Wooden sleds may ride on the lifts. Tubes are forbidden."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://zugspitze.de/de/Unsere-Bergwelten/Winter/Rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": {
+          "depthCm": 124,
+          "location": "Schneehöhe Berg, Skigebiet Zugspitze"
+        },
+        "sourceUrl": "https://zugspitze.de/de/Unsere-Bergwelten/Winter/Rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "resort",
+        "notes": {
+          "de": "Wert des Skigebiets, nicht am Rodelhang gemessen. Ohne Uhrzeit.",
+          "en": "Value of the ski area, not measured at the sled hill. No time given."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://zugspitze.de/anlagen",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Der Familienrodelhang war als offen gemeldet. Die Meldung trägt kein Datum.",
+          "en": "The family sled hill was reported open. The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://zugspitze.de/tarife",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Der Hang ist nur mit der Bergbahn erreichbar. Die Preise waren beim Prüfen nicht lesbar. Kinder unter 6 Jahren fahren mit den Eltern frei.",
+          "en": "The hill can only be reached by lift. The prices could not be read during the check. Children under 6 ride free with their parents."
+        }
+      },
+      "webcamUrl": "https://zugspitze.de/de/Service-Informationen/Webcams",
+      "openingHours": null,
+      "hints": {
+        "de": "Hochgebirge auf etwa 2.600 m: sehr warm anziehen. Ein Förderband bringt euch wieder hinauf.",
+        "en": "High mountains at about 2,600 m: dress very warmly. A moving carpet takes you back up."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "ladurns",
+      "name": "Ladurns (Pflerschtal)",
+      "region": "Südtirol",
+      "country": "IT",
+      "website": "https://www.ladurns.it/de/rodeln",
+      "location": {
+        "lat": 46.94113,
+        "lon": 11.3735,
+        "elevationM": 1736
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 6500,
+      "ascentMinutes": null,
+      "elevationGainM": 590,
+      "access": "lift",
+      "difficulty": "easy",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.ladurns.it/de/rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.ladurns.it/de/rodeln",
+        "observedAt": "2026-12-24T22:02:11+01:00",
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.ladurns.it/de/rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.ladurns.it/de/rodeln",
+        "observedAt": "2026-12-24T22:02:11+01:00",
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Der Betreiber zeigte die Bahn am 24.12. um 22:02 Uhr als offen.",
+          "en": "The operator showed the run as open on 24 December at 22:02."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 1700,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1500,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2009,
+            "maxBirthYear": 2011,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1200,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2012,
+            "maxBirthYear": 2018,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2019,
+            "required": true,
+            "conditions": {
+              "de": "Jahrgang 2019 und jünger, mit zahlender Begleitung",
+              "en": "Born 2019 or later, with a paying adult"
+            }
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 4100,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 3700,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2009,
+            "maxBirthYear": 2011,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 2900,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2012,
+            "maxBirthYear": 2018,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2019,
+            "required": true,
+            "conditions": {
+              "de": "Jahrgang 2019 und jünger, mit zahlender Begleitung",
+              "en": "Born 2019 or later, with a paying adult"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.ladurns.it/de/winter/preise-wintersaison-202122",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Dazu 5 € Pfand je Karte. Parkpreis nicht gesehen.",
+          "en": "Plus €5 deposit for each card. Parking price not seen."
+        }
+      },
+      "webcamUrl": "https://www.ladurns.it/de/service/webcams",
+      "openingHours": null,
+      "hints": {
+        "de": "Nur mit der Kabinenbahn erreichbar, nicht zu Fuß. Die Bahn wird beschneit.",
+        "en": "Only by cable car, not on foot. The run has snow cannons."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "allrissalm",
+      "name": "Allrissalm (Pflerschtal)",
+      "region": "Südtirol",
+      "country": "IT",
+      "website": "https://www.sterzing-ratschings.com/de/aktiv-genuss/skiurlaub/skihuetten/13-allriss-alm.html",
+      "location": {
+        "lat": 46.9634,
+        "lon": 11.3428,
+        "elevationM": 1251
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": null,
+      "ascentMinutes": 60,
+      "elevationGainM": 300,
+      "access": "walk",
+      "difficulty": "easy",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.sterzing-ratschings.com/de/aktiv-genuss/skiurlaub/skihuetten/13-allriss-alm.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.sterzing-ratschings.com/de/aktiv-genuss/skiurlaub/skihuetten/13-allriss-alm.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.sterzing-ratschings.com/de/aktiv-genuss/skiurlaub/skihuetten/13-allriss-alm.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.sterzing-ratschings.com/de/aktiv-genuss/skiurlaub/skihuetten/13-allriss-alm.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Keine Angabe zum Betrieb gefunden. Bitte vor der Fahrt nachfragen.",
+          "en": "No opening report found. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.sterzing-ratschings.com/de/aktiv-genuss/skiurlaub/skihuetten/13-allriss-alm.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Aufstieg etwa eine Stunde, im Winter Abfahrt mit dem Rodel.",
+        "en": "About one hour to walk up, sled ride down in winter."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "olympiaberg",
+      "name": "Olympiaberg (München)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+      "location": {
+        "lat": 48.16985,
+        "lon": 11.55162,
+        "elevationM": 543
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih, von der Stadt als Rodelhügel empfohlen.",
+          "en": "Public hill without rental, recommended for sledding by the city."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Flache und steile Stellen.",
+          "en": "Gentle and steep parts."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Hügel gibt es keinen Betreiber und keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "This hill has no operator and no report. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Park. Die Seite der Stadt nennt weder einen Preis noch Parkgebühren.",
+          "en": "Public park. The city page mentions neither a price nor parking fees."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Achtung: Einige steile Flanken enden an einer Straße oder am See. Mit Kindern die flachen Stellen nehmen.",
+        "en": "Careful: some steep sides end at a road or at the lake. With children, use the gentle parts."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "luitpoldhuegel",
+      "name": "Luitpoldhügel (München)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+      "location": {
+        "lat": 48.17242,
+        "lon": 11.57089,
+        "elevationM": 537
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih, von der Stadt als Rodelhügel empfohlen.",
+          "en": "Public hill without rental, recommended for sledding by the city."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für jüngere Kinder ist die flachere Westseite besser.",
+          "en": "The gentler west side is better for younger children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Hügel gibt es keinen Betreiber und keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "This hill has no operator and no report. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Park. Die Seite der Stadt nennt weder einen Preis noch Parkgebühren.",
+          "en": "Public park. The city page mentions neither a price nor parking fees."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Eine der steilsten Stellen der Stadt. Am schattigen Nordhang bleibt der Schnee länger liegen.",
+        "en": "One of the steepest spots in the city. Snow stays longer on the shady north side."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "monopteros",
+      "name": "Monopteros (Englischer Garten)",
+      "region": "München",
+      "country": "DE",
+      "website": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+      "location": {
+        "lat": 48.14988,
+        "lon": 11.59092,
+        "elevationM": 515
+      },
+      "parking": null,
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "walk",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Hügel ohne Verleih, von der Stadt als Rodelhügel empfohlen.",
+          "en": "Public hill without rental, recommended for sledding by the city."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Unten gibt es flache Stellen für kleine Kinder.",
+          "en": "There are gentle spots for small children further down."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Für diesen Hügel gibt es keinen Betreiber und keine Meldung. Ob genug Schnee liegt, seht ihr nur vor Ort.",
+          "en": "This hill has no operator and no report. Only a look on site shows whether there is enough snow."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/rodeln-schlittenfahren",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Öffentlicher Park. Die Seite der Stadt nennt weder einen Preis noch Parkgebühren.",
+          "en": "Public park. The city page mentions neither a price nor parking fees."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Sehr kurzer Hügel mitten in der Stadt.",
+        "en": "A very short hill in the middle of the city."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "blomberg",
+      "name": "Blomberg (Bad Tölz)",
+      "region": "Tölzer Land",
+      "country": "DE",
+      "website": "https://www.blombergbahn.de/",
+      "location": {
+        "lat": 47.73393,
+        "lon": 11.50622,
+        "elevationM": 1229
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "both",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/skigebiete/blomberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:15:49+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite der Stadt München sagt dazu nichts. Die Seite des Betreibers war nicht erreichbar.",
+          "en": "The page of the city of Munich says nothing about this. The operator page could not be reached."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/skigebiete/blomberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:15:49+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite der Stadt München sagt dazu nichts. Die Seite des Betreibers war nicht erreichbar.",
+          "en": "The page of the city of Munich says nothing about this. The operator page could not be reached."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/skigebiete/blomberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:15:49+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite der Stadt München sagt dazu nichts. Die Seite des Betreibers war nicht erreichbar.",
+          "en": "The page of the city of Munich says nothing about this. The operator page could not be reached."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/skigebiete/blomberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:15:49+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite des Betreibers war beim Prüfen nicht erreichbar. Bitte vor der Fahrt nachfragen.",
+          "en": "The operator page could not be reached during the check. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.muenchen.de/freizeit/skigebiete/blomberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:15:49+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite der Stadt München sagt dazu nichts. Die Seite des Betreibers war nicht erreichbar.",
+          "en": "The page of the city of Munich says nothing about this. The operator page could not be reached."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Bergbahn in den Weihnachtsferien laut Stadt München täglich 9 bis 16 Uhr",
+        "en": "Lift during the Christmas holidays 9:00 to 16:00 daily, says the city of Munich"
+      },
+      "hints": {
+        "de": "Nur bei genug Naturschnee. Der „Blomberg Blitz“ ist eine Bahn auf Schienen und kein Ersatz für den eigenen Schlitten.",
+        "en": "Only with enough natural snow. The “Blomberg Blitz” is a coaster on rails, not a run for your own sled."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "hirscheckblitz",
+      "name": "Hirscheckblitz (Ramsau)",
+      "region": "Berchtesgaden",
+      "country": "DE",
+      "website": "https://www.hochschwarzeck.info/de/hirscheckblitz/hirscheckblitz-landingpage",
+      "location": {
+        "lat": 47.62892,
+        "lon": 12.92065,
+        "elevationM": 1390
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 2300,
+      "ascentMinutes": null,
+      "elevationGainM": 400,
+      "access": "both",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.hochschwarzeck.info/de/hirscheckblitz/hirscheckblitz-landingpage",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Der Verleih ist nur für Gäste ohne eigenen Rodel gedacht.",
+          "en": "Rental is only meant for guests without their own sled."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.hochschwarzeck.info/de/hirscheckblitz/hirscheckblitz-landingpage",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.hochschwarzeck.info/de/hirscheckblitz/hirscheckblitz-landingpage",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "closed",
+        "sourceUrl": "https://www.hochschwarzeck.info/de/startseite",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:04:56+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Bahn geschlossen, Sessellift wegen Sturm zu. Die Meldung gilt für „heute“ und trägt kein Datum.",
+          "en": "Run closed, chairlift stopped because of the storm. The notice says “today” and has no date."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.hochschwarzeck.info/de/preise-oeffnungszeiten",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Rodelbahn selbst ist kostenlos. Preise für Sessellift und Parken nicht gefunden.",
+          "en": "The run itself is free. Prices for the chairlift and parking not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Sessellift bei gutem Wetter 9 bis 16 Uhr",
+        "en": "Chairlift 9:00 to 16:00 in good weather"
+      },
+      "hints": {
+        "de": "Für den Aufstieg zu Fuß gibt es einen eigenen Winterweg. Ab 8 Uhr stehen die Öffnungszeiten auf der Startseite.",
+        "en": "There is a separate winter path for walking up. The opening times are on the home page from 8:00."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "jennerhex",
+      "name": "Jennerhex (Schönau am Königssee)",
+      "region": "Berchtesgaden",
+      "country": "DE",
+      "website": "https://www.berchtesgaden.de/touren/jennerhex-rodelbahn",
+      "location": {
+        "lat": 47.57623,
+        "lon": 13.02422,
+        "elevationM": 1774
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 1400,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.berchtesgaden.de/touren/jennerhex-rodelbahn",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.berchtesgaden.de/touren/jennerhex-rodelbahn",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.berchtesgaden.de/touren/jennerhex-rodelbahn",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.berchtesgaden.de/touren/jennerhex-rodelbahn",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Keine Angabe zum Betrieb gefunden. Bitte vor der Fahrt nachfragen.",
+          "en": "No opening report found. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.berchtesgaden.de/touren/jennerhex-rodelbahn",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Ihr braucht ein Rodelticket der Jennerbahn. Preis nicht gefunden.",
+          "en": "You need a sled ticket of the Jenner lift. Price not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Nur Naturschnee. Vom Ende der Bahn bringt euch ein Sessellift zurück; er ist im Ticket enthalten.",
+        "en": "Natural snow only. A chairlift takes you back up from the end of the run; it is included in the ticket."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "breitenberg",
+      "name": "Breitenberg (Pfronten)",
+      "region": "Allgäu",
+      "country": "DE",
+      "website": "https://www.breitenbergbahn.de/de/winter/aktivitaeten/rodeln",
+      "location": {
+        "lat": 47.54556,
+        "lon": 10.5582,
+        "elevationM": 1690
+      },
+      "parking": {
+        "lat": 47.56493,
+        "lon": 10.57529,
+        "name": "Talstation Breitenbergbahn"
+      },
+      "kind": "trail",
+      "lengthM": 6000,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.breitenbergbahn.de/de/winter/aktivitaeten/rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Eigene Rodel fahren in der Bahn kostenlos mit.",
+          "en": "Your own sled rides on the lift free of charge."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.breitenbergbahn.de/de/winter/aktivitaeten/rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Nicht für ganz kleine Kinder. Eine Runde dauert etwa 2 Stunden.",
+          "en": "Not for very small children. One round takes about 2 hours."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.breitenbergbahn.de/de/winter/aktivitaeten/rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "closed",
+        "sourceUrl": "https://www.breitenbergbahn.de/de",
+        "observedAt": "2026-12-24T08:09:34+01:00",
+        "fetchedAt": "2026-12-24T23:04:56+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Zu wenig Schnee. Dazu standen die Bahnen am 24.12. wegen Sturm.",
+          "en": "Not enough snow. The lifts also stood still on 24 December because of the storm."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.breitenbergbahn.de/de/winter/info-preise",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Parken kostet 5 € am Tag. Die Preistabelle war nicht eindeutig lesbar, deshalb steht hier keine Summe.",
+          "en": "Parking costs €5 a day. The price table was not clear, so no total is given here."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Bahn über Nacht von 17 bis 9 Uhr gesperrt",
+        "en": "Run closed overnight from 17:00 to 9:00"
+      },
+      "hints": {
+        "de": "Letzte sinnvolle Auffahrt gegen 14:30 Uhr. Ein Bus bringt euch vom Ziel zurück; er ist im Ticket enthalten.",
+        "en": "Last sensible ride up at about 14:30. A bus takes you back from the finish; it is included in the ticket."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "alpspitz-nesselwang",
+      "name": "Alpspitze (Nesselwang)",
+      "region": "Allgäu",
+      "country": "DE",
+      "website": "https://www.nesselwang.de/rodeln-im-allgaeu.html",
+      "location": {
+        "lat": 47.59872,
+        "lon": 10.50175,
+        "elevationM": 1448
+      },
+      "parking": {
+        "lat": 47.61804,
+        "lon": 10.49721,
+        "name": "Talstation Alpspitzbahn"
+      },
+      "kind": "hill",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": false,
+        "sourceUrl": "https://www.nesselwang.de/rodeln-im-allgaeu.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Bahn nimmt keine eigenen Schlitten mit. Oben stehen kostenlose Schlitten bereit.",
+          "en": "The lift does not carry own sleds. Free sleds are waiting at the top."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.nesselwang.de/rodeln-im-allgaeu.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.nesselwang.de/rodeln-im-allgaeu.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "closed",
+        "sourceUrl": "https://www.nesselwang.de/rodeln-im-allgaeu.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": "2026-12-25T23:59:59+01:00",
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Alle Anlagen sind am 24. und 25.12. zu. Ab 26.12. täglich 9 bis 16 Uhr.",
+          "en": "Everything is closed on 24 and 25 December. From 26 December daily 9:00 to 16:00."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 2350,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 17,
+            "required": true,
+            "conditions": {
+              "de": "Berg- und Talfahrt",
+              "en": "Ride up and down"
+            }
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1450,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 6,
+            "maxAge": 16,
+            "required": true,
+            "conditions": {
+              "de": "Berg- und Talfahrt",
+              "en": "Ride up and down"
+            }
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "maxAge": 5,
+            "required": true,
+            "conditions": {
+              "de": "Unter 6 Jahren frei",
+              "en": "Free under 6"
+            }
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 5500,
+            "currency": "EUR",
+            "unit": "family",
+            "maxAdults": 2,
+            "maxChildren": 1,
+            "required": true,
+            "conditions": {
+              "de": "Berg- und Talfahrt",
+              "en": "Ride up and down"
+            }
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 6300,
+            "currency": "EUR",
+            "unit": "family",
+            "maxAdults": 2,
+            "maxChildren": 2,
+            "required": true,
+            "conditions": {
+              "de": "Berg- und Talfahrt",
+              "en": "Ride up and down"
+            }
+          },
+          {
+            "product": "parking",
+            "amountCents": 500,
+            "currency": "EUR",
+            "unit": "vehicle",
+            "required": true,
+            "conditions": {
+              "de": "Tagesgebühr",
+              "en": "Fee per day"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.alpspitzbahn.de/preise-winter.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "unknown"
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Ab 26.12. täglich 9 bis 16 Uhr",
+        "en": "From 26 December daily 9:00 to 16:00"
+      },
+      "hints": null,
+      "origin": "curated"
+    },
+    {
+      "id": "alpsee-bergwelt",
+      "name": "Alpsee Bergwelt (Immenstadt)",
+      "region": "Allgäu",
+      "country": "DE",
+      "website": "https://www.alpsee-bergwelt.de/erleben/winterspass",
+      "location": {
+        "lat": 47.5532,
+        "lon": 10.14409,
+        "elevationM": 1095
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.alpsee-bergwelt.de/erleben/winterspass",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:14:47+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Der eigene Schlitten ist ausdrücklich willkommen.",
+          "en": "Your own sled is expressly welcome."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.alpsee-bergwelt.de/erleben/winterspass",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:14:47+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.alpsee-bergwelt.de/erleben/winterspass",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:14:47+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "closed",
+        "sourceUrl": "https://www.alpsee-bergwelt.de/infos/preise",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": "2026-12-25T23:59:59+01:00",
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Wegen Wartung zu. Ab dem 26. Dezember wieder offen.",
+          "en": "Closed for maintenance. Open again from 26 December."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "day-pass",
+            "amountCents": 2100,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 14,
+            "required": true,
+            "conditions": {
+              "de": "Halbtageskarte, vormittags oder nachmittags",
+              "en": "Half-day pass, morning or afternoon"
+            }
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 1500,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 6,
+            "maxAge": 13,
+            "required": true,
+            "conditions": {
+              "de": "Halbtageskarte, vormittags oder nachmittags",
+              "en": "Half-day pass, morning or afternoon"
+            }
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 700,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 3,
+            "maxAge": 5,
+            "required": true,
+            "conditions": {
+              "de": "Halbtageskarte, vormittags oder nachmittags",
+              "en": "Half-day pass, morning or afternoon"
+            }
+          },
+          {
+            "product": "parking",
+            "amountCents": 350,
+            "currency": "EUR",
+            "unit": "vehicle",
+            "required": true,
+            "conditions": {
+              "de": "Tagesticket; die ersten 45 Minuten sind frei",
+              "en": "Day ticket; the first 45 minutes are free"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.alpsee-bergwelt.de/infos/preise",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Ganzer Tag: 27 €, Kinder 17 €, von 3 bis 5 Jahren 12 €. Eine einzelne Bergfahrt kostet 10 €; ob sie mit Schlitten gilt, steht dort nicht.",
+          "en": "Whole day: €27, children €17, ages 3 to 5 €12. One ride up costs €10; the page does not say whether it is valid with a sled."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Oben gibt es auch einen kurzen Rutschhügel mit Förderband.",
+        "en": "There is also a short sliding hill with a moving carpet at the top."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "elfer",
+      "name": "Elfer (Neustift im Stubaital)",
+      "region": "Stubaital",
+      "country": "AT",
+      "website": "https://www.stubai.at/skigebiete/elferbahnen/winter/rodeln/",
+      "location": {
+        "lat": 47.09861,
+        "lon": 11.32342,
+        "elevationM": 1812
+      },
+      "parking": {
+        "lat": 47.11095,
+        "lon": 11.31238,
+        "name": "Talstation Elferbahnen"
+      },
+      "kind": "trail",
+      "lengthM": 6200,
+      "ascentMinutes": null,
+      "elevationGainM": 800,
+      "access": "lift",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/skigebiete/elferbahnen/winter/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/skigebiete/elferbahnen/winter/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/skigebiete/elferbahnen/winter/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/",
+        "observedAt": "2026-12-24T23:05:00+01:00",
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Der Betreiber zeigte die Bahnen am 24.12. um 23:05 Uhr als offen.",
+          "en": "The operator showed the runs as open on 24 December at 23:05."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 1600,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true,
+            "conditions": {
+              "de": "Eine Bergfahrt",
+              "en": "One ride up"
+            }
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1300,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2008,
+            "maxBirthYear": 2011,
+            "required": true,
+            "conditions": {
+              "de": "Eine Bergfahrt",
+              "en": "One ride up"
+            }
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 900,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2012,
+            "maxBirthYear": 2016,
+            "required": true,
+            "conditions": {
+              "de": "Eine Bergfahrt",
+              "en": "One ride up"
+            }
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2017,
+            "required": true,
+            "conditions": {
+              "de": "Frei mit zahlender Begleitung",
+              "en": "Free with a paying adult"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.stubai.at/skigebiete/elferbahnen/winter/tarife/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Parkpreis nicht gesehen.",
+          "en": "Parking price not seen."
+        }
+      },
+      "webcamUrl": "https://www.stubai.at/skigebiete/elferbahnen/elfer-live/webcam/",
+      "openingHours": {
+        "de": "Bergbahn 9 bis 16 Uhr",
+        "en": "Lift 9:00 to 16:00"
+      },
+      "hints": {
+        "de": "Zwei lange Bahnen ab der Bergstation: eine nach Neustift, eine durch das Pinnistal nach Neder. Die Bahn nach Neustift wird beschneit.",
+        "en": "Two long runs from the top station: one to Neustift, one through the Pinnis valley to Neder. The run to Neustift has snow cannons."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "pinnisalm",
+      "name": "Pinnisalm (Pinnistal)",
+      "region": "Stubaital",
+      "country": "AT",
+      "website": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-pinnisalm-issenangeralm-3/",
+      "location": {
+        "lat": 47.09689,
+        "lon": 11.33697,
+        "elevationM": 1380
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 2800,
+      "ascentMinutes": 60,
+      "elevationGainM": 180,
+      "access": "walk",
+      "difficulty": "easy",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-pinnisalm-issenangeralm-3/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-pinnisalm-issenangeralm-3/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-pinnisalm-issenangeralm-3/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/",
+        "observedAt": "2026-12-24T23:05:00+01:00",
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Der Betreiber zeigte die Bahn am 24.12. um 23:05 Uhr als offen.",
+          "en": "The operator showed the run as open on 24 December at 23:05."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-pinnisalm-issenangeralm-3/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Der Punkt zeigt die Issenangeralm. Bis dorthin müsst ihr erst von Neder heraufgehen oder mit der Elferbahn und dem Rodel kommen. Dieser Weg ist in Zeit und Preis nicht enthalten.",
+        "en": "The point shows the hut Issenangeralm. First you walk up there from Neder, or come by the Elfer lift and sled. That way is not included in time and price."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "brandstattalm",
+      "name": "Brandstattalm (Oberbergtal)",
+      "region": "Stubaital",
+      "country": "AT",
+      "website": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/",
+      "location": {
+        "lat": 47.11632,
+        "lon": 11.25014,
+        "elevationM": 1360
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 3500,
+      "ascentMinutes": 90,
+      "elevationGainM": 420,
+      "access": "walk",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Meldung trägt kein Datum.",
+          "en": "The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Start am Parkplatz Josef. Die Hütte hat dienstags und mittwochs zu, außer an Feiertagen.",
+        "en": "Starts at the car park Josef. The hut is closed on Tuesdays and Wednesdays, except on holidays."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "serles-mieders",
+      "name": "Serlesbahnen (Mieders)",
+      "region": "Stubaital",
+      "country": "AT",
+      "website": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-mieders-9/",
+      "location": {
+        "lat": 47.14995,
+        "lon": 11.395,
+        "elevationM": 1605
+      },
+      "parking": {
+        "lat": 47.16357,
+        "lon": 11.38005,
+        "name": "Talstation Serlesbahnen"
+      },
+      "kind": "trail",
+      "lengthM": 6000,
+      "ascentMinutes": null,
+      "elevationGainM": 640,
+      "access": "lift",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-mieders-9/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-mieders-9/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-mieders-9/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.stubai.at/skigebiete/serlesbahnen/",
+        "observedAt": "2026-12-24T14:54:00+01:00",
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Offen am 24.12., Betrieb an diesem Tag nur bis 15 Uhr.",
+          "en": "Open on 24 December, that day only until 15:00."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 1700,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1400,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2008,
+            "maxBirthYear": 2011,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1300,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2012,
+            "maxBirthYear": 2016,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "maxAge": 9,
+            "required": true,
+            "conditions": {
+              "de": "Unter 10 Jahren frei mit zahlendem Elternteil und gleicher Kartenart",
+              "en": "Under 10 free with a paying parent and the same kind of ticket"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.stubai.at/skigebiete/serlesbahnen/winter/tarife/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preise für eine Bergfahrt. Parkpreis nicht gesehen.",
+          "en": "Prices for one ride up. Parking price not seen."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Täglich 9 bis 16 Uhr",
+        "en": "Daily 9:00 to 16:00"
+      },
+      "hints": null,
+      "origin": "curated"
+    },
+    {
+      "id": "muttereralm",
+      "name": "Muttereralm (Mutters)",
+      "region": "Innsbruck",
+      "country": "AT",
+      "website": "https://www.muttereralm.at/winter/rodeln",
+      "location": {
+        "lat": 47.21073,
+        "lon": 11.33395,
+        "elevationM": 1619
+      },
+      "parking": {
+        "lat": 47.22243,
+        "lon": 11.36627,
+        "name": "Talstation Muttereralmbahn"
+      },
+      "kind": "trail",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.muttereralm.at/winter/rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.muttereralm.at/winter/rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Familienrodelbahn führt von der Berg- zur Mittelstation.",
+          "en": "The family run goes from the top to the middle station."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.muttereralm.at/winter/rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.muttereralm.at/winter/rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Keine Angabe zum Betrieb gefunden. Bitte vor der Fahrt nachfragen.",
+          "en": "No opening report found. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.muttereralm.at/winter/rodeln",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Die zweite Bahn, die Sportrodelbahn, ist mit etwa 4,7 km länger und schwieriger.",
+        "en": "The second run, the sport run, is longer at about 4.7 km and harder."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "hinterhornalm",
+      "name": "Hinterhornalm (Gnadenwald)",
+      "region": "Hall-Wattens",
+      "country": "AT",
+      "website": "https://www.hall-wattens.at/de/tours/rodelbahn-nahe-der-hinterhornalm.html",
+      "location": {
+        "lat": 47.32037,
+        "lon": 11.55114,
+        "elevationM": 924
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 2110,
+      "ascentMinutes": 45,
+      "elevationGainM": 223,
+      "access": "walk",
+      "difficulty": "easy",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-nahe-der-hinterhornalm.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-nahe-der-hinterhornalm.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-nahe-der-hinterhornalm.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "closed",
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-nahe-der-hinterhornalm.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Meldung trägt kein Datum.",
+          "en": "The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-nahe-der-hinterhornalm.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Den oberen Teil bis zur Alm nur bei sicherer Lawinenlage gehen.",
+        "en": "Walk the upper part to the hut only when the avalanche situation is safe."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "halltal",
+      "name": "St. Magdalena (Halltal)",
+      "region": "Hall-Wattens",
+      "country": "AT",
+      "website": "https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html",
+      "location": {
+        "lat": 47.30994,
+        "lon": 11.51928,
+        "elevationM": 808
+      },
+      "parking": {
+        "lat": 47.30792,
+        "lon": 11.51925,
+        "name": "Parkplatz Eingang Halltal"
+      },
+      "kind": "trail",
+      "lengthM": 4710,
+      "ascentMinutes": 90,
+      "elevationGainM": 543,
+      "access": "walk",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "closed",
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Meldung trägt kein Datum.",
+          "en": "The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": null,
+      "origin": "curated"
+    },
+    {
+      "id": "kreuztaxen",
+      "name": "Kreuztaxen (Wattenberg)",
+      "region": "Hall-Wattens",
+      "country": "AT",
+      "website": "https://www.hall-wattens.at/de/tours/rodelbahn-kreuztaxen.html",
+      "location": {
+        "lat": 47.27047,
+        "lon": 11.62138,
+        "elevationM": 1370
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 2990,
+      "ascentMinutes": 50,
+      "elevationGainM": 344,
+      "access": "walk",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-kreuztaxen.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-kreuztaxen.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-kreuztaxen.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "closed",
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-kreuztaxen.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Meldung trägt kein Datum.",
+          "en": "The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-kreuztaxen.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": null,
+      "origin": "curated"
+    },
+    {
+      "id": "spieljoch",
+      "name": "Spieljoch (Fügen)",
+      "region": "Zillertal",
+      "country": "AT",
+      "website": "https://www.spieljochbahn.at/winter/rodeln/",
+      "location": {
+        "lat": 47.332,
+        "lon": 11.7952,
+        "elevationM": 1860
+      },
+      "parking": {
+        "lat": 47.33894,
+        "lon": 11.84311,
+        "name": "Talstation Spieljochbahn"
+      },
+      "kind": "trail",
+      "lengthM": 5500,
+      "ascentMinutes": null,
+      "elevationGainM": 660,
+      "access": "lift",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.spieljochbahn.at/winter/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-spieljoch",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.spieljochbahn.at/winter/rodeln/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-spieljoch",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Meldung trägt kein Datum.",
+          "en": "The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 3150,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 2500,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2008,
+            "maxBirthYear": 2011,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1400,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2012,
+            "maxBirthYear": 2020,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 5550,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 4450,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2008,
+            "maxBirthYear": 2011,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 2500,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2012,
+            "maxBirthYear": 2020,
+            "required": true
+          },
+          {
+            "product": "parking",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "vehicle",
+            "required": true,
+            "conditions": {
+              "de": "Kostenlos mit benutztem Bergbahnticket; Kennzeichen vor der Abfahrt eingeben",
+              "en": "Free with a used lift ticket; enter your number plate before you leave"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.spieljochbahn.at/winter/tarife/",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:14:47+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preise ohne Gästekarte. Preis für Kinder ab Jahrgang 2021 nicht gesehen.",
+          "en": "Prices without a guest card. Price for children born 2021 or later not seen."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Täglich 8:30 bis 16:30 Uhr",
+        "en": "Daily 8:30 to 16:30"
+      },
+      "hints": {
+        "de": "Die Bahn wird beschneit und endet an der Mittelstation. Die Talfahrt von dort ist im Preis enthalten.",
+        "en": "The run has snow cannons and ends at the middle station. The ride down from there is included."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "hochfuegen",
+      "name": "Hochfügen (Pfundsalm)",
+      "region": "Zillertal",
+      "country": "AT",
+      "website": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hochfuegen-v2rqm5tx",
+      "location": {
+        "lat": 47.26384,
+        "lon": 11.77764,
+        "elevationM": 1484
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 1220,
+      "ascentMinutes": 40,
+      "elevationGainM": 150,
+      "access": "walk",
+      "difficulty": "easy",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hochfuegen-v2rqm5tx",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hochfuegen-v2rqm5tx",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hochfuegen-v2rqm5tx",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hochfuegen-v2rqm5tx",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Meldung trägt kein Datum.",
+          "en": "The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": [],
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hochfuegen-v2rqm5tx",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Bahn und Parkplatz sind laut Tourismusverband kostenlos.",
+          "en": "The run and the car park are free, says the tourist board."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Die Bergstraße ist 14 km lang: Winterreifen und eventuell Schneeketten. Kurze Bahn, abends beleuchtet.",
+        "en": "The mountain road is 14 km long: winter tyres and maybe snow chains. A short run, lit in the evening."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "hoellensteinhuette",
+      "name": "Höllensteinhütte (Tux)",
+      "region": "Zillertal",
+      "country": "AT",
+      "website": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hoellensteinhuette-1-740-m",
+      "location": {
+        "lat": 47.15166,
+        "lon": 11.72623,
+        "elevationM": 1308
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 3210,
+      "ascentMinutes": 90,
+      "elevationGainM": 350,
+      "access": "walk",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hoellensteinhuette-1-740-m",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hoellensteinhuette-1-740-m",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite nennt nur den Weg hinauf familientauglich, nicht die Abfahrt.",
+          "en": "The page calls only the way up suitable for families, not the ride down."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hoellensteinhuette-1-740-m",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "closed",
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hoellensteinhuette-1-740-m",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Meldung trägt kein Datum.",
+          "en": "The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hoellensteinhuette-1-740-m",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": null,
+      "origin": "curated"
+    },
+    {
+      "id": "zwoelferkopf",
+      "name": "Zwölferkopf (Pertisau am Achensee)",
+      "region": "Achensee",
+      "country": "AT",
+      "website": "https://www.karwendel-bergbahn.at/winter-preise.html",
+      "location": {
+        "lat": 47.42746,
+        "lon": 11.69599,
+        "elevationM": 1500
+      },
+      "parking": {
+        "lat": 47.43711,
+        "lon": 11.6968,
+        "name": "Talstation Karwendel-Bergbahn"
+      },
+      "kind": "trail",
+      "lengthM": 5000,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.karwendel-bergbahn.at/winter-preise.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:14:47+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Eigene Rodel sind erlaubt und fahren ohne Aufpreis mit.",
+          "en": "Own sleds are allowed and ride up at no extra cost."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.karwendel-bergbahn.at/winter-preise.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:14:47+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.karwendel-bergbahn.at/winter-preise.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:14:47+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.karwendel-bergbahn.at/winter-preise.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:14:47+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Meldung trägt kein Datum.",
+          "en": "The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 1950,
+            "currency": "EUR",
+            "unit": "person",
+            "maxBirthYear": 2010,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1100,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2011,
+            "maxBirthYear": 2019,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2020,
+            "required": true,
+            "conditions": {
+              "de": "Mindestens ein zahlender Erwachsener je 2 Kinder",
+              "en": "At least one paying adult for every 2 children"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.karwendel-bergbahn.at/winter-preise.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:14:47+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preise für eine Bergfahrt ohne Gästekarte. Parkpreis nicht gesehen.",
+          "en": "Prices for one ride up without a guest card. Parking price not seen."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Täglich 9 bis 16 Uhr",
+        "en": "Daily 9:00 to 16:00"
+      },
+      "hints": {
+        "de": "Oben gibt es keinen Verleih.",
+        "en": "There is no rental at the top."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "hexenritt-soell",
+      "name": "Hexenritt (Söll)",
+      "region": "Wilder Kaiser",
+      "country": "AT",
+      "website": "https://www.wilderkaiser.info/de/tours/rodelbahn-hexenritt.html",
+      "location": {
+        "lat": 47.48097,
+        "lon": 12.199,
+        "elevationM": 1136
+      },
+      "parking": {
+        "lat": 47.49629,
+        "lon": 12.19831,
+        "name": "Talstation Hexenwasser"
+      },
+      "kind": "trail",
+      "lengthM": 3000,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.wilderkaiser.info/de/tours/rodelbahn-hexenritt.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.wilderkaiser.info/de/rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Region nennt ihre Bahnen familienfreundlich. Diese ist mittelschwer.",
+          "en": "The region calls its runs family-friendly. This one is of medium difficulty."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.wilderkaiser.info/de/tours/rodelbahn-hexenritt.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.wilderkaiser.info/de/tours/rodelbahn-hexenritt.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Meldung trägt kein Datum.",
+          "en": "The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 2500,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1900,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2008,
+            "maxBirthYear": 2010,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1250,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2011,
+            "maxBirthYear": 2020,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2021,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 4450,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 3350,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2008,
+            "maxBirthYear": 2010,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 2250,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2011,
+            "maxBirthYear": 2020,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2021,
+            "required": true
+          },
+          {
+            "product": "parking",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "vehicle",
+            "required": true,
+            "conditions": {
+              "de": "Parkplatz an der Talstation ist gebührenfrei",
+              "en": "The car park at the valley station is free"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.wilderkaiser.info/de/rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown"
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Die leichtere Mondrodelbahn daneben hat nur abends offen, Mittwoch bis Samstag; am 24.12. war sie geschlossen gemeldet.",
+        "en": "The easier moon run (Mondrodelbahn) next to it opens only in the evening, Wednesday to Saturday; it was reported closed on 24 December."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "astberg-going",
+      "name": "Astberg (Going)",
+      "region": "Wilder Kaiser",
+      "country": "AT",
+      "website": "https://www.wilderkaiser.info/de/tours/rodelbahn-astberg-richtung-going.html",
+      "location": {
+        "lat": 47.50077,
+        "lon": 12.32212,
+        "elevationM": 1255
+      },
+      "parking": {
+        "lat": 47.51312,
+        "lon": 12.31779,
+        "name": "Talstation Astbergbahn"
+      },
+      "kind": "trail",
+      "lengthM": 3200,
+      "ascentMinutes": 60,
+      "elevationGainM": null,
+      "access": "both",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.wilderkaiser.info/de/tours/rodelbahn-astberg-richtung-going.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.wilderkaiser.info/de/rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Region nennt ihre Bahnen familienfreundlich. Diese ist mittelschwer.",
+          "en": "The region calls its runs family-friendly. This one is of medium difficulty."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.wilderkaiser.info/de/tours/rodelbahn-astberg-richtung-going.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.wilderkaiser.info/de/tours/rodelbahn-astberg-richtung-going.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Meldung trägt kein Datum.",
+          "en": "The report has no date."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 2500,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": false
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1900,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2008,
+            "maxBirthYear": 2010,
+            "required": false
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1250,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2011,
+            "maxBirthYear": 2020,
+            "required": false
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2021,
+            "required": false
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 4450,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": false
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 3350,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2008,
+            "maxBirthYear": 2010,
+            "required": false
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 2250,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2011,
+            "maxBirthYear": 2020,
+            "required": false
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2021,
+            "required": false
+          },
+          {
+            "product": "parking",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "vehicle",
+            "required": true,
+            "conditions": {
+              "de": "Parkplatz an der Talstation ist gebührenfrei",
+              "en": "The car park at the valley station is free"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.wilderkaiser.info/de/rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Den Lift braucht ihr nicht, wenn ihr zu Fuß geht.",
+          "en": "You do not need the lift if you walk."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Zu Fuß geht es ab der Kirche in Ellmau über die Fahrstraße.",
+        "en": "On foot, start at the church in Ellmau and follow the road."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "gaisberg-kirchberg",
+      "name": "Gaisberg (Kirchberg in Tirol)",
+      "region": "Kitzbüheler Alpen",
+      "country": "AT",
+      "website": "https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html",
+      "location": {
+        "lat": 47.43369,
+        "lon": 12.30017,
+        "elevationM": 1269
+      },
+      "parking": {
+        "lat": 47.44127,
+        "lon": 12.31641,
+        "name": "Talstation Gaisberg"
+      },
+      "kind": "trail",
+      "lengthM": null,
+      "ascentMinutes": null,
+      "elevationGainM": null,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Die Seite schreibt „heute geöffnet“, aber ohne Datum.",
+          "en": "The page says “open today”, but without a date."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Preis nicht gefunden.",
+          "en": "Price not found."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Laut Plan bis 7.3.2027 täglich 9 bis 15:30 Uhr",
+        "en": "Planned daily 9:00 to 15:30 until 7 March 2027"
+      },
+      "hints": null,
+      "origin": "curated"
+    },
+    {
+      "id": "wildkogel-bramberg",
+      "name": "Wildkogel (Bramberg)",
+      "region": "Pinzgau",
+      "country": "AT",
+      "website": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
+      "location": {
+        "lat": 47.28276,
+        "lon": 12.29298,
+        "elevationM": 2092
+      },
+      "parking": {
+        "lat": 47.27255,
+        "lon": 12.34061,
+        "name": "Talstation Smaragdbahn"
+      },
+      "kind": "trail",
+      "lengthM": 14000,
+      "ascentMinutes": null,
+      "elevationGainM": 1300,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": true,
+        "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Eigene Schlitten sind laut Betreiber willkommen.",
+          "en": "Own sleds are welcome, says the operator."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": "open",
+        "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
+        "observedAt": "2026-12-24T20:15:00+01:00",
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Der Betreiber zeigte die 14-km-Bahn am 24.12. um 20:15 Uhr als offen.",
+          "en": "The operator showed the 14 km run as open on 24 December at 20:15."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 2400,
+            "currency": "EUR",
+            "unit": "person",
+            "maxBirthYear": 2011,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1200,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2012,
+            "maxBirthYear": 2020,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2021,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 5800,
+            "currency": "EUR",
+            "unit": "person",
+            "maxBirthYear": 2011,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 2900,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2012,
+            "maxBirthYear": 2020,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2021,
+            "required": true
+          }
+        ],
+        "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Altersgrenzen aus der Preisliste der Bergbahn. Parkpreis nicht gesehen.",
+          "en": "Age limits from the lift price list. Parking price not seen."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Auffahrt bis 16:15 Uhr, freitags bis 18:30 Uhr",
+        "en": "Ride up until 16:15, on Fridays until 18:30"
+      },
+      "hints": {
+        "de": "Sehr lang: 14 km und 1.300 Höhenmeter. Plant mit Kindern genug Zeit und Pausen ein.",
+        "en": "Very long: 14 km and 1,300 m of height. Plan enough time and breaks with children."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "rosskopf-sterzing",
+      "name": "Rosskopf (Sterzing)",
+      "region": "Südtirol",
+      "country": "IT",
+      "website": "https://www.rosskopf.com/de/winter/skigebiet-rosskopf/laengste-rodelbahn.html",
+      "location": {
+        "lat": 46.9145,
+        "lon": 11.39643,
+        "elevationM": 1860
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 10000,
+      "ascentMinutes": null,
+      "elevationGainM": 900,
+      "access": "lift",
+      "difficulty": "unknown",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.rosskopf.com/de/winter/skigebiet-rosskopf/laengste-rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.rosskopf.com/de/winter/skigebiet-rosskopf/laengste-rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.rosskopf.com/de/winter/skigebiet-rosskopf/laengste-rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.rosskopf.com/de/winter/skigebiet-rosskopf/laengste-rodelbahn.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Keine Angabe zum Betrieb gefunden. Bitte vor der Fahrt nachfragen.",
+          "en": "No opening report found. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 2300,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 2100,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2009,
+            "maxBirthYear": 2011,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 1600,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2012,
+            "maxBirthYear": 2018,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2019,
+            "required": true,
+            "conditions": {
+              "de": "Frei mit zahlender Begleitung",
+              "en": "Free with a paying adult"
+            }
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 5000,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 18,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 4500,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2009,
+            "maxBirthYear": 2011,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 3500,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2012,
+            "maxBirthYear": 2018,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "minBirthYear": 2019,
+            "required": true,
+            "conditions": {
+              "de": "Frei mit zahlender Begleitung",
+              "en": "Free with a paying adult"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.rosskopf.com/de/winter/skigebiet-rosskopf/preise-oeffnungszeiten.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Parkpreis nicht gesehen.",
+          "en": "Parking price not seen."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": {
+        "de": "Kabinenbahn 8:30 bis 17 Uhr",
+        "en": "Cable car 8:30 to 17:00"
+      },
+      "hints": {
+        "de": "Sehr lange Bahn mit Beschneiung, geplant von Mitte Dezember bis Anfang März.",
+        "en": "A very long run with snow cannons, planned from mid-December to early March."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "siblialm-sutten",
+      "name": "Am Sibli (Sutten, Rottach-Egern)",
+      "region": "Tegernsee",
+      "country": "DE",
+      "website": "https://www.tegernsee.com/touren/rodelbahn-am-sibli",
+      "location": {
+        "lat": 47.6579,
+        "lon": 11.82897,
+        "elevationM": 959
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 1100,
+      "ascentMinutes": 30,
+      "elevationGainM": 116,
+      "access": "walk",
+      "difficulty": "easy",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-am-sibli",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite nennt den Schlitten als Ausrüstung, sagt aber nichts ausdrücklich zu eigenen Schlitten.",
+          "en": "The page lists a sled as equipment but does not expressly mention own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-am-sibli",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-am-sibli",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-am-sibli",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite meldet nicht, ob die Bahn offen ist oder ob Schnee liegt. Bitte vor der Fahrt nachfragen.",
+          "en": "The page does not report whether the run is open or has snow. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-am-sibli",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Zufahrt ab Enterrottach kostet Maut. Der Betrag steht nicht auf der Seite.",
+          "en": "The road from Enterrottach has a toll. The page does not give the amount."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Start am ersten großen Wanderparkplatz (Hufnagelstube) im Suttengebiet. Die Sibli-Winterstube ist nicht bewirtschaftet.",
+        "en": "Starts at the first large car park (Hufnagelstube) in the Sutten area. The Sibli hut does not serve food."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "aueralm",
+      "name": "Aueralm (Bad Wiessee)",
+      "region": "Tegernsee",
+      "country": "DE",
+      "website": "https://www.tegernsee.com/touren/rodelbahn-aueralm",
+      "location": {
+        "lat": 47.69594,
+        "lon": 11.71358,
+        "elevationM": 871
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 4300,
+      "ascentMinutes": null,
+      "elevationGainM": 448,
+      "access": "walk",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-aueralm",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite nennt den Schlitten als Ausrüstung, sagt aber nichts ausdrücklich zu eigenen Schlitten.",
+          "en": "The page lists a sled as equipment but does not expressly mention own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-aueralm",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
+          "en": "The page does not say whether it suits children."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-aueralm",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-aueralm",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite meldet nicht, ob die Bahn offen ist oder ob Schnee liegt. Bitte vor der Fahrt nachfragen.",
+          "en": "The page does not report whether the run is open or has snow. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-aueralm",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Der Parkplatz kostet Geld. Der Betrag steht nicht auf der Seite.",
+          "en": "The car park costs money. The page does not give the amount."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Start im Söllbachtal. Oben könnt ihr in der Aueralm einkehren.",
+        "en": "Starts in the Söllbach valley. The hut Aueralm at the top serves food."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "buchsteinhuette",
+      "name": "Buchsteinhütte (Kreuth)",
+      "region": "Tegernsee",
+      "country": "DE",
+      "website": "https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn",
+      "location": {
+        "lat": 47.623506,
+        "lon": 11.713006,
+        "elevationM": 850
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 5800,
+      "ascentMinutes": null,
+      "elevationGainM": 435,
+      "access": "walk",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite nennt den Schlitten als Ausrüstung, sagt aber nichts ausdrücklich zu eigenen Schlitten.",
+          "en": "The page lists a sled as equipment but does not expressly mention own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "trail-report"
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite meldet nicht, ob die Bahn offen ist oder ob Schnee liegt. Bitte vor der Fahrt nachfragen.",
+          "en": "The page does not report whether the run is open or has snow. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Preis für den Parkplatz Winterstube genannt.",
+          "en": "No price given for the car park Winterstube."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Auf der Bahn können euch einzelne Fahrzeuge entgegenkommen.",
+        "en": "Single vehicles may come towards you on the run."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "neureuth-gmund",
+      "name": "Neureuth (Gmund am Tegernsee)",
+      "region": "Tegernsee",
+      "country": "DE",
+      "website": "https://www.tegernsee.com/touren/rodelbahn-gmund-neureuth",
+      "location": {
+        "lat": 47.73437,
+        "lon": 11.74903,
+        "elevationM": 805
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 3700,
+      "ascentMinutes": 60,
+      "elevationGainM": 441,
+      "access": "walk",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-gmund-neureuth",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite nennt den Schlitten als Ausrüstung, sagt aber nichts ausdrücklich zu eigenen Schlitten.",
+          "en": "The page lists a sled as equipment but does not expressly mention own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": false,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-gmund-neureuth",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Laut Seite nur für geübte Rodler.",
+          "en": "Only for experienced sledders, says the page."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-gmund-neureuth",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-gmund-neureuth",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite meldet nicht, ob die Bahn offen ist oder ob Schnee liegt. Bitte vor der Fahrt nachfragen.",
+          "en": "The page does not report whether the run is open or has snow. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-gmund-neureuth",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Der Parkplatz kostet Geld. Der Betrag steht nicht auf der Seite.",
+          "en": "The car park costs money. The page does not give the amount."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Achtung: Auf dem Weg können Forstfahrzeuge fahren.",
+        "en": "Careful: forestry vehicles may use the way."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "hirschberg-kreuth",
+      "name": "Hirschberg (Kreuth-Scharling)",
+      "region": "Tegernsee",
+      "country": "DE",
+      "website": "https://www.tegernsee.com/touren/rodelbahn-hirschberg",
+      "location": {
+        "lat": 47.666604,
+        "lon": 11.740427,
+        "elevationM": 813
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 4400,
+      "ascentMinutes": 90,
+      "elevationGainM": 533,
+      "access": "walk",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-hirschberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite nennt den Schlitten als Ausrüstung, sagt aber nichts ausdrücklich zu eigenen Schlitten.",
+          "en": "The page lists a sled as equipment but does not expressly mention own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": false,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-hirschberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Laut Seite nur bedingt für Familien mit kleinen Kindern geeignet.",
+          "en": "Only partly suitable for families with small children, says the page."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-hirschberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-hirschberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite meldet nicht, ob die Bahn offen ist oder ob Schnee liegt. Bitte vor der Fahrt nachfragen.",
+          "en": "The page does not report whether the run is open or has snow. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-hirschberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Der Parkplatz kostet Geld. Der Betrag steht nicht auf der Seite.",
+          "en": "The car park costs money. The page does not give the amount."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Achtung: Auf dem Weg können Forstfahrzeuge fahren.",
+        "en": "Careful: forestry vehicles may use the way."
+      },
+      "origin": "curated"
+    },
+    {
+      "id": "setzberg-kreuth",
+      "name": "Setzberg (Kreuth)",
+      "region": "Tegernsee",
+      "country": "DE",
+      "website": "https://www.tegernsee.com/touren/rodelbahn-setzberg",
+      "location": {
+        "lat": 47.64336,
+        "lon": 11.75122,
+        "elevationM": 801
+      },
+      "parking": null,
+      "kind": "trail",
+      "lengthM": 3300,
+      "ascentMinutes": 60,
+      "elevationGainM": 411,
+      "access": "walk",
+      "difficulty": "moderate",
+      "minAge": null,
+      "ownSledAllowed": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-setzberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite nennt den Schlitten als Ausrüstung, sagt aber nichts ausdrücklich zu eigenen Schlitten.",
+          "en": "The page lists a sled as equipment but does not expressly mention own sleds."
+        }
+      },
+      "familySuitable": {
+        "value": true,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-setzberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "trail-report",
+        "notes": {
+          "de": "Laut Seite gut für den Einstieg und für Familien mit Kindern.",
+          "en": "Good for beginners and for families with children, says the page."
+        }
+      },
+      "snow": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-setzberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
+        }
+      },
+      "status": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-setzberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Die Seite meldet nicht, ob die Bahn offen ist oder ob Schnee liegt. Bitte vor der Fahrt nachfragen.",
+          "en": "The page does not report whether the run is open or has snow. Please ask before you drive."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.tegernsee.com/touren/rodelbahn-setzberg",
+        "observedAt": null,
+        "fetchedAt": "2026-12-24T23:20:44+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Der Parkplatz kostet Geld. Der Betrag steht nicht auf der Seite.",
+          "en": "The car park costs money. The page does not give the amount."
+        }
+      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": {
+        "de": "Oben eher flach, unten etwas steiler. Auf dem Weg können Forstfahrzeuge fahren.",
+        "en": "Rather gentle at the top, a little steeper at the bottom. Forestry vehicles may use the way."
+      },
+      "origin": "curated"
+    }
+  ]
+}

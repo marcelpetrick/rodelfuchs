@@ -1,0 +1,141 @@
+{
+  "media_type": "application/json",
+  "type": "FeatureCollection",
+  "version": "v1",
+  "timestamps": ["2026-12-24T21:40+00:00", "2026-12-24T21:50+00:00"],
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.670833333333333, 48.105555555555554]
+      },
+      "properties": {
+        "parameters": {
+          "SCHNEE": {
+            "name": "Schneehöhe",
+            "unit": "cm",
+            "data": [null, null]
+          },
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [null, 5.7]
+          }
+        },
+        "station": "11001"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13.376111111111111, 48.33111111111111]
+      },
+      "properties": {
+        "parameters": {
+          "SCHNEE": {
+            "name": "Schneehöhe",
+            "unit": "cm",
+            "data": [null, 0.0]
+          },
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [null, 7.2]
+          }
+        },
+        "station": "11004"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.462222222222222, 47.20888888888889]
+      },
+      "properties": {
+        "parameters": {
+          "SCHNEE": {
+            "name": "Schneehöhe",
+            "unit": "cm",
+            "data": [null, null]
+          },
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [null, -3.4]
+          }
+        },
+        "station": "11126"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [9.725555555555555, 47.4325]
+      },
+      "properties": {
+        "parameters": {
+          "SCHNEE": {
+            "name": "Schneehöhe",
+            "unit": "cm",
+            "data": [null, -1.0]
+          },
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [null, 8.4]
+          }
+        },
+        "station": "11302"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.879166666666666, 46.926944444444445]
+      },
+      "properties": {
+        "parameters": {
+          "SCHNEE": {
+            "name": "Schneehöhe",
+            "unit": "cm",
+            "data": [null, 402.0]
+          },
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [null, null]
+          }
+        },
+        "station": "11316"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [12.621111111111112, 47.47027777777778]
+      },
+      "properties": {
+        "parameters": {
+          "SCHNEE": {
+            "name": "Schneehöhe",
+            "unit": "cm",
+            "data": [null, 55.0]
+          },
+          "TL": {
+            "name": "Lufttemperatur",
+            "unit": "°C",
+            "data": [null, 0.1]
+          }
+        },
+        "station": "11339"
+      }
+    }
+  ],
+  "datapoints": 540
+}

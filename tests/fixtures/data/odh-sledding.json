@@ -1,0 +1,685 @@
+{
+  "TotalResults": 96,
+  "Items": [
+    {
+      "Id": "smgpoie3c3f12a754c0af5b89aa84ef097eea0",
+      "Shortname": "Allriss Rodelbahn",
+      "Active": true,
+      "IsOpen": false,
+      "IsPrepared": false,
+      "LastChange": "2026-03-23T08:17:41.7993545+00:00",
+      "Detail": {
+        "de": {
+          "Title": "Allriss Rodelbahn",
+          "Header": null,
+          "BaseText": null,
+          "Keywords": null,
+          "Language": "de",
+          "MetaDesc": null,
+          "AuthorTip": null,
+          "IntroText": null,
+          "MetaTitle": null,
+          "SubHeader": null,
+          "SafetyInfo": null,
+          "ParkingInfo": null,
+          "GetThereText": null,
+          "EquipmentInfo": null,
+          "AdditionalText": null,
+          "PublicTransportationInfo": null
+        }
+      },
+      "TagIds": [
+        "3D57411EBB42401691AC7E967AD2299A",
+        "activity",
+        "F3B08D06569646F38462EDCA506D81D4",
+        "sledging",
+        "sledging trail",
+        "tobbogan run",
+        "winter"
+      ],
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "arrivalpoint",
+          "Altitude": 1268.0,
+          "Geometry": null,
+          "Latitude": 46.963401794433594,
+          "Longitude": 11.34220027923584,
+          "AltitudeUnitofMeasure": "m"
+        },
+        {
+          "Default": null,
+          "Gpstype": "startingpoint",
+          "Altitude": 1535.0,
+          "Geometry": null,
+          "Latitude": 46.958099365234375,
+          "Longitude": 11.34160041809082,
+          "AltitudeUnitofMeasure": "m"
+        },
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1535.0,
+          "Geometry": null,
+          "Latitude": 46.958099365234375,
+          "Longitude": 11.34160041809082,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "ContactInfos": {
+        "de": {
+          "Tax": null,
+          "Url": "http://www.sterzing-ratschings.it",
+          "Vat": null,
+          "Area": "Pflerschtal",
+          "City": null,
+          "Email": null,
+          "Region": null,
+          "Address": null,
+          "LogoUrl": null,
+          "Surname": null,
+          "ZipCode": null,
+          "Language": "de",
+          "Faxnumber": null,
+          "Givenname": null,
+          "NamePrefix": null,
+          "RegionCode": null,
+          "CompanyName": null,
+          "CountryCode": null,
+          "CountryName": "Italien",
+          "Phonenumber": null
+        }
+      },
+      "LocationInfo": {
+        "TvInfo": {
+          "Id": "5228229651CA11D18F1400A02427D15E",
+          "Name": {
+            "de": "Gossensass"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/TourismAssociation/5228229651CA11D18F1400A02427D15E"
+        },
+        "AreaInfo": null,
+        "RegionInfo": {
+          "Id": "D2633A45B35F22E19F1A007077B8660A",
+          "Name": {
+            "de": "Sterzing und Umgebung"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/Region/D2633A45B35F22E19F1A007077B8660A"
+        },
+        "DistrictInfo": {
+          "Id": "79CBD67651C911D18F1400A02427D15E",
+          "Name": {
+            "de": "Pflersch"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/District/79CBD67651C911D18F1400A02427D15E"
+        },
+        "MunicipalityInfo": {
+          "Id": "2B138D40992744BDBD38F56B73F45183",
+          "Name": {
+            "de": "Brenner"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/Municipality/2B138D40992744BDBD38F56B73F45183"
+        }
+      },
+      "FeetClimb": true,
+      "LiftAvailable": false,
+      "AgeFrom": null,
+      "DistanceLength": null,
+      "LicenseInfo": {
+        "Author": "",
+        "License": "CC0",
+        "ClosedData": false,
+        "LicenseHolder": "https://www.lts.it"
+      }
+    },
+    {
+      "Id": "smgpoid79488f480fe9dc645a435269b470787",
+      "Shortname": "Alpine Coaster",
+      "Active": true,
+      "IsOpen": false,
+      "IsPrepared": false,
+      "LastChange": "2026-01-13T12:14:23.9837099+00:00",
+      "Detail": {
+        "de": {
+          "Title": "Alpine Coaster",
+          "Header": null,
+          "BaseText": null,
+          "Keywords": null,
+          "Language": "de",
+          "MetaDesc": null,
+          "AuthorTip": null,
+          "IntroText": null,
+          "MetaTitle": null,
+          "SubHeader": null,
+          "SafetyInfo": null,
+          "ParkingInfo": null,
+          "GetThereText": null,
+          "EquipmentInfo": null,
+          "AdditionalText": null,
+          "PublicTransportationInfo": null
+        }
+      },
+      "TagIds": [
+        "activity",
+        "alpine bobsled",
+        "CE6149F7BACC4FC3A4787BC706A3925A",
+        "F3B08D06569646F38462EDCA506D81D4",
+        "rail toboggan run",
+        "sledging",
+        "winter"
+      ],
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "arrivalpoint",
+          "Altitude": 1664.0,
+          "Geometry": null,
+          "Latitude": 46.34109878540039,
+          "Longitude": 11.578300476074219,
+          "AltitudeUnitofMeasure": "m"
+        },
+        {
+          "Default": null,
+          "Gpstype": "startingpoint",
+          "Altitude": 1729.0,
+          "Geometry": null,
+          "Latitude": 46.34280014038086,
+          "Longitude": 11.576000213623047,
+          "AltitudeUnitofMeasure": "m"
+        },
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1729.0,
+          "Geometry": null,
+          "Latitude": 46.34280014038086,
+          "Longitude": 11.576000213623047,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "ContactInfos": {
+        "de": {
+          "Tax": null,
+          "Url": "http://www.eggental.com",
+          "Vat": null,
+          "Area": "Predazzo",
+          "City": null,
+          "Email": null,
+          "Region": null,
+          "Address": null,
+          "LogoUrl": null,
+          "Surname": null,
+          "ZipCode": null,
+          "Language": "de",
+          "Faxnumber": null,
+          "Givenname": null,
+          "NamePrefix": null,
+          "RegionCode": null,
+          "CompanyName": null,
+          "CountryCode": null,
+          "CountryName": "Italien",
+          "Phonenumber": null
+        }
+      },
+      "LocationInfo": {
+        "TvInfo": null,
+        "AreaInfo": null,
+        "RegionInfo": null,
+        "DistrictInfo": null,
+        "MunicipalityInfo": null
+      },
+      "FeetClimb": false,
+      "LiftAvailable": true,
+      "AgeFrom": null,
+      "DistanceLength": null,
+      "LicenseInfo": {
+        "Author": "",
+        "License": "CC0",
+        "ClosedData": false,
+        "LicenseHolder": "https://www.lts.it"
+      }
+    },
+    {
+      "Id": "smgpoi13c46fa7998e8909190822c76d032ad1_reduced",
+      "Shortname": "Fantiland - Übungshang und Rodelpiste - Oclini",
+      "Active": true,
+      "IsOpen": true,
+      "IsPrepared": null,
+      "LastChange": "2025-05-21T02:10:21.3952255+00:00",
+      "Detail": {
+        "de": {
+          "Title": "Fantiland - Übungshang und Rodelpiste - Oclini",
+          "Header": null,
+          "BaseText": null,
+          "Keywords": null,
+          "Language": "de",
+          "MetaDesc": "Spaß & Unterhaltung beim Rodeln! Ob bei Tag oder Nacht: Gaudi garantiert. Alle Infos zu • Öffnungszeiten • Wegbeschreibung uvm.",
+          "AuthorTip": null,
+          "IntroText": null,
+          "MetaTitle": "Fantiland - Übungshang und Rodelpiste - Oclini • Rodeln in Südtirol",
+          "SubHeader": null,
+          "SafetyInfo": null,
+          "ParkingInfo": null,
+          "GetThereText": null,
+          "EquipmentInfo": null,
+          "AdditionalText": null,
+          "PublicTransportationInfo": null
+        }
+      },
+      "TagIds": [
+        "3D57411EBB42401691AC7E967AD2299A",
+        "F3B08D06569646F38462EDCA506D81D4",
+        "tobbogan run",
+        "sledging",
+        "sledging trail",
+        "winter",
+        "activity"
+      ],
+      "GpsInfo": [
+        {
+          "Gpstype": "arrivalpoint",
+          "Altitude": 1988.0,
+          "Latitude": 46.346828,
+          "Longitude": 11.451585,
+          "AltitudeUnitofMeasure": "m"
+        },
+        {
+          "Gpstype": "startingpoint",
+          "Altitude": 2006.0,
+          "Latitude": 46.345661,
+          "Longitude": 11.452636,
+          "AltitudeUnitofMeasure": "m"
+        },
+        {
+          "Gpstype": "position",
+          "Altitude": 2006.0,
+          "Latitude": 46.345661,
+          "Longitude": 11.452636,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "ContactInfos": {
+        "de": {
+          "Tax": null,
+          "Url": "http://www.oclini.com",
+          "Vat": null,
+          "Area": null,
+          "City": null,
+          "Email": null,
+          "Region": null,
+          "Address": null,
+          "LogoUrl": null,
+          "Surname": null,
+          "ZipCode": null,
+          "Language": "de",
+          "Faxnumber": null,
+          "Givenname": null,
+          "NamePrefix": null,
+          "RegionCode": null,
+          "CompanyName": null,
+          "CountryCode": null,
+          "CountryName": null,
+          "Phonenumber": null
+        }
+      },
+      "LocationInfo": {
+        "TvInfo": {
+          "Id": "522822C851CA11D18F1400A02427D15E",
+          "Name": {
+            "de": "Südtirols Süden"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/TourismAssociation/522822C851CA11D18F1400A02427D15E"
+        },
+        "AreaInfo": null,
+        "RegionInfo": {
+          "Id": null,
+          "Name": null,
+          "Self": null
+        },
+        "DistrictInfo": {
+          "Id": "79CBD63251C911D18F1400A02427D15E",
+          "Name": {
+            "de": "Radein"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/District/79CBD63251C911D18F1400A02427D15E"
+        },
+        "MunicipalityInfo": {
+          "Id": "413FBCB36CEB423A8F3BA3334CFC6B98",
+          "Name": {
+            "de": "Aldein"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/Municipality/413FBCB36CEB423A8F3BA3334CFC6B98"
+        }
+      },
+      "FeetClimb": true,
+      "LiftAvailable": true,
+      "AgeFrom": null,
+      "DistanceLength": null,
+      "LicenseInfo": {
+        "Author": "",
+        "License": "CC0",
+        "ClosedData": false,
+        "LicenseHolder": "https://www.lts.it"
+      }
+    },
+    {
+      "Id": "smgpoi86573a313d1d093ef8d3546badc0b17f",
+      "Shortname": "Rodelbahn Korer",
+      "Active": true,
+      "IsOpen": false,
+      "IsPrepared": false,
+      "LastChange": "2026-04-19T14:48:25.3391921+00:00",
+      "Detail": {
+        "de": {
+          "Title": "Rodelbahn Korer",
+          "Header": null,
+          "BaseText": null,
+          "Keywords": null,
+          "Language": "de",
+          "MetaDesc": null,
+          "AuthorTip": null,
+          "IntroText": null,
+          "MetaTitle": null,
+          "SubHeader": null,
+          "SafetyInfo": null,
+          "ParkingInfo": null,
+          "GetThereText": null,
+          "EquipmentInfo": null,
+          "AdditionalText": null,
+          "PublicTransportationInfo": null
+        }
+      },
+      "TagIds": [
+        "3D57411EBB42401691AC7E967AD2299A",
+        "activity",
+        "F3B08D06569646F38462EDCA506D81D4",
+        "sledging",
+        "sledging trail",
+        "tobbogan run",
+        "winter"
+      ],
+      "GpsInfo": [],
+      "ContactInfos": {
+        "de": {
+          "Tax": null,
+          "Url": "http://www.kronplatz.com/de/kronplatz/winter/rodeln",
+          "Vat": null,
+          "Area": "Kronplatz",
+          "City": null,
+          "Email": null,
+          "Region": null,
+          "Address": null,
+          "LogoUrl": null,
+          "Surname": null,
+          "ZipCode": null,
+          "Language": "de",
+          "Faxnumber": null,
+          "Givenname": null,
+          "NamePrefix": null,
+          "RegionCode": null,
+          "CompanyName": null,
+          "CountryCode": null,
+          "CountryName": "Italien",
+          "Phonenumber": null
+        }
+      },
+      "LocationInfo": {
+        "TvInfo": null,
+        "AreaInfo": null,
+        "RegionInfo": null,
+        "DistrictInfo": null,
+        "MunicipalityInfo": null
+      },
+      "FeetClimb": true,
+      "LiftAvailable": true,
+      "AgeFrom": null,
+      "DistanceLength": null,
+      "LicenseInfo": {
+        "Author": "",
+        "License": "CC0",
+        "ClosedData": false,
+        "LicenseHolder": "https://www.lts.it"
+      }
+    },
+    {
+      "Id": "smgpoi2df0da83e0ec9c38c88a21ba7c1185f3",
+      "Shortname": "Rodelbahn Speikboden - Weißenbach",
+      "Active": true,
+      "IsOpen": true,
+      "IsPrepared": false,
+      "LastChange": "2026-12-24T08:37:20.2810439+00:00",
+      "Detail": {
+        "de": {
+          "Title": "Rodelbahn Speikboden - Weißenbach",
+          "Header": null,
+          "BaseText": null,
+          "Keywords": null,
+          "Language": "de",
+          "MetaDesc": null,
+          "AuthorTip": null,
+          "IntroText": null,
+          "MetaTitle": null,
+          "SubHeader": null,
+          "SafetyInfo": null,
+          "ParkingInfo": null,
+          "GetThereText": null,
+          "EquipmentInfo": null,
+          "AdditionalText": null,
+          "PublicTransportationInfo": null
+        }
+      },
+      "TagIds": [
+        "3D57411EBB42401691AC7E967AD2299A",
+        "activity",
+        "B8F8949440E340E7846BD75CED2F1F18",
+        "F3B08D06569646F38462EDCA506D81D4",
+        "others sledging",
+        "sledging",
+        "sledging trail",
+        "tobbogan run",
+        "winter"
+      ],
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "startingpoint",
+          "Altitude": 1958.0,
+          "Geometry": null,
+          "Latitude": 46.92570114135742,
+          "Longitude": 11.90369987487793,
+          "AltitudeUnitofMeasure": "m"
+        },
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1958.0,
+          "Geometry": null,
+          "Latitude": 46.92570114135742,
+          "Longitude": 11.90369987487793,
+          "AltitudeUnitofMeasure": "m"
+        },
+        {
+          "Default": null,
+          "Gpstype": "arrivalpoint",
+          "Altitude": 1258.0,
+          "Geometry": null,
+          "Latitude": 46.948299407958984,
+          "Longitude": 11.869600296020508,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "ContactInfos": {
+        "de": {
+          "Tax": null,
+          "Url": "http://www.skiworldahrntal.it",
+          "Vat": null,
+          "Area": "Speikboden",
+          "City": null,
+          "Email": null,
+          "Region": null,
+          "Address": null,
+          "LogoUrl": null,
+          "Surname": null,
+          "ZipCode": null,
+          "Language": "de",
+          "Faxnumber": null,
+          "Givenname": null,
+          "NamePrefix": null,
+          "RegionCode": null,
+          "CompanyName": null,
+          "CountryCode": null,
+          "CountryName": "Italien",
+          "Phonenumber": null
+        }
+      },
+      "LocationInfo": {
+        "TvInfo": {
+          "Id": "522822F751CA11D18F1400A02427D15E",
+          "Name": {
+            "de": "Ahrntal"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/TourismAssociation/522822F751CA11D18F1400A02427D15E"
+        },
+        "AreaInfo": null,
+        "RegionInfo": {
+          "Id": "D2633AAAA123F20F1A006096B4880B",
+          "Name": {
+            "de": "Ahrntal"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/Region/D2633AAAA123F20F1A006096B4880B"
+        },
+        "DistrictInfo": {
+          "Id": "79CBD9F051C911D18F1400A02427D15E",
+          "Name": {
+            "de": "Luttach"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/District/79CBD9F051C911D18F1400A02427D15E"
+        },
+        "MunicipalityInfo": {
+          "Id": "64542726402740118771E58AA75D6428",
+          "Name": {
+            "de": "Ahrntal"
+          },
+          "Self": "https://tourism.opendatahub.com/v1/Municipality/64542726402740118771E58AA75D6428"
+        }
+      },
+      "FeetClimb": false,
+      "LiftAvailable": true,
+      "AgeFrom": null,
+      "DistanceLength": null,
+      "LicenseInfo": {
+        "Author": "",
+        "License": "CC0",
+        "ClosedData": false,
+        "LicenseHolder": "https://www.lts.it"
+      }
+    },
+    {
+      "Id": "smgpoib5360999738879c6892e770407e4d56a",
+      "Shortname": "Schlittelweg Lü-Tschierv",
+      "Active": true,
+      "IsOpen": true,
+      "IsPrepared": false,
+      "LastChange": "2026-12-21T08:48:29.9754772+00:00",
+      "Detail": {
+        "de": {
+          "Title": "Schlittelweg Lü-Tschierv",
+          "Header": null,
+          "BaseText": null,
+          "Keywords": null,
+          "Language": "de",
+          "MetaDesc": null,
+          "AuthorTip": null,
+          "IntroText": null,
+          "MetaTitle": null,
+          "SubHeader": null,
+          "SafetyInfo": null,
+          "ParkingInfo": null,
+          "GetThereText": null,
+          "EquipmentInfo": null,
+          "AdditionalText": null,
+          "PublicTransportationInfo": null
+        }
+      },
+      "TagIds": [
+        "3D57411EBB42401691AC7E967AD2299A",
+        "activity",
+        "F3B08D06569646F38462EDCA506D81D4",
+        "sledging",
+        "sledging trail",
+        "tobbogan run",
+        "winter"
+      ],
+      "GpsInfo": [
+        {
+          "Default": null,
+          "Gpstype": "startingpoint",
+          "Altitude": 1928.0,
+          "Geometry": null,
+          "Latitude": 46.6254997253418,
+          "Longitude": 10.364100456237793,
+          "AltitudeUnitofMeasure": "m"
+        },
+        {
+          "Default": null,
+          "Gpstype": "position",
+          "Altitude": 1928.0,
+          "Geometry": null,
+          "Latitude": 46.6254997253418,
+          "Longitude": 10.364100456237793,
+          "AltitudeUnitofMeasure": "m"
+        },
+        {
+          "Default": null,
+          "Gpstype": "arrivalpoint",
+          "Altitude": 1671.0,
+          "Geometry": null,
+          "Latitude": 46.62649917602539,
+          "Longitude": 10.337499618530273,
+          "AltitudeUnitofMeasure": "m"
+        }
+      ],
+      "ContactInfos": {
+        "de": {
+          "Tax": null,
+          "Url": "http://www.val-muestair.ch",
+          "Vat": null,
+          "Area": "Tschierv",
+          "City": null,
+          "Email": null,
+          "Region": null,
+          "Address": null,
+          "LogoUrl": null,
+          "Surname": null,
+          "ZipCode": null,
+          "Language": "de",
+          "Faxnumber": null,
+          "Givenname": null,
+          "NamePrefix": null,
+          "RegionCode": null,
+          "CompanyName": null,
+          "CountryCode": null,
+          "CountryName": "Italien",
+          "Phonenumber": null
+        }
+      },
+      "LocationInfo": {
+        "TvInfo": null,
+        "AreaInfo": null,
+        "RegionInfo": null,
+        "DistrictInfo": null,
+        "MunicipalityInfo": null
+      },
+      "FeetClimb": true,
+      "LiftAvailable": false,
+      "AgeFrom": null,
+      "DistanceLength": null,
+      "LicenseInfo": {
+        "Author": "",
+        "License": "CC0",
+        "ClosedData": false,
+        "LicenseHolder": "https://www.lts.it"
+      }
+    }
+  ]
+}

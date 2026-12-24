@@ -1,0 +1,117 @@
+{
+  "title": "TAWES",
+  "parameters": [
+    {
+      "name": "SCHNEE",
+      "long_name": "Schneehöhe",
+      "desc": "Gesamtschneehöhe 10 Minuten aus Schneepegelmessung",
+      "unit": "cm"
+    },
+    {
+      "name": "TL",
+      "long_name": "Lufttemperatur",
+      "desc": "Lufttemperatur 10 Minuten",
+      "unit": "°C"
+    }
+  ],
+  "stations": [
+    {
+      "type": "INDIVIDUAL",
+      "id": "11339",
+      "name": "HOCHFILZEN",
+      "state": "Tirol",
+      "lat": 47.47027777777778,
+      "lon": 12.621111111111112,
+      "altitude": 962.0,
+      "valid_from": "2007-10-22T00:00:00",
+      "valid_to": "2027-12-24T21:47:41",
+      "has_sunshine": false,
+      "has_global_radiation": false,
+      "is_active": true
+    },
+    {
+      "type": "INDIVIDUAL",
+      "id": "11126",
+      "name": "PATSCHERKOFEL",
+      "state": "Tirol",
+      "lat": 47.20888888888889,
+      "lon": 11.462222222222222,
+      "altitude": 2251.0,
+      "valid_from": "1972-01-01T00:00:00",
+      "valid_to": "2027-12-24T21:47:41",
+      "has_sunshine": false,
+      "has_global_radiation": false,
+      "is_active": true
+    },
+    {
+      "type": "INDIVIDUAL",
+      "id": "11316",
+      "name": "PITZTALER GLETSCHER",
+      "state": "Tirol",
+      "lat": 46.926944444444445,
+      "lon": 10.879166666666666,
+      "altitude": 2864.0,
+      "valid_from": "1993-12-09T00:00:00",
+      "valid_to": "2027-12-24T21:47:41",
+      "has_sunshine": false,
+      "has_global_radiation": false,
+      "is_active": true
+    },
+    {
+      "type": "INDIVIDUAL",
+      "id": "11004",
+      "name": "REICHERSBERG",
+      "state": "Oberösterreich",
+      "lat": 48.33111111111111,
+      "lon": 13.376111111111111,
+      "altitude": 351.0,
+      "valid_from": "2007-12-05T00:00:00",
+      "valid_to": "2027-12-24T21:47:41",
+      "has_sunshine": false,
+      "has_global_radiation": false,
+      "is_active": true
+    },
+    {
+      "type": "INDIVIDUAL",
+      "id": "11001",
+      "name": "WOLFSEGG",
+      "state": "Oberösterreich",
+      "lat": 48.105555555555554,
+      "lon": 13.670833333333333,
+      "altitude": 635.0,
+      "valid_from": "1972-01-01T00:00:00",
+      "valid_to": "2027-12-24T21:47:41",
+      "has_sunshine": false,
+      "has_global_radiation": false,
+      "is_active": true
+    },
+    {
+      "type": "INDIVIDUAL",
+      "id": "11302",
+      "name": "DORNBIRN",
+      "state": "Vorarlberg",
+      "lat": 47.4325,
+      "lon": 9.725555555555555,
+      "altitude": 407.0,
+      "valid_from": "1993-06-16T00:00:00",
+      "valid_to": "2027-12-24T21:47:41",
+      "has_sunshine": false,
+      "has_global_radiation": false,
+      "is_active": true
+    },
+    {
+      "type": "INDIVIDUAL",
+      "id": "11375",
+      "name": "AFLENZ",
+      "state": "Steiermark",
+      "lat": 47.545833333333334,
+      "lon": 15.240833333333333,
+      "altitude": 783.0,
+      "valid_from": "1992-10-08T00:00:00",
+      "valid_to": "2027-12-24T21:47:41",
+      "has_sunshine": false,
+      "has_global_radiation": false,
+      "is_active": true
+    }
+  ]
+}

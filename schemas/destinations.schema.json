@@ -1,0 +1,579 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "SPDX-License-Identifier: GPL-3.0-or-later",
+  "title": "RodelFuchs registry of sledding places",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schemaVersion", "destinations"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "destinations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/destination"
+      }
+    }
+  },
+  "$defs": {
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "region",
+        "country",
+        "website",
+        "location",
+        "parking",
+        "kind",
+        "lengthM",
+        "ascentMinutes",
+        "elevationGainM",
+        "access",
+        "difficulty",
+        "minAge",
+        "ownSledAllowed",
+        "familySuitable",
+        "snow",
+        "status",
+        "tariffs",
+        "webcamUrl",
+        "openingHours",
+        "hints",
+        "origin"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "region": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "country": {
+          "enum": ["DE", "AT", "IT"]
+        },
+        "website": {
+          "$ref": "#/$defs/webUrl"
+        },
+        "location": {
+          "description": "Trail with a walk up: the foot. Trail with a lift: the start of the run. Hill: the hill.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lat", "lon", "elevationM"],
+          "properties": {
+            "lat": {
+              "$ref": "#/$defs/lat"
+            },
+            "lon": {
+              "$ref": "#/$defs/lon"
+            },
+            "elevationM": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 200,
+                  "maximum": 4000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "parking": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["lat", "lon", "name"],
+              "properties": {
+                "lat": {
+                  "$ref": "#/$defs/lat"
+                },
+                "lon": {
+                  "$ref": "#/$defs/lon"
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": ["hill", "trail"]
+        },
+        "lengthM": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 20000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ascentMinutes": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 400
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "elevationGainM": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "access": {
+          "enum": ["walk", "lift", "both", "unknown"]
+        },
+        "difficulty": {
+          "enum": ["easy", "moderate", "hard", "unknown"]
+        },
+        "minAge": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ownSledAllowed": {
+          "description": "May visitors bring their own sled? null = the source does not say.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "sourceUrl", "observedAt", "fetchedAt", "validUntil", "evidence"],
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceUrl": {
+              "$ref": "#/$defs/webUrl"
+            },
+            "observedAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fetchedAt": {
+              "$ref": "#/$defs/time"
+            },
+            "validUntil": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence": {
+              "enum": ["direct", "trail-report", "station", "resort", "model", "unknown"]
+            },
+            "notes": {
+              "$ref": "#/$defs/localised"
+            }
+          }
+        },
+        "familySuitable": {
+          "description": "null = the source does not say.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "sourceUrl", "observedAt", "fetchedAt", "validUntil", "evidence"],
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceUrl": {
+              "$ref": "#/$defs/webUrl"
+            },
+            "observedAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fetchedAt": {
+              "$ref": "#/$defs/time"
+            },
+            "validUntil": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence": {
+              "enum": ["direct", "trail-report", "station", "resort", "model", "unknown"]
+            },
+            "notes": {
+              "$ref": "#/$defs/localised"
+            }
+          }
+        },
+        "snow": {
+          "description": "null = no report. Never 0 for unknown.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "sourceUrl", "observedAt", "fetchedAt", "validUntil", "evidence"],
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["depthCm", "location"],
+                  "properties": {
+                    "depthCm": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "location": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceUrl": {
+              "$ref": "#/$defs/webUrl"
+            },
+            "observedAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fetchedAt": {
+              "$ref": "#/$defs/time"
+            },
+            "validUntil": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence": {
+              "enum": ["direct", "trail-report", "station", "resort", "model", "unknown"]
+            },
+            "notes": {
+              "$ref": "#/$defs/localised"
+            }
+          }
+        },
+        "status": {
+          "description": "Last known operation.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "sourceUrl", "observedAt", "fetchedAt", "validUntil", "evidence"],
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "enum": ["open", "closed", "partial", "scheduled", "unknown"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceUrl": {
+              "$ref": "#/$defs/webUrl"
+            },
+            "observedAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fetchedAt": {
+              "$ref": "#/$defs/time"
+            },
+            "validUntil": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence": {
+              "enum": ["direct", "trail-report", "station", "resort", "model", "unknown"]
+            },
+            "notes": {
+              "$ref": "#/$defs/localised"
+            }
+          }
+        },
+        "tariffs": {
+          "description": "null = price unknown. An empty list = confirmed free.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "sourceUrl", "observedAt", "fetchedAt", "validUntil", "evidence"],
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/tariff"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceUrl": {
+              "$ref": "#/$defs/webUrl"
+            },
+            "observedAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fetchedAt": {
+              "$ref": "#/$defs/time"
+            },
+            "validUntil": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence": {
+              "enum": ["direct", "trail-report", "station", "resort", "model", "unknown"]
+            },
+            "notes": {
+              "$ref": "#/$defs/localised"
+            }
+          }
+        },
+        "webcamUrl": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/webUrl"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "openingHours": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/localised"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hints": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/localised"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origin": {
+          "const": "curated"
+        }
+      }
+    },
+    "tariff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product", "amountCents", "currency", "unit", "required"],
+      "properties": {
+        "product": {
+          "enum": ["single-ascent", "day-pass", "entry", "parking", "toll"]
+        },
+        "amountCents": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "currency": {
+          "const": "EUR"
+        },
+        "unit": {
+          "enum": ["person", "vehicle", "family"]
+        },
+        "minAge": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "maxAge": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "minBirthYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "maxBirthYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "maxAdults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "maxChildren": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "conditions": {
+          "$ref": "#/$defs/localised"
+        }
+      },
+      "if": {
+        "properties": {
+          "unit": {
+            "const": "family"
+          }
+        }
+      },
+      "then": {
+        "required": ["maxAdults", "maxChildren"]
+      }
+    },
+    "localised": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["de", "en"],
+      "properties": {
+        "de": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "en": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "webUrl": {
+      "type": "string",
+      "pattern": "^https?://\\S+$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "lat": {
+      "type": "number",
+      "minimum": 45.5,
+      "maximum": 49
+    },
+    "lon": {
+      "type": "number",
+      "minimum": 9,
+      "maximum": 14.5
+    }
+  }
+}

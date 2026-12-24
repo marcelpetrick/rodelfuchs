@@ -1,0 +1,165 @@
+# Destinations
+
+This page lists every place in [registry/destinations.json](../registry/destinations.json), its sources and what we could not verify. How the page uses these values is in [data-quality.md](data-quality.md).
+
+**The status and prices were read once, on 24 December 2026 between 22:56 and 23:21 (CET).** The browser cannot read the operator pages. Always check the linked page before you drive.
+
+## Summary
+
+| What                                 | Places                                                     |
+| ------------------------------------ | ---------------------------------------------------------- |
+| All places                           | 42 (22 Germany, 17 Austria, 3 Italy)                       |
+| Status found                         | 26: 15 open, 10 closed, 1 partly open                      |
+| Status with a time from the source   | 8                                                          |
+| Prices found, or confirmed free      | 14                                                         |
+| Of these, with a known parking price | 7                                                          |
+| Statement on own sleds found         | 13                                                         |
+| Statement on families found          | 26                                                         |
+| Snow depth found                     | 1 (Zugspitze, value of the ski area, not of the sled hill) |
+
+No operator page gave a snow depth measured on a sled run.
+
+## All places
+
+- **Status**: the last known report, not the status of today. "Source time" is the time that the source gives. "–" means that it gives none.
+- **Own sled** and **Family**: "?" means that the source does not say.
+- **Price**: "yes" = prices and parking known. "yes, parking ?" = the total is only a lower limit. "?" = unknown.
+- **Height**: metres above sea level at the point on the map.
+
+| Place                                                                                                                        | ID                    | Region                | Access | Length  | Height | Status  | Source time      | Own sled | Family | Price          |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------- | ------ | ------- | ------ | ------- | ---------------- | -------- | ------ | -------------- |
+| [Alpsee Bergwelt (Immenstadt)](https://www.alpsee-bergwelt.de/erleben/winterspass)                                           | `alpsee-bergwelt`     | Allgäu, DE            | lift   | ?       | 1095   | closed  | –                | yes      | yes    | yes            |
+| [Alpspitze (Nesselwang)](https://www.nesselwang.de/rodeln-im-allgaeu.html)                                                   | `alpspitz-nesselwang` | Allgäu, DE            | lift   | ?       | 1448   | closed  | –                | no       | yes    | yes            |
+| [Breitenberg (Pfronten)](https://www.breitenbergbahn.de/de/winter/aktivitaeten/rodeln)                                       | `breitenberg`         | Allgäu, DE            | lift   | 6 km    | 1690   | closed  | 2026-12-24 08:09 | yes      | yes    | ?              |
+| [Buchelalpe (Oberjoch)](https://www.oberjoch.info/wintererlebnisse/rodeln/)                                                  | `buchelalpe`          | Allgäu, DE            | walk   | ?       | 1060   | unknown | –                | ?        | yes    | ?              |
+| [Hornbahn (Bad Hindelang)](https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html)                                  | `hornbahn-hindelang`  | Allgäu, DE            | lift   | 3.5 km  | 1305   | partial | –                | ?        | yes    | ?              |
+| [Ofterschwang (Ossi-Reichert-Bahn)](https://www.go-ofterschwang.de/rodelbahn.html)                                           | `ofterschwang`        | Allgäu, DE            | lift   | 1 km    | 1285   | closed  | 2026-12-24 16:50 | yes      | yes    | yes, parking ? |
+| [Hirscheckblitz (Ramsau)](https://www.hochschwarzeck.info/de/hirscheckblitz/hirscheckblitz-landingpage)                      | `hirscheckblitz`      | Berchtesgaden, DE     | both   | 2.3 km  | 1390   | closed  | –                | yes      | yes    | ?              |
+| [Jennerhex (Schönau am Königssee)](https://www.berchtesgaden.de/touren/jennerhex-rodelbahn)                                  | `jennerhex`           | Berchtesgaden, DE     | lift   | 1.4 km  | 1774   | unknown | –                | ?        | yes    | ?              |
+| [Hocheck (Oberaudorf)](https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/)                                    | `hocheck-oberaudorf`  | Inntal, DE            | both   | 3 km    | 798    | unknown | –                | yes      | ?      | ?              |
+| [Luitpoldhügel (München)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                           | `luitpoldhuegel`      | München, DE           | walk   | ?       | 537    | unknown | –                | yes      | yes    | ?              |
+| [Monopteros (Englischer Garten)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                    | `monopteros`          | München, DE           | walk   | ?       | 515    | unknown | –                | yes      | yes    | ?              |
+| [Olympiaberg (München)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                             | `olympiaberg`         | München, DE           | walk   | ?       | 543    | unknown | –                | yes      | yes    | ?              |
+| [Obere Firstalm (Spitzingsee)](https://mondscheinrodeln.de/)                                                                 | `obere-firstalm`      | Schliersee, DE        | walk   | 2.5 km  | 1122   | open    | 2026-12-24 11:06 | yes      | yes    | yes            |
+| [Am Sibli (Sutten, Rottach-Egern)](https://www.tegernsee.com/touren/rodelbahn-am-sibli)                                      | `siblialm-sutten`     | Tegernsee, DE         | walk   | 1.1 km  | 959    | unknown | –                | ?        | yes    | ?              |
+| [Aueralm (Bad Wiessee)](https://www.tegernsee.com/touren/rodelbahn-aueralm)                                                  | `aueralm`             | Tegernsee, DE         | walk   | 4.3 km  | 871    | unknown | –                | ?        | ?      | ?              |
+| [Buchsteinhütte (Kreuth)](https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn)                          | `buchsteinhuette`     | Tegernsee, DE         | walk   | 5.8 km  | 850    | unknown | –                | ?        | yes    | ?              |
+| [Hirschberg (Kreuth-Scharling)](https://www.tegernsee.com/touren/rodelbahn-hirschberg)                                       | `hirschberg-kreuth`   | Tegernsee, DE         | walk   | 4.4 km  | 813    | unknown | –                | ?        | no     | ?              |
+| [Neureuth (Gmund am Tegernsee)](https://www.tegernsee.com/touren/rodelbahn-gmund-neureuth)                                   | `neureuth-gmund`      | Tegernsee, DE         | walk   | 3.7 km  | 805    | unknown | –                | ?        | no     | ?              |
+| [Setzberg (Kreuth)](https://www.tegernsee.com/touren/rodelbahn-setzberg)                                                     | `setzberg-kreuth`     | Tegernsee, DE         | walk   | 3.3 km  | 801    | unknown | –                | ?        | yes    | ?              |
+| [Wallberg (Rottach-Egern)](https://www.wallbergbahn.de/de/die-rodelbahn.html)                                                | `wallberg`            | Tegernsee, DE         | lift   | 6.5 km  | 1488   | closed  | –                | ?        | no     | ?              |
+| [Blomberg (Bad Tölz)](https://www.blombergbahn.de/)                                                                          | `blomberg`            | Tölzer Land, DE       | both   | ?       | 1229   | unknown | –                | ?        | ?      | ?              |
+| [Zugspitzplatt (Familienrodelbahn)](https://zugspitze.de/de/Unsere-Bergwelten/Winter/Rodeln)                                 | `zugspitzplatt`       | Zugspitze, DE         | lift   | ?       | 2563   | open    | –                | yes      | yes    | ?              |
+| [Zwölferkopf (Pertisau am Achensee)](https://www.karwendel-bergbahn.at/winter-preise.html)                                   | `zwoelferkopf`        | Achensee, AT          | lift   | 5 km    | 1500   | open    | –                | yes      | ?      | yes, parking ? |
+| [Hinterhornalm (Gnadenwald)](https://www.hall-wattens.at/de/tours/rodelbahn-nahe-der-hinterhornalm.html)                     | `hinterhornalm`       | Hall-Wattens, AT      | walk   | 2.11 km | 924    | closed  | –                | ?        | ?      | ?              |
+| [Kreuztaxen (Wattenberg)](https://www.hall-wattens.at/de/tours/rodelbahn-kreuztaxen.html)                                    | `kreuztaxen`          | Hall-Wattens, AT      | walk   | 2.99 km | 1370   | closed  | –                | ?        | yes    | ?              |
+| [St. Magdalena (Halltal)](https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html)                       | `halltal`             | Hall-Wattens, AT      | walk   | 4.71 km | 808    | closed  | –                | ?        | ?      | ?              |
+| [Muttereralm (Mutters)](https://www.muttereralm.at/winter/rodeln)                                                            | `muttereralm`         | Innsbruck, AT         | lift   | ?       | 1619   | unknown | –                | ?        | yes    | ?              |
+| [Gaisberg (Kirchberg in Tirol)](https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html)    | `gaisberg-kirchberg`  | Kitzbüheler Alpen, AT | lift   | ?       | 1269   | open    | –                | ?        | yes    | ?              |
+| [Wildkogel (Bramberg)](https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html)                                   | `wildkogel-bramberg`  | Pinzgau, AT           | lift   | 14 km   | 2092   | open    | 2026-12-24 20:15 | yes      | ?      | yes, parking ? |
+| [Kühtai](https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/)                                                         | `kuehtai`             | Sellraintal, AT       | walk   | 1.4 km  | 1957   | open    | –                | ?        | ?      | ?              |
+| [Brandstattalm (Oberbergtal)](https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/)                       | `brandstattalm`       | Stubaital, AT         | walk   | 3.5 km  | 1360   | open    | –                | ?        | ?      | ?              |
+| [Elfer (Neustift im Stubaital)](https://www.stubai.at/skigebiete/elferbahnen/winter/rodeln/)                                 | `elfer`               | Stubaital, AT         | lift   | 6.2 km  | 1812   | open    | 2026-12-24 23:05 | ?        | ?      | yes, parking ? |
+| [Pinnisalm (Pinnistal)](https://www.stubai.at/interaktive-karte/tour/rodelbahn-pinnisalm-issenangeralm-3/)                   | `pinnisalm`           | Stubaital, AT         | walk   | 2.8 km  | 1380   | open    | 2026-12-24 23:05 | ?        | ?      | ?              |
+| [Serlesbahnen (Mieders)](https://www.stubai.at/interaktive-karte/tour/rodelbahn-mieders-9/)                                  | `serles-mieders`      | Stubaital, AT         | lift   | 6 km    | 1605   | open    | 2026-12-24 14:54 | ?        | ?      | yes, parking ? |
+| [Astberg (Going)](https://www.wilderkaiser.info/de/tours/rodelbahn-astberg-richtung-going.html)                              | `astberg-going`       | Wilder Kaiser, AT     | both   | 3.2 km  | 1255   | open    | –                | ?        | yes    | yes            |
+| [Hexenritt (Söll)](https://www.wilderkaiser.info/de/tours/rodelbahn-hexenritt.html)                                          | `hexenritt-soell`     | Wilder Kaiser, AT     | lift   | 3 km    | 1136   | open    | –                | ?        | yes    | yes            |
+| [Hochfügen (Pfundsalm)](https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hochfuegen-v2rqm5tx)         | `hochfuegen`          | Zillertal, AT         | walk   | 1.22 km | 1484   | open    | –                | ?        | ?      | free           |
+| [Höllensteinhütte (Tux)](https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hoellensteinhuette-1-740-m) | `hoellensteinhuette`  | Zillertal, AT         | walk   | 3.21 km | 1308   | closed  | –                | ?        | ?      | ?              |
+| [Spieljoch (Fügen)](https://www.spieljochbahn.at/winter/rodeln/)                                                             | `spieljoch`           | Zillertal, AT         | lift   | 5.5 km  | 1860   | open    | –                | ?        | yes    | yes            |
+| [Allrissalm (Pflerschtal)](https://www.sterzing-ratschings.com/de/aktiv-genuss/skiurlaub/skihuetten/13-allriss-alm.html)     | `allrissalm`          | Südtirol, IT          | walk   | ?       | 1251   | unknown | –                | ?        | ?      | ?              |
+| [Ladurns (Pflerschtal)](https://www.ladurns.it/de/rodeln)                                                                    | `ladurns`             | Südtirol, IT          | lift   | 6.5 km  | 1736   | open    | 2026-12-24 22:02 | ?        | yes    | yes, parking ? |
+| [Rosskopf (Sterzing)](https://www.rosskopf.com/de/winter/skigebiet-rosskopf/laengste-rodelbahn.html)                         | `rosskopf-sterzing`   | Südtirol, IT          | lift   | 10 km   | 1860   | unknown | –                | ?        | ?      | yes, parking ? |
+
+## Rules for the entries
+
+1. **Point on the map.** Walk up: the foot of the trail. Lift: the start of the run at the top. Hill: the hill. Where both ways are possible, it is the start of the run.
+2. **Coordinates** come from OpenStreetMap, from the source page, or from the track on that page (Tegernsee places). Nobody checked them on site.
+3. **Height** comes from the source page or from the terrain model of Open-Meteo. The model can be wrong by some tens of metres on steep ground.
+4. **Own sled = yes** needs one of these: the source allows it, the source calls rental an extra for guests without a sled, or it is a public city hill without rental. Everything else is unknown.
+5. **Family = yes** needs a statement of the source. "Medium difficulty" alone does not decide it.
+6. **A ski pass price never counts as a sled price**, unless the trail needs that ticket.
+
+## Known weak points
+
+- **Spitzingsattel** is the car park for Obere Firstalm, not a place of its own. Its parking price comes from a private page without a date.
+- **Hexenritt (Söll)**: the point is near the top station. The exact start is not proven. The source gives 3.0 km in its table and almost 4 km in its text. The table value is used.
+- **Astberg (Going)**: the table says 3.2 km, the text 4.5 km. The table value is used.
+- **Elfer**: the source gives 6.2 km and 6.6 km. The first value is used.
+- **Hirscheckblitz**: the sources give 2.2 to 2.4 km.
+- **Blomberg**: the page of the operator did not answer in three attempts. The entry uses the page of the city of Munich.
+- **Breitenberg**: the columns of the price table were not clear, so the price is unknown.
+- **Buchsteinhütte**: the foot is the end of the track on the source page. The car park "Winterstube" was not confirmed there.
+- **Pinnisalm**: time and length count from Issenangeralm. You must first get there on foot or with the Elfer lift.
+- **Zugspitzplatt**: the operator listed the family hill as open, without a time. The page of Grainau says "sled hill closed" (10 December 2026) and does not name the hill. The list of the operator is used.
+- **Munich hills** have no operator. Nobody reports whether they are usable.
+
+## Places from the vision that are not in the registry
+
+| Place                                           | Reason                                                                                                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Spitzingsattel                                  | Access point of Obere Firstalm, see above                                                                     |
+| Lenggries, Sudelfeld, Balderschwang, Mittenwald | We found no proof of a sled run with a position. The pages tried for Sudelfeld and Balderschwang did not load |
+| Eibsee                                          | Start of the lift to the Zugspitze hill. No own run proven                                                    |
+| Garmisch valley                                 | The page of Grainau names St. Martin am Grasberg and Partnachalm, but gives no position or status             |
+| Oberammergau (Kolbensattel)                     | The operator offers free ski terrain, not a marked sled run. It was closed                                    |
+
+These are gaps in our research. They do not mean that nobody can sled there. Tegelberg, Obersalzberg, Seefeld and Alpbachtal are also open for a later check.
+
+## Sources
+
+Each link shows the page and the time (CET, 24 December 2026) at which it was read. "Status" or "price" is also listed when the page did not give the value.
+
+- `alpsee-bergwelt`: [status, price](https://www.alpsee-bergwelt.de/infos/preise) read 23:12; [own sled, family](https://www.alpsee-bergwelt.de/erleben/winterspass) read 23:14
+- `alpspitz-nesselwang`: [status, own sled, family](https://www.nesselwang.de/rodeln-im-allgaeu.html) read 23:12; [price](https://www.alpspitzbahn.de/preise-winter.html) read 23:12
+- `breitenberg`: [status](https://www.breitenbergbahn.de/de) read 23:04; [price](https://www.breitenbergbahn.de/de/winter/info-preise) read 23:08; [own sled, family](https://www.breitenbergbahn.de/de/winter/aktivitaeten/rodeln) read 23:08
+- `buchelalpe`: [status, price](https://www.oberjoch.info/wintererlebnisse/rodeln/) read 23:02; [family](https://bergparadiese.de/rodelspass-an-der-buchel-alpe-bei-unterjoch) read 23:02
+- `hornbahn-hindelang`: [status, price, family](https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html) read 23:02
+- `ofterschwang`: [status](https://www.go-ofterschwang.de/home.html) read 22:59; [price](https://go-ofterschwang.de/preise-betriebszeiten-winter.html) read 22:56; [own sled, family](https://www.go-ofterschwang.de/rodelbahn.html) read 22:56
+- `hirscheckblitz`: [status](https://www.hochschwarzeck.info/de/startseite) read 23:04; [price](https://www.hochschwarzeck.info/de/preise-oeffnungszeiten) read 23:11; [own sled, family](https://www.hochschwarzeck.info/de/hirscheckblitz/hirscheckblitz-landingpage) read 23:08
+- `jennerhex`: [status, price, family](https://www.berchtesgaden.de/touren/jennerhex-rodelbahn) read 23:11
+- `hocheck-oberaudorf`: [status, price, own sled](https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/) read 23:02
+- `luitpoldhuegel`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
+- `monopteros`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
+- `olympiaberg`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
+- `obere-firstalm`: [status](https://mondscheinrodeln.de/) read 22:56; [price](https://www.spitzingsee-schliersee.de/parkplatz-spitzingsattel/) read 22:56; [own sled, family](https://www.tegernsee-schliersee.de/a-rodelbahn) read 22:56
+- `siblialm-sutten`: [status, price, family](https://www.tegernsee.com/touren/rodelbahn-am-sibli) read 23:20
+- `aueralm`: [status, price](https://www.tegernsee.com/touren/rodelbahn-aueralm) read 23:20
+- `buchsteinhuette`: [status, price, family](https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn) read 23:20
+- `hirschberg-kreuth`: [status, price, family](https://www.tegernsee.com/touren/rodelbahn-hirschberg) read 23:20
+- `neureuth-gmund`: [status, price, family](https://www.tegernsee.com/touren/rodelbahn-gmund-neureuth) read 23:20
+- `setzberg-kreuth`: [status, price, family](https://www.tegernsee.com/touren/rodelbahn-setzberg) read 23:20
+- `wallberg`: [status](https://www.wallbergbahn.de/de/infos-zur-rodelbahn.html) read 23:02; [price, family](https://www.wallbergbahn.de/de/die-rodelbahn.html) read 23:02
+- `blomberg`: [status, price](https://www.muenchen.de/freizeit/skigebiete/blomberg) read 23:15
+- `zugspitzplatt`: [status](https://zugspitze.de/anlagen) read 23:12; [price](https://zugspitze.de/tarife) read 22:56; [own sled, family, snow](https://zugspitze.de/de/Unsere-Bergwelten/Winter/Rodeln) read 22:56
+- `zwoelferkopf`: [status, price, own sled](https://www.karwendel-bergbahn.at/winter-preise.html) read 23:14
+- `hinterhornalm`: [status, price](https://www.hall-wattens.at/de/tours/rodelbahn-nahe-der-hinterhornalm.html) read 23:08
+- `kreuztaxen`: [status, price, family](https://www.hall-wattens.at/de/tours/rodelbahn-kreuztaxen.html) read 23:11
+- `halltal`: [status, price](https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html) read 23:08
+- `muttereralm`: [status, price, family](https://www.muttereralm.at/winter/rodeln) read 23:08
+- `gaisberg-kirchberg`: [status, price, family](https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html) read 23:11
+- `wildkogel-bramberg`: [status, price, own sled](https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html) read 23:12
+- `kuehtai`: [status, price](https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/) read 22:56
+- `brandstattalm`: [status, price](https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/) read 23:08
+- `elfer`: [status](https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/) read 23:11; [price](https://www.stubai.at/skigebiete/elferbahnen/winter/tarife/) read 23:02
+- `pinnisalm`: [status](https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/) read 23:11; [price](https://www.stubai.at/interaktive-karte/tour/rodelbahn-pinnisalm-issenangeralm-3/) read 23:08
+- `serles-mieders`: [status](https://www.stubai.at/skigebiete/serlesbahnen/) read 23:11; [price](https://www.stubai.at/skigebiete/serlesbahnen/winter/tarife/) read 23:12
+- `astberg-going`: [status](https://www.wilderkaiser.info/de/tours/rodelbahn-astberg-richtung-going.html) read 23:08; [price, family](https://www.wilderkaiser.info/de/rodeln.html) read 23:08
+- `hexenritt-soell`: [status](https://www.wilderkaiser.info/de/tours/rodelbahn-hexenritt.html) read 23:08; [price, family](https://www.wilderkaiser.info/de/rodeln.html) read 23:08
+- `hochfuegen`: [status, price](https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hochfuegen-v2rqm5tx) read 23:08
+- `hoellensteinhuette`: [status, price](https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hoellensteinhuette-1-740-m) read 23:08
+- `spieljoch`: [status, family](https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-spieljoch) read 23:08; [price](https://www.spieljochbahn.at/winter/tarife/) read 23:14
+- `allrissalm`: [status, price](https://www.sterzing-ratschings.com/de/aktiv-genuss/skiurlaub/skihuetten/13-allriss-alm.html) read 22:56
+- `ladurns`: [status, family](https://www.ladurns.it/de/rodeln) read 23:02; [price](https://www.ladurns.it/de/winter/preise-wintersaison-202122) read 23:02
+- `rosskopf-sterzing`: [status](https://www.rosskopf.com/de/winter/skigebiet-rosskopf/laengste-rodelbahn.html) read 23:08; [price](https://www.rosskopf.com/de/winter/skigebiet-rosskopf/preise-oeffnungszeiten.html) read 23:12
+  Positions: © OpenStreetMap contributors, ODbL. Heights: Open-Meteo elevation API.
+
+## Update an entry
+
+1. Open the source page. Change only values that you see there.
+2. Set `fetchedAt` to the time you read the page. Set `observedAt` only to a time that the page itself gives, else `null`.
+3. Write `null` for a value that you cannot find. Never write `0` or a guess.
+4. Change the tables on this page.
+5. Run `npx vitest run tests/unit/domain`. The entry is valid when all tests pass.
+
+The format is in [schemas/destinations.schema.json](../schemas/destinations.schema.json).
