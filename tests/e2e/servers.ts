@@ -198,6 +198,8 @@ export async function startBarrier(): Promise<Barrier> {
     response.writeHead(403).end();
   });
   server.on('connect', (request, socket) => {
+    // Node no longer watches this socket. A browser that quits may reset it at any time.
+    socket.on('error', () => socket.destroy());
     refuse(request.url ?? 'unknown');
     socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');
   });
