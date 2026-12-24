@@ -22,4 +22,18 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
-No release yet.
+### v0.1.0 (2026-12-24)
+
+| Check                     | Result                                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| CI on `main`              | red on 17c8811: a reset connection ended the Chrome test run after 17 of 17 passed tests. Fixed in 1247c2b       |
+| Release workflow          | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51679885742), with the check of the public page |
+| `version.json`            | 0.1.0, commit 7dd42a1                                                                                            |
+| Release page              | [zip, checksums, SBOM, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.1.0)               |
+| Live check, Chrome 159    | all good, 667 records                                                                                            |
+| Live check, Firefox 162   | all good, 667 records                                                                                            |
+| Pictures                  | 390 px and 1440 px light, 1440 px dark, seen before the release with live data                                   |
+| Five snow values compared | not checked                                                                                                      |
+| Three official links      | not checked                                                                                                      |
+| Three family prices       | not checked                                                                                                      |
+| Real phone                | not checked, needs the owner                                                                                     |

@@ -21,7 +21,7 @@ What "checked" means here:
 
 - Real requests from the command line, with the header `Origin: https://marcelpetrick.github.io`.
 - One run of the real parsers against the real servers: `LIVE=1 npx vitest run tests/unit/data/live.test.ts`.
-- **Not checked yet:** requests of Chrome and Firefox from the deployed page. The development sandbox does not let a browser reach the internet. Do this check after the first deploy.
+- Requests of Chrome 159 and Firefox 162 from the deployed page v0.1.0 on 2026-12-24: every source answered, 667 records (`scripts/live-smoke.ts`).
 
 ## Rules for all sources
 

@@ -13,12 +13,19 @@ It needs no login, no app and no server of its own.
 _Deutsch: RodelFuchs ist eine öffentliche Karte für Familien, die südlich von München rodeln wollen.
 Sie zeigt Schneehöhen, Rodelplätze, Preise und die Seiten der Betreiber._
 
+![The map with the list of places and the quick filters](docs/img/desktop.png)
+
+| On a phone                                    | Dark                                               |
+| --------------------------------------------- | -------------------------------------------------- |
+| ![A local tip on a phone](docs/img/phone.png) | ![The dark theme with a filter](docs/img/dark.png) |
+
 ## Use it
 
 1. Open the map. German comes first; you can switch to English.
 2. Zoom and move the map. Click a marker or an entry in the list to see its details.
-3. Read where a snow value comes from. `~` means that a model calculated it. `?` means that nobody knows.
-4. **Open the official website before you drive.** Only the operator knows if a run is open today.
+3. Tap a quick filter: free, for small children, local tip, recommended more than once.
+4. Read where a snow value comes from. `~` means that a model calculated it. `?` means that nobody knows.
+5. **Open the official website before you drive.** Only the operator knows if a run is open today.
 
 ## What it cannot do
 
