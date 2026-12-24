@@ -1,6 +1,14 @@
 {
   "config": { "MD013": false, "MD033": false, "MD041": false, "MD060": false },
   "globs": ["**/*.md"],
-  // vision.md and AGENTS.md are owner documents and stay as they were delivered.
-  "ignores": ["node_modules", "dist", "coverage", "artifacts", "vision.md", "AGENTS.md", ".claude"],
+  // docs/vision.md and AGENTS.md are owner documents and stay as they were delivered.
+  "ignores": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "artifacts",
+    "docs/vision.md",
+    "AGENTS.md",
+    ".claude",
+  ],
 }

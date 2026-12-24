@@ -25,17 +25,18 @@ These checks used an `Origin` header from the command line. The check from the d
 
 ## Decisions
 
-| ID    | Decision                                                                      | Reason                                                                                             | Source                |
-| ----- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------- |
-| D-001 | TypeScript, Vite, Leaflet, no UI framework                                    | The page is a browser program; the vision gives free choice of stack. Exception to "Shell, Python" | vision, final mandate |
-| D-002 | Licence GPL-3.0-or-later                                                      | The project instructions require it; MIT was only a proposal                                       | AGENTS.md             |
-| D-003 | Deploy only from a version tag                                                | The project instructions require it                                                                | AGENTS.md             |
-| D-004 | Coverage gate starts at 99 % lines, goal 100 %                                | A usable page comes first; the gap is reported                                                     | AGENTS.md, vision     |
-| D-005 | No mutation tests                                                             | Rule of the owner                                                                                  | AGENTS.md             |
-| D-006 | Snowfall animation over the page, with an off switch, off with reduced motion | Replaces the vision's "never over the entire map"                                                  | owner, 2026-12-24     |
-| D-007 | Pipeline parts: `checks`, `e2e-chrome`, `e2e-firefox`                         | The six parts in the instructions belong to a game with touch and scene tests                      | coordinator           |
-| D-008 | TypeScript 6.0.3 instead of 7.1.2                                             | typescript-eslint 8.77.0 supports only versions below 6.1.0                                        | npm registry          |
-| D-009 | Curated status is never shown as current                                      | Operator pages cannot be read live. Yesterday's "open" is not today's "open"                       | vision, section 4     |
+| ID    | Decision                                                                                       | Reason                                                                                             | Source                |
+| ----- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------- |
+| D-001 | TypeScript, Vite, Leaflet, no UI framework                                                     | The page is a browser program; the vision gives free choice of stack. Exception to "Shell, Python" | vision, final mandate |
+| D-002 | Licence GPL-3.0-or-later                                                                       | The project instructions require it; MIT was only a proposal. Owner confirmed GPL v3 on 2026-12-24 | AGENTS.md, owner      |
+| D-003 | Deploy only from a version tag                                                                 | The project instructions require it                                                                | AGENTS.md             |
+| D-004 | Coverage gate starts at 99 % lines, goal 100 %                                                 | A usable page comes first; the gap is reported                                                     | AGENTS.md, vision     |
+| D-005 | No mutation tests                                                                              | Rule of the owner                                                                                  | AGENTS.md             |
+| D-006 | Snowfall animation over the page, with an off switch, off with reduced motion                  | Replaces the vision's "never over the entire map"                                                  | owner, 2026-12-24     |
+| D-007 | Pipeline parts: `checks`, `e2e-chrome`, `e2e-firefox`                                          | The six parts in the instructions belong to a game with touch and scene tests                      | coordinator           |
+| D-008 | TypeScript 6.0.3 instead of 7.1.2                                                              | typescript-eslint 8.77.0 supports only versions below 6.1.0                                        | npm registry          |
+| D-009 | Curated status is never shown as current                                                       | Operator pages cannot be read live. Yesterday's "open" is not today's "open"                       | vision, section 4     |
+| D-010 | SBOM in SPDX format (`sbom.spdx.json`), made by `npm sbom`; replaces CycloneDX from the vision | Newer wish of the owner; the project instructions allow SPDX; no extra tool needed                 | owner, 2026-12-24     |
 
 ## Steps
 
@@ -67,6 +68,8 @@ These checks used an `Origin` header from the command line. The check from the d
 | 2026-12-24 | Dark and light mode                                                   | P1-B       |
 | 2026-12-24 | Modern web technologies                                               | P1-B       |
 | 2026-12-24 | Check the GitHub Pages site in a real browser                         | P2, P3     |
+| 2026-12-24 | GPL v3 licence; SBOM in SPDX format                                   | P1-D, P2   |
+| 2026-12-24 | Watch GitHub issues every 5 minutes; handle requests of the owner     | P2 to P5   |
 
 ## Risks
 

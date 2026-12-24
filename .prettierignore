@@ -2,6 +2,6 @@ dist
 coverage
 artifacts
 package-lock.json
-vision.md
+docs/vision.md
 AGENTS.md
 .claude
