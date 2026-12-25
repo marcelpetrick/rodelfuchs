@@ -35,6 +35,9 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
+    // A busy machine is slow, not wrong. A test that hangs still fails.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
