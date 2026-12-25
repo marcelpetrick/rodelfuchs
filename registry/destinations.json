@@ -258,81 +258,75 @@
       },
       "parking": null,
       "kind": "trail",
-      "lengthM": 3000,
+      "lengthM": null,
       "ascentMinutes": null,
       "elevationGainM": null,
       "access": "both",
       "difficulty": "unknown",
       "minAge": null,
       "ownSledAllowed": {
-        "value": true,
+        "value": null,
         "sourceUrl": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "fetchedAt": "2026-12-25T01:58:00+01:00",
         "validUntil": null,
-        "evidence": "trail-report",
+        "evidence": "unknown",
         "notes": {
-          "de": "Der Sessellift nimmt eigene Schlitten mit.",
-          "en": "The chairlift carries your own sled."
+          "de": "Der Betreiber erlaubt uns nicht, seine Angaben zu speichern. Bitte dort nachsehen.",
+          "en": "The operator does not let us store its details. Please look there."
         }
       },
       "familySuitable": {
         "value": null,
         "sourceUrl": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "fetchedAt": "2026-12-25T01:58:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
-          "en": "The page does not say whether it suits children."
+          "de": "Der Betreiber erlaubt uns nicht, seine Angaben zu speichern. Bitte dort nachsehen.",
+          "en": "The operator does not let us store its details. Please look there."
         }
       },
       "snow": {
         "value": null,
         "sourceUrl": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "fetchedAt": "2026-12-25T01:58:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Kein Schneebericht für diese Bahn gefunden.",
-          "en": "No snow report found for this run."
+          "de": "Der Betreiber erlaubt uns nicht, seine Angaben zu speichern. Bitte dort nachsehen.",
+          "en": "The operator does not let us store its details. Please look there."
         }
       },
       "status": {
         "value": null,
         "sourceUrl": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "fetchedAt": "2026-12-25T01:58:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Keine Angabe zum Betrieb gefunden. Bitte vor der Fahrt nachfragen.",
-          "en": "No opening report found. Please ask before you drive."
+          "de": "Der Betreiber erlaubt uns nicht, seine Angaben zu speichern. Bitte dort nachsehen.",
+          "en": "The operator does not let us store its details. Please look there."
         }
       },
       "tariffs": {
         "value": null,
         "sourceUrl": "https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "fetchedAt": "2026-12-25T01:58:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Preis nicht gefunden.",
-          "en": "Price not found."
+          "de": "Der Betreiber erlaubt uns nicht, seine Angaben zu speichern. Bitte dort nachsehen.",
+          "en": "The operator does not let us store its details. Please look there."
         }
       },
-      "webcamUrl": "https://www.hocheck.com/#webcam",
-      "openingHours": {
-        "de": "Sessellift 9:30 bis 16:30 Uhr",
-        "en": "Chairlift 9:30 to 16:30"
-      },
-      "hints": {
-        "de": "Aufstieg zu Fuß nur über die Fahrstraße, nicht auf der Rodelbahn. Die Bahn wird beschneit. Bei Dauerregen oder Sturm ist alles zu.",
-        "en": "Walk up on the road only, not on the sled run. The run has snow cannons. Everything closes in steady rain or storm."
-      },
+      "webcamUrl": null,
+      "openingHours": null,
+      "hints": null,
       "category": "official",
       "smallChildrenUrl": null,
       "recommendations": [
@@ -3825,132 +3819,75 @@
         "name": "Talstation Smaragdbahn"
       },
       "kind": "trail",
-      "lengthM": 14000,
+      "lengthM": null,
       "ascentMinutes": null,
-      "elevationGainM": 1300,
+      "elevationGainM": null,
       "access": "lift",
       "difficulty": "unknown",
       "minAge": null,
       "ownSledAllowed": {
-        "value": true,
+        "value": null,
         "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "fetchedAt": "2026-12-25T01:58:00+01:00",
         "validUntil": null,
-        "evidence": "trail-report",
+        "evidence": "unknown",
         "notes": {
-          "de": "Eigene Schlitten sind laut Betreiber willkommen.",
-          "en": "Own sleds are welcome, says the operator."
+          "de": "Der Betreiber erlaubt uns nicht, seine Angaben zu speichern. Bitte dort nachsehen.",
+          "en": "The operator does not let us store its details. Please look there."
         }
       },
       "familySuitable": {
         "value": null,
         "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "fetchedAt": "2026-12-25T01:58:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Die Seite sagt nichts zur Eignung für Kinder.",
-          "en": "The page does not say whether it suits children."
+          "de": "Der Betreiber erlaubt uns nicht, seine Angaben zu speichern. Bitte dort nachsehen.",
+          "en": "The operator does not let us store its details. Please look there."
         }
       },
       "snow": {
         "value": null,
         "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "fetchedAt": "2026-12-25T01:58:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Kein Schneebericht für diese Bahn gefunden.",
-          "en": "No snow report found for this run."
+          "de": "Der Betreiber erlaubt uns nicht, seine Angaben zu speichern. Bitte dort nachsehen.",
+          "en": "The operator does not let us store its details. Please look there."
         }
       },
       "status": {
-        "value": "open",
-        "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
-        "observedAt": "2026-12-24T20:15:00+01:00",
-        "fetchedAt": "2026-12-24T23:12:54+01:00",
-        "validUntil": null,
-        "evidence": "trail-report",
-        "notes": {
-          "de": "Der Betreiber zeigte die 14-km-Bahn am 24.12. um 20:15 Uhr als offen.",
-          "en": "The operator showed the 14 km run as open on 24 December at 20:15."
-        }
-      },
-      "tariffs": {
-        "value": [
-          {
-            "product": "single-ascent",
-            "amountCents": 2400,
-            "currency": "EUR",
-            "unit": "person",
-            "maxBirthYear": 2011,
-            "required": true
-          },
-          {
-            "product": "single-ascent",
-            "amountCents": 1200,
-            "currency": "EUR",
-            "unit": "person",
-            "minBirthYear": 2012,
-            "maxBirthYear": 2020,
-            "required": true
-          },
-          {
-            "product": "single-ascent",
-            "amountCents": 0,
-            "currency": "EUR",
-            "unit": "person",
-            "minBirthYear": 2021,
-            "required": true
-          },
-          {
-            "product": "day-pass",
-            "amountCents": 5800,
-            "currency": "EUR",
-            "unit": "person",
-            "maxBirthYear": 2011,
-            "required": true
-          },
-          {
-            "product": "day-pass",
-            "amountCents": 2900,
-            "currency": "EUR",
-            "unit": "person",
-            "minBirthYear": 2012,
-            "maxBirthYear": 2020,
-            "required": true
-          },
-          {
-            "product": "day-pass",
-            "amountCents": 0,
-            "currency": "EUR",
-            "unit": "person",
-            "minBirthYear": 2021,
-            "required": true
-          }
-        ],
+        "value": null,
         "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "fetchedAt": "2026-12-25T01:58:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Altersgrenzen aus der Preisliste der Bergbahn. Parkpreis nicht gesehen.",
-          "en": "Age limits from the lift price list. Parking price not seen."
+          "de": "Der Betreiber erlaubt uns nicht, seine Angaben zu speichern. Bitte dort nachsehen.",
+          "en": "The operator does not let us store its details. Please look there."
+        }
+      },
+      "tariffs": {
+        "value": null,
+        "sourceUrl": "https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html",
+        "observedAt": null,
+        "fetchedAt": "2026-12-25T01:58:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
+        "notes": {
+          "de": "Der Betreiber erlaubt uns nicht, seine Angaben zu speichern. Bitte dort nachsehen.",
+          "en": "The operator does not let us store its details. Please look there."
         }
       },
       "webcamUrl": null,
-      "openingHours": {
-        "de": "Auffahrt bis 16:15 Uhr, freitags bis 18:30 Uhr",
-        "en": "Ride up until 16:15, on Fridays until 18:30"
-      },
-      "hints": {
-        "de": "Sehr lang: 14 km und 1.300 Höhenmeter. Plant mit Kindern genug Zeit und Pausen ein.",
-        "en": "Very long: 14 km and 1,300 m of height. Plan enough time and breaks with children."
-      },
+      "openingHours": null,
+      "hints": null,
       "category": "official",
       "smallChildrenUrl": null,
       "recommendations": [],
@@ -4133,8 +4070,8 @@
       "country": "DE",
       "website": "https://www.tegernsee.com/touren/rodelbahn-am-sibli",
       "location": {
-        "lat": 47.6579,
-        "lon": 11.82897,
+        "lat": 47.65794,
+        "lon": 11.82902,
         "elevationM": 959
       },
       "parking": null,
@@ -4219,8 +4156,8 @@
       "country": "DE",
       "website": "https://www.tegernsee.com/touren/rodelbahn-aueralm",
       "location": {
-        "lat": 47.69594,
-        "lon": 11.71358,
+        "lat": 47.69585,
+        "lon": 11.71346,
         "elevationM": 871
       },
       "parking": null,
@@ -4309,8 +4246,8 @@
       "country": "DE",
       "website": "https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn",
       "location": {
-        "lat": 47.623506,
-        "lon": 11.713006,
+        "lat": 47.62351,
+        "lon": 11.71297,
         "elevationM": 850
       },
       "parking": null,
@@ -4400,8 +4337,8 @@
       "country": "DE",
       "website": "https://www.tegernsee.com/touren/rodelbahn-gmund-neureuth",
       "location": {
-        "lat": 47.73437,
-        "lon": 11.74903,
+        "lat": 47.73434,
+        "lon": 11.74905,
         "elevationM": 805
       },
       "parking": null,
@@ -4535,8 +4472,8 @@
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Laut Seite nur bedingt für Familien mit kleinen Kindern geeignet.",
-          "en": "Only partly suitable for families with small children, says the page."
+          "de": "Mit kleinen Kindern eher nicht, sagt die Seite.",
+          "en": "Rather not with small children, says the page."
         }
       },
       "snow": {

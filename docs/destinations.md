@@ -36,7 +36,7 @@ No operator page gave a snow depth measured on a sled run.
 | [Ofterschwang (Ossi-Reichert-Bahn)](https://www.go-ofterschwang.de/rodelbahn.html)                                           | `ofterschwang`        | Allgäu, DE            | lift   | 1 km    | 1285   | closed  | 2026-12-24 16:50 | yes      | yes    | yes, parking ? |
 | [Hirscheckblitz (Ramsau)](https://www.hochschwarzeck.info/de/hirscheckblitz/hirscheckblitz-landingpage)                      | `hirscheckblitz`      | Berchtesgaden, DE     | both   | 2.3 km  | 1390   | closed  | –                | yes      | yes    | ?              |
 | [Jennerhex (Schönau am Königssee)](https://www.berchtesgaden.de/touren/jennerhex-rodelbahn)                                  | `jennerhex`           | Berchtesgaden, DE     | lift   | 1.4 km  | 1774   | unknown | –                | ?        | yes    | ?              |
-| [Hocheck (Oberaudorf)](https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/)                                    | `hocheck-oberaudorf`  | Inntal, DE            | both   | 3 km    | 798    | unknown | –                | yes      | ?      | ?              |
+| [Hocheck (Oberaudorf)](https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/)                                    | `hocheck-oberaudorf`  | Inntal, DE            | both   | ?       | 798    | unknown | –                | ?        | ?      | ?              |
 | [Luitpoldhügel (München)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                           | `luitpoldhuegel`      | München, DE           | walk   | ?       | 537    | unknown | –                | yes      | yes    | ?              |
 | [Monopteros (Englischer Garten)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                    | `monopteros`          | München, DE           | walk   | ?       | 515    | unknown | –                | yes      | yes    | ?              |
 | [Olympiaberg (München)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                             | `olympiaberg`         | München, DE           | walk   | ?       | 543    | unknown | –                | yes      | yes    | ?              |
@@ -56,7 +56,7 @@ No operator page gave a snow depth measured on a sled run.
 | [St. Magdalena (Halltal)](https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html)                       | `halltal`             | Hall-Wattens, AT      | walk   | 4.71 km | 808    | closed  | –                | ?        | ?      | ?              |
 | [Muttereralm (Mutters)](https://www.muttereralm.at/winter/rodeln)                                                            | `muttereralm`         | Innsbruck, AT         | lift   | ?       | 1619   | unknown | –                | ?        | yes    | ?              |
 | [Gaisberg (Kirchberg in Tirol)](https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html)    | `gaisberg-kirchberg`  | Kitzbüheler Alpen, AT | lift   | ?       | 1269   | open    | –                | ?        | yes    | ?              |
-| [Wildkogel (Bramberg)](https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html)                                   | `wildkogel-bramberg`  | Pinzgau, AT           | lift   | 14 km   | 2092   | open    | 2026-12-24 20:15 | yes      | ?      | yes, parking ? |
+| [Wildkogel (Bramberg)](https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html)                                   | `wildkogel-bramberg`  | Pinzgau, AT           | lift   | ?       | 2092   | unknown | –                | ?        | ?      | ?              |
 | [Kühtai](https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/)                                                         | `kuehtai`             | Sellraintal, AT       | walk   | 1.4 km  | 1957   | open    | –                | ?        | ?      | ?              |
 | [Brandstattalm (Oberbergtal)](https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/)                       | `brandstattalm`       | Stubaital, AT         | walk   | 3.5 km  | 1360   | open    | –                | ?        | ?      | ?              |
 | [Elfer (Neustift im Stubaital)](https://www.stubai.at/skigebiete/elferbahnen/winter/rodeln/)                                 | `elfer`               | Stubaital, AT         | lift   | 6.2 km  | 1812   | open    | 2026-12-24 23:05 | ?        | ?      | yes, parking ? |
@@ -74,7 +74,7 @@ No operator page gave a snow depth measured on a sled run.
 ## Rules for the entries
 
 1. **Point on the map.** Walk up: the foot of the trail. Lift: the start of the run at the top. Hill: the hill. Where both ways are possible, it is the start of the run.
-2. **Coordinates** come from OpenStreetMap, from the source page, or from the track on that page (Tegernsee places). Nobody checked them on site.
+2. **Coordinates** come from OpenStreetMap or from the source page. Nobody checked them on site.
 3. **Height** comes from the source page or from the terrain model of Open-Meteo. The model can be wrong by some tens of metres on steep ground.
 4. **Own sled = yes** needs one of these: the source allows it, the source calls rental an extra for guests without a sled, or it is a public city hill without rental. Everything else is unknown.
 5. **Family = yes** needs a statement of the source. "Medium difficulty" alone does not decide it.
@@ -82,6 +82,7 @@ No operator page gave a snow depth measured on a sled run.
 
 ## Known weak points
 
+- **Hocheck** and **Wildkogel**: the operators do not let programs read or store their pages. The entry has only the name, the point and the link ([rights check](licences.md)).
 - **Spitzingsattel** is the car park for Obere Firstalm, not a place of its own. Its parking price comes from a private page without a date.
 - **Hexenritt (Söll)**: the point is near the top station. The exact start is not proven. The source gives 3.0 km in its table and almost 4 km in its text. The table value is used.
 - **Astberg (Going)**: the table says 3.2 km, the text 4.5 km. The table value is used.
@@ -118,7 +119,6 @@ Each link shows the page and the time (CET, 24 December 2026) at which it was re
 - `ofterschwang`: [status](https://www.go-ofterschwang.de/home.html) read 22:59; [price](https://go-ofterschwang.de/preise-betriebszeiten-winter.html) read 22:56; [own sled, family](https://www.go-ofterschwang.de/rodelbahn.html) read 22:56
 - `hirscheckblitz`: [status](https://www.hochschwarzeck.info/de/startseite) read 23:04; [price](https://www.hochschwarzeck.info/de/preise-oeffnungszeiten) read 23:11; [own sled, family](https://www.hochschwarzeck.info/de/hirscheckblitz/hirscheckblitz-landingpage) read 23:08
 - `jennerhex`: [status, price, family](https://www.berchtesgaden.de/touren/jennerhex-rodelbahn) read 23:11
-- `hocheck-oberaudorf`: [status, price, own sled](https://www.hocheck.com/angebote/winter-angebote/winterrodelbahn/) read 23:02
 - `luitpoldhuegel`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
 - `monopteros`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
 - `olympiaberg`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
@@ -138,7 +138,6 @@ Each link shows the page and the time (CET, 24 December 2026) at which it was re
 - `halltal`: [status, price](https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html) read 23:08
 - `muttereralm`: [status, price, family](https://www.muttereralm.at/winter/rodeln) read 23:08
 - `gaisberg-kirchberg`: [status, price, family](https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html) read 23:11
-- `wildkogel-bramberg`: [status, price, own sled](https://www.wildkogel-arena.at/de/aktivitaeten-erleben/rodeln.html) read 23:12
 - `kuehtai`: [status, price](https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/) read 22:56
 - `brandstattalm`: [status, price](https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/) read 23:08
 - `elfer`: [status](https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/) read 23:11; [price](https://www.stubai.at/skigebiete/elferbahnen/winter/tarife/) read 23:02

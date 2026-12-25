@@ -506,9 +506,18 @@ export const TEXTS = {
     'Snow stations are often higher than the sledding hill. Values with ~ are estimates. We do not know every sledding place. Only the operator knows for sure if a place is open. This page does not warn about avalanches.',
   ],
   'about.missing': ['Fehlenden Ort melden', 'Report a missing place'],
+  'about.thirdParty': ['Lizenztexte der Bibliotheken', 'Licence texts of the libraries'],
+  'about.changed': [
+    'Wir haben die Daten gefiltert, umgerechnet und zusammengeführt.',
+    'We filtered, converted and merged the data.',
+  ],
+  'about.heights': [
+    'Höhen: Open-Meteo.com, Copernicus DEM GLO-90 (doi.org/10.5270/ESA-c5d3d65).',
+    'Heights: Open-Meteo.com, Copernicus DEM GLO-90 (doi.org/10.5270/ESA-c5d3d65).',
+  ],
   'about.licence': [
-    'Freie Software unter GPL-3.0-or-later. Bilder: eigene Zeichnungen.',
-    'Free software under GPL-3.0-or-later. Pictures: own drawings.',
+    'Freie Software unter GPL-3.0-or-later. Bilder: eigene Zeichnungen. Ortspunkte: © OpenStreetMap-Mitwirkende, ODbL 1.0.',
+    'Free software under GPL-3.0-or-later. Pictures: own drawings. Points of the places: © OpenStreetMap contributors, ODbL 1.0.',
   ],
 
   'help.title': ['Hilfe', 'Help'],

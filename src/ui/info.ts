@@ -166,6 +166,8 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
           return h('li', {}, externalLink(source.url, {}, text) ?? text);
         }),
       ),
+      h('p', { class: 'muted' }, tr.t('about.changed')),
+      h('p', { class: 'muted' }, tr.t('about.heights')),
     ),
     part(
       'about.components',
@@ -173,6 +175,22 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
         'ul',
         { class: 'link-list' },
         ...COMPONENTS.map(({ name, licence, url }) => link(url, `${name} (${licence})`)),
+        h(
+          'li',
+          {},
+          h(
+            'a',
+            {
+              attrs: {
+                href: './third-party.txt',
+                target: '_blank',
+                rel: 'noopener',
+                'data-testid': 'about-third-party',
+              },
+            },
+            tr.t('about.thirdParty'),
+          ),
+        ),
       ),
       h('p', { class: 'muted' }, tr.t('about.licence')),
     ),

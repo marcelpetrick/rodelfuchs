@@ -87,4 +87,6 @@ More in [docs/workflow.md](docs/workflow.md).
 
 ## Licence
 
-[GPL-3.0-or-later](LICENSE). Data, map pictures and libraries keep their own licences.
+The code is under [GPL-3.0-or-later](LICENSE). Data, map pictures and libraries keep their own licences: [list](docs/licences.md).
+
+The points of the places in `registry/` that come from OpenStreetMap are © OpenStreetMap contributors and available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The GPL does not cover them.
