@@ -123,6 +123,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   );
   /** The last choice. An older one that arrives late does not count any more. */
   let wanted: UiLang | null = tr.lang;
+  /** The language that the visitor picked on this page. "Back" does not undo it. */
+  let picked: UiLang | null = null;
   let snapshot: Snapshot = EMPTY;
   let trips: Trip[] = [];
   let registry: Destination[] = [];
@@ -159,7 +161,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   if (tr.lang !== settings.lang) {
     root.classList.add('is-waiting');
     revealTimer = window.setTimeout(reveal, LANGUAGE_WAIT_MS);
-    void setLanguage(settings.lang, () => undefined).then(reveal);
+    void startLanguage(settings.lang).then(reveal);
   }
 
   const theme = createTheme(settings.theme);
@@ -283,9 +285,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       Object.assign(settings, next.settings, { lang: settings.lang });
       viewBefore = own?.view ?? null;
       zoomedTo = null;
+      // The card that was open before the link has nothing to do with this place.
+      returnFocus = '';
       recompute();
       renderAll();
-      void setLanguage(next.settings.lang, writeUrl);
+      void setLanguage((own && picked) ?? next.settings.lang, writeUrl);
       if (next.view) map.home(next.view);
     }
     if (own?.station) display(null, own.station);
@@ -328,9 +332,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
 
   /**
    * Shows a language. German and English are there at once. The page keeps its language while
-   * another one loads, and also when that fails.
+   * another one loads, and also when that fails. False = it did not load.
    */
-  async function setLanguage(lang: UiLang, done: () => void): Promise<void> {
+  async function setLanguage(lang: UiLang, done: () => void): Promise<boolean> {
     wanted = lang;
     if (!isLoaded(lang)) {
       try {
@@ -338,9 +342,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       } catch (error) {
         report(error, 'language');
         if (wanted === lang) announce(tr.t('lang.failed', { name: LANGUAGES[lang] }));
-        return;
+        return false;
       }
-      if (wanted !== lang) return;
+      if (wanted !== lang) return true;
     }
     settings.lang = lang;
     // An open window would keep the words of the old language.
@@ -348,6 +352,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     tr = createTranslator(lang);
     done();
     renderAll();
+    return true;
+  }
+
+  /** The language of the address, or the stored one when that does not load. */
+  async function startLanguage(lang: UiLang): Promise<void> {
+    const stored = loadSettings().lang;
+    if (await setLanguage(lang, () => undefined)) return;
+    if (wanted === lang && stored !== lang) await setLanguage(stored, () => undefined);
   }
 
   /** Stores the change that the visitor made. The caller has changed "settings" already. */
@@ -422,6 +434,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const fromList = !isOpen();
     if (fromList) {
       returnFocus = focus ?? `card-${id ?? ''}`;
+      // A card behind the drawn ones stays there: drawing the list up to it is slow.
+      if (!body.querySelector(`[data-focus="${CSS.escape(returnFocus)}"]`)) returnFocus = '';
       // A place of a shared link that is not loaded yet gives way to this one.
       selectedId = null;
       writeUrl();
@@ -821,11 +835,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const more = h(
       'div',
       { class: 'more', attrs: { id: 'more', popover: 'auto', 'data-testid': 'more' } },
-      renderLanguageMenu(
-        tr,
-        isLanguageMenuOpen(header),
-        (lang) => void setLanguage(lang, () => save({ lang })),
-      ),
+      renderLanguageMenu(tr, isLanguageMenuOpen(header), (lang) => {
+        picked = lang;
+        void setLanguage(lang, () => save({ lang }));
+      }),
       tool('refresh', tr.t('tool.refresh'), 'tool.refresh.tip', 'refresh', () => void refresh()),
       tool(
         look.icon,

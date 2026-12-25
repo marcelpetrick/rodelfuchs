@@ -261,6 +261,33 @@ describe('language of the page', () => {
     expect(byId('live-region').textContent).toContain('Français');
   });
 
+  it('goes back to a stored language that must load itself when the one of a link fails', async () => {
+    localStorage.setItem(SETTINGS_KEY, '{"lang":"it"}');
+    history.replaceState(null, '', '/#map=9/47.2000/11.2000&lang=fr');
+    const waiting = holdLanguages();
+    run();
+    waiting.get('fr')?.fail();
+    await arrive();
+    waiting.get('it')?.arrive();
+    await arrive();
+    expect(shown()).toBe('it');
+    expect(byId('live-region').textContent).toContain('Français');
+  });
+
+  it('keeps the language that the visitor picked when the browser goes back', async () => {
+    run();
+    location.hash = '#map=9/47.2000/11.2000&lang=fr';
+    await vi.advanceTimersByTimeAsync(20);
+    expect(shown()).toBe('fr');
+    click('lang-switch');
+    click('lang-en');
+    await arrive();
+    history.back();
+    await vi.advanceTimersByTimeAsync(20);
+    expect(shown()).toBe('en');
+    expect(location.hash).toContain('lang=en');
+  });
+
   it('closes a window of the old language when a slow language arrives', async () => {
     localStorage.setItem(SETTINGS_KEY, '{"lang":"it"}');
     const waiting = holdLanguages();

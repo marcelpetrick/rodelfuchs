@@ -277,9 +277,8 @@ test('a language that does not load leaves the page as it is', async () => {
   await press('langEs');
   await until('the page says so', async () => /Español/.test(await textOf('toast')));
   assert.equal(await language(), 'de');
+  // The same page, not a new one: a browser could remember that the file failed.
   site.online = true;
-  await browser.driver.navigate().refresh();
-  await visible('map');
   await press('langSwitch');
   await press('langEs');
   await until('the next try works', async () => (await language()) === 'es');

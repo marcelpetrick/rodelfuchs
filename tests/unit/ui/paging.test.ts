@@ -1,14 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The list draws its cards in steps, because laying out hundreds of cards is slow on a phone.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Trip } from '../../../src/contract/types';
+import type { Place, Trip } from '../../../src/contract/types';
 import { destination, FixtureClient, trip } from '../../fixtures/ui/fixture';
 import { all, byId, click, media, polyfill, small, start, type Harness } from './setup';
 
+const HOME: Place = destination().location;
 let page: Harness | null = null;
-const show = (count: number): Trip[] => {
+const show = (count: number, at: Record<string, Place> = {}): Trip[] => {
   const trips = Array.from({ length: count }, (_, index) =>
-    trip({ destination: destination({ id: `p${index}`, name: `Ort ${index}` }) }),
+    trip({
+      destination: destination({
+        id: `p${index}`,
+        name: `Ort ${index}`,
+        location: at[`p${index}`] ?? HOME,
+      }),
+    }),
   );
   page = start(
     {
@@ -85,6 +92,31 @@ describe('a long list', () => {
     await vi.advanceTimersByTimeAsync(50);
     expect(focusedKey()).toBe('card-p5');
     expect(all('card')).toHaveLength(70);
+  });
+
+  it('stays short after a place behind the drawn cards was opened from the map', async () => {
+    show(70, { p60: { lat: 46.9, lon: 11, elevationM: 1200 } });
+    page?.app.map.map.setView([46.9, 11], 12, { animate: false });
+    document
+      .querySelector('.leaflet-marker-icon.place')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(byId('detail').textContent).toContain('Ort 60');
+    click('detail-back');
+    await vi.advanceTimersByTimeAsync(50);
+    expect(all('card')).toHaveLength(30);
+    expect(document.activeElement?.id).toBe('list-title');
+  });
+
+  it('forgets the card of the place before when a pasted link opens another one', async () => {
+    show(70);
+    click('list-more');
+    document.querySelector<HTMLElement>('[data-focus="card-p40"]')?.click();
+    location.hash = '#map=9/47.2000/11.2000&place=p3';
+    await vi.advanceTimersByTimeAsync(50);
+    expect(byId('detail').textContent).toContain('Ort 3');
+    click('detail-back');
+    await vi.advanceTimersByTimeAsync(50);
+    expect(focusedKey()).not.toBe('card-p40');
   });
 
   it('keeps the focus on a card that new data moves behind the drawn ones', () => {
