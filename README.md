@@ -19,9 +19,9 @@ Sie zeigt Schneehöhen, Rodelplätze, Preise und die Seiten der Betreiber._
 
 ![The map with the list of places and the quick filters](docs/img/desktop.png)
 
-| On a phone                                    | Dark                                               |
-| --------------------------------------------- | -------------------------------------------------- |
-| ![A local tip on a phone](docs/img/phone.png) | ![The dark theme with a filter](docs/img/dark.png) |
+| On a phone                                              | Dark                                               |
+| ------------------------------------------------------- | -------------------------------------------------- |
+| ![Suggestions for today on a phone](docs/img/phone.png) | ![The dark theme with a filter](docs/img/dark.png) |
 
 ## Use it
 

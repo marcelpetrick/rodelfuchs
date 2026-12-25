@@ -3,6 +3,13 @@
 Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.4.0
+
+2026-12-25 01:51 UTC. Up to three suggestions when no place is confirmed, rain counts in the ranking, old values are
+marked, and the back button of a phone leads to the list.
+
+![The map of v0.4.0 with two suggestions for today](img/timeline/v0.4.0.png)
+
 ## v0.3.0
 
 2026-12-25 01:07 UTC. 16 more checked places, almost 200 more runs from OpenStreetMap marked as not checked, licence

@@ -1,6 +1,6 @@
 # Plan
 
-Status: 2026-12-25 02:30 CET. v0.3.0 is live. The findings of the code review and the design review are fixed on `main`; v0.4.0 follows after a second review in a fresh context. Deadline: 2026-12-25 08:00 CET.
+Status: 2026-12-25 03:00 CET. v0.4.0 is live. All findings of the reviews are fixed. Open: decisions and settings of the owner (see [security review](security-review.md) and [licences](licences.md)), and a test on a real phone. Deadline: 2026-12-25 08:00 CET.
 
 ## Verdict
 
@@ -49,17 +49,17 @@ These checks used an `Origin` header from the command line. The check from the d
 
 ## Steps
 
-| Step | Delivers                                                                 | Files                                     | Status  |
-| ---- | ------------------------------------------------------------------------ | ----------------------------------------- | ------- |
-| P0   | Scaffold, shared contract, plan                                          | root, `src/contract`                      | done    |
-| P1-A | Live data: providers, web worker, cache                                  | `src/data`                                | done    |
-| P1-B | Page: map, list, details, themes, languages, snowfall, foxes             | `src/ui`, `src/map`, `src/i18n`, `public` | done    |
-| P1-C | Destination registry, prices, filters, distance                          | `registry`, `src/domain`                  | done    |
-| P1-D | Pipeline, release, browser tests, SBOM, project documents                | `.github`, `scripts`, `tests/e2e`, `docs` | done    |
-| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox | all                                       | done    |
-| P3   | Reviews in a fresh context: code, design and usability, facts, security  | all                                       | open    |
-| P4   | Fixes and features in small releases                                     | all                                       | running |
-| P5   | GitHub description and topics, maintenance pass, release checklist       | docs                                      | open    |
+| Step | Delivers                                                                 | Files                                     | Status              |
+| ---- | ------------------------------------------------------------------------ | ----------------------------------------- | ------------------- |
+| P0   | Scaffold, shared contract, plan                                          | root, `src/contract`                      | done                |
+| P1-A | Live data: providers, web worker, cache                                  | `src/data`                                | done                |
+| P1-B | Page: map, list, details, themes, languages, snowfall, foxes             | `src/ui`, `src/map`, `src/i18n`, `public` | done                |
+| P1-C | Destination registry, prices, filters, distance                          | `registry`, `src/domain`                  | done                |
+| P1-D | Pipeline, release, browser tests, SBOM, project documents                | `.github`, `scripts`, `tests/e2e`, `docs` | done                |
+| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox | all                                       | done                |
+| P3   | Reviews in a fresh context: code, design and usability, facts, security  | all                                       | done                |
+| P4   | Fixes and features in small releases                                     | all                                       | running             |
+| P5   | GitHub description and topics, maintenance pass, release checklist       | docs                                      | waits for the owner |
 
 ## Owner feedback log
 

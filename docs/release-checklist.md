@@ -22,6 +22,23 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.4.0 (2026-12-25)
+
+| Check                                         | Result                                                                                                                           |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                                  | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51704501115)                                                    |
+| Release workflow                              | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51704502881), all seven jobs, with the check of the public page |
+| `version.json`                                | 0.4.0, commit 40f7229                                                                                                            |
+| Release page                                  | [zip, checksums, SBOM, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.4.0)                               |
+| Live check, Chrome 159 and Firefox 162        | all good, 693 records                                                                                                            |
+| Pictures of the public page                   | 320, 390 and 1440 px, light and dark, no sideways scrolling; back from a place leads to the list                                 |
+| Review of the whole change in a fresh context | 11 findings, all fixed before the release                                                                                        |
+| Coverage                                      | lines 100 %, branches 99.1 %; the gate for branches is now 99 %                                                                  |
+| Snow values, family prices, links             | not checked again; the place data did not change                                                                                 |
+| Real phone                                    | not checked, needs the owner                                                                                                     |
+
+Known limit: the weather service allows 600 places per minute for one internet address, and one first visit needs about 250. After several visits from one address in a minute the page says "Wetter fehlt gerade" and tries again after 15 minutes.
+
 ### v0.3.0 (2026-12-25)
 
 | Check                                  | Result                                                                                                                           |
