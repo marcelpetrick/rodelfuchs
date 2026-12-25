@@ -10,6 +10,25 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.4.0',
+    notes: {
+      de: [
+        'Noch nichts bestätigt? Die Seite nennt bis zu drei Orte, bei denen sich ein Anruf lohnt',
+        'Regen am Tag zählt mit: Verregnete Orte rutschen nach hinten',
+        'Alte Schneehöhen, Vorhersagen und Preise sind als „veraltet“ markiert',
+        'Der Zurück-Knopf des Handys führt zur Liste und verlässt die Seite nicht mehr',
+        'Mehr Übersicht auf dem Handy: Die Messstationen sind zuerst aus',
+      ],
+      en: [
+        'Nothing confirmed yet? The page names up to three places that are worth a call',
+        'Rain during the day counts: rainy places move down the list',
+        'Old snow depths, forecasts and prices are marked as “out of date”',
+        'The back button of the phone leads to the list and no longer leaves the page',
+        'A clearer map on phones: the snow stations start switched off',
+      ],
+    },
+  },
+  {
     version: '0.3.0',
     notes: {
       de: [
