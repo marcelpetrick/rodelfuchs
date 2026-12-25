@@ -8,6 +8,7 @@ export {
   isTariffFresh,
 } from './freshness';
 export { bearingDeg, distanceKm } from './geo';
+export { loadPlaces } from './osm-runs';
 export { priceFor } from './price';
 export { loadRegistry } from './registry';
 export { STATION_MAX_DISTANCE_KM, STATION_MAX_ELEVATION_DIFF_M, snowEstimate } from './snow';

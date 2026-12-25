@@ -309,6 +309,7 @@ export function renderFilters(tr: Translator, settings: Settings, actions: Filte
         ['all', tr.t('filters.all')],
         ['official', tr.t('quick.official')],
         ['local-tip', tr.t('quick.local-tip')],
+        ['mapped', tr.t('quick.mapped')],
       ],
       filters.category,
       (category) => actions.filters({ category }),

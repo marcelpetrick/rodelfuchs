@@ -164,6 +164,15 @@ Each link shows the page and the time (CET, 24 December 2026) at which it was re
 
 The format is in [schemas/destinations.schema.json](../schemas/destinations.schema.json).
 
+## Runs from OpenStreetMap (REQ-081)
+
+[registry/osm-runs.json](../registry/osm-runs.json) has 194 named sled runs and sledding hills, up to 130 km from Munich. © OpenStreetMap contributors. This file is a database under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), not under the GPL.
+
+- Read on 25 December 2026 from the Overpass API: objects with `piste:type=sled` and a name, and hills with a name like "Rodelhügel".
+- Left out: private or closed runs, summer runs, short pieces of road, and places that are in the checked list.
+- We checked none of these runs. The page says so, and shows no status and no price.
+- To move a run to the checked list, add it to `destinations.json` with its sources. The page then leaves out the entry from OpenStreetMap by itself.
+
 ## Local tips (REQ-080)
 
 These are public hills without an operator (or, in Ebersberg, a slope in a sports park). City pages, papers and parents' pages recommend them. We took single facts and the link, no text, no pictures and no ratings. Read on 24 December 2026.

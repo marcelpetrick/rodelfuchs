@@ -52,6 +52,8 @@ type OriginChoice = 'munich' | 'trudering' | 'me';
 
 const TRUDERING: LatLon = { lat: 48.126, lon: 11.6634 };
 const MAX_COMPARE = 4;
+/** More mapped runs than this on the map: the visitor looks at the region, not at the runs. */
+const MAX_WEATHER_ON_MAP = 25;
 const THEMES: Record<ThemeChoice, { next: ThemeChoice; icon: IconName }> = {
   system: { next: 'light', icon: 'auto' },
   light: { next: 'dark', icon: 'sun' },
@@ -93,6 +95,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let awaitingRefresh = false;
   let refreshSources: (() => void) | null = null;
   const requested = new Set<string>();
+  let client: DataClient | null = null;
 
   const theme = createTheme(settings.theme);
   const snowfall = createSnowfall();
@@ -165,7 +168,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     onPoint: (point) => {
       if (measuring) setTarget(point, null);
     },
-    onMove: () => writeUrl(),
+    onMove: () => {
+      writeUrl();
+      wantWeather();
+    },
   });
   const sheet = new Sheet(panel, handle, () => map.resize());
 
@@ -205,8 +211,23 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     body.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   }
 
+  /** Asks for the weather of mapped runs: the open one, and all on the map when it shows only a few. */
+  function wantWeather(): void {
+    if (!client) return;
+    const wanted = registry.filter(
+      ({ id, category, location: place }) =>
+        category === 'mapped' && !requested.has(id) && (id === selectedId || map.shows(place)),
+    );
+    const few = wanted.length <= MAX_WEATHER_ON_MAP;
+    const places = wanted.filter(({ id }) => few || id === selectedId);
+    if (places.length === 0) return;
+    for (const { id } of places) requested.add(id);
+    client.requestWeather(places.map(({ id, location: place }) => ({ id, location: place })));
+  }
+
   function select(id: string | null, station: string | null = null): void {
     selectedId = id;
+    wantWeather();
     stationId = station;
     renderPanel();
     renderMap();
@@ -906,7 +927,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   window.matchMedia('(min-width: 900px)').addEventListener('change', () => {
     header.querySelector<HTMLElement>('.more:popover-open')?.hidePopover();
   });
-  let client: DataClient | null = null;
   let unsubscribe = (): void => undefined;
   try {
     registry = deps.loadRegistry();
@@ -936,7 +956,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       latest = next;
       if (timer === 0) timer = window.setTimeout(draw, 40);
     });
-    client.start(registry.map(({ id, location: place }) => ({ id, location: place })));
+    // The weather service limits the places per minute. Runs that nobody checked wait until somebody looks.
+    const first = registry.filter(({ category }) => category !== 'mapped');
+    for (const { id } of first) requested.add(id);
+    client.start(first.map(({ id, location: place }) => ({ id, location: place })));
+    wantWeather();
   } catch {
     problem = 'app.dataError';
     renderPanel();

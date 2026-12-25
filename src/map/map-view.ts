@@ -105,6 +105,11 @@ export class MapView {
     return { lat: center.lat, lon: center.lng, zoom: this.map.getZoom() };
   }
 
+  /** True when the point lies in the visible part of the map. */
+  shows({ lat, lon }: LatLon): boolean {
+    return this.map.getBounds().contains([lat, lon]);
+  }
+
   update(data: MapData): void {
     this.data = data;
     const { tr } = data;

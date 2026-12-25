@@ -35,6 +35,8 @@ export interface DestinationLook {
   favourite: boolean;
 }
 
+const SIGN = { official: 'sled', 'local-tip': 'heart', mapped: 'pin' } as const;
+
 export function destinationLabel(tr: Translator, trip: Trip): string {
   return tr.t('marker.destination', {
     name: trip.destination.name,
@@ -49,6 +51,7 @@ export function destinationIcon(tr: Translator, trip: Trip, look: DestinationLoo
   const classes = [
     'place',
     `tone-${status.tone}`,
+    `is-${trip.destination.category}`,
     look.selected && 'is-selected',
     look.passes && 'is-match',
     look.favourite && 'is-favourite',
@@ -60,7 +63,7 @@ export function destinationIcon(tr: Translator, trip: Trip, look: DestinationLoo
     html: h(
       'span',
       { class: 'place-sign' },
-      icon(trip.destination.category === 'local-tip' ? 'heart' : 'sled', 16),
+      icon(SIGN[trip.destination.category], 16),
       h(
         'span',
         { class: 'place-depth', attrs: { 'aria-hidden': 'true' } },

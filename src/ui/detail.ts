@@ -67,6 +67,26 @@ function section(title: string, ...children: Child[]): HTMLElement {
 
 const staleTag = (tr: Translator): HTMLElement => h('span', { class: 'stale' }, tr.t('time.stale'));
 
+const WEBSITE_TEXT = {
+  official: 'detail.website',
+  'local-tip': 'detail.tipPage',
+  mapped: 'mapped.page',
+} as const;
+
+/** Says who drew the run, and that nobody checked it. */
+function mappedSection(tr: Translator, { destination }: Trip): HTMLElement | null {
+  if (destination.category !== 'mapped') return null;
+  return section(
+    tr.t('mapped.title'),
+    h('p', {}, tr.t('mapped.hint')),
+    h(
+      'p',
+      { class: 'provenance', attrs: { 'data-testid': 'mapped-credit' } },
+      externalLink(destination.status.sourceUrl, {}, '© OpenStreetMap contributors (ODbL)'),
+    ),
+  );
+}
+
 function tipSection(tr: Translator, { destination }: Trip): HTMLElement | null {
   const { recommendations, smallChildrenUrl, category } = destination;
   if (recommendations.length === 0) return null;
@@ -313,7 +333,11 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
       { class: 'detail-status' },
       statusBadge(tr, trip),
       trip.statusStale && trip.status !== 'unknown' && staleTag(tr),
-      h('span', { class: 'muted' }, tr.t(`detail.origin.${d.origin}`)),
+      h(
+        'span',
+        { class: 'muted' },
+        tr.t(d.category === 'mapped' ? 'mapped.origin' : `detail.origin.${d.origin}`),
+      ),
     ),
     tipBadges(tr, trip),
     provenance(tr, d.status),
@@ -330,7 +354,7 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
       externalLink(
         d.website,
         { class: 'button primary', attrs: { 'data-testid': 'website', 'data-focus': 'website' } },
-        tr.t(d.category === 'local-tip' ? 'detail.tipPage' : 'detail.website'),
+        tr.t(WEBSITE_TEXT[d.category]),
         icon('link', 16),
       ),
       externalLink(
@@ -353,6 +377,7 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
       ),
     ),
     tipSection(tr, trip),
+    mappedSection(tr, trip),
     snowSection(tr, trip),
     priceSection(tr, trip, settings),
     trip.weather

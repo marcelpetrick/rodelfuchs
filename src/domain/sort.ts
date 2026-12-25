@@ -20,6 +20,7 @@ const ENOUGH_SNOW_CM = 20;
  * + snow      2 points for each cm below 20 cm (at most 40); unknown depth 25
  * + distance  0.3 points for each km in a straight line (100 km = 30 points)
  * + price     0.2 points for each euro, at most 30; unknown price 5
+ * + 40 points when nobody checked the place (it is only drawn in OpenStreetMap)
  * + 40 points when own sleds are forbidden, 40 when the place does not suit families
  *
  * Example: closed and near loses against unknown and up to 150 km further away, when
@@ -34,6 +35,7 @@ export function usefulnessPoints(trip: Trip): number {
     snowPoints +
     trip.distanceKm * 0.3 +
     pricePoints +
+    (destination.category === 'mapped' ? 40 : 0) +
     (destination.ownSledAllowed.value === false ? 40 : 0) +
     (destination.familySuitable.value === false ? 40 : 0)
   );

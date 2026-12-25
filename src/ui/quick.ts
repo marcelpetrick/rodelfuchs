@@ -6,7 +6,7 @@ import { h, icon } from './dom';
 import type { IconName } from './icons';
 
 interface QuickFilter {
-  id: 'free' | 'paid' | 'official' | 'local-tip' | 'smallChildren' | 'recommended';
+  id: 'free' | 'paid' | 'official' | 'local-tip' | 'mapped' | 'smallChildren' | 'recommended';
   icon: IconName;
   on: Partial<Filters>;
   off: Partial<Filters>;
@@ -55,6 +55,13 @@ const QUICK_FILTERS: readonly QuickFilter[] = [
     on: { cost: 'paid' },
     off: { cost: 'all' },
     matches: ({ price }) => price.minCents !== null && price.minCents > 0,
+  },
+  {
+    id: 'mapped',
+    icon: 'pin',
+    on: { category: 'mapped' },
+    off: { category: 'all' },
+    matches: ({ destination }) => destination.category === 'mapped',
   },
 ];
 

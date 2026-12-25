@@ -112,7 +112,7 @@ const DESTINATION_CHECKS: Record<keyof Destination, Check> = {
   webcamUrl: nullable(webUrl),
   openingHours: nullable(localised),
   hints: nullable(localised),
-  category: oneOf('official', 'local-tip'),
+  category: oneOf('official', 'local-tip', 'mapped'),
   smallChildrenUrl: nullable(webUrl),
   recommendations: listOf(shape({ title: text, url: webUrl })),
   origin: oneOf('curated'),

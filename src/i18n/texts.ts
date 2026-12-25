@@ -142,6 +142,18 @@ export const TEXTS = {
   'quick.local-tip': ['Tipp von Locals', 'Local tip'],
   'quick.smallChildren': ['Für kleine Kinder', 'For small children'],
   'quick.recommended': ['Mehrfach empfohlen', 'Recommended more than once'],
+  'quick.mapped': ['Weitere Bahnen (ungeprüft)', 'More runs (not checked)'],
+  'mapped.badge': ['Nicht geprüft', 'Not checked'],
+  'mapped.origin': [
+    'Aus OpenStreetMap, von uns nicht geprüft',
+    'From OpenStreetMap, not checked by us',
+  ],
+  'mapped.page': ['Seite zur Bahn', 'Page about the run'],
+  'mapped.title': ['Aus OpenStreetMap', 'From OpenStreetMap'],
+  'mapped.hint': [
+    'Freiwillige haben diese Bahn in die Karte eingetragen. Ob sie offen ist, was sie kostet und ob sie für Kinder passt, wissen wir nicht. Fragt vor der Fahrt beim Ort oder bei der Hütte nach.',
+    'Volunteers drew this run on the map. We do not know if it is open, what it costs, or if it suits children. Ask the village or the hut before you drive.',
+  ],
   'tips.badge': ['{count}× empfohlen', 'recommended {count}×'],
   'tips.title': ['Empfohlen von', 'Recommended by'],
   'tips.children': [

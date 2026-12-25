@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Destination } from '../../../src/contract/types';
-import { buildTrips, loadRegistry } from '../../../src/domain';
+import { buildTrips, loadPlaces, loadRegistry } from '../../../src/domain';
 import { all, byId, click, media, polyfill, start, type Harness } from './setup';
 
 let page: Harness | null = null;
@@ -78,6 +78,42 @@ describe('quick filters', () => {
     expect(byId<HTMLAnchorElement>('ratings').href).toContain(
       'google.com/maps/search/?api=1&query=',
     );
+  });
+
+  it('marks runs from OpenStreetMap as not checked and names the source', () => {
+    run(loadPlaces());
+    click('quick-mapped');
+    expect(names()).toHaveLength(count('mapped'));
+    expect(location.hash).toContain('category=mapped');
+    const [card] = all('card');
+    expect(card?.textContent).toContain('Nicht geprüft');
+    card?.querySelector<HTMLElement>('button.card-open')?.click();
+    expect(byId('detail').textContent).toContain('von uns nicht geprüft');
+    expect(byId('website').textContent).toContain('Seite zur Bahn');
+    const credit = byId('mapped-credit').querySelector('a');
+    expect(credit?.textContent).toContain('© OpenStreetMap contributors (ODbL)');
+    expect(credit?.href).toContain('https://www.openstreetmap.org/');
+  });
+
+  it('asks for the weather of a mapped run only when somebody looks at it', () => {
+    const { app, client } = run(loadPlaces());
+    const shows = vi.spyOn(app.map, 'shows').mockReturnValue(true);
+    expect(client.started).toHaveLength(loadRegistry().length);
+    const move = (): void => void app.map.map.fire('moveend');
+    move();
+    expect(client.weatherFor).toEqual([]);
+    const mapped = loadPlaces().filter(({ category }) => category === 'mapped');
+    const [near, open] = mapped.map(({ id }) => id);
+    shows.mockImplementation(({ lat, lon }) => {
+      const at = mapped[0]?.location;
+      return lat === at?.lat && lon === at.lon;
+    });
+    move();
+    move();
+    expect(client.weatherFor).toEqual([near]);
+    shows.mockReturnValue(true);
+    document.querySelector<HTMLElement>(`[data-focus="card-${open}"]`)?.click();
+    expect(client.weatherFor).toEqual([near, open]);
   });
 
   it('offers the same filters in the dialog', () => {

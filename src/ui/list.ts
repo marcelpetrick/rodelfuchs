@@ -44,6 +44,8 @@ export function tipBadges(tr: Translator, { destination }: Trip): HTMLElement | 
   const badges = [
     category === 'local-tip' &&
       h('li', { class: 'tip-local' }, icon('heart', 13), tr.t('quick.local-tip')),
+    category === 'mapped' &&
+      h('li', { class: 'tip-mapped' }, icon('pin', 13), tr.t('mapped.badge')),
     smallChildrenUrl !== null &&
       h('li', { class: 'tip-children' }, icon('child', 13), tr.t('quick.smallChildren')),
     recommendations.length >= MIN_RECOMMENDATIONS &&

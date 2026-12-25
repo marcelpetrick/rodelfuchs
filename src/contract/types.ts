@@ -49,7 +49,7 @@ export interface Tariff {
   conditions?: Record<Lang, string>;
 }
 
-export type PlaceCategory = 'official' | 'local-tip';
+export type PlaceCategory = 'official' | 'local-tip' | 'mapped';
 
 export interface Recommendation {
   title: string;
@@ -82,7 +82,10 @@ export interface Destination {
   webcamUrl: string | null;
   openingHours: Record<Lang, string> | null;
   hints: Record<Lang, string> | null;
-  /** 'official' = a run with an operator or a signed trail, 'local-tip' = a public hill that people recommend. */
+  /**
+   * 'official' = a run with an operator or a signed trail, 'local-tip' = a public hill that people
+   * recommend, 'mapped' = drawn in OpenStreetMap and not checked by us.
+   */
   category: PlaceCategory;
   /** A page that calls the place good for small children; null = we found none. */
   smallChildrenUrl: string | null;

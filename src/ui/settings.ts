@@ -135,7 +135,7 @@ export function sanitize(input: unknown): Settings {
       snowingNow: bool(filters['snowingNow'], false),
       freshSnow: bool(filters['freshSnow'], false),
       cost: oneOf(filters['cost'], ['all', 'free', 'paid'], 'all'),
-      category: oneOf(filters['category'], ['all', 'official', 'local-tip'], 'all'),
+      category: oneOf(filters['category'], ['all', 'official', 'local-tip', 'mapped'], 'all'),
       smallChildren: bool(filters['smallChildren'], false),
       recommended: bool(filters['recommended'], false),
     },
