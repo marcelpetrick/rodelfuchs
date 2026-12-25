@@ -155,16 +155,21 @@ jobs:
         run: |
           cd release
           sha256sum --check SHA256SUMS
-          # A second run replaces the text and the files of the same release.
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release edit "$RELEASE_TAG" --notes-file release-notes.md
-          else
-            gh release create "$RELEASE_TAG" --verify-tag --title "RodelFuchs $RELEASE_TAG" \
+          # A published release never changes: people may have its checksums.
+          state="$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)"
+          if [ "$state" = "false" ]; then
+            echo "$RELEASE_TAG is already public. Its files stay as they are."
+            exit 0
+          fi
+          # The release stays a draft until all files are there.
+          if [ "$state" = "none" ]; then
+            gh release create "$RELEASE_TAG" --draft --verify-tag --title "RodelFuchs $RELEASE_TAG" \
               --notes-file release-notes.md
           fi
           gh release upload "$RELEASE_TAG" --clobber \
             "rodelfuchs-${RELEASE_TAG#v}.zip" SHA256SUMS \
             sbom.spdx.json sbom.cdx.json CHANGELOG.md
+          gh release edit "$RELEASE_TAG" --draft=false --latest --notes-file release-notes.md
 
   deploy:
     name: GitHub Pages

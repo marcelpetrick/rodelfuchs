@@ -24,9 +24,12 @@ Never replace a missing value by a guess. "Unknown" is a correct answer.
 
 ## Go back to an older version
 
-1. Open [the release workflow](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/release.yml).
-2. Choose "Run workflow" and enter the older tag, for example `v0.1.0`.
-3. Wait for the last job. Then `version.json` shows the older version.
+1. Open [the rollback workflow](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/rollback.yml).
+2. Choose "Run workflow" on `main` and enter the older tag, for example `v0.4.0`.
+3. Wait for the job. It checks the zip of that release against its SHA-256, puts it online and waits until
+   `version.json` shows the older version.
+
+The workflow builds nothing and changes no release. So it also works when a new security notice would stop a build.
 
 `npm run smoke` compares the page with your own `VERSION`. Check out the older tag before you use it.
 
