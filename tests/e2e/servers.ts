@@ -48,6 +48,8 @@ export interface Upstream {
   port: number;
   /** Key: host of a source. */
   faults: Map<string, Fault>;
+  /** Milliseconds until a source answers, by host. Real sources answer one after the other. */
+  delays: Map<string, number>;
   /** false = every connection is cut, like a phone without a network. */
   online: boolean;
   /** Addresses that the page asked for, with their real host. */
@@ -78,13 +80,19 @@ export async function startUpstream(): Promise<Upstream> {
       response.writeHead(source === undefined ? 404 : 500, headers).end();
     } else {
       const answer = source(url);
-      response.writeHead(200, { ...headers, 'content-type': answer.type });
-      response.end(fault === 'malformed' ? '{"rows": [' : answer.body);
+      setTimeout(
+        () => {
+          response.writeHead(200, { ...headers, 'content-type': answer.type });
+          response.end(fault === 'malformed' ? '{"rows": [' : answer.body);
+        },
+        upstream.delays.get(name ?? '') ?? 0,
+      );
     }
   });
   const upstream: Upstream = {
     port,
     faults: new Map(),
+    delays: new Map(),
     online: true,
     requests: [],
     close: () => stop(server),

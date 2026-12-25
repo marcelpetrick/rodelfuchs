@@ -23,10 +23,10 @@ function cheapest(options: Purchase[]): Purchase | null {
   );
 }
 
+const BERLIN_YEAR = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', year: 'numeric' });
+
 function berlinYear(date: Date): number {
-  return Number(
-    new Intl.DateTimeFormat('en', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(date),
-  );
+  return Number(BERLIN_YEAR.format(date));
 }
 
 /** All limits are inclusive. */

@@ -55,19 +55,27 @@ function dayWindow(now: Date): DayWindow {
   return lastWindow;
 }
 
+/** The order and the cards ask for the same sum. A forecast never changes, so it is added up once. */
+const rainSums = new WeakMap<Weather, { window: DayWindow; rain: DayRain | null }>();
+
 /**
  * Forecast rain between 9 and 16 h. From 16 h on, the next day counts. null = no forecast.
  * Hours of today that are over count too: rain in the morning spoils the run in the afternoon.
  */
 export function dayRain(weather: Weather | null, now: Date): DayRain | null {
   if (weather === null) return null;
-  const { start, end, day } = dayWindow(now);
+  const window = dayWindow(now);
+  const kept = rainSums.get(weather);
+  if (kept?.window === window) return kept.rain;
+  const { start, end, day } = window;
   const known = weather.hourly.flatMap(({ time, rainMm }) => {
     const at = Date.parse(time);
     // The value at 10:00 is the rain of the hour before.
     return rainMm !== null && at > start && at <= end ? [rainMm] : [];
   });
-  return known.length === 0 ? null : { mm: known.reduce((a, b) => a + b, 0), day };
+  const rain = known.length === 0 ? null : { mm: known.reduce((a, b) => a + b, 0), day };
+  rainSums.set(weather, { window, rain });
+  return rain;
 }
 
 /**
