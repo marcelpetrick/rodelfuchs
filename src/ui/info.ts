@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Snapshot, SourceState, Trip } from '../contract/types';
+import { isFresh, isTariffFresh, WEATHER_MAX_AGE_HOURS } from '../domain';
 import type { TextKey, Translator } from '../i18n';
 import { externalLink, h, icon, type Child } from './dom';
-import { depthText, directionsUrl, kmText, priceText, weatherView } from './format';
+import { ageKey, depthText, directionsUrl, kmText, priceText, weatherView } from './format';
 import { statusBadge } from './list';
 import { RELEASES } from './releases';
 
@@ -232,7 +233,8 @@ export function renderHelp(tr: Translator): Child[] {
   ];
 }
 
-export function renderCompare(tr: Translator, trips: Trip[]): Child[] {
+export function renderCompare(tr: Translator, trips: Trip[], now = new Date()): Child[] {
+  const tag = (key: TextKey): HTMLElement => h('span', { class: 'stale' }, tr.t(key));
   const row = (title: string, cell: (trip: Trip) => Child): HTMLElement =>
     h(
       'tr',
@@ -269,17 +271,31 @@ export function renderCompare(tr: Translator, trips: Trip[]): Child[] {
               {},
               h('strong', {}, depthText(tr, trip.snow.depthCm, trip.snow.evidence)),
               h('small', {}, tr.t(`evidence.${trip.snow.evidence}`)),
+              trip.snow.stale && tag(ageKey(trip.snow.observedAt)),
             ),
           ),
           row(tr.t('status.title'), (trip) => statusBadge(tr, trip)),
-          row(tr.t('price.title'), (trip) => priceText(tr, trip)),
+          row(tr.t('price.title'), (trip) =>
+            h(
+              'span',
+              {},
+              priceText(tr, trip),
+              trip.price.kind !== 'unknown' &&
+                !isTariffFresh(trip.destination, now) &&
+                tag('time.stale'),
+            ),
+          ),
           row(tr.t('tool.distance'), (trip) => `${kmText(tr, trip.distanceKm)} km`),
           row(tr.t('station.temperature'), (trip) => {
-            const current = trip.weather?.current;
-            if (!current) return tr.t('card.noWeather');
-            const { temperatureC, weatherCode } = current;
+            if (!trip.weather) return tr.t('card.noWeather');
+            const { temperatureC, weatherCode } = trip.weather.current;
             const word = tr.t(weatherView(weatherCode).key);
-            return temperatureC === null ? word : `${tr.temperature(temperatureC)}, ${word}`;
+            return h(
+              'span',
+              {},
+              temperatureC === null ? word : `${tr.temperature(temperatureC)}, ${word}`,
+              !isFresh(trip.weather.fetchedAt, now, WEATHER_MAX_AGE_HOURS) && tag('time.stale'),
+            );
           }),
           row(tr.t('detail.length'), ({ destination: { lengthM } }) =>
             lengthM === null ? '?' : `${tr.number(lengthM)} m`,

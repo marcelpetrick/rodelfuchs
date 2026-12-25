@@ -88,6 +88,7 @@ function priceReasons({ price }: Facts, limitCents: number): ReasonCode[] {
 function costReasons({ price }: Facts, cost: Filters['cost']): ReasonCode[] {
   if (cost === 'all') return [];
   if (price.kind === 'free') return cost === 'free' ? [] : ['not-paid'];
+  if (price.kind === 'known' && price.minCents === 0) return ['extras-cost'];
   if (price.minCents !== null && price.minCents > 0) return cost === 'paid' ? [] : ['not-free'];
   return ['price-unknown'];
 }
@@ -106,8 +107,27 @@ function tipReasons(destination: Destination, filters: Filters): ReasonCode[] {
   return reasons;
 }
 
+/** "Not snowing" needs a forecast that says so. */
+function weatherReasons({ weather }: Facts, filters: Filters): ReasonCode[] {
+  const reasons: ReasonCode[] = [];
+  if (filters.snowingNow && weather?.snowingNow !== true) {
+    reasons.push(weather?.snowingNow === false ? 'not-snowing' : 'weather-unknown');
+  }
+  if (filters.freshSnow) {
+    const fresh = weather?.freshSnow24hCm ?? null;
+    if (fresh === null) reasons.push('weather-unknown');
+    else if (fresh < FRESH_SNOW_MIN_CM) reasons.push('no-fresh-snow');
+  }
+  return reasons;
+}
+
+function accessReasons({ access }: Destination, wanted: Filters['access']): ReasonCode[] {
+  if (wanted === 'all' || access === wanted || access === 'both') return [];
+  return [access === 'unknown' ? 'access-unknown' : 'wrong-access'];
+}
+
 function reasonsFor(facts: Facts, { filters, family }: TripContext): ReasonCode[] {
-  const { destination, weather } = facts;
+  const { destination } = facts;
   const reasons = snowReasons(facts, filters);
   if (filters.openOnly) reasons.push(...statusReasons(facts));
   if (filters.ownSledOnly) reasons.push(...sledReasons(destination));
@@ -118,14 +138,12 @@ function reasonsFor(facts: Facts, { filters, family }: TripContext): ReasonCode[
   }
   if (!filters.countries.includes(destination.country)) reasons.push('wrong-country');
   if (filters.kind !== 'all' && filters.kind !== destination.kind) reasons.push('wrong-kind');
-  if (filters.access !== 'all' && ![filters.access, 'both'].includes(destination.access)) {
-    reasons.push('wrong-access');
-  }
-  if (filters.snowingNow && weather?.snowingNow !== true) reasons.push('not-snowing');
-  if (filters.freshSnow && (weather?.freshSnow24hCm ?? 0) < FRESH_SNOW_MIN_CM) {
-    reasons.push('no-fresh-snow');
-  }
-  reasons.push(...costReasons(facts, filters.cost), ...tipReasons(destination, filters));
+  reasons.push(
+    ...accessReasons(destination, filters.access),
+    ...weatherReasons(facts, filters),
+    ...costReasons(facts, filters.cost),
+    ...tipReasons(destination, filters),
+  );
   return [...new Set(reasons)];
 }
 
@@ -143,7 +161,7 @@ export function buildTrips(
       destination,
       distanceKm: distanceKm(origin, destination.location),
       bearingDeg: bearingDeg(origin, destination.location),
-      ...effectiveStatus(destination.status, now),
+      ...effectiveStatus(destination.status, now, destination.origin === 'curated'),
       snow: snowEstimate(destination, snapshot.stations, weather, now),
       price: priceFor(destination, family, now),
       weather,

@@ -2,6 +2,20 @@
 
 /** Every text of the page: [German, English]. A missing translation is a type error. */
 export const TEXTS = {
+  // Age and unknown values
+  'status.entry': ['laut Eintrag {status}', 'listed as {status}'],
+  'status.entryAt': ['laut Eintrag {status} ({time})', 'listed as {status} ({time})'],
+  'weather.old': [
+    'Alte Vorhersage von {time}. Das Wetter kann jetzt anders sein.',
+    'Old forecast from {time}. The weather may be different now.',
+  ],
+  'reason.access-unknown': ['Aufstieg unbekannt', 'way up unknown'],
+  'reason.weather-unknown': ['Wetter unbekannt', 'weather unknown'],
+  'reason.extras-cost': [
+    'kostenlos, aber Extras wie der Lift kosten etwas',
+    'free, but extras such as the lift cost money',
+  ],
+
   'app.title': ['RodelFuchs', 'RodelFuchs'],
   'app.tagline': ['Schnee und Rodeln südlich von München', 'Snow and sledding south of Munich'],
   'app.skip': ['Zur Liste springen', 'Skip to the list'],

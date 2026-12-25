@@ -4,14 +4,16 @@ Checked on 2026-12-24 between 22:45 and 23:20 CET. The machine-readable list is 
 
 ## Result
 
-| Source                       | Browser access     | Records | With snow depth | Lowest and highest depth | Status           |
-| ---------------------------- | ------------------ | ------: | --------------: | ------------------------ | ---------------- |
-| avalanche.report stations    | yes, `*`           |     219 |             119 | 0 cm to 153 cm           | used             |
-| South Tyrol weather service  | yes, `*`           |      40 |              25 | 55 cm to 156 cm          | used             |
-| GeoSphere Austria TAWES      | yes, `*`           |     134 |              71 | 0 cm to 76 cm            | used             |
-| Open Data Hub, snow reports  | yes, echoes origin |      58 |              51 | 10 cm to 198 cm          | used, "reported" |
-| Open Data Hub, sledding runs | yes, echoes origin |      87 |               – | –                        | used             |
-| Open-Meteo                   | yes, `*`           |       – |        modelled | –                        | used, "model"    |
+| Source                       | Browser access     | Records | With snow depth | Lowest and highest depth | Status              |
+| ---------------------------- | ------------------ | ------: | --------------: | ------------------------ | ------------------- |
+| avalanche.report stations*   | yes, `*`           |     219 |             119 | 0 cm to 153 cm           | replaced, see below |
+| South Tyrol weather service  | yes, `*`           |      40 |              25 | 55 cm to 156 cm          | used                |
+| GeoSphere Austria TAWES      | yes, `*`           |     134 |              71 | 0 cm to 76 cm            | used                |
+| Open Data Hub, snow reports  | yes, echoes origin |      58 |              51 | 10 cm to 198 cm          | used, "reported"    |
+| Open Data Hub, sledding runs | yes, echoes origin |      87 |               – | –                        | used                |
+| Open-Meteo                   | yes, `*`           |       – |        modelled | –                        | used, "model"       |
+
+\* Counted on the file of avalanche.report. The page now reads the file of Land Tirol with the same format, see [below](#land-tirol-weather-stations).
 
 After the removal of duplicates the page has 450 stations. 266 of them have a snow depth and 39 of these are 0 cm. The counts are from the live run at 23:19 CET. The oldest measured depth was from 13:50 UTC, the newest from 22:10 UTC. Reports of ski areas were up to four days old.
 
@@ -32,26 +34,28 @@ What "checked" means here:
 | Depth from -5 cm to 0 cm                            | 0 cm. Ultrasonic sensors drift a little around bare ground. Dornbirn at 407 m sent -1 cm at 8 °C.                                                                                                                             |
 | Depth below -5 cm or above 1000 cm                  | `null`. The sensor is broken.                                                                                                                                                                                                 |
 | Change that would need an impossible depth before   | `null`.                                                                                                                                                                                                                       |
-| Reading older than 14 days                          | All values become `null`, also when only a program time stamp exists. The station stays on the map.                                                                                                                           |
+| Reading older than 14 days                          | All values become `null`, also when only a program time stamp exists. Without any time the limit counts from the download. The station stays on the map.                                                                      |
 | Time in the future (more than 15 minutes) or absent | `null`, which means "time unknown".                                                                                                                                                                                           |
 | Answer without any record                           | Counts as broken. It never replaces the last good records.                                                                                                                                                                    |
 | Same station in two networks                        | Merged only for the same kind, up to 150 m apart, 30 m in height and 10 cm in depth, or one of them without a depth. On 2026-12-24 this was one pair: Hochfilzen of HD Tirol (no depth) and of GeoSphere (55 cm), 55 m apart. |
 
 Requests are plain GETs without own headers. Each try has 15 seconds. After a timeout, a broken connection or an HTTP 5xx answer there are two more tries with growing, random pauses. HTTP 4xx, also 429, is not repeated. At most four requests run at the same time.
 
-## avalanche.report
+## Land Tirol: weather stations
 
-- **Endpoint:** `https://static.avalanche.report/weather_stations/stations.geojson`
+- **Endpoint:** `https://wiski.tirol.gv.at/lawine/produkte/ogd.geojson`
+- **Data set:** [open data portal of Austria](https://www.data.gv.at/katalog/datasets/bb43170b-30fb-48aa-893f-51c60d27056f). A browser may read the file (`*`).
+- **Format:** the same as the file of avalanche.report, `https://static.avalanche.report/weather_stations/stations.geojson`. That file was checked first, and the page does not use it. The sample, the units and the times below come from that check. The source audit has no separate count for the file that the page reads.
 - **Sample:** `{"id":"02cc…","geometry":{"coordinates":[11.751717,47.181266,2020.0]},"properties":{"HS":122.8,"HSD24":60.2,"LT":-2.0,"date":"2026-12-24T22:40:00+01:00","name":"Lämmerbichlalm","operator":"LWD Tirol"}}`
 - **Units:** `HS` cm, `HSD24`/`48`/`72` change of the depth in cm, `LT` °C, `WG` km/h.
 - **Unit of the wind:** the file does not name it. It must be km/h: the highest gust in the file is 122. As m/s that would be 439 km/h, more than any wind ever measured.
 - **Not used:** `N6`/`N24`/`N48`/`N72`. They are precipitation, not snow depth.
 - **Time:** `date` is the time of the reading, with offset. The oldest reading was from 18:10 UTC, most were minutes old.
-- **Update:** the file was a few minutes old at each check.
+- **Update:** every hour.
 - **Quota:** none found.
-- **Licence:** CC BY 4.0, but only for the stations of the avalanche services ([terms](https://avalanche.report/more/open-data), text file `https://avalanche.report/content/more/open-data/en.html`). The terms **exclude stations of other operators**. The stations of the hydrographic service (HD Tirol) are under CC BY 4.0 in the [open data portal of Austria](https://www.data.gv.at/katalog/datasets/bb43170b-30fb-48aa-893f-51c60d27056f). The file of that entry, `https://wiski.tirol.gv.at/lawine/produkte/ogd.geojson`, has the same format and allows browser access (`*`). By name it contains all 140 stations of LWD Tirol and all 78 of HD Tirol. It is updated every hour and can replace the current file if needed.
-- **Filter from the licence:** the page shows only stations whose operator is LWD Tirol, HD Tirol or both. This leaves out 42 of 261 stations, for example those of power companies and universities. 27 of these have a snow depth.
-- **Wish of the operator:** "Requests must be identified by a unique User-Agent." A page cannot set this header. The browser sends the address of the page in `Origin` instead.
+- **Licence:** CC BY 4.0 for the stations of the avalanche service (LWD Tirol) and the hydrographic service (HD Tirol). By name the file contains all 140 stations of LWD Tirol and all 78 of HD Tirol.
+- **Why not avalanche.report:** its [terms](https://avalanche.report/more/open-data) cover only the stations of the avalanche services and **exclude stations of other operators**. It also asks for a unique User-Agent, and a page cannot set this header.
+- **Filter from the licence:** the page shows only stations whose operator is LWD Tirol, HD Tirol or both. In the file of avalanche.report this left out 42 of 261 stations, for example those of power companies and universities. 27 of these have a snow depth.
 
 ## South Tyrol weather service
 
@@ -94,7 +98,7 @@ Requests are plain GETs without own headers. Each try has 15 seconds. After a ti
 - **Filter:** the tag `tobbogan run` (spelled like this in the source) must be present. `rail toboggan run` and `alpine bobsled` must be absent. This leaves out alpine coasters and a zip line. One run in Switzerland is left out because the contract has no country code for it.
 - **`IsOpen`:** we conclude from the data that operators set it by hand. No documentation of the field was found. It is not a daily report. Runs still say "open" with a last change in May 2025.
 - **`LastChange`:** the last edit of the entry, of any field. It is the best time that exists, but an edit of a text also moves it.
-- **Rule (our choice, not from the source):** `IsOpen` counts for 48 hours after `LastChange`, for "open" and "closed" alike. After that the status is unknown. On 2026-12-24 this left 13 runs open and 74 unknown.
+- **Rule (our choice, not from the source):** for 6 hours after `LastChange` the page shows "listed as open" or "listed as closed" with this time, never a plain "open". Then "open" becomes unknown and "closed" becomes "last known: closed". After 48 hours the data layer drops both. On 2026-12-24 the limit of 48 hours left 13 runs open and 74 unknown.
 - **`IsPrepared`:** false on 94 of 96 entries, so nobody maintains it. Not used.
 - **Access:** `FeetClimb` and `LiftAvailable` count only when they are true.
 - **Not in the source:** prices, own sleds, snow depth, suitability for families. They stay unknown.

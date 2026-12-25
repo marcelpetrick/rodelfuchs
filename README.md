@@ -28,7 +28,7 @@ Sie zeigt Schneehöhen, Rodelplätze, Preise und die Seiten der Betreiber._
 1. Open the map. German comes first; you can switch to English.
 2. Zoom and move the map. Click a marker or an entry in the list to see its details.
 3. Tap a quick filter: free, for small children, local tip, recommended more than once.
-4. Read where a snow value comes from. `~` means that a model calculated it. `?` means that nobody knows.
+4. Read where a snow value comes from. `~` means that it is an estimate: from a station nearby, a ski area or a model, not from the hill. `?` means that nobody knows.
 5. **Open the official website before you drive.** Only the operator knows if a run is open today.
 
 ## What it cannot do

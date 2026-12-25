@@ -213,6 +213,24 @@ describe('weather', () => {
     expect(second.state('open-meteo')).toMatchObject({ status: 'stale', error: 'http' });
   });
 
+  it('calls a fresh forecast from the cache loaded, not old', async () => {
+    const cache = memoryCache();
+    await setup(server(), cache).engine.weather([place('a')], signal);
+    vi.setSystemTime(START + HOUR / 2);
+    const fetch = server();
+    const { engine, state } = setup(fetch, cache);
+    await engine.weather([], signal);
+    expect(state('open-meteo')).toMatchObject({ status: 'stale' });
+    await engine.weather([place('a')], signal);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(state('open-meteo')).toMatchObject({
+      status: 'ok',
+      error: null,
+      fromCache: true,
+      lastSuccessAt: '2026-12-24T22:00:00.000Z',
+    });
+  });
+
   it('removes very old forecasts from the cache', async () => {
     const { engine, cache } = setup(server());
     await engine.weather([place('a')], signal);

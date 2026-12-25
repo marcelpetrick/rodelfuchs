@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Observation, Station, Trip, Weather } from '../contract/types';
+import { isFresh, isTariffFresh, SNOW_MAX_AGE_HOURS, WEATHER_MAX_AGE_HOURS } from '../domain';
 import type { Translator } from '../i18n';
 import { externalLink, h, icon, type Child } from './dom';
 import {
+  ageKey,
   depthText,
   directionsUrl,
   familyText,
@@ -65,7 +67,9 @@ function section(title: string, ...children: Child[]): HTMLElement {
   return h('section', { class: 'block' }, h('h3', {}, title), ...children);
 }
 
-const staleTag = (tr: Translator): HTMLElement => h('span', { class: 'stale' }, tr.t('time.stale'));
+/** "veraltet", or "Zeit unbekannt" for a value without a time. */
+const staleTag = (tr: Translator, key: ReturnType<typeof ageKey> = 'time.stale'): HTMLElement =>
+  h('span', { class: 'stale' }, tr.t(key));
 
 const WEBSITE_TEXT = {
   official: 'detail.website',
@@ -124,7 +128,12 @@ function snowSection(tr: Translator, trip: Trip): HTMLElement {
             m: tr.number(Math.abs(Math.round(higher))),
           });
   // The place name belongs to the hill's own value, not to a station or model value.
-  const atHill = own !== null && own.depthCm === snow.depthCm;
+  const atHill =
+    own !== null &&
+    nearby === null &&
+    destination.snow.evidence === snow.evidence &&
+    own.depthCm === snow.depthCm;
+  const place = atHill ? tr.t('snow.at', { place: own.location }) : snow.sourceName;
   return section(
     tr.t('snow.title'),
     h(
@@ -136,14 +145,13 @@ function snowSection(tr: Translator, trip: Trip): HTMLElement {
         {},
         snow.depthCm === null ? tr.t('snow.unknown') : tr.t(`evidence.${snow.evidence}`),
       ),
-      snow.stale && staleTag(tr),
+      snow.stale && staleTag(tr, ageKey(snow.observedAt)),
     ),
     snow.depthCm !== null &&
       h(
         'p',
         { class: 'provenance' },
-        atHill && own.location && `${tr.t('snow.at', { place: own.location })} · `,
-        snow.sourceName && `${snow.sourceName} · `,
+        place && `${place} · `,
         snow.observedAt
           ? tr.t('time.observed', { time: tr.dateTime(snow.observedAt) })
           : tr.t('time.unknown'),
@@ -168,7 +176,7 @@ function snowSection(tr: Translator, trip: Trip): HTMLElement {
   );
 }
 
-function priceSection(tr: Translator, trip: Trip, settings: Settings): HTMLElement {
+function priceSection(tr: Translator, trip: Trip, settings: Settings, now: Date): HTMLElement {
   const { price, destination } = trip;
   return section(
     tr.t('price.title'),
@@ -177,6 +185,7 @@ function priceSection(tr: Translator, trip: Trip, settings: Settings): HTMLEleme
       { class: 'big' },
       h('strong', {}, priceText(tr, trip)),
       h('span', {}, tr.t('price.for', { family: familyText(tr, settings.family) })),
+      price.kind !== 'unknown' && !isTariffFresh(destination, now) && staleTag(tr),
     ),
     price.kind === 'partial' && h('p', { class: 'warning' }, tr.t('price.partialNote')),
     price.lines.length > 0 &&
@@ -212,6 +221,13 @@ export function weatherSection(tr: Translator, weather: Weather, now: Date): HTM
   const rain = slots.some((slot) => (slot.rainMm ?? 0) >= 0.5);
   return section(
     tr.t('detail.weather'),
+    !isFresh(weather.fetchedAt, now, WEATHER_MAX_AGE_HOURS) &&
+      h(
+        'p',
+        { class: 'warning' },
+        icon('clock', 16),
+        tr.t('weather.old', { time: tr.dateTime(weather.fetchedAt) }),
+      ),
     h(
       'p',
       { class: 'weather-now' },
@@ -379,7 +395,7 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
     tipSection(tr, trip),
     mappedSection(tr, trip),
     snowSection(tr, trip),
-    priceSection(tr, trip, settings),
+    priceSection(tr, trip, settings, model.now),
     trip.weather
       ? weatherSection(tr, trip.weather, model.now)
       : section(tr.t('detail.weather'), h('p', {}, tr.t('card.noWeather'))),
@@ -432,7 +448,12 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
 }
 
 /** Everything about one snow station. */
-export function renderStation(tr: Translator, station: Station, back: () => void): HTMLElement[] {
+export function renderStation(
+  tr: Translator,
+  station: Station,
+  back: () => void,
+  now = new Date(),
+): HTMLElement[] {
   const change = [station.change24hCm, station.change48hCm, station.change72hCm];
   const signed = (value: number | null): string =>
     value === null ? '?' : `${value > 0 ? '+' : ''}${tr.number(value)}`.replace('-', '−');
@@ -451,6 +472,9 @@ export function renderStation(tr: Translator, station: Station, back: () => void
           {},
           station.depthCm === null ? tr.t('station.noReading') : `${tr.number(station.depthCm)} cm`,
         ),
+        station.depthCm !== null &&
+          !isFresh(station.observedAt, now, SNOW_MAX_AGE_HOURS) &&
+          staleTag(tr, ageKey(station.observedAt)),
       ),
       rows([
         [

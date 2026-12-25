@@ -264,11 +264,15 @@ export type ReasonCode =
   | 'wrong-country'
   | 'wrong-kind'
   | 'wrong-access'
+  | 'access-unknown'
   | 'too-young'
   | 'not-snowing'
   | 'no-fresh-snow'
+  | 'weather-unknown'
   | 'not-free'
   | 'not-paid'
+  /** The visit itself is free, but an extra such as the lift costs money. */
+  | 'extras-cost'
   | 'wrong-category'
   | 'not-small-children'
   | 'few-recommendations';

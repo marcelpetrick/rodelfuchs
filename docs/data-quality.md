@@ -44,11 +44,19 @@ On 24 December 2026 no source gave a depth for a sled run. So no place from the 
 
 ## How long a value is fresh
 
-| Value      | Limit                   |
-| ---------- | ----------------------- |
-| Status     | 6 hours                 |
-| Snow depth | 24 hours                |
-| Price      | 30 days after the check |
+| Value      | Limit                     |
+| ---------- | ------------------------- |
+| Status     | 6 hours                   |
+| Snow depth | 24 hours                  |
+| Price      | 30 days after the check   |
+| Forecast   | 1 hour after the download |
+
+An old value is marked:
+
+- A snow marker on the map becomes grey and dashed. Its label says "out of date", or "time unknown" when the source gives no time. The details and the comparison say the same.
+- An old price gets the mark "out of date" in the details and in the comparison.
+- An old forecast gets a warning with its time in the details. After 12 hours it is not shown at all.
+- A snow value without a time is dropped 14 days after the download.
 
 A value is also old when its `validUntil` has passed. A status or snow value without `observedAt` is always old, because nobody knows its age. A time more than 15 minutes in the future is an error and does not count as fresh.
 
@@ -60,9 +68,17 @@ A value is also old when its `validUntil` has passed. A status or snow value wit
 | closed                     | closed            | last known closed, marked as old    |
 | none                       | –                 | unknown                             |
 
-"Open" from yesterday is not "open" today. "Closed" stays, because a needless trip is worse than a needless phone call. So on the morning of 25 December no place is shown as open because of the registry. Only a live source can do that.
+"Open" from yesterday is not "open" today. "Closed" stays, because a needless trip is worse than a needless phone call. A status that a person checked counts only until midnight in Munich, also when it is younger than 6 hours. So on 25 December no place is shown as open because of the registry. Only a live source can do that.
+
+**A live status is the entry of the operator, not a report of now.** The source gives only the time of the last edit, and an edit of a text also moves it. So the page writes "listed as open" with this time and shows no green sign.
 
 **Known limit:** "closed" also stays after the end that the source named. Alpsee Bergwelt and Alpspitze announced that they open again on 26 December. Their notes say so. The status stays "last known closed" until somebody updates the entry.
+
+## Unknown facts and filters
+
+A filter hides a place only when a known fact rules it out. A place with an unknown fact stays, and the page says what is unknown: the way up, the weather, the price. Runs from OpenStreetMap have an unknown way up, so they stay too.
+
+A place can be free on foot while its lift costs money. The filters "free" and "costs money" both keep it and say that extras cost money.
 
 ## Prices
 

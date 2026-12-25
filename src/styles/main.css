@@ -2136,3 +2136,26 @@ legend {
     font-weight: 400;
   }
 }
+
+/* Old values */
+
+.station.is-stale .station-dot {
+  border: 2px dashed #44546a;
+  background: #dfe5ec;
+  box-shadow: 0 0 0 1px #ffffff;
+  color: #44546a;
+}
+
+.place.is-stale:not(.is-selected) .place-sign {
+  border-color: var(--muted);
+  border-style: dashed;
+}
+
+.place.is-stale:not(.is-selected) .place-depth {
+  color: var(--muted);
+}
+
+td .stale {
+  display: inline-block;
+  margin-left: 6px;
+}

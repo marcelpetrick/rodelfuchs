@@ -172,8 +172,43 @@ describe('buildTrips', () => {
   it('explains the weather filters', () => {
     const both = { snowingNow: true, freshSnow: true };
     const data = { weather: { 'test-hill': weather(5, { snowingNow: true, freshSnow24hCm: 1 }) } };
-    expect(reasons({}, both)).toEqual(['not-snowing', 'no-fresh-snow']);
     expect(reasons({}, both, data)).toEqual([]);
+    const dry = { weather: { 'test-hill': weather(5, { snowingNow: false, freshSnow24hCm: 0 }) } };
+    expect(reasons({}, both, dry)).toEqual(['not-snowing', 'no-fresh-snow']);
+  });
+
+  it('says that the weather is unknown instead of "not snowing"', () => {
+    const both = { snowingNow: true, freshSnow: true };
+    expect(reasons({}, both)).toEqual(['weather-unknown']);
+    const gaps = { weather: { 'test-hill': weather(5) } };
+    expect(reasons({}, both, gaps)).toEqual(['weather-unknown']);
+    const half = { weather: { 'test-hill': weather(5, { snowingNow: false }) } };
+    expect(reasons({}, both, half)).toEqual(['not-snowing', 'weather-unknown']);
+  });
+
+  it('counts a hand-checked status only on its own day in Munich', () => {
+    const at = (now: string, origin: 'curated' | 'live') =>
+      buildTrips(
+        [
+          destination({
+            origin,
+            status: observation('open', { observedAt: '2026-12-24T23:05:00+01:00' }),
+          }),
+        ],
+        snapshot(),
+        {
+          origin: MUNICH,
+          family: DEFAULT_FAMILY,
+          filters: DEFAULT_FILTERS,
+          now: new Date(now),
+        },
+      )[0];
+    expect(at('2026-12-24T23:55:00+01:00', 'curated')?.status).toBe('open');
+    expect(at('2026-12-25T00:30:00+01:00', 'curated')).toMatchObject({
+      status: 'unknown',
+      statusStale: true,
+    });
+    expect(at('2026-12-25T00:30:00+01:00', 'live')?.status).toBe('open');
   });
 
   describe('live entries', () => {
@@ -294,6 +329,20 @@ describe('filters for cost and tips', () => {
     expect(reasons(unknown, { cost: 'paid', maxPriceCents: 100 })).toEqual(['price-unknown']);
   });
 
+  it('knows a visit that is free as long as nobody takes the lift', () => {
+    const optional = {
+      tariffs: observation([
+        tariff('parking', 0),
+        tariff('single-ascent', 25, { required: false }),
+      ]),
+    };
+    expect(reasons(optional, { cost: 'free' })).toEqual(['extras-cost']);
+    expect(reasons(optional, { cost: 'paid' })).toEqual(['extras-cost']);
+    expect(trips([destination(optional)], { cost: 'free' }).map(isExcluded)).toEqual([false]);
+    const open = { tariffs: observation([tariff('entry', 0)]) };
+    expect(reasons(open, { cost: 'free' })).toEqual(['price-unknown']);
+  });
+
   it('filters by type, small children and number of recommendations', () => {
     const tip = {
       category: 'local-tip',
@@ -318,5 +367,13 @@ describe('filters for cost and tips', () => {
     expect(excluded(paid, { cost: 'free' })).toEqual([true]);
     expect(excluded(unknown, { cost: 'free' })).toEqual([false]);
     expect(excluded({ status: observation('closed') }, {})).toEqual([false]);
+  });
+
+  it.each(['walk', 'lift'] as const)('keeps places with an unknown way up: %s', (access) => {
+    for (const category of ['official', 'mapped'] as const) {
+      const place = { access: 'unknown', category } as const;
+      expect(reasons(place, { access })).toEqual(['access-unknown']);
+      expect(trips([destination(place)], { access }).map(isExcluded)).toEqual([false]);
+    }
   });
 });

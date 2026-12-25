@@ -1,19 +1,36 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as L from 'leaflet';
 import type { Station, Trip } from '../contract/types';
+import { isFresh, SNOW_MAX_AGE_HOURS } from '../domain';
 import type { Translator } from '../i18n';
 import { h, hiddenText, icon } from '../ui/dom';
-import { depthStep, depthText, statusView } from '../ui/format';
+import { ageKey, depthStep, depthText, statusView } from '../ui/format';
 
-export function stationDepth(tr: Translator, station: Station): string {
-  return station.depthCm === null ? tr.t('station.noReading') : `${tr.number(station.depthCm)} cm`;
+/** True when nobody can say that this depth is from the last 24 hours. */
+function isOld({ depthCm, observedAt }: Station, now: Date): boolean {
+  return depthCm !== null && !isFresh(observedAt, now, SNOW_MAX_AGE_HOURS);
 }
 
-/** Round marker: the measured depth on a blue scale. 0 is a value, "–" is a missing reading. */
-export function stationIcon(tr: Translator, station: Station, selected = false): L.DivIcon {
+/** For example "80 cm" or "80 cm, veraltet". */
+export function stationDepth(tr: Translator, station: Station, now = new Date()): string {
+  if (station.depthCm === null) return tr.t('station.noReading');
+  const depth = `${tr.number(station.depthCm)} cm`;
+  return isOld(station, now) ? `${depth}, ${tr.t(ageKey(station.observedAt))}` : depth;
+}
+
+/**
+ * Round marker: the measured depth on a blue scale. 0 is a value, "–" is a missing reading.
+ * An old depth or one without a time is grey and dashed.
+ */
+export function stationIcon(
+  tr: Translator,
+  station: Station,
+  selected = false,
+  now = new Date(),
+): L.DivIcon {
   const depth = station.depthCm;
   return L.divIcon({
-    className: `station${selected ? ' is-selected' : ''}`,
+    className: `station${selected ? ' is-selected' : ''}${isOld(station, now) ? ' is-stale' : ''}`,
     // The touch area is larger than the drawing.
     iconSize: [44, 44],
     html: h(
@@ -24,7 +41,9 @@ export function stationIcon(tr: Translator, station: Station, selected = false):
         { attrs: { 'aria-hidden': 'true' } },
         depth === null ? '–' : String(Math.round(depth)),
       ),
-      hiddenText(tr.t('station.label', { name: station.name, depth: stationDepth(tr, station) })),
+      hiddenText(
+        tr.t('station.label', { name: station.name, depth: stationDepth(tr, station, now) }),
+      ),
     ),
   });
 }
@@ -38,9 +57,11 @@ export interface DestinationLook {
 const SIGN = { official: 'sled', 'local-tip': 'heart', mapped: 'pin' } as const;
 
 export function destinationLabel(tr: Translator, trip: Trip): string {
+  const { depthCm, evidence, observedAt, stale } = trip.snow;
+  const depth = depthText(tr, depthCm, evidence);
   return tr.t('marker.destination', {
     name: trip.destination.name,
-    depth: depthText(tr, trip.snow.depthCm, trip.snow.evidence),
+    depth: stale ? `${depth}, ${tr.t(ageKey(observedAt))}` : depth,
     status: statusView(tr, trip).text,
   });
 }
@@ -55,6 +76,7 @@ export function destinationIcon(tr: Translator, trip: Trip, look: DestinationLoo
     look.selected && 'is-selected',
     look.passes && 'is-match',
     look.favourite && 'is-favourite',
+    trip.snow.stale && 'is-stale',
   ];
   return L.divIcon({
     className: classes.filter(Boolean).join(' '),

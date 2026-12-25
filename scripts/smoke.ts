@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Checks a deployed page over HTTP, without a browser.
 // Usage: node scripts/smoke.ts [URL]. It waits up to 4 minutes for the new version.
+// It wants the version and the commit of the checkout. SMOKE_COMMIT names another commit, for a
+// run by hand when the checkout is newer than the release.
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PAGE } from '#scripts/changelog';
 
 const base = process.argv[2] ?? PAGE;
 const wanted = readFileSync('VERSION', 'utf8').trim();
+const wantedCommit =
+  process.env['SMOKE_COMMIT'] ??
+  execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const waitMs = Number(process.env['SMOKE_WAIT_MS'] ?? 240_000);
 
 async function load(path: string): Promise<string> {
@@ -20,6 +26,10 @@ async function load(path: string): Promise<string> {
 async function check(): Promise<string[]> {
   const site = JSON.parse(await load('version.json')) as { version: string; commit: string };
   if (site.version !== wanted) throw new Error(`The page is ${site.version}, wanted ${wanted}`);
+  // The same tag can be released again. Then the version alone also fits the old page.
+  if (site.commit !== wantedCommit) {
+    throw new Error(`The page is commit ${site.commit}, wanted ${wantedCommit}`);
+  }
 
   const html = await load('./');
   const assets = [...html.matchAll(/(?:src|href)="(\.\/[^"#?]+)"/g)].map((match) => match[1] ?? '');

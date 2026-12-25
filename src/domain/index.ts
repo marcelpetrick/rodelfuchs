@@ -4,7 +4,9 @@ export {
   SNOW_MAX_AGE_HOURS,
   STATUS_MAX_AGE_HOURS,
   TARIFF_MAX_AGE_DAYS,
+  WEATHER_MAX_AGE_HOURS,
   effectiveStatus,
+  isFresh,
   isTariffFresh,
 } from './freshness';
 export { bearingDeg, distanceKm } from './geo';

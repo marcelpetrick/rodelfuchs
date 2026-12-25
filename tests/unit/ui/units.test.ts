@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import type { DivIcon } from 'leaflet';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Lang, Station, Trip } from '../../../src/contract/types';
 import { createTranslator, munichHour } from '../../../src/i18n';
 import { TEXTS } from '../../../src/i18n/texts';
+import { destinationIcon, stationDepth, stationIcon } from '../../../src/map/markers';
 import { renderDetail, renderStation } from '../../../src/ui/detail';
 import { externalLink, h, replaceContent, safeUrl } from '../../../src/ui/dom';
 import {
@@ -121,9 +123,21 @@ describe('format', () => {
     const live = destination({ origin: 'live' });
     const view = (change: Partial<Trip>) => statusView(de, trip(change));
     expect(view({ destination: live, statusStale: false })).toMatchObject({
-      text: 'offen',
-      tone: 'open',
+      text: 'laut Eintrag offen',
+      icon: 'check',
+      tone: 'unknown',
     });
+    const edited = (value: 'open' | 'closed') =>
+      destination({
+        origin: 'live',
+        status: observation(value, { observedAt: '2026-12-25T06:00:00Z' }),
+      });
+    expect(view({ destination: edited('open'), statusStale: false }).text).toBe(
+      'laut Eintrag offen (25.12., 07:00)',
+    );
+    expect(
+      view({ destination: edited('closed'), status: 'closed', statusStale: false }),
+    ).toMatchObject({ text: 'laut Eintrag geschlossen (25.12., 07:00)', tone: 'closed' });
     expect(view({ destination: live, statusStale: true })).toMatchObject({
       text: 'zuletzt: offen',
       icon: 'question',
@@ -176,6 +190,24 @@ describe('format', () => {
       'storm',
       'unknown',
     ]);
+  });
+
+  it.each([
+    [[66, 71, 71], 66],
+    [[71, 61, 80], 71],
+    [[95, 66, 75], 95],
+    [[71, 75, null], 75],
+    [[3, 45, 30], 45],
+  ])('shows the most dangerous weather of three hours: %o', (codes, expected) => {
+    const hourly = codes.map((weatherCode, i) => ({
+      time: `2026-12-25T${String(8 + i).padStart(2, '0')}:00`,
+      weatherCode,
+      temperatureC: null,
+      snowfallCm: null,
+      rainMm: null,
+      snowDepthCm: null,
+    }));
+    expect(nextDay(weather({ hourly }), NOW)[0]?.weatherCode).toBe(expected);
   });
 
   it('cuts the next 24 hours into steps of three hours from now on', () => {
@@ -375,13 +407,53 @@ describe('detail', () => {
   });
 
   it('names the place of a value from the hill and marks old snow', () => {
-    const page = detail({
-      destination: destination({ snow: observation({ depthCm: 40, location: 'Talstation' }) }),
-      snow: { ...trip().snow, depthCm: 40, evidence: 'direct', observedAt: null, stale: true },
+    const own = destination({
+      snow: observation({ depthCm: 40, location: 'Talstation' }, { evidence: 'direct' }),
     });
-    expect(page.textContent).toContain('Ort: Talstation');
-    expect(page.textContent).toContain('Zeit unbekannt');
-    expect(page.querySelectorAll('.stale')).toHaveLength(2);
+    const page = detail({
+      destination: own,
+      snow: {
+        ...trip().snow,
+        depthCm: 40,
+        evidence: 'direct',
+        observedAt: null,
+        sourceName: 'Talstation',
+        nearby: null,
+        stale: true,
+      },
+    });
+    expect(page.textContent).toContain('Ort: Talstation · Zeit unbekannt');
+    const tags = [...page.querySelectorAll('.stale')].map((tag) => tag.textContent);
+    expect(tags).toEqual(['veraltet', 'Zeit unbekannt']);
+    // The same depth at a station or in the model does not belong to the hill.
+    const station = detail({ destination: own, snow: { ...trip().snow, depthCm: 40 } });
+    expect(station.textContent).not.toContain('Ort:');
+    const model = detail({
+      destination: own,
+      snow: { ...trip().snow, depthCm: 40, evidence: 'model', nearby: null },
+    });
+    expect(model.textContent).not.toContain('Ort:');
+  });
+
+  it('marks a price that was checked more than 30 days ago', () => {
+    const tags = (fetchedAt: string, change: Partial<Trip> = {}): number =>
+      detail({
+        destination: destination({ tariffs: observation([], { fetchedAt }) }),
+        statusStale: false,
+        ...change,
+      }).querySelectorAll('.stale').length;
+    expect(tags('2026-12-24T12:00:00Z')).toBe(0);
+    expect(tags('2026-11-20T12:00:00Z')).toBe(1);
+    const unknown = { kind: 'unknown', minCents: null, maxCents: null, lines: [] } as const;
+    expect(tags('2026-11-20T12:00:00Z', { price: { ...unknown, lines: [] } })).toBe(0);
+  });
+
+  it('does not show an old forecast as the weather of now', () => {
+    const notice = 'Alte Vorhersage';
+    expect(detail({}).textContent).not.toContain(notice);
+    const page = detail({ weather: weather({ fetchedAt: '2026-12-24T19:30:00Z' }) });
+    expect(page.textContent).toContain('Alte Vorhersage von 24.12., 20:30');
+    expect(page.querySelector('.weather-now')?.textContent).toContain('−3 °C');
   });
 
   it.each([
@@ -427,8 +499,11 @@ describe('detail', () => {
 
   it('shows a station with and without values', () => {
     const popup = (change: Partial<Station>): string =>
-      text(renderStation(de, station(change), vi.fn()));
+      text(renderStation(de, station(change), vi.fn(), NOW));
     expect(popup({})).toContain('+4 / −2 / ? cm');
+    expect(popup({})).not.toContain('veraltet');
+    expect(popup({ observedAt: '2026-12-21T09:00:00Z' })).toContain('63 cmveraltet');
+    expect(popup({ observedAt: null })).toContain('63 cmZeit unbekannt');
     expect(popup({ depthCm: 0 })).toContain('0 cm');
     const empty = popup({
       depthCm: null,
@@ -443,6 +518,48 @@ describe('detail', () => {
     expect(empty).toContain('kein Messwert');
     expect(empty).toContain('Zeit unbekannt');
     expect(empty).not.toContain('Temperatur');
+  });
+});
+
+describe('markers', () => {
+  const html = ({ options }: DivIcon): string => (options.html as HTMLElement).textContent ?? '';
+
+  it('gives old and undated stations another look and a word', () => {
+    const look = (observedAt: string | null, depthCm: number | null = 80) => {
+      const icon = stationIcon(de, station({ observedAt, depthCm }), false, NOW);
+      return [icon.options.className, html(icon)];
+    };
+    expect(look('2026-12-24T07:00:00Z')).toEqual(['station', '80Schneestation Musterstein: 80 cm']);
+    expect(look('2026-12-12T07:00:00Z')).toEqual([
+      'station is-stale',
+      '80Schneestation Musterstein: 80 cm, veraltet',
+    ]);
+    expect(look(null)).toEqual([
+      'station is-stale',
+      '80Schneestation Musterstein: 80 cm, Zeit unbekannt',
+    ]);
+    // Without a reading there is nothing that could be old.
+    expect(look(null, null)[0]).toBe('station');
+    expect(stationDepth(en, station({ depthCm: null }))).toBe('no reading');
+    expect(stationIcon(de, station(), true, NOW).options.className).toBe('station is-selected');
+  });
+
+  it('marks a place with an old snow value', () => {
+    const none = { selected: false, passes: false, favourite: false };
+    const look = (observedAt: string | null, stale: boolean) => {
+      const snow = { ...trip().snow, observedAt, stale };
+      const icon = destinationIcon(de, trip({ snow }), none);
+      return [icon.options.className?.includes('is-stale'), html(icon)];
+    };
+    expect(look('2026-12-25T06:00:00Z', false)).toEqual([
+      false,
+      '~35 cmRodelplatz Muster-Alm: Schnee ~35 cm, zuletzt: offen',
+    ]);
+    expect(look('2026-12-20T06:00:00Z', true)).toEqual([
+      true,
+      '~35 cmRodelplatz Muster-Alm: Schnee ~35 cm, veraltet, zuletzt: offen',
+    ]);
+    expect(look(null, true)[1]).toContain('~35 cm, Zeit unbekannt, zuletzt');
   });
 });
 
@@ -512,6 +629,25 @@ describe('other parts', () => {
     );
     expect(page).toContain('−3 °C, Schneefall');
     expect(page).toContain('Wetter unbekannt');
+  });
+
+  it('marks old values in the comparison', () => {
+    const tags = (change: Partial<Trip>): (string | null)[] =>
+      [...h('div', {}, ...renderCompare(de, [trip(change)], NOW)).querySelectorAll('.stale')].map(
+        (tag) => tag.textContent,
+      );
+    expect(tags({})).toEqual([]);
+    expect(tags({ snow: { ...trip().snow, stale: true } })).toEqual(['veraltet']);
+    expect(tags({ snow: { ...trip().snow, observedAt: null, stale: true } })).toEqual([
+      'Zeit unbekannt',
+    ]);
+    const old = '2026-11-20T12:00:00Z';
+    expect(
+      tags({
+        weather: weather({ fetchedAt: '2026-12-24T19:30:00Z' }),
+        destination: destination({ tariffs: observation([], { fetchedAt: old }) }),
+      }),
+    ).toEqual(['veraltet', 'veraltet']);
   });
 
   it('writes each filter', () => {

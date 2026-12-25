@@ -214,7 +214,13 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
           known?.place === placeKey(place) && age(known.weather) <= LIMITS.weatherFreshMs;
         return !fresh && !asked.has(place.id);
       });
-      if (wanted.length === 0) return;
+      if (wanted.length === 0) {
+        // Everything is fresh, for example after a reload of the page. No request is needed.
+        if (places.length > 0 && asked.size === 0) {
+          update(WEATHER_SOURCE, { status: 'ok', error: null });
+        }
+        return;
+      }
       for (const { id } of wanted) asked.add(id);
       update(WEATHER_SOURCE, { status: 'loading', lastAttemptAt: stamp() });
       const results = await Promise.allSettled(

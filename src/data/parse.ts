@@ -127,10 +127,13 @@ export function romeTime(value: unknown, now: number): string | null {
   return null;
 }
 
-/** Drops values that are too old to say anything about today. */
+/**
+ * Drops values that are too old to say anything about today. Without a time of the reading
+ * the time of the download counts, so that a value in the cache cannot live forever.
+ */
 export function dropOldReading(station: Station, now: number): Station {
-  if (station.observedAt === null) return station;
-  if (now - Date.parse(station.observedAt) <= LIMITS.maxReadingAgeMs) return station;
+  const time = station.observedAt ?? station.fetchedAt;
+  if (now - Date.parse(time) <= LIMITS.maxReadingAgeMs) return station;
   return {
     ...station,
     depthCm: null,

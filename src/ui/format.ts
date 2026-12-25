@@ -18,6 +18,11 @@ export function depthText(tr: Translator, depthCm: number | null, evidence: Evid
   return `${ESTIMATED[evidence] ? '~' : ''}${tr.number(depthCm)} cm`;
 }
 
+/** The word for a value that is not fresh. Without a time nobody knows if it is old. */
+export function ageKey(observedAt: string | null): 'time.stale' | 'time.unknown' {
+  return observedAt === null ? 'time.unknown' : 'time.stale';
+}
+
 export const STATUS_ICONS: Record<Status, IconName> = {
   open: 'check',
   closed: 'cross',
@@ -34,8 +39,9 @@ export interface StatusView {
 }
 
 /**
- * Only a fresh report from a live source counts as the status of now. Everything else is shown as
- * "last known". An old "closed" keeps its symbol: that is the careful direction.
+ * A live source gives only the time of the last edit of its entry. Any edit moves this time, also
+ * one of a text, so the badge names the entry and the time and never turns green. Everything else
+ * is shown as "last known". An old "closed" keeps its symbol: that is the careful direction.
  */
 export function statusView(tr: Translator, trip: Trip): StatusView {
   const { status } = trip;
@@ -43,10 +49,15 @@ export function statusView(tr: Translator, trip: Trip): StatusView {
     return { text: tr.t('status.unknown'), icon: 'question', tone: 'unknown' };
   }
   const label = tr.t(`status.${status}`);
-  if (trip.destination.origin === 'live' && !trip.statusStale) {
-    return { text: label, icon: STATUS_ICONS[status], tone: status };
-  }
   const tone = status === 'closed' ? 'closed' : 'unknown';
+  if (trip.destination.origin === 'live' && !trip.statusStale) {
+    const { observedAt } = trip.destination.status;
+    const text =
+      observedAt === null
+        ? tr.t('status.entry', { status: label })
+        : tr.t('status.entryAt', { status: label, time: tr.dateTime(observedAt) });
+    return { text, icon: STATUS_ICONS[status], tone };
+  }
   return { text: tr.t('status.old', { status: label }), icon: STATUS_ICONS[tone], tone };
 }
 
@@ -102,6 +113,27 @@ const sum = (values: (number | null)[]): number | null => {
   return known.length === 0 ? null : known.reduce((a, b) => a + b, 0);
 };
 
+/** Weakest first. The codes themselves are not in this order: snow is higher than freezing rain. */
+const SEVERITY: readonly TextKey[] = [
+  'wmo.unknown',
+  'wmo.clear',
+  'wmo.cloudy',
+  'wmo.fog',
+  'wmo.rain',
+  'wmo.snow',
+  'wmo.freezing',
+  'wmo.storm',
+];
+const severity = (code: number): number => SEVERITY.indexOf(weatherView(code).key);
+
+/** The weather that matters most. Inside one kind the higher code is the stronger one. */
+function worstCode(codes: (number | null)[]): number | null {
+  return codes.reduce<number | null>((worst, code) => {
+    if (worst === null || code === null) return worst ?? code;
+    return (severity(code) - severity(worst) || code - worst) > 0 ? code : worst;
+  }, null);
+}
+
 /** The next 24 hours in eight steps of three hours. */
 export function nextDay(weather: Weather, now: Date): WeatherSlot[] {
   const start = munichHour(now);
@@ -109,14 +141,12 @@ export function nextDay(weather: Weather, now: Date): WeatherSlot[] {
   const slots: WeatherSlot[] = [];
   for (let i = 0; i < hours.length; i += 3) {
     const group = hours.slice(i, i + 3);
-    const codes = group.map((entry) => entry.weatherCode).filter((code) => code !== null);
     slots.push({
       hour: munichHour(group[0]?.time ?? '').slice(11, 13),
       temperatureC: group[0]?.temperatureC ?? null,
       snowfallCm: sum(group.map((entry) => entry.snowfallCm)),
       rainMm: sum(group.map((entry) => entry.rainMm)),
-      // The highest code is the strongest weather in these three hours.
-      weatherCode: codes.length === 0 ? null : Math.max(...codes),
+      weatherCode: worstCode(group.map((entry) => entry.weatherCode)),
     });
   }
   return slots;

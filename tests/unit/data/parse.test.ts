@@ -131,6 +131,10 @@ describe('times', () => {
     expect(p.dropOldReading(fresh, NOW)).toBe(fresh);
     const timeless = station({ observedAt: null });
     expect(p.dropOldReading(timeless, NOW)).toBe(timeless);
+    // Nobody knows the age of the reading, so the time of the download sets the limit.
+    const day = 24 * 3_600_000;
+    expect(p.dropOldReading(timeless, NOW + 14 * day).depthCm).toBe(40);
+    expect(p.dropOldReading(timeless, NOW + 14 * day + 1).depthCm).toBeNull();
     expect(
       p.dropOldReading(station({ observedAt: '2026-12-01T00:00:00.000Z' }), NOW),
     ).toMatchObject({ depthCm: null, change24hCm: null, temperatureC: null, name: 'Alm' });

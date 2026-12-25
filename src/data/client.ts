@@ -47,6 +47,9 @@ export function createClient(createWorker: () => Worker): DataClient {
   let started = false;
   let disposed = false;
 
+  // A function, because the value can change during every "await".
+  const isDisposed = (): boolean => disposed;
+
   function publish(change: Partial<Snapshot>): void {
     if (disposed) return;
     snapshot = { ...snapshot, ...change };
@@ -223,7 +226,9 @@ export function createClient(createWorker: () => Worker): DataClient {
     async clearCache() {
       if (!started || disposed) return;
       await ask({ type: 'clear' });
-      await run();
+      // A run from before the clear has lost records, so it cannot count as the new one.
+      await running;
+      if (!isDisposed()) await run();
     },
 
     dispose() {

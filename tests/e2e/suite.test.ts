@@ -80,6 +80,12 @@ const visible = (id: TestId): Promise<WebElement> =>
 
 const markerCount = async (): Promise<number> => (await all(LEAFLET.marker)).length;
 
+/** Snow stations only: the map also has places, groups and the start point without any source. */
+const stationMarkers = (): Promise<string[]> =>
+  browser.driver.executeScript(
+    'return [...document.querySelectorAll(".leaflet-marker-icon.station")].map((e) => e.textContent).sort()',
+  );
+
 const textOf = (id: TestId): Promise<string> =>
   browser.driver.executeScript(
     'return document.querySelector(arguments[0])?.textContent ?? ""',
@@ -234,10 +240,13 @@ for (const fault of ['http-500', 'cut', 'malformed'] as const) {
     upstream.faults.set('wiski.tirol.gv.at', fault);
     await open();
     await openSources();
-    await until('the failed source is marked', async () =>
-      (await sourceStates()).includes('error'),
-    );
-    assert.ok((await markerCount()) > 0);
+    await until('one source failed and the other five are loaded', async () => {
+      const states = (await sourceStates()).sort().join();
+      return states === 'error,ok,ok,ok,ok,ok';
+    });
+    const names = (await stationMarkers()).join();
+    assert.match(names, /TESTBRUCK|Testbruck/, 'No station of a source that works');
+    assert.doesNotMatch(names, /Testhorn/, 'A station of the failed source');
   });
 }
 
@@ -247,12 +256,17 @@ test('the page keeps its data when the network goes away', async () => {
   await until('no source is loading', async () =>
     (await sourceStates()).every((state) => state === 'ok'),
   );
-  const before = await markerCount();
+  const before = await stationMarkers();
+  assert.ok(before.length > 0, 'No station on the map');
   upstream.online = false;
   site.online = false;
   await press('refresh');
-  await new Promise((resolve) => setTimeout(resolve, 1500));
-  assert.equal(await markerCount(), before);
+  // The page tries three times. The weather is younger than one hour, so nobody asks for it again.
+  await until('every source that was asked again has given up', async () => {
+    const states = (await sourceStates()).sort().join();
+    return states === 'ok,stale,stale,stale,stale,stale';
+  });
+  assert.deepEqual(await stationMarkers(), before);
 });
 
 test('a direct reload works under the project path', async () => {

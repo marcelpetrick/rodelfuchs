@@ -8,6 +8,9 @@ export const SNOW_MAX_AGE_HOURS = 24;
 /** A price list counts as current for this many days after the check. */
 export const TARIFF_MAX_AGE_DAYS = 30;
 
+/** A forecast says what the weather is now for this many hours after the download. */
+export const WEATHER_MAX_AGE_HOURS = 1;
+
 const HOUR_MS = 3_600_000;
 /** Clocks differ a little. A time further in the future is an error, not fresh data. */
 const CLOCK_TOLERANCE_MS = HOUR_MS / 4;
@@ -49,17 +52,28 @@ export function isTariffFresh(destination: Destination, now: Date): boolean {
   );
 }
 
+const MUNICH_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' });
+
+/** True when both times lie on the same day in Munich. */
+function isSameDay(iso: string | null, now: Date): boolean {
+  const time = timeOf(iso);
+  return time !== null && MUNICH_DAY.format(time) === MUNICH_DAY.format(now);
+}
+
 /**
  * The status that may be shown now.
  * An old "open" becomes "unknown". An old "closed" stays as last known closed.
+ * A person reads a page once: with sameDay = true the status also ends at midnight in Munich.
  */
 export function effectiveStatus(
   observation: Observation<Status>,
   now: Date,
+  sameDay = false,
 ): { status: Status; statusStale: boolean } {
   const { value } = observation;
   if (value === null || value === 'unknown') return { status: 'unknown', statusStale: false };
-  if (isObservationFresh(observation, now, STATUS_MAX_AGE_HOURS)) {
+  const isOver = sameDay && !isSameDay(observation.observedAt, now);
+  if (!isOver && isObservationFresh(observation, now, STATUS_MAX_AGE_HOURS)) {
     return { status: value, statusStale: false };
   }
   return { status: value === 'closed' ? 'closed' : 'unknown', statusStale: true };

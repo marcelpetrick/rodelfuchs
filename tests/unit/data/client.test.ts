@@ -253,6 +253,29 @@ describe('refresh', () => {
     worker.finishAll();
     await cleared;
   });
+
+  it('asks every source again when a run was active during the clear', async () => {
+    const { worker, client } = await running();
+    const wish = client.refresh();
+    const [active] = worker.requests.splice(0);
+    const cleared = client.clearCache();
+    worker.finishAll();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(worker.requests).toEqual([]);
+    worker.answer({ id: active?.id ?? 0, type: 'done', ms: 1 });
+    await wish;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(worker.requests.map(({ type }) => type)).toEqual(['load']);
+    worker.finishAll();
+    await cleared;
+  });
+
+  it('ends a clear when the page closes', async () => {
+    const { client } = await running();
+    const cleared = client.clearCache();
+    client.dispose();
+    await expect(cleared).resolves.toBeUndefined();
+  });
 });
 
 describe('life of the client', () => {
