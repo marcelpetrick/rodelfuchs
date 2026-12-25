@@ -10,6 +10,13 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.5.0',
+    notes: {
+      de: ['Die Stückliste der Software gibt es jetzt in zwei Formaten: SPDX und CycloneDX'],
+      en: ['The software bill of materials now comes in two formats: SPDX and CycloneDX'],
+    },
+  },
+  {
     version: '0.4.0',
     notes: {
       de: [
