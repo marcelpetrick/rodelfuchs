@@ -65,7 +65,7 @@ const WANTED: Record<string, string> = {
 };
 
 /** Reads one block and converts with the units that the answer names. */
-function table(block: p.Json, units: p.Json): Table {
+function table(block: p.Json, units: p.Json, round = p.round1): Table {
   return (field, index) => {
     const factor = FACTORS[`${String(units[field])}>${String(WANTED[field])}`];
     // An unknown unit is a missing value, never a guess.
@@ -74,7 +74,7 @@ function table(block: p.Json, units: p.Json): Table {
     const value = p.num(Array.isArray(column) ? column[index] : column);
     if (value === null) return null;
     const signed = WANTED[field] === '°C';
-    return !signed && value < 0 ? null : p.round1(value * factor);
+    return !signed && value < 0 ? null : round(value * factor);
   };
 }
 
@@ -119,6 +119,8 @@ export function parseWeather(answer: unknown, now: number): Weather {
 
   const nowOf = table(current, p.objectOf(body['current_units']));
   const hours = table(hourly, p.objectOf(body['hourly_units']));
+  // Sums need the exact values: the source sends steps of 0.07 cm.
+  const exact = table(hourly, p.objectOf(body['hourly_units']), (value) => value);
   const days = table(daily, p.objectOf(body['daily_units']));
   const nowS = now / 1_000;
   const localDay = (seconds: number) => iso(seconds + offset).slice(0, 10);
@@ -143,9 +145,9 @@ export function parseWeather(answer: unknown, now: number): Weather {
       snowfallCm,
     },
     snowingNow: isSnowing(snowfallCm, weatherCode),
-    freshSnow24hCm: freshSnow(hours, hourTimes, nowS, 24),
-    freshSnow48hCm: freshSnow(hours, hourTimes, nowS, 48),
-    freshSnow72hCm: freshSnow(hours, hourTimes, nowS, 72),
+    freshSnow24hCm: freshSnow(exact, hourTimes, nowS, 24),
+    freshSnow48hCm: freshSnow(exact, hourTimes, nowS, 48),
+    freshSnow72hCm: freshSnow(exact, hourTimes, nowS, 72),
     hourly: hourTimes.flatMap((at, i) =>
       // The hours of today that are over stay: the rain of the whole day counts for a sled run.
       at === null || localDay(at) < today || at > nowS + FORECAST_HOURS * HOUR_S

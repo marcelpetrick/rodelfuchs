@@ -195,7 +195,11 @@ function priceSection(tr: Translator, trip: Trip, settings: Settings, now: Date)
               'span',
               {},
               `${line.count} × ${tr.t(`price.product.${line.product}`)} (${tr.t(
-                line.required ? 'price.required' : 'price.optional',
+                line.required
+                  ? 'price.required'
+                  : line.alternative
+                    ? 'price.alternative'
+                    : 'price.optional',
               )})`,
               line.conditions && h('small', {}, line.conditions[tr.lang]),
             ),

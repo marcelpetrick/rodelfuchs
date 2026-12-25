@@ -420,6 +420,11 @@ describe('Open-Meteo', () => {
     expect(gap).toMatchObject({ freshSnow24hCm: 24, freshSnow48hCm: null, freshSnow72hCm: null });
   });
 
+  it('adds the exact snow of each hour and rounds only the sum', () => {
+    const light = parseWeather(small(Array.from({ length: 72 }, () => 0.07)), NOW);
+    expect(light).toMatchObject({ freshSnow24hCm: 1.7, freshSnow48hCm: 3.4, freshSnow72hCm: 5 });
+  });
+
   it('never guesses a unit and rejects negative snow', () => {
     expect(parseWeather(small([]), NOW).current).toMatchObject({
       snowDepthCm: 35,

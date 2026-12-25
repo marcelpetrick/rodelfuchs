@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
-import { createCache, SCHEMA_VERSION } from '../../../src/data/cache';
+import { createCache, databaseName, SCHEMA_VERSION } from '../../../src/data/cache';
 
-const DB = 'rodelfuchs-data';
+const DB = databaseName(SCHEMA_VERSION);
 const record = { lastSuccessAt: '2026-12-24T22:00:00.000Z', stations: [] };
 
 function openDatabase(
   factory: IDBFactory,
   version: number,
   upgrade?: (db: IDBDatabase) => void,
+  name = DB,
 ): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = factory.open(DB, version);
+    const request = factory.open(name, version);
     request.onupgradeneeded = () => upgrade?.(request.result);
     request.onsuccess = () => {
       resolve(request.result);
@@ -72,14 +73,17 @@ describe('cache', () => {
     newer.close();
   });
 
-  it('starts empty after a change of the schema', async () => {
-    vi.resetModules();
+  it('works beside the database of a newer page and removes the older ones', async () => {
     const factory = new IDBFactory();
-    await createCache(() => factory).write('siag', record);
-    const db = await openDatabase(factory, SCHEMA_VERSION + 1, (old) => {
-      expect(Array.from(old.objectStoreNames)).toEqual(['sources']);
-    });
-    db.close();
+    const names = ['rodelfuchs-data', databaseName(1), databaseName(SCHEMA_VERSION + 1)];
+    for (const name of names) (await openDatabase(factory, 9, undefined, name)).close();
+    const cache = createCache(() => factory);
+    await cache.write('siag', record);
+    expect(await cache.read('siag')).toEqual(record);
+    expect((await factory.databases()).map(({ name }) => name).sort()).toEqual([
+      databaseName(SCHEMA_VERSION),
+      databaseName(SCHEMA_VERSION + 1),
+    ]);
   });
 
   /** A storage that answers every open request with one event. */
@@ -89,7 +93,7 @@ describe('cache', () => {
       (request[event] as () => void)();
       if (event === 'onupgradeneeded') (request['onsuccess'] as () => void)();
     });
-    return { open: () => request } as unknown as IDBFactory;
+    return { open: () => request, deleteDatabase: () => request } as unknown as IDBFactory;
   }
 
   it('does not wait for a blocked storage', async () => {
@@ -108,7 +112,7 @@ describe('cache', () => {
     }
   });
 
-  it('drops old stores and survives a full disk', async () => {
+  it('survives a full disk', async () => {
     const calls: string[] = [];
     const transaction: Record<string, unknown> = {
       objectStore: () => ({
@@ -123,15 +127,13 @@ describe('cache', () => {
       }),
     };
     const db: Record<string, unknown> = {
-      objectStoreNames: ['old'],
-      deleteObjectStore: (name: string) => calls.push(`delete ${name}`),
       createObjectStore: (name: string) => calls.push(`create ${name}`),
       transaction: () => transaction,
       close: () => calls.push('close'),
     };
     const cache = createCache(() => fakeFactory('onupgradeneeded', db));
     await expect(cache.write('siag', record)).resolves.toBeUndefined();
-    expect(calls).toEqual(['delete old', 'create sources', 'close']);
+    expect(calls).toEqual(['create sources', 'close']);
     (db['onversionchange'] as () => void)();
     expect(calls.at(-1)).toBe('close');
   });

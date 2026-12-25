@@ -12,7 +12,16 @@ describe('Content-Security-Policy', () => {
     expect(contentSecurityPolicy('<p></p>')).toContain("script-src 'self';");
   });
 
-  it('knows the host of every source, so that no source is blocked', () => {
+  it('allows every active source, so that no source is blocked', () => {
+    const { active } = JSON.parse(readFileSync('registry/sources.json', 'utf8')) as {
+      active: { endpoints: string[] }[];
+    };
+    const origins = active.flatMap(({ endpoints }) => endpoints.map((url) => new URL(url).origin));
+    expect([...new Set(origins)].sort()).toEqual([...DATA_HOSTS].sort());
+    for (const origin of origins) expect(policy).toContain(origin);
+  });
+
+  it('names only hosts that the code uses', () => {
     const folder = 'src/data/providers';
     const code = readdirSync(folder).map((name) => readFileSync(`${folder}/${name}`, 'utf8'));
     for (const host of DATA_HOSTS) {

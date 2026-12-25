@@ -62,7 +62,18 @@ describe('priceFor', () => {
     const result = price([FREE_PARKING, ADULT, CHILD, tariff('day-pass', 20)]);
     expect(result).toMatchObject({ minCents: 3200, maxCents: 8000 });
     expect(result.lines.filter((line) => line.product === 'day-pass')).toEqual([
-      { product: 'day-pass', amountCents: 2000, count: 4, required: false },
+      { product: 'day-pass', amountCents: 2000, count: 4, required: false, alternative: true },
+    ]);
+  });
+
+  it('also names the dearer offer of an optional need', () => {
+    const lift = { ...tariff('single-ascent', 5), required: false };
+    const pass = { ...tariff('day-pass', 9), required: false };
+    const { maxCents, lines } = price([FREE_PARKING, lift, pass]);
+    expect(maxCents).toBe(3600);
+    expect(lines.filter((line) => !line.required)).toEqual([
+      { product: 'single-ascent', amountCents: 500, count: 4, required: false },
+      { product: 'day-pass', amountCents: 900, count: 4, required: false, alternative: true },
     ]);
   });
 
@@ -136,6 +147,22 @@ describe('priceFor', () => {
       expect(child(8)).toMatchObject({ minCents: 1200, maxCents: 1200 });
       expect(child(7)).toMatchObject({ minCents: 0, maxCents: 1200 });
       expect(child(6)).toMatchObject({ kind: 'free', minCents: 0, maxCents: 0 });
+    });
+    it('lists only the ticket that differs', () => {
+      const { lines, minCents, maxCents } = price([...tickets, ADULT], {
+        adults: 2,
+        childAges: [7],
+      });
+      expect([minCents, maxCents]).toEqual([2000, 3200]);
+      expect(
+        lines
+          .filter((line) => line.product === 'single-ascent')
+          .map((line) => [line.amountCents, line.count, line.required, line.alternative]),
+      ).toEqual([
+        [1000, 2, true, undefined],
+        [0, 1, true, undefined],
+        [1200, 1, false, true],
+      ]);
     });
     it('uses the year in Munich', () => {
       expect(child(8, new Date('2026-12-31T22:59:00Z')).minCents).toBe(1200);

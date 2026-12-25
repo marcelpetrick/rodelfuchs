@@ -4,10 +4,13 @@
 import type { Destination, Station, Weather } from '../contract/types';
 import { LIMITS } from './config';
 
-const DB_NAME = 'rodelfuchs-data';
 const STORE = 'sources';
 /** Raise this number when the shape of the records changes. Old records are dropped. */
 export const SCHEMA_VERSION = 2;
+/** The old name had no number. A browser refuses a database that is newer than the page. */
+const OLD_NAME = 'rodelfuchs-data';
+/** One database per schema: after a step back to an older page, its cache still works. */
+export const databaseName = (schema: number): string => `${OLD_NAME}-${schema}`;
 
 export interface CachedWeather {
   /** Position the forecast belongs to. */
@@ -30,12 +33,12 @@ export interface Cache {
 
 function open(factory: IDBFactory): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = factory.open(DB_NAME, SCHEMA_VERSION);
+    const request = factory.open(databaseName(SCHEMA_VERSION), SCHEMA_VERSION);
     request.onupgradeneeded = () => {
-      const db = request.result;
-      // Migration: the records are only a copy, so a new shape starts empty.
-      for (const name of Array.from(db.objectStoreNames)) db.deleteObjectStore(name);
-      db.createObjectStore(STORE);
+      // The records are only a copy, so a new shape starts empty.
+      request.result.createObjectStore(STORE);
+      factory.deleteDatabase(OLD_NAME);
+      for (let old = 1; old < SCHEMA_VERSION; old += 1) factory.deleteDatabase(databaseName(old));
     };
     request.onsuccess = () => {
       const db = request.result;

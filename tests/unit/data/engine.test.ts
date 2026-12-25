@@ -213,6 +213,30 @@ describe('weather', () => {
     expect(second.state('open-meteo')).toMatchObject({ status: 'stale', error: 'http' });
   });
 
+  it('keeps the forecasts that arrived when another part fails', async () => {
+    const cache = memoryCache();
+    const some = (count: number): boolean => count === 40;
+    const answer = server();
+    const limited: FetchFn = (url, init) => {
+      const count = (new URL(url).searchParams.get('latitude') ?? '').split(',').length;
+      return some(count) ? answer(url, init) : Promise.resolve(new Response('', { status: 429 }));
+    };
+    const many = Array.from({ length: 41 }, (_, i) => place(`p${String(i)}`));
+    const first = setup(vi.fn<FetchFn>(limited), cache);
+    await first.engine.weather(many, signal);
+    expect(first.state('open-meteo')).toMatchObject({
+      status: 'stale',
+      error: 'http',
+      recordCount: 40,
+      lastSuccessAt: '2026-12-24T22:00:00.000Z',
+    });
+    // The next visit asks only for the one that is missing.
+    const fetch = server();
+    await setup(fetch, cache).engine.weather(many, signal);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(new URL(fetch.mock.calls[0]?.[0] ?? '').searchParams.get('latitude')).toBe('47.6');
+  });
+
   it('calls a fresh forecast from the cache loaded, not old', async () => {
     const cache = memoryCache();
     await setup(server(), cache).engine.weather([place('a')], signal);

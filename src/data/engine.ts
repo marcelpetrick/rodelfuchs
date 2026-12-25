@@ -228,19 +228,16 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
       );
       for (const { id } of wanted) asked.delete(id);
       const failed = results.find((result) => result.status === 'rejected');
-      if (failed) {
-        update(WEATHER_SOURCE, { recordCount: forecasts.size });
+      update(WEATHER_SOURCE, { recordCount: forecasts.size });
+      if (failed && results.every((result) => result.status === 'rejected')) {
         fail(WEATHER_SOURCE, failed.reason);
         return;
       }
       const lastSuccessAt = stamp();
-      update(WEATHER_SOURCE, {
-        status: 'ok',
-        recordCount: forecasts.size,
-        lastSuccessAt,
-        error: null,
-        fromCache: false,
-      });
+      update(WEATHER_SOURCE, { lastSuccessAt, fromCache: false });
+      if (failed) fail(WEATHER_SOURCE, failed.reason);
+      else update(WEATHER_SOURCE, { status: 'ok', error: null });
+      // Also after a partial answer: the next visit must not ask for these places again.
       for (const [id, entry] of forecasts) {
         if (age(entry.weather) > LIMITS.weatherMaxAgeMs) forecasts.delete(id);
       }

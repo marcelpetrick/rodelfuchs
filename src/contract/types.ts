@@ -216,6 +216,8 @@ export interface PriceLine {
   amountCents: number;
   count: number;
   required: boolean;
+  /** Another way to pay for the same need, for example a day pass. Never an addition. */
+  alternative?: true;
   conditions?: Record<Lang, string>;
 }
 

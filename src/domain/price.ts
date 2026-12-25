@@ -115,12 +115,28 @@ function purchases(tariffs: Tariff[], family: Family, year: number): Purchase[] 
   return [...vehicle, ...people];
 }
 
-function linesOf({ tickets }: Purchase, required: boolean): PriceLine[] {
+type LineKind = Pick<PriceLine, 'required' | 'alternative'>;
+const REQUIRED: LineKind = { required: true };
+const OPTIONAL: LineKind = { required: false };
+const ALTERNATIVE: LineKind = { required: false, alternative: true };
+
+/** The tickets of the dearer way that the cheaper way does not have. */
+function difference(high: Purchase, low: Purchase): Purchase {
+  const left = [...low.tickets];
+  const tickets = high.tickets.filter((ticket) => {
+    const at = left.indexOf(ticket);
+    if (at >= 0) left.splice(at, 1);
+    return at < 0;
+  });
+  return { cents: high.cents, tickets };
+}
+
+function linesOf({ tickets }: Purchase, kind: LineKind): PriceLine[] {
   return [...new Set(tickets)].map((tariff) => ({
     product: tariff.product,
     amountCents: tariff.amountCents,
     count: tickets.filter((ticket) => ticket === tariff).length,
-    required,
+    ...kind,
     ...(tariff.conditions ? { conditions: tariff.conditions } : {}),
   }));
 }
@@ -129,8 +145,8 @@ function linesOf({ tickets }: Purchase, required: boolean): PriceLine[] {
  * Price of one visit for the family.
  *
  * - The lines with required = true are the cheapest valid visit; their sum is minCents.
- * - The lines with required = false are extras or replacements, for example a day pass
- *   instead of one ascent. maxCents is the dearest valid total with them.
+ * - The other lines are extras, or with alternative = true tickets that replace cheaper ones,
+ *   for example a day pass instead of one ascent. maxCents is the dearest valid total.
  * - A price list without any parking entry leaves the parking price open, so the result
  *   is "partial". Free parking needs its own entry with the amount 0.
  * - "partial": minCents is a lower limit and maxCents is null.
@@ -169,14 +185,14 @@ export function priceFor(destination: Destination, family: Family, date: Date): 
       continue;
     }
     maxCents += high.cents;
-    if (!compulsory) {
-      optional.push(...linesOf(low, false));
-      continue;
+    if (compulsory) {
+      knownPart = true;
+      minCents += low.cents;
+      required.push(...linesOf(low, REQUIRED));
+    } else {
+      optional.push(...linesOf(low, OPTIONAL));
     }
-    knownPart = true;
-    minCents += low.cents;
-    required.push(...linesOf(low, true));
-    if (high.cents > low.cents) optional.push(...linesOf(high, false));
+    if (high.cents > low.cents) optional.push(...linesOf(difference(high, low), ALTERNATIVE));
   }
 
   const lines = [...required, ...optional];

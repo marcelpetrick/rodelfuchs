@@ -61,21 +61,27 @@ export function mergeDestinations(
   live: Destination[],
 ): MergedDestination[] {
   const merged = registry.map((destination) => ({ destination, ids: [destination.id] }));
-  const extra: MergedDestination[] = [];
-  for (const candidate of live) {
-    const match = merged
-      .filter((entry) => entry.ids.length === 1 && samePlace(entry.destination, candidate))
-      .sort(
-        (a, b) =>
-          distanceKm(a.destination.location, candidate.location) -
-          distanceKm(b.destination.location, candidate.location),
-      )[0];
-    if (match === undefined) {
-      extra.push({ destination: candidate, ids: [candidate.id] });
-    } else {
-      match.destination = mergeDestination(match.destination, candidate);
-      match.ids.push(candidate.id);
-    }
+  // The nearest pair first: the order of the source must not decide who joins whom.
+  const pairs = live
+    .flatMap((candidate) =>
+      merged
+        .filter((entry) => samePlace(entry.destination, candidate))
+        .map((entry) => ({
+          entry,
+          candidate,
+          km: distanceKm(entry.destination.location, candidate.location),
+        })),
+    )
+    .sort((a, b) => a.km - b.km);
+  const joined = new Set<Destination>();
+  for (const { entry, candidate } of pairs) {
+    if (entry.ids.length > 1 || joined.has(candidate)) continue;
+    entry.destination = mergeDestination(entry.destination, candidate);
+    entry.ids.push(candidate.id);
+    joined.add(candidate);
   }
+  const extra = live
+    .filter((candidate) => !joined.has(candidate))
+    .map((candidate) => ({ destination: candidate, ids: [candidate.id] }));
   return [...merged, ...extra];
 }

@@ -218,6 +218,7 @@ export const TEXTS = {
   'price.for': ['für {family}', 'for {family}'],
   'price.required': ['nötig', 'required'],
   'price.optional': ['freiwillig', 'optional'],
+  'price.alternative': ['stattdessen möglich', 'possible instead'],
   'price.product.single-ascent': ['Einzelfahrt', 'Single ride'],
   'price.product.day-pass': ['Tageskarte', 'Day pass'],
   'price.product.entry': ['Eintritt', 'Entry'],
