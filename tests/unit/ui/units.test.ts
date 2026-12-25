@@ -573,6 +573,8 @@ describe('other parts', () => {
           originName: 'X',
           selectedId: 'muster-alm',
           loading: false,
+          now: NOW,
+          missing: null,
           trips: [
             trip({
               snow: { ...trip().snow, stale: true },

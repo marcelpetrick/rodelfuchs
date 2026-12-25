@@ -39,7 +39,7 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: ['src/**/*.d.ts', 'src/contract/types.ts'],
       reporter: ['text', 'html', 'json-summary', 'lcov'],
-      thresholds: { lines: 99, statements: 99, functions: 99, branches: 95 },
+      thresholds: { lines: 99, statements: 99, functions: 99, branches: 99 },
     },
   },
 });

@@ -22,6 +22,7 @@ import {
   installTooltips,
   prefersReducedMotion,
   Sheet,
+  type SheetState,
 } from './effects';
 import { DEPTH_STEPS, kmText } from './format';
 import { renderFilters, toggle } from './filters';
@@ -32,9 +33,12 @@ import {
   decodeUrl,
   encodeUrl,
   loadSettings,
+  readStorage,
   saveSettings,
+  SETTINGS_KEY,
   START_VIEW,
   START_VIEW_PHONE,
+  type MapViewState,
   type Settings,
   type ThemeChoice,
 } from './settings';
@@ -43,7 +47,7 @@ export interface AppDeps {
   createClient(): DataClient;
   loadRegistry(): Destination[];
   buildTrips(registry: Destination[], snapshot: Snapshot, context: TripContext): Trip[];
-  sortTrips(trips: Trip[], key: SortKey): Trip[];
+  sortTrips(trips: Trip[], key: SortKey, now: Date): Trip[];
   distanceKm(a: LatLon, b: LatLon): number;
   now(): Date;
 }
@@ -59,6 +63,21 @@ const THEMES: Record<ThemeChoice, { next: ThemeChoice; icon: IconName }> = {
   light: { next: 'dark', icon: 'sun' },
   dark: { next: 'system', icon: 'moon' },
 };
+
+/** What the page keeps with each entry of the browser history. */
+interface Entry {
+  /** True when the page added this entry for an open place, so "back" leads to the list. */
+  opened: boolean;
+}
+
+/** null = the entry is not from this page, for example a shared link that somebody pasted. */
+function entryOf(state: unknown): Entry | null {
+  if (typeof state !== 'object' || state === null || !('opened' in state)) return null;
+  return { opened: state.opened === true };
+}
+
+/** About five pixels at zoom 11: a resize shifts the map a little, a finger shifts it more. */
+const SAME_VIEW_DEG = 0.004;
 
 const EMPTY: Snapshot = {
   stations: [],
@@ -79,6 +98,11 @@ export interface App {
 export function startApp(root: HTMLElement, deps: AppDeps): App {
   const url = decodeUrl(location.hash, loadSettings());
   const settings: Settings = url.settings;
+  const wide = (): boolean => window.matchMedia('(min-width: 900px)').matches;
+  // On a phone the station circles cover the places. A saved choice or a shared link wins.
+  if (!wide() && url.view === null && readStorage(SETTINGS_KEY) === null) {
+    settings.layers.stations = false;
+  }
   let tr: Translator = createTranslator(settings.lang);
   let snapshot: Snapshot = EMPTY;
   let trips: Trip[] = [];
@@ -90,6 +114,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let origin: OriginChoice = settings.origin;
   let position: LatLon | null = null;
   let measuring = false;
+  /** The sheet before the distance tool made room for the map. */
+  let sheetBefore: SheetState | null = null;
+  /** The control that opened the place gets the focus back. */
+  let returnFocus = '';
+  /** The map before the page zoomed to a place; null = nothing to restore. */
+  let viewBefore: MapViewState | null = null;
+  let zoomedTo: LatLon | null = null;
   let target: { point: LatLon; name: string | null } | null = null;
   let compared: string[] = [];
   let awaitingRefresh = false;
@@ -109,7 +140,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     attrs: { 'data-testid': 'distance-panel', hidden: true },
   });
   const legendBox = h('details', { class: 'legend', attrs: { 'data-testid': 'legend' } });
-  const wide = (): boolean => window.matchMedia('(min-width: 900px)').matches;
   const startView = (): typeof START_VIEW => (wide() ? START_VIEW : START_VIEW_PHONE);
   const overlay = h('div', { class: 'map-overlay' }, distanceBox, legendBox);
   const handle = h('button', {
@@ -168,16 +198,66 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     onPoint: (point) => {
       if (measuring) setTarget(point, null);
     },
-    onMove: () => {
+    onMove: (view) => {
+      // Somebody moved the map away from the place: this view stays.
+      if (zoomedTo && !isNear(view, zoomedTo)) {
+        viewBefore = null;
+        zoomedTo = null;
+      }
       writeUrl();
       wantWeather();
     },
   });
   const sheet = new Sheet(panel, handle, () => map.resize());
 
-  function writeUrl(): void {
-    history.replaceState(null, '', `#${encodeUrl(settings, map.view(), selectedId)}`);
+  function isNear(a: LatLon, b: LatLon): boolean {
+    return Math.abs(a.lat - b.lat) < SAME_VIEW_DEG && Math.abs(a.lon - b.lon) < SAME_VIEW_DEG;
   }
+
+  /** Zooms to a place and remembers the view before. */
+  function zoomTo(point: LatLon): void {
+    viewBefore ??= map.view();
+    zoomedTo = point;
+    map.focus(point);
+  }
+
+  function address(): string {
+    return `#${encodeUrl(settings, map.view(), selectedId)}`;
+  }
+
+  /** Changes the address of the current entry. It never adds an entry and never fires popstate. */
+  function writeUrl(): void {
+    const entry: Entry = entryOf(history.state) ?? { opened: false };
+    history.replaceState(entry, '', address());
+  }
+
+  /** Shows what the address names. A foreign address also brings its own filters and map view. */
+  function followAddress(own: boolean): void {
+    const next = decodeUrl(location.hash, settings);
+    if (!own) {
+      Object.assign(settings, next.settings);
+      viewBefore = null;
+      zoomedTo = null;
+      recompute();
+      renderAll();
+      if (next.view) map.home(next.view);
+    }
+    if (next.place === null) showList();
+    else {
+      display(next.place, null);
+      const trip = findTrip(next.place);
+      if (trip && own) zoomTo(trip.destination.location);
+    }
+    writeUrl();
+  }
+  /** The back and forward buttons of the browser. */
+  const onPopState = (event: PopStateEvent): void => followAddress(entryOf(event.state) !== null);
+  /** A shared link that somebody pasted into this page. Not every browser sends popstate for it. */
+  const onHashChange = (): void => {
+    if (entryOf(history.state) === null) followAddress(false);
+  };
+  window.addEventListener('popstate', onPopState);
+  window.addEventListener('hashchange', onHashChange);
 
   function save(): void {
     saveSettings(settings);
@@ -196,10 +276,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function setMeasuring(on: boolean): void {
-    measuring = on;
     // The line needs the map, so the list makes room for it on a phone.
-    if (on && !wide()) sheet.set('peek');
-    if (!on) target = null;
+    if (on && !wide()) {
+      if (!measuring) sheetBefore = sheet.state;
+      sheet.set('peek');
+    }
+    measuring = on;
+    if (!on) {
+      target = null;
+      if (sheetBefore && sheet.state === 'peek') sheet.set(sheetBefore);
+      sheetBefore = null;
+    }
     renderHeader();
     renderDistance();
   }
@@ -225,14 +312,66 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     client.requestWeather(places.map(({ id, location: place }) => ({ id, location: place })));
   }
 
-  function select(id: string | null, station: string | null = null): void {
+  const isOpen = (): boolean => findTrip(selectedId) !== undefined || stationId !== null;
+
+  function display(id: string | null, station: string | null): void {
     selectedId = id;
     wantWeather();
     stationId = station;
     renderPanel();
     renderMap();
-    writeUrl();
     showPanel();
+  }
+
+  /** Opens a place or a station. From the list it adds an entry, so "back" shows the list again. */
+  function select(id: string | null, station: string | null = null, focus?: string): void {
+    const fromList = !isOpen();
+    if (fromList) {
+      returnFocus = focus ?? `card-${id ?? ''}`;
+      writeUrl();
+    }
+    display(id, station);
+    if (fromList) history.pushState({ opened: true } satisfies Entry, '', address());
+    else writeUrl();
+  }
+
+  function showList(): void {
+    if (!isOpen()) {
+      selectedId = null;
+      return;
+    }
+    display(null, null);
+    body.querySelector<HTMLElement>(`[data-focus="${CSS.escape(returnFocus)}"]`)?.focus();
+    const view = viewBefore;
+    viewBefore = null;
+    zoomedTo = null;
+    if (view) map.home(view);
+  }
+
+  /** The button "back to the list". The browser goes back only when the list is really there. */
+  function closePlace(): void {
+    if (entryOf(history.state)?.opened) {
+      history.back();
+      return;
+    }
+    showList();
+    writeUrl();
+  }
+
+  /** Names the live data that is missing right now. Offline has its own message. */
+  function missingData(): string | null {
+    if (!snapshot.online) return null;
+    const noWeather =
+      snapshot.sources.some(
+        ({ provides, error, status }) =>
+          provides.includes('weather') && error !== null && status !== 'loading',
+      ) && trips.some(({ weather, destination: { id } }) => weather === null && requested.has(id));
+    const others = snapshot.sources
+      .filter(({ provides, status }) => status === 'error' && !provides.includes('weather'))
+      .map(({ name }) => name);
+    if (others.length === 0) return noWeather ? tr.t('missing.weather') : null;
+    const names = [noWeather && tr.t('missing.weatherName'), ...others].filter(Boolean);
+    return tr.t('missing.several', { names: names.join(', ') });
   }
 
   function flip(list: string[], id: string): string[] {
@@ -267,6 +406,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           now: deps.now(),
         }),
         settings.sort,
+        deps.now(),
       );
       broken = false;
     } catch {
@@ -717,6 +857,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         h('p', {}, sample('sample-place', icon('sled', 14), '35'), tr.t('legend.destination')),
         h('p', {}, sample('sample-station depth-3', '80'), tr.t('legend.station')),
         h('p', {}, sample('sample-cluster', '×12'), tr.t('legend.cluster')),
+        h('p', {}, sample('sample-station sample-old', '80'), tr.t('legend.old')),
         h('p', {}, tr.t('legend.estimate')),
         h('p', {}, tr.t('legend.unknown')),
         h(
@@ -768,6 +909,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                 renderCompare(
                   tr,
                   trips.filter((trip) => compared.includes(trip.destination.id)),
+                  deps.now(),
                 ),
               ),
           },
@@ -818,11 +960,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                 now: deps.now(),
               },
               {
-                back: () => {
-                  const previous = selectedId;
-                  select(null);
-                  body.querySelector<HTMLElement>(`[data-focus="card-${previous ?? ''}"]`)?.focus();
-                },
+                back: closePlace,
                 favourite,
                 compare,
                 measure: (id) => {
@@ -837,12 +975,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                   const shown = findTrip(id);
                   if (!shown) return;
                   if (sheet.state === 'full') sheet.set('half');
-                  map.focus(shown.destination.location);
+                  zoomTo(shown.destination.location);
                 },
               },
             )
           : station
-            ? renderStation(tr, station, () => select(null))
+            ? renderStation(tr, station, closePlace, deps.now())
             : renderList(
                 {
                   tr,
@@ -851,12 +989,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                   originName: originName(),
                   selectedId,
                   loading: snapshot.loading,
+                  now: deps.now(),
+                  missing: missingData(),
                 },
                 {
-                  select: (id) => {
-                    select(id);
+                  select: (id, focus) => {
+                    select(id, null, focus);
                     const chosen = findTrip(id);
-                    if (chosen) map.focus(chosen.destination.location);
+                    if (chosen) zoomTo(chosen.destination.location);
                   },
                   favourite,
                   openFilters,
@@ -881,8 +1021,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   function renderMap(): void {
     map.update({
       tr,
-      trips: visibleTrips(),
-      stations: snapshot.stations,
+      now: deps.now(),
+      // A hidden layer gets no markers: the cluster plugin fails when it redraws one it never drew.
+      trips: settings.layers.destinations ? visibleTrips() : [],
+      stations: settings.layers.stations ? snapshot.stations : [],
       layers: settings.layers,
       selectedId,
       selectedStationId: stationId,
@@ -971,6 +1113,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     dispose() {
       window.clearTimeout(timer);
       window.clearTimeout(toastTimer);
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('hashchange', onHashChange);
       unsubscribe();
       client?.dispose();
       snowfall.set(false);

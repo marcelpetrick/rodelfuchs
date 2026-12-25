@@ -372,6 +372,7 @@ export const TEXTS = {
     '~ geschätzt, nicht am Hang gemessen',
     '~ estimated, not measured at the hill',
   ],
+  'legend.old': ['Grau: Wert ist veraltet oder ohne Zeit', 'Grey: the value is old or has no time'],
   'legend.unknown': ['? unbekannt', '? unknown'],
   'legend.scale': ['Schneehöhe an der Station in cm', 'Snow depth at the station in cm'],
   'legend.cluster': ['Mehrere Orte zusammengefasst', 'Several places in one group'],
@@ -505,7 +506,6 @@ export const TEXTS = {
   'about.version': ['Version {version}', 'Version {version}'],
   'about.commit': ['Stand des Codes: {commit}', 'Code state: {commit}'],
   'about.release': ['Diese Version auf GitHub', 'This version on GitHub'],
-  'about.deployments': ['Veröffentlichungen der Seite', 'Deployments of the page'],
   'about.sbom': ['Stückliste der Software (SBOM)', 'Software bill of materials (SBOM)'],
   'about.new': ['Was ist neu', 'What is new'],
   'about.components': ['Verwendete Software', 'Software we use'],
@@ -519,7 +519,6 @@ export const TEXTS = {
     'Schneestationen stehen oft höher als der Rodelhang. Werte mit ~ sind geschätzt. Wir kennen nicht jeden Rodelplatz. Ob ein Platz offen ist, weiß sicher nur der Betreiber. Die Seite warnt nicht vor Lawinen.',
     'Snow stations are often higher than the sledding hill. Values with ~ are estimates. We do not know every sledding place. Only the operator knows for sure if a place is open. This page does not warn about avalanches.',
   ],
-  'about.missing': ['Fehlenden Ort melden', 'Report a missing place'],
   'about.thirdParty': ['Lizenztexte der Bibliotheken', 'Licence texts of the libraries'],
   'about.changed': [
     'Wir haben die Daten gefiltert, umgerechnet und zusammengeführt.',
@@ -572,6 +571,51 @@ export const TEXTS = {
   'wmo.snow': ['Schneefall', 'snowfall'],
   'wmo.storm': ['Gewitter', 'thunderstorm'],
   'wmo.unknown': ['unbekannt', 'unknown'],
+
+  // Quick answer
+  'answer.title': [
+    'Heute noch nichts bestätigt. Hier lohnt sich ein Anruf oder Klick:',
+    'Nothing confirmed yet today. These are worth a call or a click:',
+  ],
+  'answer.missing': ['Es fehlt: {facts}', 'Missing: {facts}'],
+  'answer.status': ['Betrieb heute', 'open today'],
+  'answer.snow': ['Schneehöhe am Hang', 'snow depth at the hill'],
+  'answer.price': ['Preis', 'price'],
+  'answer.rain.today': ['Regen 9–16 Uhr: {mm} mm (Modell)', 'Rain 9 am–4 pm: {mm} mm (model)'],
+  'answer.rain.tomorrow': [
+    'Regen morgen 9–16 Uhr: {mm} mm (Modell)',
+    'Rain tomorrow 9 am–4 pm: {mm} mm (model)',
+  ],
+  'answer.rain.unknown': ['Regen: unbekannt', 'Rain: unknown'],
+  'card.rain.today': ['Regen am Tag (Modell)', 'Rain during the day (model)'],
+  'card.rain.tomorrow': ['Regen morgen (Modell)', 'Rain tomorrow (model)'],
+  'card.forecastTime': ['Vorhersage geladen: {time}', 'Forecast loaded: {time}'],
+  'card.station': ['geschätzt: Station {km} km entfernt', 'estimated: station {km} km away'],
+  'card.resort': ['geschätzt: Skigebiet {km} km entfernt', 'estimated: ski resort {km} km away'],
+  'card.higher': ['{m} m höher', '{m} m higher'],
+  'card.lower': ['{m} m tiefer', '{m} m lower'],
+  'card.sameHeight': ['gleiche Höhe', 'same height'],
+  'list.allEstimated': [
+    'Alle Schneehöhen sind heute geschätzt.',
+    'All snow depths are estimates today.',
+  ],
+  'list.forAll': ['Gilt für alle: {reasons}', 'True for all: {reasons}'],
+  'list.free': ['Sicher kostenlos', 'Confirmed free'],
+  'list.priceUnknown': ['Preis unbekannt, bitte prüfen', 'Price unknown, please check'],
+  'list.lowSnow': [
+    'Diese Hügel haben gerade kaum Schnee. In den Bergen liegt mehr.',
+    'These hills have hardly any snow now. There is more in the mountains.',
+  ],
+  'list.lowSnowAction': ['Berge zeigen', 'Show mountains'],
+  'missing.weather': ['Wetter fehlt gerade', 'Weather is missing right now'],
+  'missing.weatherName': ['Wetter', 'weather'],
+  'missing.several': ['Gerade fehlt: {names}', 'Missing right now: {names}'],
+  'sources.technical': ['Technik', 'Technical details'],
+  'about.timeline': ['Alle Versionen mit Bild', 'All versions with pictures'],
+  'about.missingPlace': [
+    'Fehlenden Ort melden (GitHub-Konto nötig)',
+    'Report a missing place (GitHub account needed)',
+  ],
 } as const satisfies Record<string, readonly [de: string, en: string]>;
 
 export type TextKey = keyof typeof TEXTS;

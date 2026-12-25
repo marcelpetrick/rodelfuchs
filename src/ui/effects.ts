@@ -71,18 +71,20 @@ export function createSnowfall(random: () => number = Math.random): Snowfall {
     const seconds = Math.min(0.1, (time - last) / 1000);
     last = time;
     context.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    context.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    // On the dark map, many bright flakes look like stations.
+    const dark = document.documentElement.dataset['theme'] === 'dark';
+    context.fillStyle = dark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.95)';
     // The thin blue edge keeps the flakes visible on white surfaces.
     context.strokeStyle = 'rgba(70, 120, 180, 0.38)';
     context.lineWidth = 0.8;
-    for (const flake of flakes) {
+    for (const flake of dark ? flakes.slice(0, Math.ceil(flakes.length / 2)) : flakes) {
       flake.y += flake.speed * seconds;
       if (flake.y > window.innerHeight + 5) flake.y = -5;
       const x = flake.x + Math.sin(time / 1600 + flake.phase) * 14;
       context.beginPath();
       context.arc(x, flake.y, flake.radius, 0, Math.PI * 2);
       context.fill();
-      context.stroke();
+      if (!dark) context.stroke();
     }
     frame = requestAnimationFrame(draw);
   };

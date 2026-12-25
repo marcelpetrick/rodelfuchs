@@ -606,6 +606,83 @@ select {
   text-align: center;
 }
 
+.text-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.no-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-top: 8px;
+
+  > h3 {
+    margin: 0;
+  }
+
+  /* The sort row and the cards belong to this title. */
+  & + .list-tools {
+    margin-top: 0;
+  }
+
+  & ~ .group {
+    margin-top: 12px;
+  }
+}
+
+.answers {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+/* A dashed edge: nobody has confirmed these places today. */
+.answer {
+  padding: 4px 12px 12px;
+  border: 1px dashed var(--fox);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: 0.875rem;
+
+  .button {
+    margin-top: 6px;
+  }
+}
+
+.answer-open {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.rain-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 5px;
+  padding: 2px 10px;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  color: var(--blue);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .notice {
   display: flex;
   gap: 12px;
@@ -2074,6 +2151,25 @@ legend {
   }
 }
 
+/* The credits take the full width of a phone, so the scale stands above them. */
+@media (max-width: 899px) {
+  .leaflet-bottom.leaflet-left {
+    bottom: 44px;
+  }
+}
+
+/* A phone with 200 % zoom. */
+@media (max-width: 300px) {
+  .toolbar {
+    padding-inline: 4px;
+  }
+
+  .toolbar,
+  .list-tools label {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 899px) and (max-height: 480px) {
   body[data-sheet='half'],
   body[data-sheet='full'] {
@@ -2139,7 +2235,8 @@ legend {
 
 /* Old values */
 
-.station.is-stale .station-dot {
+.station.is-stale .station-dot,
+.sample.sample-old {
   border: 2px dashed #44546a;
   background: #dfe5ec;
   box-shadow: 0 0 0 1px #ffffff;

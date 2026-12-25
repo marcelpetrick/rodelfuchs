@@ -23,6 +23,7 @@ export interface MapEvents {
 
 export interface MapData {
   tr: Translator;
+  now: Date;
   trips: Trip[];
   stations: Station[];
   layers: Layers;
@@ -142,8 +143,8 @@ export class MapView {
       new Map(stations.map((station) => [station.id, station])),
       (station) => station.location,
       (station) =>
-        `${tr.lang}|${station.name}|${stationDepth(tr, station)}|${station.id === data.selectedStationId}`,
-      (station) => stationIcon(tr, station, station.id === data.selectedStationId),
+        `${tr.lang}|${station.name}|${stationDepth(tr, station, data.now)}|${station.id === data.selectedStationId}`,
+      (station) => stationIcon(tr, station, station.id === data.selectedStationId, data.now),
       (id) => {
         const station = this.data?.stations.find((entry) => entry.id === id);
         if (station) this.events.onStation(station);

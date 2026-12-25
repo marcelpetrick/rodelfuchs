@@ -69,6 +69,10 @@ export function renderSources(tr: Translator, snapshot: Snapshot): HTMLElement[]
       : tr.t('worker.run', { ms: tr.number(worker.lastRunMs) });
   return [
     h('p', {}, tr.t('sources.intro')),
+    sources.length === 0
+      ? h('p', { class: 'muted' }, tr.t('sources.none'))
+      : h('ul', { class: 'source-list' }, ...sources.map((source) => sourceItem(tr, source))),
+    h('h3', {}, tr.t('sources.technical')),
     h(
       'p',
       {
@@ -83,9 +87,6 @@ export function renderSources(tr: Translator, snapshot: Snapshot): HTMLElement[]
       h('strong', {}, tr.t(worker.mode === 'worker' ? 'worker.active' : 'worker.fallback')),
       ` · ${tr.t('worker.messages', { count: tr.number(worker.messages) })} · ${run}`,
     ),
-    sources.length === 0
-      ? h('p', { class: 'muted' }, tr.t('sources.none'))
-      : h('ul', { class: 'source-list' }, ...sources.map((source) => sourceItem(tr, source))),
   ];
 }
 
@@ -114,7 +115,7 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
         tr.t('about.commit', { commit: commit.slice(0, 7) }),
         'about-commit',
       ),
-      link(`${REPOSITORY}/deployments`, tr.t('about.deployments'), 'about-deployments'),
+      link(`${REPOSITORY}/blob/main/docs/timeline.md`, tr.t('about.timeline'), 'about-timeline'),
       h(
         'li',
         {},
@@ -133,7 +134,7 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
       ),
       link(
         `${REPOSITORY}/issues/new?template=missing-place.yml`,
-        tr.t('about.missing'),
+        tr.t('about.missingPlace'),
         'about-missing',
       ),
     ),

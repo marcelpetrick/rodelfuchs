@@ -18,6 +18,13 @@ export function depthText(tr: Translator, depthCm: number | null, evidence: Evid
   return `${ESTIMATED[evidence] ? '~' : ''}${tr.number(depthCm)} cm`;
 }
 
+/** The words on the link to the page of a place. */
+export const WEBSITE_TEXT = {
+  official: 'detail.website',
+  'local-tip': 'detail.tipPage',
+  mapped: 'mapped.page',
+} as const;
+
 /** The word for a value that is not fresh. Without a time nobody knows if it is old. */
 export function ageKey(observedAt: string | null): 'time.stale' | 'time.unknown' {
   return observedAt === null ? 'time.unknown' : 'time.stale';

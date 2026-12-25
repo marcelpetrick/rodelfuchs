@@ -17,11 +17,17 @@ import {
 } from './setup';
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
+const WIDE = '(min-width: 900px)';
 let page: Harness | null = null;
 const run = (...args: Parameters<typeof start>): Harness => (page = start(...args));
 const live = (): string => byId('live-region').textContent ?? '';
 const openCard = (index: number): void =>
   document.querySelectorAll<HTMLElement>('.card-open')[index]?.click();
+/** The browser goes back in its own time. */
+const closeDetail = (): void => {
+  click('detail-back');
+  vi.advanceTimersByTime(20);
+};
 const pointer = (target: EventTarget, type: string, y = 0, pointerType = 'mouse'): void => {
   target.dispatchEvent(
     Object.assign(new MouseEvent(type, { bubbles: true, clientY: y }), {
@@ -57,6 +63,7 @@ describe('map', () => {
 
   it('opens a station by mouse and a sledding place by keyboard', () => {
     media.set(REDUCED, true);
+    media.set(WIDE, true);
     const { app } = run();
     app.map.map.setZoom(12, { animate: false });
     app.map.map.setView([47.6, 11.7], 12, { animate: false });
@@ -67,7 +74,7 @@ describe('map', () => {
     expect(byId('station-detail').textContent).toContain('63 cm');
     expect(byId('panel').textContent).toContain('Musterstein');
     expect(marker('.station.is-selected')).not.toBeNull();
-    click('detail-back');
+    closeDetail();
     expect(all('station-detail')).toHaveLength(0);
     app.map.map.setView([47.71, 11.72], 12, { animate: false });
     const place = marker('.is-match');
@@ -83,6 +90,7 @@ describe('map', () => {
 
   it('measures to a station, a place and any point', () => {
     media.set(REDUCED, true);
+    media.set(WIDE, true);
     const { app } = run();
     app.map.map.setView([47.6, 11.7], 12, { animate: false });
     page?.emit({
@@ -103,6 +111,7 @@ describe('map', () => {
   });
 
   it('switches layers and follows changed data', () => {
+    media.set(WIDE, true);
     run();
     const count = (selector: string): number => document.querySelectorAll(selector).length;
     expect(count('.place, .cluster-destination')).toBeGreaterThan(0);
@@ -117,7 +126,7 @@ describe('map', () => {
 
   it('zooms to all places, back to the start and to one place', () => {
     media.set(REDUCED, true);
-    media.set('(min-width: 900px)', true);
+    media.set(WIDE, true);
     const { app } = run();
     click('fit');
     click('home');
@@ -147,12 +156,12 @@ describe('list', () => {
     openCard(0);
     document.querySelector<HTMLElement>('.star')?.click();
     expect(stored()['favourites']).toEqual([]);
-    click('detail-back');
+    closeDetail();
     click('only-favourites');
     for (const index of [0, 1, 2, 3, 4]) {
       openCard(index);
       click('compare-toggle');
-      click('detail-back');
+      closeDetail();
     }
     expect(live()).toContain('höchstens vier');
     click('compare-open');

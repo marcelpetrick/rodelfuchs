@@ -4,6 +4,7 @@ import { isFresh, isTariffFresh, SNOW_MAX_AGE_HOURS, WEATHER_MAX_AGE_HOURS } fro
 import type { Translator } from '../i18n';
 import { externalLink, h, icon, type Child } from './dom';
 import {
+  WEBSITE_TEXT,
   ageKey,
   depthText,
   directionsUrl,
@@ -70,12 +71,6 @@ function section(title: string, ...children: Child[]): HTMLElement {
 /** "veraltet", or "Zeit unbekannt" for a value without a time. */
 const staleTag = (tr: Translator, key: ReturnType<typeof ageKey> = 'time.stale'): HTMLElement =>
   h('span', { class: 'stale' }, tr.t(key));
-
-const WEBSITE_TEXT = {
-  official: 'detail.website',
-  'local-tip': 'detail.tipPage',
-  mapped: 'mapped.page',
-} as const;
 
 /** Says who drew the run, and that nobody checked it. */
 function mappedSection(tr: Translator, { destination }: Trip): HTMLElement | null {

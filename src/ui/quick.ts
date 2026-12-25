@@ -13,13 +13,17 @@ interface QuickFilter {
   matches(trip: Trip): boolean;
 }
 
+/** A visit without paying is possible. An extra such as the lift may cost money. */
+export const isFree = ({ price }: Trip): boolean =>
+  price.kind === 'free' || (price.kind === 'known' && price.minCents === 0);
+
 const QUICK_FILTERS: readonly QuickFilter[] = [
   {
     id: 'free',
     icon: 'tag',
     on: { cost: 'free' },
     off: { cost: 'all' },
-    matches: ({ price }) => price.kind === 'free',
+    matches: isFree,
   },
   {
     id: 'smallChildren',
@@ -68,6 +72,12 @@ const QUICK_FILTERS: readonly QuickFilter[] = [
 const isOn = (filters: Filters, { on }: QuickFilter): boolean =>
   Object.entries(on).every(([key, value]) => filters[key as keyof Filters] === value);
 
+/** The change that takes back every quick filter that is on. */
+export function clearChoice(filters: Filters): Partial<Filters> {
+  const active = QUICK_FILTERS.filter((filter) => isOn(filters, filter));
+  return Object.assign({}, ...active.map(({ off }) => off)) as Partial<Filters>;
+}
+
 /** Says how many places the choice hides, and takes the choice back. */
 export function renderChoice(
   tr: Translator,
@@ -93,8 +103,7 @@ export function renderChoice(
           class: 'chip',
           attrs: { type: 'button', 'data-testid': 'quick-clear', 'data-focus': 'quick-clear' },
           on: {
-            click: () =>
-              change(Object.assign({}, ...active.map(({ off }) => off)) as Partial<Filters>),
+            click: () => change(clearChoice(filters)),
           },
         },
         icon('close', 16),

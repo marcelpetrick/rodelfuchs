@@ -42,10 +42,10 @@ describe('page', () => {
     run();
     click('filters-open');
     choose('filter-snow', '80', 'input');
-    expect(byId('empty-pass').textContent).toContain('Kein Ziel ist sicher bestätigt');
+    expect(byId('empty-pass').textContent).toContain('Heute noch nichts bestätigt');
     expect(all('card')).toHaveLength(SHOWN);
     click('filter-done');
-    byId('empty-pass').querySelector('button')?.click();
+    click('empty-filters');
     expect(all('filters')).toHaveLength(1);
   });
 
@@ -58,6 +58,7 @@ describe('page', () => {
     expect(bodyText()).toContain('231 m höher');
     expect(location.hash).toContain('place=place-1');
     click('detail-back');
+    vi.advanceTimersByTime(20);
     expect(all('card')).toHaveLength(SHOWN);
     expect(location.hash).not.toContain('place=');
   });

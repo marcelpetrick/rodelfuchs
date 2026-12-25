@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Filters, ReasonCode, Trip } from '../contract/types';
 import { isExcluded, MIN_RECOMMENDATIONS } from '../domain';
+import { dayRain, ENOUGH_SNOW_CM, RAINY_DAY_MM, sortTrips } from '../domain/sort';
 import type { Translator } from '../i18n';
-import { h, hiddenText, icon, type Child } from './dom';
-import { depthText, kmText, priceText, statusView, weatherView } from './format';
-import { renderChoice, renderQuickFilters } from './quick';
+import { externalLink, h, hiddenText, icon, type Child } from './dom';
+import { WEBSITE_TEXT, depthText, kmText, priceText, statusView, weatherView } from './format';
+import { clearChoice, isFree, renderChoice, renderQuickFilters } from './quick';
 import { SORT_KEYS, type Settings } from './settings';
 
 export interface ListModel {
@@ -14,10 +15,24 @@ export interface ListModel {
   originName: string;
   selectedId: string | null;
   loading: boolean;
+  now: Date;
+  /** Says which live data is missing; null = nothing. */
+  missing: string | null;
 }
 
+/** An older forecast shows the time when it was loaded. */
+const FORECAST_NEW_MS = 3_600_000;
+const MAX_ANSWERS = 3;
+/** Reasons that a call or a look at the website can settle. */
+const TO_CONFIRM: ReadonlySet<ReasonCode> = new Set<ReasonCode>([
+  'snow-not-confirmed',
+  'status-unknown',
+  'status-stale',
+  'not-open',
+]);
 export interface ListActions {
-  select(id: string): void;
+  /** focus = the control that gets the keyboard focus back when the place closes. */
+  select(id: string, focus: string): void;
   favourite(id: string): void;
   openFilters(): void;
   filters(change: Partial<Filters>): void;
@@ -82,6 +97,133 @@ export function starButton(
   );
 }
 
+/** "geschätzt: Station 11 km entfernt, 202 m höher" */
+function evidenceText(tr: Translator, { snow }: Trip): string {
+  const { evidence, nearby } = snow;
+  if (snow.depthCm === null) return tr.t('snow.unknown');
+  if (nearby === null || (evidence !== 'station' && evidence !== 'resort')) {
+    return tr.t(`evidence.${evidence}`);
+  }
+  const from = tr.t(`card.${evidence}`, { km: kmText(tr, nearby.distanceKm) });
+  if (nearby.elevationDiffM === null) return from;
+  const metres = Math.round(nearby.elevationDiffM);
+  const height =
+    metres === 0
+      ? tr.t('card.sameHeight')
+      : tr.t(metres > 0 ? 'card.higher' : 'card.lower', { m: tr.number(Math.abs(metres)) });
+  return `${from}, ${height}`;
+}
+
+function rainChip(tr: Translator, trip: Trip, now: Date): HTMLElement | null {
+  const rain = dayRain(trip.weather, now);
+  if (rain === null || rain.mm < RAINY_DAY_MM) return null;
+  return h('p', { class: 'rain-chip' }, icon('rain', 14), tr.t(`card.rain.${rain.day}`));
+}
+
+/** Only for a forecast from the cache that is older than one hour. */
+function forecastTime(tr: Translator, { weather }: Trip, now: Date): HTMLElement | null {
+  if (weather === null || now.getTime() - Date.parse(weather.fetchedAt) <= FORECAST_NEW_MS) {
+    return null;
+  }
+  return h(
+    'span',
+    { class: 'muted' },
+    tr.t('card.forecastTime', { time: tr.dateTime(weather.fetchedAt) }),
+  );
+}
+
+const isEstimated = ({ snow }: Trip): boolean =>
+  snow.evidence !== 'direct' && snow.evidence !== 'trail-report';
+
+/** Confirmed sled and family, enough snow by an estimate, and nothing that speaks against it. */
+function worthACall(trip: Trip): boolean {
+  const { destination, snow, status, reasons } = trip;
+  return (
+    destination.category !== 'mapped' &&
+    status !== 'closed' &&
+    snow.depthCm !== null &&
+    snow.depthCm >= ENOUGH_SNOW_CM &&
+    !snow.stale &&
+    destination.ownSledAllowed.value === true &&
+    destination.familySuitable.value === true &&
+    reasons.every((reason) => TO_CONFIRM.has(reason))
+  );
+}
+
+function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElement {
+  const { tr, now } = model;
+  const { destination, snow, price, status } = trip;
+  const focus = `answer-${destination.id}`;
+  const rain = dayRain(trip.weather, now);
+  const missing = [
+    status !== 'open' && tr.t('answer.status'),
+    isEstimated(trip) && tr.t('answer.snow'),
+    (price.kind === 'unknown' || price.kind === 'partial') && tr.t('answer.price'),
+  ].filter(Boolean);
+  return h(
+    'li',
+    { class: 'answer', attrs: { 'data-testid': 'answer', 'data-id': destination.id } },
+    h(
+      'button',
+      {
+        class: 'answer-open',
+        attrs: { type: 'button', 'data-focus': focus },
+        on: { click: () => actions.select(destination.id, focus) },
+      },
+      destination.name,
+    ),
+    h(
+      'p',
+      {},
+      h('strong', {}, depthText(tr, snow.depthCm, snow.evidence)),
+      ` · ${tr.t('card.beeline', { km: kmText(tr, trip.distanceKm), origin: model.originName })}`,
+    ),
+    h(
+      'p',
+      {},
+      rain === null
+        ? tr.t('answer.rain.unknown')
+        : tr.t(`answer.rain.${rain.day}`, { mm: tr.number(rain.mm, 1) }),
+      ' ',
+      forecastTime(tr, trip, now),
+    ),
+    missing.length > 0 && h('p', {}, tr.t('answer.missing', { facts: missing.join(', ') })),
+    externalLink(
+      destination.website,
+      { class: 'button' },
+      tr.t(WEBSITE_TEXT[destination.category]),
+      hiddenText(`: ${destination.name}`),
+    ),
+  );
+}
+
+/** Nothing passes the strict filter: names a few places to ask, clearly as not confirmed. */
+function quickAnswer(model: ListModel, answers: Trip[], actions: ListActions): HTMLElement {
+  const { tr } = model;
+  const title = (key: 'answer.title' | 'list.emptyTitle'): HTMLElement => h('h3', {}, tr.t(key));
+  const change = h(
+    'button',
+    {
+      class: 'text-button',
+      attrs: { type: 'button', 'data-testid': 'empty-filters', 'data-focus': 'empty-filters' },
+      on: { click: () => actions.openFilters() },
+    },
+    tr.t('list.emptyAction'),
+  );
+  const attrs = { 'data-testid': 'empty-pass' };
+  // Without a suggestion this is one short row, so that the first card is on the first screen.
+  if (answers.length === 0) {
+    return h('section', { class: 'group no-answer', attrs }, title('list.emptyTitle'), change);
+  }
+  return h(
+    'section',
+    { class: 'group', attrs },
+    title('answer.title'),
+    h('ul', { class: 'answers' }, ...answers.map((trip) => answerRow(model, trip, actions))),
+    change,
+  );
+}
+
 function weatherLine(tr: Translator, trip: Trip): Child[] {
   const { weather } = trip;
   if (!weather) return [tr.t('card.noWeather')];
@@ -100,9 +242,17 @@ function weatherLine(tr: Translator, trip: Trip): Child[] {
   ];
 }
 
-function card(model: ListModel, trip: Trip, actions: ListActions): HTMLElement {
+/** said = reasons that the text above the cards already names. */
+function card(
+  model: ListModel,
+  trip: Trip,
+  said: ReadonlySet<ReasonCode>,
+  actions: ListActions,
+): HTMLElement {
   const { tr } = model;
   const { destination, snow } = trip;
+  const reasons = trip.reasons.filter((reason) => !said.has(reason));
+  const focus = `card-${destination.id}`;
   return h(
     'li',
     {
@@ -122,8 +272,8 @@ function card(model: ListModel, trip: Trip, actions: ListActions): HTMLElement {
             'button',
             {
               class: 'card-open',
-              attrs: { type: 'button', 'data-focus': `card-${destination.id}` },
-              on: { click: () => actions.select(destination.id) },
+              attrs: { type: 'button', 'data-focus': focus },
+              on: { click: () => actions.select(destination.id, focus) },
             },
             destination.name,
           ),
@@ -147,12 +297,7 @@ function card(model: ListModel, trip: Trip, actions: ListActions): HTMLElement {
         'p',
         { class: 'card-snow' },
         h('strong', {}, depthText(tr, snow.depthCm, snow.evidence)),
-        h(
-          'span',
-          {},
-          snow.depthCm === null ? tr.t('snow.unknown') : tr.t(`evidence.${snow.evidence}`),
-          snow.stale && ` · ${tr.t('time.stale')}`,
-        ),
+        h('span', {}, evidenceText(tr, trip), snow.stale && ` · ${tr.t('time.stale')}`),
       ),
       h(
         'div',
@@ -160,9 +305,11 @@ function card(model: ListModel, trip: Trip, actions: ListActions): HTMLElement {
         statusBadge(tr, trip),
         h('span', { class: 'fact' }, icon('euro', 16), priceText(tr, trip)),
         h('span', { class: 'fact' }, ...weatherLine(tr, trip)),
+        forecastTime(tr, trip, model.now),
       ),
     ),
-    trip.reasons.length > 0 && reasonChips(tr, trip.reasons),
+    rainChip(tr, trip, model.now),
+    reasons.length > 0 && reasonChips(tr, reasons),
   );
 }
 
@@ -185,6 +332,46 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
   const pass = trips.filter((trip) => trip.reasons.length === 0);
   const check = trips.filter((trip) => trip.reasons.length > 0);
 
+  // The order concerns the cards. Without a match it stands below the quick answer, so that the
+  // first suggestion is on the first screen of a phone.
+  const tools = h(
+    'div',
+    { class: 'list-tools' },
+    h(
+      'label',
+      {},
+      h('span', {}, tr.t('list.sort')),
+      h(
+        'select',
+        {
+          attrs: { 'data-testid': 'sort', 'data-focus': 'sort' },
+          on: { change: (event) => actions.sort((event.target as HTMLSelectElement).value) },
+        },
+        ...SORT_KEYS.map((key) =>
+          h(
+            'option',
+            { attrs: { value: key, selected: key === settings.sort } },
+            tr.t(`sort.${key}`),
+          ),
+        ),
+      ),
+    ),
+    h(
+      'button',
+      {
+        class: 'chip',
+        attrs: {
+          type: 'button',
+          'aria-pressed': String(settings.onlyFavourites),
+          'data-testid': 'only-favourites',
+          'data-focus': 'only-favourites',
+        },
+        on: { click: () => actions.onlyFavourites(!settings.onlyFavourites) },
+      },
+      icon('star', 16),
+      tr.t('list.favourites'),
+    ),
+  );
   const head = h(
     'div',
     { class: 'list-head' },
@@ -193,45 +380,11 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
       'p',
       { class: 'muted', attrs: { 'data-testid': 'list-count' } },
       tr.t('list.count', { pass: pass.length, check: check.length }),
+      model.missing !== null && ' · ',
+      model.missing !== null &&
+        h('strong', { attrs: { 'data-testid': 'missing-data' } }, model.missing),
     ),
-    h(
-      'div',
-      { class: 'list-tools' },
-      h(
-        'label',
-        {},
-        h('span', {}, tr.t('list.sort')),
-        h(
-          'select',
-          {
-            attrs: { 'data-testid': 'sort', 'data-focus': 'sort' },
-            on: { change: (event) => actions.sort((event.target as HTMLSelectElement).value) },
-          },
-          ...SORT_KEYS.map((key) =>
-            h(
-              'option',
-              { attrs: { value: key, selected: key === settings.sort } },
-              tr.t(`sort.${key}`),
-            ),
-          ),
-        ),
-      ),
-      h(
-        'button',
-        {
-          class: 'chip',
-          attrs: {
-            type: 'button',
-            'aria-pressed': String(settings.onlyFavourites),
-            'data-testid': 'only-favourites',
-            'data-focus': 'only-favourites',
-          },
-          on: { click: () => actions.onlyFavourites(!settings.onlyFavourites) },
-        },
-        icon('star', 16),
-        tr.t('list.favourites'),
-      ),
-    ),
+    pass.length > 0 && tools,
     renderQuickFilters(tr, settings.filters, model.trips, (change) => actions.filters(change)),
     renderChoice(tr, settings.filters, hidden, (change) => actions.filters(change)),
   );
@@ -245,48 +398,115 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
           : model.loading
             ? 'welcome.loading'
             : 'list.none';
-    return [head, mascot(tr.t(text))];
+    return [head, tools, mascot(tr.t(text))];
   }
 
-  const group = (title: string, items: Trip[], testid: string, ...intro: Child[]): HTMLElement =>
+  const group = (
+    title: string,
+    items: Trip[],
+    testid: string,
+    said: ReadonlySet<ReasonCode>,
+    ...intro: Child[]
+  ): HTMLElement =>
     h(
       'section',
       { class: 'group', attrs: { 'data-testid': testid } },
       h('h3', {}, title, h('span', { class: 'count' }, String(items.length))),
       ...intro,
-      h('ul', { class: 'cards' }, ...items.map((trip) => card(model, trip, actions))),
+      h('ul', { class: 'cards' }, ...items.map((trip) => card(model, trip, said, actions))),
     );
 
-  const empty = h(
-    'div',
-    { class: 'notice', attrs: { 'data-testid': 'empty-pass' } },
-    h('img', { attrs: { src: './mascot.svg', alt: '', width: 48, height: 48 } }),
-    h(
-      'div',
-      {},
-      h('strong', {}, tr.t('list.emptyTitle')),
-      h('p', {}, tr.t('list.emptyBody')),
-      h(
-        'button',
-        {
-          class: 'button',
-          attrs: { type: 'button', 'data-focus': 'empty-filters' },
-          on: { click: () => actions.openFilters() },
-        },
-        tr.t('list.emptyAction'),
-      ),
-    ),
+  // A sentence that is true for every card stands once above the cards, not on each of them.
+  const known = trips.filter((trip) => trip.snow.depthCm !== null);
+  const allEstimated =
+    known.length > 1 &&
+    known.every(isEstimated) &&
+    check.some((trip) => trip.reasons.includes('snow-not-confirmed'));
+  const checkGroup = (
+    title: string,
+    items: Trip[],
+    testid: string,
+    ...intro: Child[]
+  ): HTMLElement | null => {
+    const [first, ...others] = items;
+    if (!first) return null;
+    const shared = first.reasons.filter(
+      (reason) =>
+        others.length > 0 &&
+        !(allEstimated && reason === 'snow-not-confirmed') &&
+        others.every((trip) => trip.reasons.includes(reason)),
+    );
+    const said = new Set<ReasonCode>(shared);
+    if (allEstimated) said.add('snow-not-confirmed');
+    return group(
+      title,
+      items,
+      testid,
+      said,
+      ...intro,
+      shared.length > 0 &&
+        h(
+          'p',
+          { class: 'muted' },
+          tr.t('list.forAll', {
+            reasons: shared.map((reason) => tr.t(`reason.${reason}`)).join(', '),
+          }),
+        ),
+    );
+  };
+
+  const answers =
+    pass.length > 0
+      ? []
+      : sortTrips(trips.filter(worthACall), 'recommended', model.now).slice(0, MAX_ANSWERS);
+  const explain = pass.length > 0 || answers.length > 0;
+  const hint = h(
+    'p',
+    { class: 'muted' },
+    [explain && tr.t('list.checkHint'), allEstimated && tr.t('list.allEstimated')]
+      .filter(Boolean)
+      .join(' '),
   );
+  const onlyFree = settings.filters.cost === 'free';
+  const free = onlyFree ? check.filter(isFree) : [];
+  const rest = check.filter((trip) => !free.includes(trip));
+  const lowSnow =
+    settings.filters.smallChildren &&
+    trips.every(({ snow: { depthCm } }) => depthCm !== null && depthCm < ENOUGH_SNOW_CM);
 
   return [
     head,
-    group(tr.t('list.pass'), pass, 'group-pass', pass.length === 0 && empty),
-    check.length > 0 &&
-      group(
-        tr.t('list.check'),
-        check,
-        'group-check',
-        h('p', { class: 'muted' }, tr.t('list.checkHint')),
+    lowSnow &&
+      h(
+        'div',
+        { class: 'notice', attrs: { 'data-testid': 'low-snow' } },
+        h(
+          'div',
+          {},
+          h('p', {}, tr.t('list.lowSnow')),
+          h(
+            'button',
+            {
+              class: 'button',
+              attrs: { type: 'button', 'data-testid': 'low-snow-clear' },
+              on: { click: () => actions.filters(clearChoice(settings.filters)) },
+            },
+            tr.t('list.lowSnowAction'),
+          ),
+        ),
       ),
-  ].filter((part) => part !== false);
+    pass.length > 0
+      ? group(tr.t('list.pass'), pass, 'group-pass', new Set())
+      : (!lowSnow || answers.length > 0) && quickAnswer(model, answers, actions),
+    pass.length === 0 && tools,
+    checkGroup(tr.t('list.free'), free, 'group-free', hint),
+    onlyFree
+      ? checkGroup(
+          tr.t('list.priceUnknown'),
+          rest,
+          'group-price-unknown',
+          free.length === 0 && hint,
+        )
+      : checkGroup(tr.t('list.check'), rest, 'group-check', hint),
+  ].filter((part) => part instanceof HTMLElement);
 }

@@ -22,7 +22,7 @@ Use `[data-testid="…"]`. These names stay stable.
 | Sources        | `sources`, `progress`, `source-panel`, `source`, `worker-state`, `source-refresh`, `clear-cache`                                                                                                                |
 | Distance tool  | `distance-tool`, `distance-panel`, `origin`, `distance-result`, `distance-close`                                                                                                                                |
 | Map layers     | `legend`, `layer-destinations`, `layer-stations`, `layer-empty`                                                                                                                                                 |
-| About and help | `about-dialog`, `about-release`, `about-commit`, `about-deployments`, `about-sbom`, `about-missing`, `help-dialog`, `dialog-close`                                                                              |
+| About and help | `about-dialog`, `about-release`, `about-commit`, `about-sbom`, `about-missing`, `help-dialog`, `dialog-close`                                                                                                   |
 | Compare        | `compare-open`, `compare-clear`, `compare-dialog`                                                                                                                                                               |
 
 Below 900 px width, the tools inside `more` are hidden. Click `menu` first.
