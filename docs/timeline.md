@@ -3,6 +3,13 @@
 Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.5.0
+
+2026-12-25 09:51 UTC. The list of software components comes in two formats, SPDX and CycloneDX, on the release page and
+on the public page.
+
+![The map of v0.5.0 on a wide screen](img/timeline/v0.5.0.png)
+
 ## v0.4.0
 
 2026-12-25 01:51 UTC. Up to three suggestions when no place is confirmed, rain counts in the ranking, old values are

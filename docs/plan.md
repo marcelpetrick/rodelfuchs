@@ -1,6 +1,6 @@
 # Plan
 
-Status: 2026-12-25 10:15 CET. v0.5.0 adds the CycloneDX SBOM. Running: profiling, a review of the whole code, five languages. Open: decisions and settings of the owner (see [security review](security-review.md) and [licences](licences.md)), and a test on a real phone.
+Status: 2026-12-25 11:00 CET. v0.5.0 with the SBOM in SPDX and CycloneDX is public. The review of the whole code gave 16 findings: 7 are fixed on `main`, 9 are in work. Running: profiling and five languages. Open: decisions and settings of the owner (see [security review](security-review.md) and [licences](licences.md)), and a test on a real phone.
 
 ## Verdict
 

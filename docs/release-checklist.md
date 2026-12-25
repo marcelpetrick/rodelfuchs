@@ -22,6 +22,20 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.5.0 (2026-12-25)
+
+| Check                                  | Result                                                                                                                                              |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                           | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51760974299)                                                                       |
+| Release workflow                       | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51760977984), all seven jobs, after a wait of about 35 minutes for a free runner   |
+| `version.json`                         | 0.5.0, commit 47ef6ea                                                                                                                               |
+| Release page                           | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.5.0); all checksums are right                   |
+| SBOM                                   | SPDX 2.3 and CycloneDX 1.5; the same files on the release, in the zip and on the page. Checked with our own rules, not against the official schemas |
+| Live check, Chrome 159 and Firefox 162 | all good, 693 records                                                                                                                               |
+| Pictures of the public page            | 1440 px only; the look did not change since v0.4.0                                                                                                  |
+| Snow values, family prices, links      | not checked again; the place data did not change                                                                                                    |
+| Real phone                             | not checked, needs the owner                                                                                                                        |
+
 ### v0.4.0 (2026-12-25)
 
 | Check                                         | Result                                                                                                                           |
