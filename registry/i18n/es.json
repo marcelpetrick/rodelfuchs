@@ -186,7 +186,6 @@
   "Achtung: Auf dem Weg können Autos von Anliegern fahren. In der Mitte ist er etwas steiler.": "Cuidado: por el camino pueden circular coches de vecinos. En el centro es algo más empinado.",
   "Am 25.12. wegen der Wetterlage gesperrt.": "Cerrado el 25/12 por el tiempo.",
   "Der Betreiber zeigte die Bahn am 25.12. um 19:15 Uhr als geschlossen.": "El responsable mostraba la pista como cerrada el 25/12 a las 19:15.",
-  "Der Betreiber zeigte die Bahn am 25.12. um 19:15 Uhr als offen.": "El responsable mostraba la pista como abierta el 25/12 a las 19:15.",
   "Der Betreiber nennt eigene Schlitten und den Verleih.": "El responsable menciona los trineos propios y el alquiler.",
   "Die Abfahrt ins Tal ist laut Betreiber nur für Geübte. Im Tal gibt es einen Übungshang.": "Según el responsable, la bajada al valle es solo para personas con práctica. En el valle hay una ladera de prácticas.",
   "Zu warm und zu wenig Schnee, die Seilbahn steht wegen des Wetters. Die Meldung trägt kein Datum, gelesen am 25.12.": "Demasiado calor y poca nieve, y el teleférico está parado por el tiempo. El aviso no lleva fecha, leído el 25/12.",
@@ -198,5 +197,7 @@
   "Laut Betreiber öffnet die Familienrodelbahn am 26.12. Bitte vor der Fahrt prüfen.": "Según el responsable, la pista familiar abre el 26/12. Compruébalo antes de salir.",
   "Angabe des Betreibers im Open Data Hub. Die Zeit ist die letzte Änderung des Eintrags. Bitte vor der Fahrt prüfen.": "Dato del responsable en el Open Data Hub. La hora es la del último cambio de la ficha. Compruébalo antes de salir.",
   "Der letzte Eintrag des Betreibers ist zu alt. Bitte beim Betreiber nachfragen.": "El último dato del responsable es demasiado antiguo. Pregunta al responsable.",
-  "Laut Karte beleuchtet.": "Con luz, según el mapa."
+  "Laut Karte beleuchtet.": "Con luz, según el mapa.",
+  "Der Betreiber zeigte am 25.12. um 19:15 Uhr beide langen Bahnen als offen. Die eigene Bahn zur Pinnisalm war geschlossen.": "El responsable mostraba las dos pistas largas como abiertas el 25/12 a las 19:15. La pista propia de la Pinnisalm estaba cerrada.",
+  "Kostenlos für Gäste der Bergbahn; Code vor der Ausfahrt scannen": "Gratis para clientes del teleférico; escanea el código antes de salir"
 }

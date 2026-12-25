@@ -186,7 +186,6 @@
   "Achtung: Auf dem Weg können Autos von Anliegern fahren. In der Mitte ist er etwas steiler.": "Attention : des voitures de riverains peuvent rouler sur le chemin. Au milieu, il est un peu plus raide.",
   "Am 25.12. wegen der Wetterlage gesperrt.": "Fermé le 25/12 à cause de la météo.",
   "Der Betreiber zeigte die Bahn am 25.12. um 19:15 Uhr als geschlossen.": "L’exploitant indiquait la piste comme fermée le 25/12 à 19 h 15.",
-  "Der Betreiber zeigte die Bahn am 25.12. um 19:15 Uhr als offen.": "L’exploitant indiquait la piste comme ouverte le 25/12 à 19 h 15.",
   "Der Betreiber nennt eigene Schlitten und den Verleih.": "L’exploitant parle des luges personnelles et de la location.",
   "Die Abfahrt ins Tal ist laut Betreiber nur für Geübte. Im Tal gibt es einen Übungshang.": "Selon l’exploitant, la descente vers la vallée est réservée aux personnes expérimentées. Il y a une pente d’exercice dans la vallée.",
   "Zu warm und zu wenig Schnee, die Seilbahn steht wegen des Wetters. Die Meldung trägt kein Datum, gelesen am 25.12.": "Trop doux et pas assez de neige, et la télécabine est arrêtée à cause de la météo. L’annonce ne porte pas de date, lue le 25/12.",
@@ -198,5 +197,7 @@
   "Laut Betreiber öffnet die Familienrodelbahn am 26.12. Bitte vor der Fahrt prüfen.": "Selon l’exploitant, la piste familiale ouvre le 26/12. Vérifie avant de partir.",
   "Angabe des Betreibers im Open Data Hub. Die Zeit ist die letzte Änderung des Eintrags. Bitte vor der Fahrt prüfen.": "Indication de l’exploitant dans l’Open Data Hub. L’heure est celle de la dernière modification de la fiche. À vérifier avant de partir.",
   "Der letzte Eintrag des Betreibers ist zu alt. Bitte beim Betreiber nachfragen.": "La dernière indication de l’exploitant est trop ancienne. Renseigne-toi auprès de l’exploitant.",
-  "Laut Karte beleuchtet.": "Éclairé, selon la carte."
+  "Laut Karte beleuchtet.": "Éclairé, selon la carte.",
+  "Der Betreiber zeigte am 25.12. um 19:15 Uhr beide langen Bahnen als offen. Die eigene Bahn zur Pinnisalm war geschlossen.": "L’exploitant indiquait les deux longues pistes comme ouvertes le 25/12 à 19 h 15. La piste séparée de la Pinnisalm était fermée.",
+  "Kostenlos für Gäste der Bergbahn; Code vor der Ausfahrt scannen": "Gratuit pour les clients de la remontée ; scanne le code avant de sortir"
 }

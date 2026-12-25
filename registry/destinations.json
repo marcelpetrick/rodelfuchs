@@ -228,6 +228,17 @@
               "de": "Frei mit zahlender Begleitung",
               "en": "Free with a paying adult"
             }
+          },
+          {
+            "product": "parking",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "vehicle",
+            "required": true,
+            "conditions": {
+              "de": "Kostenlos für Gäste der Bergbahn; Code vor der Ausfahrt scannen",
+              "en": "Free for lift guests; scan the code before you leave"
+            }
           }
         ],
         "sourceUrl": "https://www.wallbergbahn.de/de/rodeltickets.html",
@@ -1420,7 +1431,7 @@
       "ascentMinutes": null,
       "elevationGainM": 220,
       "access": "both",
-      "difficulty": "unknown",
+      "difficulty": "moderate",
       "minAge": null,
       "ownSledAllowed": {
         "value": true,
@@ -2207,8 +2218,8 @@
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Der Betreiber zeigte die Bahn am 25.12. um 19:15 Uhr als offen.",
-          "en": "The operator showed the run as open on 25 December at 19:15."
+          "de": "Der Betreiber zeigte am 25.12. um 19:15 Uhr beide langen Bahnen als offen. Die eigene Bahn zur Pinnisalm war geschlossen.",
+          "en": "The operator showed both long runs as open on 25 December at 19:15. The separate run at the hut Pinnisalm was closed."
         }
       },
       "tariffs": {

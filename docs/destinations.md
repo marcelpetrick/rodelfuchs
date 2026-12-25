@@ -47,7 +47,7 @@ No operator page gave a snow depth measured on a sled run.
 | [Hirschberg (Kreuth-Scharling)](https://www.tegernsee.com/touren/rodelbahn-hirschberg)                                        | `hirschberg-kreuth`      | Tegernsee, DE         | walk   | 4.4 km  | 813    | unknown | –                | ?        | no     | ?              |
 | [Neureuth (Gmund am Tegernsee)](https://www.tegernsee.com/touren/rodelbahn-gmund-neureuth)                                    | `neureuth-gmund`         | Tegernsee, DE         | walk   | 3.7 km  | 805    | unknown | –                | ?        | no     | ?              |
 | [Setzberg (Kreuth)](https://www.tegernsee.com/touren/rodelbahn-setzberg)                                                      | `setzberg-kreuth`        | Tegernsee, DE         | walk   | 3.3 km  | 801    | unknown | –                | ?        | yes    | ?              |
-| [Wallberg (Rottach-Egern)](https://www.wallbergbahn.de/de/die-rodelbahn.html)                                                 | `wallberg`               | Tegernsee, DE         | lift   | 6.5 km  | 1488   | closed  | –                | ?        | no     | yes, parking ? |
+| [Wallberg (Rottach-Egern)](https://www.wallbergbahn.de/de/die-rodelbahn.html)                                                 | `wallberg`               | Tegernsee, DE         | lift   | 6.5 km  | 1488   | closed  | –                | ?        | no     | yes            |
 | [Blomberg (Bad Tölz)](https://www.der-blomberg.de/winterrodeln)                                                               | `blomberg`               | Tölzer Land, DE       | both   | 2 km    | 915    | closed  | –                | yes      | ?      | yes            |
 | [Zugspitzplatt (Familienrodelbahn)](https://zugspitze.de/de/Unsere-Bergwelten/Winter/Rodeln)                                  | `zugspitzplatt`          | Zugspitze, DE         | lift   | ?       | 2563   | open    | –                | yes      | yes    | ?              |
 | [Zwölferkopf (Pertisau am Achensee)](https://www.karwendel-bergbahn.at/winter-preise.html)                                    | `zwoelferkopf`           | Achensee, AT          | lift   | 5 km    | 1500   | open    | –                | yes      | ?      | yes, parking ? |
@@ -99,7 +99,7 @@ No operator page gave a snow depth measured on a sled run.
 - **Astberg (Going)**: the table says 3.2 km, the text 4.5 km. The table value is used.
 - **Elfer**: the source gives 6.2 km and 6.6 km. The first value is used.
 - **Hirscheckblitz**: the sources give 2.2 to 2.4 km.
-- **Blomberg**: the page of the operator did not answer in three attempts. The entry uses the page of the city of Munich.
+- **Blomberg**: the operator moved to der-blomberg.de. The run starts at the middle station. The operator calls it a run for practised sledders, but also has a practice hill in the valley. So "family" stays open, and the note names both.
 - **Breitenberg**: the columns of the price table were not clear, so the price is unknown.
 - **Buchsteinhütte**: the foot is the end of the track on the source page. The car park "Winterstube" was not confirmed there.
 - **Pinnisalm**: time and length count from Issenangeralm. You must first get there on foot or with the Elfer lift.

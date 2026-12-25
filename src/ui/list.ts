@@ -351,7 +351,6 @@ function mascot(text: string): HTMLElement {
 
 /** One drawing builds this many cards. The others follow when somebody scrolls to the end. */
 export const CARDS_PER_STEP = 30;
-export const CARDS_ON_PAPER = 60;
 
 let endOfList: IntersectionObserver | null = null;
 

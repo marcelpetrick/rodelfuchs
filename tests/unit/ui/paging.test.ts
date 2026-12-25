@@ -74,10 +74,10 @@ describe('a long list', () => {
     expect(more()).toBeNull();
   });
 
-  it('puts more cards on paper, and the time of the data', () => {
+  it('puts every card on paper, and the time of the data', () => {
     show(70);
     window.dispatchEvent(new Event('beforeprint'));
-    expect(all('card')).toHaveLength(60);
+    expect(all('card')).toHaveLength(70);
     expect(document.querySelector('.print-only')?.textContent).toMatch(
       /Zuletzt geladen|Noch keine/,
     );

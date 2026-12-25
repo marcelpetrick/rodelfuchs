@@ -33,7 +33,7 @@ import { renderFilters, toggle } from './filters';
 import type { IconName } from './icons';
 import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
 import { closeLanguageMenuOutside, isLanguageMenuOpen, renderLanguageMenu } from './language-menu';
-import { CARDS_ON_PAPER, CARDS_PER_STEP, renderList, type Paging } from './list';
+import { CARDS_PER_STEP, renderList, type Paging } from './list';
 import { installMenuFallback, isMenuOpen, setMenu, toggleMenu } from './menu';
 import { lastError, report } from './report';
 import {
@@ -314,11 +314,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const onHashChange = (): void => {
     if (entryOf(history.state) === null) followAddress(null);
   };
-  /** Paper has no scrolling, so it gets more cards. All of them would be about 45 pages. */
+  /** Paper has no scrolling, so it gets every card. */
   let shownBefore = paging.shown;
   const onPrint = (): void => {
     shownBefore = paging.shown;
-    paging.shown = Math.max(paging.shown, CARDS_ON_PAPER);
+    paging.shown = Infinity;
     renderPanel();
   };
   const onPrinted = (): void => {
@@ -834,8 +834,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       'div',
       { class: 'more', attrs: { id: 'more', popover: 'auto', 'data-testid': 'more' } },
       renderLanguageMenu(tr, isLanguageMenuOpen(header), (lang) => {
-        picked = lang;
-        void setLanguage(lang, () => save({ lang }));
+        void setLanguage(lang, () => {
+          picked = lang;
+          save({ lang });
+        });
       }),
       tool('refresh', tr.t('tool.refresh'), 'tool.refresh.tip', 'refresh', () => void refresh()),
       tool(

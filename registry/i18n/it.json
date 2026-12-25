@@ -186,7 +186,6 @@
   "Achtung: Auf dem Weg können Autos von Anliegern fahren. In der Mitte ist er etwas steiler.": "Attenzione: sulla strada possono passare auto dei residenti. A metà è un po’ più ripida.",
   "Am 25.12. wegen der Wetterlage gesperrt.": "Chiuso il 25/12 per il maltempo.",
   "Der Betreiber zeigte die Bahn am 25.12. um 19:15 Uhr als geschlossen.": "Il gestore indicava la pista come chiusa il 25/12 alle 19:15.",
-  "Der Betreiber zeigte die Bahn am 25.12. um 19:15 Uhr als offen.": "Il gestore indicava la pista come aperta il 25/12 alle 19:15.",
   "Der Betreiber nennt eigene Schlitten und den Verleih.": "Il gestore parla di slittini propri e del noleggio.",
   "Die Abfahrt ins Tal ist laut Betreiber nur für Geübte. Im Tal gibt es einen Übungshang.": "Secondo il gestore, la discesa a valle è solo per esperti. A valle c’è un pendio di prova.",
   "Zu warm und zu wenig Schnee, die Seilbahn steht wegen des Wetters. Die Meldung trägt kein Datum, gelesen am 25.12.": "Troppo caldo e poca neve, e la funivia è ferma per il maltempo. L’avviso non ha data, letto il 25/12.",
@@ -198,5 +197,7 @@
   "Laut Betreiber öffnet die Familienrodelbahn am 26.12. Bitte vor der Fahrt prüfen.": "Secondo il gestore, la pista per famiglie apre il 26/12. Controlla prima di partire.",
   "Angabe des Betreibers im Open Data Hub. Die Zeit ist die letzte Änderung des Eintrags. Bitte vor der Fahrt prüfen.": "Dato del gestore nell’Open Data Hub. L’ora è quella dell’ultima modifica della scheda. Controlla prima di partire.",
   "Der letzte Eintrag des Betreibers ist zu alt. Bitte beim Betreiber nachfragen.": "L’ultimo dato del gestore è troppo vecchio. Chiedi al gestore.",
-  "Laut Karte beleuchtet.": "Illuminata, secondo la mappa."
+  "Laut Karte beleuchtet.": "Illuminata, secondo la mappa.",
+  "Der Betreiber zeigte am 25.12. um 19:15 Uhr beide langen Bahnen als offen. Die eigene Bahn zur Pinnisalm war geschlossen.": "Il gestore indicava entrambe le piste lunghe come aperte il 25/12 alle 19:15. La pista separata della Pinnisalm era chiusa.",
+  "Kostenlos für Gäste der Bergbahn; Code vor der Ausfahrt scannen": "Gratis per i clienti della funivia; scansiona il codice prima di uscire"
 }

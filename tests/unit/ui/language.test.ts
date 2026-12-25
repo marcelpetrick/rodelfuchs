@@ -288,6 +288,24 @@ describe('language of the page', () => {
     expect(location.hash).toContain('lang=en');
   });
 
+  it('does not go back to a picked language that never loaded', async () => {
+    const waiting = holdLanguages();
+    run();
+    click('lang-switch');
+    click('lang-es');
+    waiting.get('es')?.fail();
+    await arrive();
+    expect(shown()).toBe('de');
+    waiting.delete('es');
+    location.hash = '#map=9/47.2000/11.2000&lang=en';
+    await vi.advanceTimersByTimeAsync(20);
+    expect(shown()).toBe('en');
+    history.back();
+    await vi.advanceTimersByTimeAsync(20);
+    expect(waiting.has('es')).toBe(false);
+    expect(shown()).toBe('de');
+  });
+
   it('closes a window of the old language when a slow language arrives', async () => {
     localStorage.setItem(SETTINGS_KEY, '{"lang":"it"}');
     const waiting = holdLanguages();
