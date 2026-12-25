@@ -22,6 +22,25 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.7.0 (2026-12-25)
+
+| Check                                  | Result                                                                                                                                                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CI on `main`                           | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51848242206)                                                                                                                                |
+| Release workflow                       | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51848574678), all seven jobs                                                                                                                |
+| `version.json`                         | 0.7.0, commit 1526450                                                                                                                                                                                        |
+| Release page                           | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.7.0); all checksums are right; the page has the same two SBOM files                                      |
+| Live check, Chrome 159 and Firefox 162 | all good, 693 records                                                                                                                                                                                        |
+| Snow map on the public page, Chrome    | 0 cm in Innsbruck, Mayrhofen, Kufstein, Lienz and Landeck, 12 cm in Garmisch, "no data" in Munich; the same at zoom 8 and 11                                                                                 |
+| Pictures of the public page            | 320, 390 and 1440 px in light, 1440 px in dark                                                                                                                                                               |
+| Reviews in a fresh context             | three rounds. All findings of high and medium severity are fixed; five low ones are in the [plan](plan.md#next)                                                                                              |
+| Open question                          | One browser test for the snow map failed once in Firefox before the release and passed in all later runs. The likely cause, a web worker that never answers, now has a limit of 10 seconds. It is not proven |
+| Rollback workflow                      | not tried on GitHub yet                                                                                                                                                                                      |
+| Snow values, family prices, links      | not checked again                                                                                                                                                                                            |
+| Real phone                             | not checked, needs the owner                                                                                                                                                                                 |
+
+## Earlier releases
+
 ### v0.6.1 (2026-12-25)
 
 | Check                                   | Result                                                                                                                                                                  |
@@ -37,8 +56,6 @@ did not check something. Never write a result that you did not see.
 | Rollback workflow                       | not tried on GitHub yet                                                                                                                                                 |
 | Snow values, links                      | not checked again                                                                                                                                                       |
 | Real phone                              | not checked, needs the owner                                                                                                                                            |
-
-## Earlier releases
 
 ### v0.6.0 (2026-12-25)
 

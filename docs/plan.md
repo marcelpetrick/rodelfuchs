@@ -4,9 +4,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-25, 21:00 CET. **v0.6.1 is public** ([proof](release-checklist.md#v061-2026-12-25)): closures and prices of the day, and the fixes of the second review of the whole code.
-
-- Ready for v0.7.0: the snow map (P10, reviewed three times) and the shorter documents (P9).
+Status: 2026-12-25, 22:20 CET. **v0.7.0 is public** ([proof](release-checklist.md#v070-2026-12-25)): the snow map (P10) and the shorter documents (P9).
 
 ## Next
 
