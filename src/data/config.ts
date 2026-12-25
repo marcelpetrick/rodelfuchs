@@ -14,6 +14,11 @@ export const LIMITS = {
   cooldownMs: 60_000,
   /** The worker must report "ready" in this time, or the main thread takes over. */
   workerReadyMs: 5_000,
+  /**
+   * A request without an answer after this time means a dead worker. A slow run is much shorter:
+   * even 40 downloads with every retry, four at a time, end within 9 minutes.
+   */
+  requestMs: 10 * MINUTE,
   /** After this time the page goes on without the local storage. */
   storageMs: 2_000,
   weatherFreshMs: HOUR,

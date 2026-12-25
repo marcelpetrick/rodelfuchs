@@ -39,24 +39,32 @@ function fits(tariff: Tariff, age: number, birthYear: number): boolean {
   );
 }
 
+/** A child of a known age was born in one of two years: this many years before "year - age". */
+const BIRTH_YEAR_OFFSETS = [0, 1];
+
 /**
- * Cheapest tickets of one product for the whole family; null when somebody has no ticket.
- * birthYearOffset 0 or 1: a child of a known age was born in one of two years.
+ * Cheapest tickets for the whole family; null when somebody has no ticket.
+ *
+ * With knownPart = true: a safe lower limit when tickets are missing. Somebody without an own
+ * ticket in one of the birth years costs nothing here, and everybody else the cheaper year.
  */
 function coverFamily(
   tariffs: Tariff[],
   family: Family,
   year: number,
-  birthYearOffset: 0 | 1,
+  offsets: number[],
+  knownPart = false,
 ): Purchase | null {
   const suits = (tariff: Tariff, age: number): boolean =>
-    fits(tariff, age, year - age - birthYearOffset);
-  const single = (age: number): Purchase | null =>
-    cheapest(
-      tariffs
-        .filter((tariff) => tariff.unit === 'person' && suits(tariff, age))
-        .map((tariff) => buy(NOTHING, tariff)),
+    offsets.some((offset) => fits(tariff, age, year - age - offset));
+  const single = (age: number): Purchase | null => {
+    const own = tariffs.filter((tariff) => tariff.unit === 'person' && suits(tariff, age));
+    const certain = offsets.every((offset) =>
+      own.some((tariff) => fits(tariff, age, year - age - offset)),
     );
+    if (knownPart && !certain) return NOTHING;
+    return cheapest(own.map((tariff) => buy(NOTHING, tariff)));
+  };
   /** A child without a single ticket needs the family ticket most. */
   const need = (age: number): number => single(age)?.cents ?? Number.MAX_SAFE_INTEGER;
 
@@ -101,18 +109,16 @@ const NEEDS: Tariff['product'][][] = [
   ['toll'],
 ];
 
-/** Every valid way to pay for one product. */
-function purchases(tariffs: Tariff[], family: Family, year: number): Purchase[] {
+/** Every valid way to pay for one product, for one of the two birth years. */
+function purchases(tariffs: Tariff[], family: Family, year: number, offset: number): Purchase[] {
   // Per vehicle: once. Several vehicle prices (5 hours, whole day) replace each other.
   const vehicle = tariffs
     .filter((tariff) => tariff.unit === 'vehicle')
     .map((tariff) => buy(NOTHING, tariff));
   const personal = tariffs.filter((tariff) => tariff.unit !== 'vehicle');
   if (personal.length === 0) return vehicle;
-  const people = ([0, 1] as const)
-    .map((offset) => coverFamily(personal, family, year, offset))
-    .filter((purchase) => purchase !== null);
-  return [...vehicle, ...people];
+  const people = coverFamily(personal, family, year, [offset]);
+  return people === null ? vehicle : [...vehicle, people];
 }
 
 type LineKind = Pick<PriceLine, 'required' | 'alternative'>;
@@ -149,6 +155,8 @@ function linesOf({ tickets }: Purchase, kind: LineKind): PriceLine[] {
  *   for example a day pass instead of one ascent. maxCents is the dearest valid total.
  * - A price list without any parking entry leaves the parking price open, so the result
  *   is "partial". Free parking needs its own entry with the amount 0.
+ * - Somebody without a listed ticket, also in only one of two possible birth years, makes the
+ *   result "partial". The tickets of the others count, the uncertain ticket does not.
  * - "partial": minCents is a lower limit and maxCents is null.
  * - A birth-year rule can give two prices for one age. minCents uses the lower one,
  *   maxCents the higher one.
@@ -167,21 +175,35 @@ export function priceFor(destination: Destination, family: Family, date: Date): 
   const optional: PriceLine[] = [];
 
   for (const products of NEEDS) {
-    const offers = products.flatMap((product) =>
-      purchases(
-        tariffs.filter((tariff) => tariff.product === product),
-        family,
-        year,
+    const relevant = tariffs.filter((tariff) => products.includes(tariff.product));
+    const compulsory = relevant.some((tariff) => tariff.required);
+    const years = BIRTH_YEAR_OFFSETS.map((offset) =>
+      products.flatMap((product) =>
+        purchases(
+          relevant.filter((tariff) => tariff.product === product),
+          family,
+          year,
+          offset,
+        ),
       ),
     );
-    const compulsory = tariffs.some(
-      (tariff) => tariff.required && products.includes(tariff.product),
-    );
-    offers.sort((a, b) => a.cents - b.cents);
+    const offers = years.flat().sort((a, b) => a.cents - b.cents);
     const low = offers[0];
     const high = offers.at(-1);
-    if (low === undefined || high === undefined) {
-      if (compulsory) complete = false;
+    if (low === undefined || high === undefined || years.some((ways) => ways.length === 0)) {
+      // Somebody has no ticket. The tickets of the others are a lower limit.
+      const known = coverFamily(relevant, family, year, BIRTH_YEAR_OFFSETS, true) ?? NOTHING;
+      const someTickets = known.tickets.length > 0;
+      if (compulsory) {
+        complete = false;
+        knownPart ||= someTickets;
+        minCents += known.cents;
+        required.push(...linesOf(known, REQUIRED));
+      } else {
+        // An optional ticket that nobody can buy changes nothing.
+        if (someTickets || offers.length > 0) complete = false;
+        optional.push(...linesOf(known, OPTIONAL));
+      }
       continue;
     }
     maxCents += high.cents;

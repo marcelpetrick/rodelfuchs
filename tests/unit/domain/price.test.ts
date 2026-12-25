@@ -50,11 +50,51 @@ describe('priceFor', () => {
 
   it('is partial when somebody has no ticket price or parking is open', () => {
     const noToddler = price([tariff('parking', 4), ADULT, CHILD], { adults: 2, childAges: [5] });
-    expect(noToddler).toMatchObject({ kind: 'partial', minCents: 400, maxCents: null });
+    expect(noToddler).toMatchObject({ kind: 'partial', minCents: 2400, maxCents: null });
     expect(price([ADULT, CHILD])).toMatchObject({
       kind: 'partial',
       minCents: 3200,
       maxCents: null,
+    });
+  });
+
+  it('names the tickets of the others when a child has no ticket', () => {
+    const lift = [FREE_PARKING, ADULT, CHILD, tariff('day-pass', 20, { minAge: 16 })];
+    const { lines, ...total } = price(lift, { adults: 2, childAges: [4, 9] });
+    expect(total).toEqual({ kind: 'partial', minCents: 2600, maxCents: null });
+    expect(lines).toEqual([
+      { product: 'single-ascent', amountCents: 1000, count: 2, required: true },
+      { product: 'single-ascent', amountCents: 600, count: 1, required: true },
+      { product: 'parking', amountCents: 0, count: 1, required: true },
+    ]);
+  });
+
+  it('stays known when one of two products has a ticket for everybody', () => {
+    const lift = [FREE_PARKING, ADULT, tariff('day-pass', 20)];
+    expect(price(lift, { adults: 2, childAges: [4] })).toMatchObject({
+      kind: 'known',
+      minCents: 6000,
+      maxCents: 6000,
+    });
+  });
+
+  it('is unknown, not "at least 0", when nobody has a ticket', () => {
+    expect(price([CHILD], { adults: 2, childAges: [4] })).toMatchObject({
+      kind: 'unknown',
+      minCents: null,
+      lines: [],
+    });
+  });
+
+  it('does not call a visit free when an optional ticket is missing for a child', () => {
+    const lift = { ...ADULT, required: false };
+    const { lines, ...total } = price([FREE_PARKING, lift], { adults: 2, childAges: [4] });
+    expect(total).toEqual({ kind: 'partial', minCents: 0, maxCents: null });
+    expect(lines).toContainEqual({
+      product: 'single-ascent',
+      amountCents: 1000,
+      count: 2,
+      required: false,
     });
   });
 
@@ -130,6 +170,8 @@ describe('priceFor', () => {
       expect(price([FREE_PARKING, ticket(30, 2, 1)]).minCents).toBe(6000);
       const alone = { adults: 1, childAges: [6, 9] };
       expect(price([FREE_PARKING, ticket(30, 2, 1)], alone).kind).toBe('partial');
+      // The unknown single tickets can be cheaper than the family ticket.
+      expect(price([ticket(30, 2, 1)], alone)).toMatchObject({ kind: 'unknown', minCents: null });
       const open = tariff('single-ascent', 30, { unit: 'family' });
       expect(price([FREE_PARKING, open]).kind).toBe('partial');
     });
@@ -163,6 +205,42 @@ describe('priceFor', () => {
         [0, 1, true, undefined],
         [1200, 1, false, true],
       ]);
+    });
+    describe('without a price for one of the two years', () => {
+      // On Christmas Day 2026 a child of 5 was born in 2021 or 2020, one of 17 in 2009 or 2008.
+      const listed = [
+        FREE_PARKING,
+        tariff('single-ascent', 10, { minAge: 18 }),
+        tariff('single-ascent', 8, { minBirthYear: 2009, maxBirthYear: 2010 }),
+        tariff('single-ascent', 5, { minBirthYear: 2011, maxBirthYear: 2020 }),
+      ];
+      const family = (...childAges: number[]) => price(listed, { adults: 1, childAges });
+      it.each([[[5]], [[17]], [[5, 17]]])('counts no ticket for the ages %j', (ages) => {
+        expect(family(...ages)).toMatchObject({ kind: 'partial', minCents: 1000, maxCents: null });
+      });
+      it('takes the cheaper year of the other children', () => {
+        // 15 years: 2011 (5 €) or 2010 (8 €).
+        expect(family(5, 15)).toMatchObject({ kind: 'partial', minCents: 1500 });
+      });
+      it('is partial when only an optional ticket is uncertain', () => {
+        const lift = listed.slice(2).map((ticket) => ({ ...ticket, required: false }));
+        expect(price([FREE_PARKING, ...lift], { adults: 0, childAges: [5] })).toMatchObject({
+          kind: 'partial',
+          minCents: 0,
+        });
+      });
+      it('lets a family ticket that may be valid lower the limit', () => {
+        const ticket = tariff('single-ascent', 7, {
+          unit: 'family',
+          maxAdults: 1,
+          maxChildren: 1,
+          maxBirthYear: 2020,
+        });
+        expect(price([...listed, ticket], { adults: 1, childAges: [5] })).toMatchObject({
+          kind: 'partial',
+          minCents: 700,
+        });
+      });
     });
     it('uses the year in Munich', () => {
       expect(child(8, new Date('2026-12-31T22:59:00Z')).minCents).toBe(1200);

@@ -330,7 +330,10 @@ describe('Open Data Hub: sledding runs', () => {
   });
 
   it('never invents a status', () => {
-    expect(parse({ IsOpen: null })).toMatchObject([{ status: { value: 'unknown' } }]);
+    // An edit without a flag is no report about the run, so it must not beat an older one.
+    expect(parse({ IsOpen: null })).toMatchObject([
+      { status: { value: 'unknown', observedAt: null, validUntil: null } },
+    ]);
     expect(parse({ LastChange: null, IsOpen: true })).toMatchObject([
       { status: { value: 'unknown', validUntil: null } },
     ]);

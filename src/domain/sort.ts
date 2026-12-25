@@ -118,10 +118,11 @@ function negated(value: number | null): number | null {
   return value === null ? null : -value;
 }
 
-/** Time of the newest report about this place: status or snow. */
+/** Time of the newest report about this place: status or snow. A weather model reports nothing. */
 function newestReport({ destination, snow }: Trip): number | null {
   const status = destination.status.value === null ? null : destination.status.observedAt;
-  const times = [timeOf(status), timeOf(snow.observedAt)].filter((time) => time !== null);
+  const depth = snow.evidence === 'model' ? null : snow.observedAt;
+  const times = [timeOf(status), timeOf(depth)].filter((time) => time !== null);
   return times.length === 0 ? null : Math.max(...times);
 }
 

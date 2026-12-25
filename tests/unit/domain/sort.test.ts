@@ -9,6 +9,7 @@ import {
   NOW,
   observation,
   snapshot,
+  station,
   weather,
 } from '../../fixtures/domain/builders';
 
@@ -128,5 +129,21 @@ describe('other orders', () => {
     expect(ids('snow')).toBe('bca');
     expect(ids('price')).toBe('bca');
     expect(ids('freshness')).toBe('bca');
+  });
+
+  it('does not take the time of a weather model for a report', () => {
+    const status = observation<never>(null);
+    const list = trips(
+      [
+        { id: 'model', status, ...unknownSnow, location: { lat: 47, lon: 11.6, elevationM: 1000 } },
+        { id: 'station', status, ...unknownSnow },
+      ],
+      { weather: { model: weather(40) }, stations: [station({ observedAt: hoursAgo(0.5) })] },
+    );
+    expect(list.map(({ snow }) => snow.evidence)).toEqual(['model', 'station']);
+    expect(sortTrips(list, 'freshness').map((trip) => trip.destination.id)).toEqual([
+      'station',
+      'model',
+    ]);
   });
 });

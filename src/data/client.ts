@@ -22,6 +22,8 @@ function latest(sources: SourceState[]): string | null {
 export function createClient(createWorker: () => Worker): DataClient {
   const listeners = new Set<(snapshot: Snapshot) => void>();
   const pending = new Map<number, { request: Request; resolve: () => void }>();
+  /** Time limits of the requests that the worker has. */
+  const limits = new Map<number, ReturnType<typeof setTimeout>>();
   const places = new Map<string, WeatherPlace>();
   const events = new AbortController();
 
@@ -84,6 +86,8 @@ export function createClient(createWorker: () => Worker): DataClient {
     if (response.type === 'done') info.lastRunMs = response.ms;
     if (response.type === 'error') info.failure = { message: response.message };
     const done = pending.get(response.id);
+    clearTimeout(limits.get(response.id));
+    limits.delete(response.id);
     pending.delete(response.id);
     publish({ worker: info, loading: pending.size > 0 });
     done?.resolve();
@@ -93,8 +97,14 @@ export function createClient(createWorker: () => Worker): DataClient {
     for (const { request } of pending.values()) send?.(request);
   }
 
-  function useMainThread(): void {
+  function stopLimits(): void {
     clearTimeout(readyTimer);
+    for (const timer of limits.values()) clearTimeout(timer);
+    limits.clear();
+  }
+
+  function useMainThread(): void {
+    stopLimits();
     worker?.terminate();
     worker = null;
     const handle = createHost(browserDeps(), (response) => {
@@ -129,6 +139,10 @@ export function createClient(createWorker: () => Worker): DataClient {
         snapshot = { ...snapshot, worker: { ...snapshot.worker, mode: 'worker' } };
         send = (request) => {
           candidate.postMessage(request);
+          // A worker can also stop without an event. The main thread then repeats the request.
+          if (request.type !== 'cancel') {
+            limits.set(request.id, setTimeout(giveUp, LIMITS.requestMs));
+          }
         };
         deliverPending();
       }
@@ -236,10 +250,10 @@ export function createClient(createWorker: () => Worker): DataClient {
       if (disposed) return;
       disposed = true;
       events.abort();
-      clearTimeout(readyTimer);
       clearTimeout(refreshTimer);
       clearTimeout(weatherTimer);
       for (const id of pending.keys()) send?.({ id: 0, type: 'cancel', target: id });
+      stopLimits();
       worker?.terminate();
       worker = null;
       for (const { resolve } of pending.values()) resolve();

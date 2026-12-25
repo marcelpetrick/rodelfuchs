@@ -237,6 +237,53 @@ describe('weather', () => {
     expect(new URL(fetch.mock.calls[0]?.[0] ?? '').searchParams.get('latitude')).toBe('47.6');
   });
 
+  it('stays incomplete until every place that failed has a forecast', async () => {
+    const fetch = server();
+    const answers: ((response: Response) => void)[] = [];
+    const later = () => new Promise<Response>((resolve) => answers.push(resolve));
+    fetch.mockImplementationOnce(later).mockImplementationOnce(later);
+    const { engine, last, state } = setup(fetch);
+    const first = engine.weather([place('a')], signal);
+    const second = engine.weather([place('b')], signal);
+    await vi.advanceTimersByTimeAsync(0);
+    answers[0]?.(new Response('', { status: 404 }));
+    await first;
+    expect(state('open-meteo')).toMatchObject({ status: 'error', error: 'http' });
+    answers[1]?.(Response.json(openMeteo[0]));
+    await second;
+    expect(Object.keys(last('weather')?.weather ?? {})).toEqual(['b']);
+    expect(state('open-meteo')).toMatchObject({ status: 'stale', error: 'http', recordCount: 1 });
+    // Nothing to ask for is no success either.
+    await engine.weather([place('b')], signal);
+    expect(state('open-meteo')).toMatchObject({ status: 'stale', error: 'http' });
+    await engine.weather([place('a'), place('b')], signal);
+    expect(state('open-meteo')).toMatchObject({ status: 'ok', error: null, recordCount: 2 });
+  });
+
+  it('forgets the failed places with the cache', async () => {
+    let broken = true;
+    const answer = server();
+    const { engine, state } = setup((url, init) =>
+      broken ? Promise.resolve(new Response('', { status: 404 })) : answer(url, init),
+    );
+    await engine.weather([place('a')], signal);
+    await engine.clear();
+    broken = false;
+    await engine.weather([place('b')], signal);
+    expect(state('open-meteo')).toMatchObject({ status: 'ok', error: null });
+  });
+
+  it('never shows the forecast of an old position', async () => {
+    const cache = memoryCache();
+    await setup(server(), cache).engine.weather([place('a'), place('b')], signal);
+    const { engine, last } = setup(
+      server({ 'open-meteo': () => new Response('', { status: 404 }) }),
+      cache,
+    );
+    await engine.weather([place('a', 1200), place('b')], signal);
+    expect(Object.keys(last('weather')?.weather ?? {})).toEqual(['b']);
+  });
+
   it('calls a fresh forecast from the cache loaded, not old', async () => {
     const cache = memoryCache();
     await setup(server(), cache).engine.weather([place('a')], signal);

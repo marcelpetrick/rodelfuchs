@@ -51,6 +51,8 @@ On 24 December 2026 no source gave a depth for a sled run. So no place from the 
 | Price      | 30 days after the check   |
 | Forecast   | 1 hour after the download |
 
+The order "freshness" uses the time of the last status or snow report. The time of a weather model does not count, because a model is no report from the place.
+
 An old value is marked:
 
 - A snow marker on the map becomes grey and dashed. Its label says "out of date", or "time unknown" when the source gives no time. The details and the comparison say the same.
@@ -93,6 +95,8 @@ The price is for one visit of the whole family.
 
 - The lower total is the cheapest valid visit. The higher total uses, for example, a day pass instead of one ride.
 - Some lifts set prices by year of birth. The page knows only the age. When two years are possible, the lower total uses the cheaper year and the higher total the other one.
+- When somebody has no listed ticket, the lower limit counts the known tickets of all others. The result is "partial".
+- When only one of the two possible years of birth has a price, that price is uncertain. It does not count, and the result is "partial".
 - Discounts with a guest card are not included.
 - A price can have a condition, for example "with a paying adult". The condition is stored with the price.
 
@@ -102,7 +106,7 @@ The distance is a straight line from the start point to the place. The drive is 
 
 ## The same place from two sources
 
-A live place and a registry place are the same when they are at most 3 km apart and have a similar name. The checked facts of the registry stay. For status and snow the newer value wins.
+A live place and a registry place are the same when they are at most 3 km apart and have a similar name. The checked facts of the registry stay. For status and snow the newer value wins. A live status that has expired still replaces an older status of the registry: the place then shows "unknown", not the older "closed".
 
 ## Limits
 

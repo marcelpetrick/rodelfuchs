@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DataClient, Snapshot } from '../../../src/contract/types';
 import { createClient } from '../../../src/data/client';
+import { LIMITS } from '../../../src/data/config';
 import { createDataClient } from '../../../src/data/index';
 import { createHost, type Request, type Response as Answer } from '../../../src/data/protocol';
 import siag from '../../fixtures/data/siag.json';
@@ -151,6 +152,32 @@ describe('worker', () => {
     await vi.advanceTimersByTimeAsync(200);
     expect(worker.terminated).toBe(true);
     expect(last().stations.length).toBeGreaterThan(0);
+  });
+
+  it('moves to the main thread when a ready worker goes silent', async () => {
+    const { worker, client, last } = setup();
+    client.start([]);
+    worker.answer({ id: 0, type: 'ready' });
+    await vi.advanceTimersByTimeAsync(LIMITS.requestMs - 1);
+    expect(worker.terminated).toBe(false);
+    expect(last().loading).toBe(true);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(worker.terminated).toBe(true);
+    expect(last()).toMatchObject({ loading: false, worker: { mode: 'main-thread' } });
+    expect(last().stations.length).toBeGreaterThan(0);
+  });
+
+  it('keeps a worker that answers each request in time', async () => {
+    const { worker, client } = setup();
+    client.start([]);
+    worker.answer({ id: 0, type: 'ready' });
+    for (let run = 0; run < 3; run += 1) {
+      await vi.advanceTimersByTimeAsync(LIMITS.requestMs - 1);
+      worker.finishAll();
+      await vi.advanceTimersByTimeAsync(15 * MINUTE - LIMITS.requestMs + 1);
+      expect(worker.requests).toHaveLength(1);
+    }
+    expect(worker.terminated).toBe(false);
   });
 
   it('works in a browser without workers', async () => {

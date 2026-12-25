@@ -7,13 +7,18 @@ import { similarNames } from './text';
 /** Sources mark the top, the bottom or the car park, so the points of one trail differ. */
 export const SAME_PLACE_MAX_KM = 3;
 
-/** A known value wins; of two known values the newer one, and the live one when equal. */
+/**
+ * A known value wins; of two known values the newer one, and the live one when equal.
+ * A live status that has expired is "unknown". It still replaces an older status: what was
+ * true before the last report is not true again because that report is old.
+ */
 function newer<T>(curated: Observation<T>, live: Observation<T>): Observation<T> {
-  if (live.value === null || live.value === 'unknown') return curated;
-  if (curated.value === null || curated.value === 'unknown') return live;
+  const expired = live.value === 'unknown';
+  if (live.value === null) return curated;
+  if (curated.value === null || curated.value === 'unknown') return expired ? curated : live;
   const curatedTime = timeOf(curated.observedAt) ?? Number.NEGATIVE_INFINITY;
   const liveTime = timeOf(live.observedAt) ?? Number.NEGATIVE_INFINITY;
-  return liveTime >= curatedTime ? live : curated;
+  return liveTime > curatedTime || (liveTime === curatedTime && !expired) ? live : curated;
 }
 
 /** Facts that a person checked win; the API only fills gaps. */

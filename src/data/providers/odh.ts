@@ -115,10 +115,10 @@ export function parseOdhSled(answer: unknown, now: number): Destination[] {
     const age = p.numIn(item['AgeFrom'], 1, 17);
     const length = p.numIn(item['DistanceLength'], 1, 30_000);
     const record = `${API}/ODHActivityPoi/${encodeURIComponent(id)}`;
-    const observedAt = p.instant(item['LastChange'], now);
     const isOpen = item['IsOpen'];
-    const status: Status =
-      observedAt === null || typeof isOpen !== 'boolean' ? 'unknown' : isOpen ? 'open' : 'closed';
+    // An edit of an entry without the flag is no report about the run.
+    const observedAt = typeof isOpen === 'boolean' ? p.instant(item['LastChange'], now) : null;
+    const status: Status = observedAt === null ? 'unknown' : isOpen === true ? 'open' : 'closed';
     const unknown: Observation<never> = {
       value: null,
       sourceUrl: record,

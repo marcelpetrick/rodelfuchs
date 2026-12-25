@@ -58,6 +58,8 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
   const forecasts = new Map<string, CachedWeather>();
   /** Places with a running request, so that nothing is asked twice. */
   const asked = new Set<string>();
+  /** Places whose last request failed. The forecast is complete only without them. */
+  const missing = new Set<string>();
   let ready: Promise<void> | null = null;
 
   const getter =
@@ -178,8 +180,14 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
   }
 
   async function runWeather(places: WeatherPlace[], signal: AbortSignal): Promise<void> {
-    for (const [place, weather] of await loadWeather(getter(signal), deps.now, places)) {
-      forecasts.set(place.id, { place: placeKey(place), weather });
+    try {
+      for (const [place, weather] of await loadWeather(getter(signal), deps.now, places)) {
+        forecasts.set(place.id, { place: placeKey(place), weather });
+        missing.delete(place.id);
+      }
+    } catch (error) {
+      for (const { id } of places) missing.add(id);
+      throw error;
     }
     emitWeather();
   }
@@ -208,15 +216,21 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
 
     async weather(places, signal) {
       await init();
+      // After a correction of a place, the forecast for its old position is wrong.
+      const moved = places.filter((place) => {
+        const known = forecasts.get(place.id);
+        return known !== undefined && known.place !== placeKey(place);
+      });
+      for (const { id } of moved) forecasts.delete(id);
+      if (moved.length > 0) emitWeather();
       const wanted = places.filter((place) => {
         const known = forecasts.get(place.id);
-        const fresh =
-          known?.place === placeKey(place) && age(known.weather) <= LIMITS.weatherReloadMs;
+        const fresh = known !== undefined && age(known.weather) <= LIMITS.weatherReloadMs;
         return !fresh && !asked.has(place.id);
       });
       if (wanted.length === 0) {
         // Everything is fresh, for example after a reload of the page. No request is needed.
-        if (places.length > 0 && asked.size === 0) {
+        if (places.length > 0 && asked.size === 0 && missing.size === 0) {
           update(WEATHER_SOURCE, { status: 'ok', error: null });
         }
         return;
@@ -236,6 +250,8 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
       const lastSuccessAt = stamp();
       update(WEATHER_SOURCE, { lastSuccessAt, fromCache: false });
       if (failed) fail(WEATHER_SOURCE, failed.reason);
+      // Another request has failed: its error stays until its places have a forecast.
+      else if (missing.size > 0) update(WEATHER_SOURCE, { status: 'stale' });
       else update(WEATHER_SOURCE, { status: 'ok', error: null });
       // Also after a partial answer: the next visit must not ask for these places again.
       for (const [id, entry] of forecasts) {
@@ -252,6 +268,7 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
       await deps.cache.clear();
       records.clear();
       forecasts.clear();
+      missing.clear();
       for (const state of initialSources()) update(state.id, state);
       emitStations();
       emitDestinations();

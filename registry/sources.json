@@ -78,8 +78,8 @@
   "rejected": [
     {
       "name": "avalanche.report",
-      "endpoints": ["https://wiski.tirol.gv.at/lawine/produkte/ogd.geojson"],
-      "reason": "Browser access works, but no licence was found. The open data file of Land Tirol replaces it."
+      "endpoints": ["https://static.avalanche.report/weather_stations/stations.geojson"],
+      "reason": "Browser access works, but the terms cover only the stations of the avalanche services and exclude stations of other operators. They also ask for a unique User-Agent, which a page cannot set. The open data file of Land Tirol replaces it."
     },
     {
       "name": "Lawinenwarndienst Bayern",
