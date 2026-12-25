@@ -290,7 +290,8 @@ export function weatherSection(tr: Translator, weather: Weather, now: Date): HTM
       'p',
       { class: 'provenance' },
       `${tr.t('detail.weatherModel', { time: tr.dateTime(weather.fetchedAt) })} `,
-      sourceLink(tr, weather.sourceUrl),
+      // The licence of the forecast asks for these words and this link next to the data.
+      externalLink('https://open-meteo.com/', {}, 'Weather data by Open-Meteo.com'),
     ),
   );
 }

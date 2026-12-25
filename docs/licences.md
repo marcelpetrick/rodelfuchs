@@ -36,10 +36,10 @@ Related: decision [D-013](plan.md), [source audit](source-audit.md), [destinatio
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1, 2, 3, 6, 8, 10, 11 | fixed                                                                                                                                                                                                          |
 | 4                     | fixed: links spread, no list is linked for more than about 60 % of its places. Three hills still have only one source                                                                                          |
-| 5                     | map credit line fixed; the detail is in work                                                                                                                                                                   |
+| 5                     | fixed: the map and the weather block of each place carry the credit with a link                                                                                                                                |
 | 7, 12                 | **waits for the owner**: emails to <opendata@tirol.gv.at> and to the four operators                                                                                                                            |
 | 9                     | fixed for `aueralm`, `buchsteinhuette`, `neureuth-gmund` and `siblialm-sutten`: the point is the nearest path in OpenStreetMap. `hirschberg-kreuth` and `setzberg-kreuth` lie on the sled run in OpenStreetMap |
-| 13                    | in work                                                                                                                                                                                                        |
+| 13                    | fixed                                                                                                                                                                                                          |
 
 ## Live data
 
