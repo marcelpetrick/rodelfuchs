@@ -27,7 +27,8 @@
     Roboto,
     'Noto Sans',
     sans-serif;
-  font-size: 16px;
+  /* The size that the visitor set in the browser. */
+  font-size: 100%;
   line-height: 1.45;
   color: var(--ink);
   background: var(--snow);
@@ -369,7 +370,7 @@ main {
 }
 
 /* The secondary tools show only their icon in the bar; the name stays for screen readers. */
-@media (min-width: 900px) {
+@media (min-width: 56.25em) {
   .more .tool:not(.lang-switch) > span,
   .tool[data-testid='snowfall-switch'] > span {
     position: absolute;
@@ -381,30 +382,39 @@ main {
 }
 
 /* The words are longer in some languages, and wider in the fonts of some systems. */
-@media (min-width: 900px) and (max-width: 1430px) {
+@media (min-width: 56.25em) and (max-width: 89.375em) {
   .progress small,
   .brand .tagline {
     display: none;
   }
 }
 
-@media (min-width: 900px) and (max-width: 1300px) {
-  .more .tool[data-testid='print'],
-  .more .tool[data-testid='home'] {
-    display: none;
-  }
-}
-
-/* Longer languages: the names give way before the bar gets wider than the window. */
-@media (min-width: 900px) and (max-width: 1200px) {
-  .brand h1,
-  .lang-switch > span[lang],
+/* The names give way before the bar gets wider than the window. */
+@media (min-width: 56.25em) and (max-width: 81.25em) {
   .tool[data-testid='distance-tool'] > span {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+@media (min-width: 56.25em) and (max-width: 78.75em) {
+  .brand h1,
+  .lang-switch > span[lang] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (min-width: 56.25em) and (max-width: 62.5em) {
+  .more .tool[data-testid='print'],
+  .more .tool[data-testid='home'] {
+    display: none;
   }
 }
 
@@ -511,6 +521,7 @@ select {
 
 .cards {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 0;
   list-style: none;
@@ -525,6 +536,7 @@ select {
 .card {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 10px;
   padding: 14px 14px 14px 16px;
@@ -660,17 +672,8 @@ select {
   font-weight: 700;
 }
 
-.tone-open {
-  --tone: var(--open);
-}
-
 .tone-closed {
   --tone: var(--closed);
-}
-
-.tone-partial,
-.tone-scheduled {
-  --tone: var(--partial);
 }
 
 .tone-unknown {
@@ -901,7 +904,7 @@ select {
   margin-top: 4px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 56.25em) {
   .quick {
     flex-wrap: wrap;
     gap: 6px;
@@ -1189,6 +1192,7 @@ select {
   dt {
     color: var(--muted);
     font-size: 0.875rem;
+    hyphens: auto;
   }
 }
 
@@ -1703,7 +1707,7 @@ select {
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 56.25em) {
   .dialog-side {
     width: 420px;
     height: 100dvh;
@@ -2058,7 +2062,7 @@ legend {
 
 /* Phones and small tablets: full map with a bottom sheet */
 
-@media (max-width: 899px) {
+@media (max-width: 56.24em) {
   :root {
     --toolbar: 60px;
   }
@@ -2291,7 +2295,7 @@ legend {
 }
 
 /* The credits take the full width of a phone, so the scale stands above them. */
-@media (max-width: 899px) {
+@media (max-width: 56.24em) {
   .leaflet-bottom.leaflet-left {
     bottom: 44px;
   }
@@ -2316,7 +2320,7 @@ legend {
   }
 }
 
-@media (max-width: 899px) and (max-height: 480px) {
+@media (max-width: 56.24em) and (max-height: 480px) {
   body[data-sheet='half'],
   body[data-sheet='full'] {
     --sheet: 52dvh;
@@ -2346,6 +2350,7 @@ legend {
   .map-overlay,
   .sheet-handle,
   .list-tools,
+  .quick,
   .star,
   .compare-bar,
   .toast,
@@ -2372,10 +2377,38 @@ legend {
     break-inside: avoid;
   }
 
-  .panel-body .button::after {
+  .print-only {
+    display: block;
+  }
+
+  .list-more {
+    border: 0;
+    background: none;
+  }
+
+  .panel-body a.button::after {
     content: ' ' attr(href);
     font-size: 0.75rem;
     font-weight: 400;
+  }
+}
+
+/* A phone with very large text: 17em are 272 px with the usual size */
+@media (max-width: 17em) {
+  .card-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .progress b {
+    font-size: 0.5rem;
+  }
+}
+
+/* Notes for paper */
+
+@media not print {
+  .print-only {
+    display: none;
   }
 }
 

@@ -134,6 +134,7 @@ const texts = {
 
   'price.title': 'Precio familiar',
   'price.free': 'gratis',
+  'price.freeTip': 'trineo gratis, aparcamiento: desconocido',
   'price.unknown': 'precio desconocido',
   'price.partial': 'al menos {price}',
   'price.partialNote': 'No conocemos todos los gastos.',
@@ -220,7 +221,7 @@ const texts = {
   'detail.wind': 'viento {kmh} km/h',
   'detail.gusts': 'rachas {kmh} km/h',
   'detail.rain': 'Se espera lluvia: la nieve puede quedar mojada y pesada.',
-  'detail.snowSum': 'Nieve reciente (modelo): 24 h {a}, 48 h {b}, 72 h {c}',
+  'detail.snowSum': 'Nieve de las últimas 24 h: {a}, 48 h: {b}, 72 h: {c} (modelo)',
   'detail.showOnMap': 'Ver en el mapa',
   'detail.favourite': 'Favorito',
   'detail.compare': 'Comparar',
@@ -394,6 +395,7 @@ const texts = {
     'Tab pasa al siguiente elemento. Las flechas mueven el mapa, + y − cambian el zoom. Intro abre un lugar, Escape cierra una ventana.',
 
   'compare.title': 'Comparación',
+  'compare.link': 'Más información',
   'compare.open': 'Comparar ({count})',
   'compare.full': 'Puedes comparar cuatro lugares como máximo.',
   'compare.clear': 'Vaciar comparación',

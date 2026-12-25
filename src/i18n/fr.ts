@@ -135,6 +135,7 @@ const texts = {
 
   'price.title': 'Prix famille',
   'price.free': 'gratuit',
+  'price.freeTip': 'luge gratuite, parking : inconnu',
   'price.unknown': 'prix inconnu',
   'price.partial': 'au moins {price}',
   'price.partialNote': 'Nous ne connaissons pas tous les frais.',
@@ -221,7 +222,7 @@ const texts = {
   'detail.wind': 'vent {kmh} km/h',
   'detail.gusts': 'rafales {kmh} km/h',
   'detail.rain': 'Pluie prévue : la neige peut devenir mouillée et lourde.',
-  'detail.snowSum': 'Neige fraîche (modèle) : 24 h {a}, 48 h {b}, 72 h {c}',
+  'detail.snowSum': 'Neige des dernières 24 h : {a}, 48 h : {b}, 72 h : {c} (modèle)',
   'detail.showOnMap': 'Voir sur la carte',
   'detail.favourite': 'Favori',
   'detail.compare': 'Comparer',
@@ -396,6 +397,7 @@ const texts = {
     'Tab passe à l’élément suivant. Les flèches déplacent la carte, + et − changent le zoom. Entrée ouvre un site, Échap ferme une fenêtre.',
 
   'compare.title': 'Comparaison',
+  'compare.link': 'En savoir plus',
   'compare.open': 'Comparer ({count})',
   'compare.full': 'Tu peux comparer quatre sites au maximum.',
   'compare.clear': 'Vider la comparaison',

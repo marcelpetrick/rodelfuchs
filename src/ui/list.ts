@@ -25,6 +25,8 @@ export interface Paging {
 
 export interface ListModel {
   paging: Paging;
+  /** When the data arrived. Only paper shows it here; the page has it in the toolbar. */
+  updated: string;
   tr: Translator;
   settings: Settings;
   trips: Trip[];
@@ -349,6 +351,7 @@ function mascot(text: string): HTMLElement {
 
 /** One drawing builds this many cards. The others follow when somebody scrolls to the end. */
 export const CARDS_PER_STEP = 30;
+export const CARDS_ON_PAPER = 60;
 
 let endOfList: IntersectionObserver | null = null;
 
@@ -463,6 +466,7 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
       model.missing !== null &&
         h('strong', { attrs: { 'data-testid': 'missing-data' } }, model.missing),
     ),
+    h('p', { class: 'print-only' }, model.updated),
     pass.length > 0 && tools,
     renderQuickFilters(tr, settings.filters, model.trips, (change) => actions.filters(change)),
     renderChoice(tr, settings.filters, hidden, (change) => actions.filters(change)),

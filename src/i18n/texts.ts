@@ -189,7 +189,7 @@ export const TEXTS = {
   ],
   'list.none': ['Noch keine Rodelplätze geladen.', 'No sledding places loaded yet.'],
   'list.toggle': ['Liste größer oder kleiner machen', 'Make the list larger or smaller'],
-  'list.count': ['{pass} passen, {check} zum Prüfen', '{pass} match, {check} to check'],
+  'list.count': ['Passend: {pass}, zu prüfen: {check}', 'Matching: {pass}, to check: {check}'],
   'list.favourites': ['Nur Favoriten', 'Favourites only'],
   'list.noFavourites': [
     'Du hast noch keine Favoriten. Tippe bei einem Ziel auf den Stern.',
@@ -221,6 +221,7 @@ export const TEXTS = {
 
   'price.title': ['Familienpreis', 'Family price'],
   'price.free': ['kostenlos', 'free'],
+  'price.freeTip': ['Rodeln kostenlos, Parken: unbekannt', 'sledding free, parking: unknown'],
   'price.unknown': ['Preis unbekannt', 'price unknown'],
   'price.partial': ['mindestens {price}', 'at least {price}'],
   'price.partialNote': ['Nicht alle Kosten sind bekannt.', 'Not all costs are known.'],
@@ -324,8 +325,8 @@ export const TEXTS = {
     'Rain expected: the snow can become wet and heavy.',
   ],
   'detail.snowSum': [
-    'Neuschnee (Modell): 24 h {a}, 48 h {b}, 72 h {c}',
-    'Fresh snow (model): 24 h {a}, 48 h {b}, 72 h {c}',
+    'Schnee der letzten 24 h: {a}, 48 h: {b}, 72 h: {c} (Modell)',
+    'Snow of the last 24 h: {a}, 48 h: {b}, 72 h: {c} (model)',
   ],
   'detail.showOnMap': ['Auf der Karte zeigen', 'Show on the map'],
   'detail.favourite': ['Favorit', 'Favourite'],
@@ -565,6 +566,7 @@ export const TEXTS = {
   ],
 
   'compare.title': ['Vergleich', 'Compare'],
+  'compare.link': ['Mehr dazu', 'More'],
   'compare.open': ['{count} Ziele vergleichen', 'Compare {count} places'],
   'compare.full': [
     'Du kannst höchstens vier Ziele vergleichen.',

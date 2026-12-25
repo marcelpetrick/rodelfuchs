@@ -15,7 +15,7 @@ import {
 } from '../../fixtures/ui/fixture';
 import { all, byId, click, media, polyfill, small, start, type Harness } from './setup';
 
-const WIDE = '(min-width: 900px)';
+const WIDE = '(min-width: 56.25em)';
 let page: Harness | null = null;
 const run = (...args: Parameters<typeof start>): Harness => (page = start(...args));
 
@@ -88,7 +88,7 @@ describe('quick answer', () => {
     ]);
     expect(answers()).toEqual(['one', 'two', 'three']);
     expect(text('empty-pass')).toContain('Noch passt kein Ziel sicher');
-    expect(text('list-count')).toContain('0 passen');
+    expect(text('list-count')).toContain('Passend: 0');
     const [row] = all('answer');
     expect(row?.textContent).toContain('56 km Luftlinie');
     expect(row?.textContent).toContain('~35 cm');

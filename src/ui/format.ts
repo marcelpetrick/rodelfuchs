@@ -71,7 +71,10 @@ export function statusView(tr: Translator, trip: Trip): StatusView {
 
 export function priceText(tr: Translator, trip: Trip): string {
   const { kind, minCents, maxCents } = trip.price;
-  if (kind === 'free') return tr.t('price.free');
+  if (kind === 'free') {
+    // The page behind a tip says that the hill is free, but nothing about parking.
+    return tr.t(trip.destination.category === 'local-tip' ? 'price.freeTip' : 'price.free');
+  }
   if (kind === 'unknown' || minCents === null) return tr.t('price.unknown');
   if (kind === 'partial') return tr.t('price.partial', { price: tr.euro(minCents) });
   if (maxCents === null || maxCents === minCents) return tr.euro(minCents);

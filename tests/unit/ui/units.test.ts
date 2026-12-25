@@ -156,6 +156,10 @@ describe('format', () => {
         trip({ price: { kind: 'known', minCents: 800, maxCents: 800, lines: [], ...change } }),
       );
     expect(price({ kind: 'free', minCents: 0 })).toBe('free');
+    // The page behind a tip says nothing about parking.
+    const free: Trip['price'] = { kind: 'free', minCents: 0, maxCents: 0, lines: [] };
+    const tip = trip({ price: free, destination: destination({ category: 'local-tip' }) });
+    expect(priceText(en, tip)).toBe('sledding free, parking: unknown');
     expect(price({ kind: 'unknown', minCents: null })).toBe('price unknown');
     expect(price({ minCents: null })).toBe('price unknown');
     expect(price({ kind: 'partial' })).toBe('at least €8');
@@ -355,7 +359,7 @@ describe('detail', () => {
       'Tagesticket',
       'Regen erwartet',
       'gefühlt −8 °C',
-      '72 h ?',
+      '72 h: ?',
       'Stirnlampe',
       '45 Minuten',
       'Laut Betreiber',
@@ -578,6 +582,7 @@ describe('other parts', () => {
           loading: false,
           now: NOW,
           missing: null,
+          updated: '',
           paging: { shown: 30 },
           trips: [
             trip({
@@ -635,6 +640,19 @@ describe('other parts', () => {
     );
     expect(page).toContain('−3 °C, Schneefall');
     expect(page).toContain('Wetter unbekannt');
+  });
+
+  it('names the page behind each link of the comparison', () => {
+    const links = (category: 'official' | 'local-tip'): (string | null)[] =>
+      [
+        ...h(
+          'div',
+          {},
+          ...renderCompare(de, [trip({ destination: destination({ category }) })]),
+        ).querySelectorAll('a'),
+      ].map((link) => link.textContent);
+    expect(links('official')[0]).toContain('Offizielle Webseite');
+    expect(links('local-tip')[0]).not.toContain('Offizielle');
   });
 
   it('marks old values in the comparison', () => {

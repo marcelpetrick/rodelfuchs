@@ -17,7 +17,7 @@ import {
 } from './setup';
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
-const WIDE = '(min-width: 900px)';
+const WIDE = '(min-width: 56.25em)';
 let page: Harness | null = null;
 const run = (...args: Parameters<typeof start>): Harness => (page = start(...args));
 /** Messages stand in the sources window while it is open. */

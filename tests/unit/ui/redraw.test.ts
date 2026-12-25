@@ -34,7 +34,7 @@ it.each([
   [true, START_VIEW],
   [false, START_VIEW_PHONE],
 ])('starts and returns to the mountains (wide screen: %s)', (wide, view) => {
-  media.set('(min-width: 900px)', wide);
+  media.set('(min-width: 56.25em)', wide);
   media.set('(prefers-reduced-motion: reduce)', true);
   const { app } = start();
   expect(app.map.view().lat).toBeCloseTo(view.lat, 1);

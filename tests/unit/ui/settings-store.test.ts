@@ -4,7 +4,7 @@ import { defaultSettings, loadSettings, SETTINGS_KEY, THEME_KEY } from '../../..
 import { settingsStore } from '../../../src/ui/settings-store';
 import { all, byId, choose, click, media, polyfill, start, type Harness } from './setup';
 
-const WIDE = '(min-width: 900px)';
+const WIDE = '(min-width: 56.25em)';
 const LINK = '#map=9/47.5000/11.5000&lang=en&snow=35';
 let page: Harness | null = null;
 const run = (...args: Parameters<typeof start>): Harness => (page = start(...args));

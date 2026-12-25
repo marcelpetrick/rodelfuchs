@@ -33,7 +33,7 @@ import { renderFilters, toggle } from './filters';
 import type { IconName } from './icons';
 import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
 import { closeLanguageMenuOutside, isLanguageMenuOpen, renderLanguageMenu } from './language-menu';
-import { CARDS_PER_STEP, renderList, type Paging } from './list';
+import { CARDS_ON_PAPER, CARDS_PER_STEP, renderList, type Paging } from './list';
 import { installMenuFallback, isMenuOpen, setMenu, toggleMenu } from './menu';
 import { lastError, report } from './report';
 import {
@@ -112,7 +112,7 @@ export interface App {
 export function startApp(root: HTMLElement, deps: AppDeps): App {
   const url = decodeUrl(location.hash, loadSettings());
   const settings: Settings = url.settings;
-  const wide = (): boolean => window.matchMedia('(min-width: 900px)').matches;
+  const wide = (): boolean => window.matchMedia('(min-width: 56.25em)').matches;
   // On a phone the station circles cover the places. A saved choice or a shared link wins.
   if (!wide() && url.view === null && !choseStations()) {
     settings.layers.stations = false;
@@ -314,11 +314,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const onHashChange = (): void => {
     if (entryOf(history.state) === null) followAddress(null);
   };
-  /** Paper has no scrolling, so it gets every card. */
+  /** Paper has no scrolling, so it gets more cards. All of them would be about 45 pages. */
   let shownBefore = paging.shown;
   const onPrint = (): void => {
     shownBefore = paging.shown;
-    paging.shown = Infinity;
+    paging.shown = Math.max(paging.shown, CARDS_ON_PAPER);
     renderPanel();
   };
   const onPrinted = (): void => {
@@ -827,9 +827,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const total = snapshot.sources.length;
     const progress =
       total > 0 ? tr.t('progress.sources', { ok, total, count: total }) : tr.t('progress.loading');
-    const updated = snapshot.lastSuccessAt
-      ? tr.t('progress.updated', { time: tr.dateTime(snapshot.lastSuccessAt) })
-      : tr.t('progress.never');
+    const updated = updatedText();
     const look = THEMES[settings.theme];
     const wasOpen = isMenuOpen(header.querySelector<HTMLElement>('.more'));
     const more = h(
@@ -995,18 +993,20 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           { class: 'legend-status' },
           ...(
             [
-              ['open', 'check'],
-              ['partial', 'half'],
-              ['closed', 'cross'],
-              ['scheduled', 'clock'],
-              ['unknown', 'question'],
+              ['open', 'check', 'unknown'],
+              ['partial', 'half', 'unknown'],
+              ['closed', 'cross', 'closed'],
+              ['scheduled', 'clock', 'unknown'],
+              ['unknown', 'question', 'unknown'],
             ] as const
-          ).map(([status, name]) =>
+          ).map(([status, name, tone]) =>
             h(
               'li',
-              { class: `tone-${status}` },
+              { class: `tone-${tone}` },
               h('span', { class: 'badge' }, icon(name, 12)),
-              tr.t(`status.${status}`),
+              status === 'unknown'
+                ? tr.t('status.unknown')
+                : tr.t('status.entry', { status: tr.t(`status.${status}`) }),
             ),
           ),
         ),
@@ -1071,6 +1071,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     banner.textContent = message === null ? '' : tr.t(message);
   }
 
+  const updatedText = (): string =>
+    snapshot.lastSuccessAt
+      ? tr.t('progress.updated', { time: tr.dateTime(snapshot.lastSuccessAt) })
+      : tr.t('progress.never');
+
   function renderPanel(): void {
     const trip = findTrip(selectedId);
     const station = snapshot.stations.find((entry) => entry.id === stationId);
@@ -1127,6 +1132,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                   now: deps.now(),
                   missing: missingData(),
                   paging,
+                  updated: updatedText(),
                 },
                 {
                   select: (id, focus) => {
@@ -1221,7 +1227,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   installMenuFallback(header);
   const stopLanguageMenu = closeLanguageMenuOutside(header);
   // In the wide layout the menu is part of the bar and must not stay open as a window.
-  window.matchMedia('(min-width: 900px)').addEventListener('change', () => {
+  window.matchMedia('(min-width: 56.25em)').addEventListener('change', () => {
     const menu = header.querySelector<HTMLElement>('.more');
     if (menu && isMenuOpen(menu)) setMenu(menu, false);
   });

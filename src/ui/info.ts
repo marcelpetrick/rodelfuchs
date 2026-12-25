@@ -3,7 +3,15 @@ import type { Snapshot, SourceState, Trip } from '../contract/types';
 import { isFresh, isTariffFresh, WEATHER_MAX_AGE_HOURS } from '../domain';
 import type { TextKey, Translator } from '../i18n';
 import { externalLink, h, icon, type Child } from './dom';
-import { ageKey, depthText, directionsUrl, kmText, priceText, weatherView } from './format';
+import {
+  ageKey,
+  depthText,
+  directionsUrl,
+  kmText,
+  priceText,
+  weatherView,
+  WEBSITE_TEXT,
+} from './format';
 import { statusBadge } from './list';
 import { RELEASES } from './releases';
 
@@ -323,8 +331,12 @@ export function renderCompare(tr: Translator, trips: Trip[], now = new Date()): 
             lengthM === null ? '?' : `${tr.number(lengthM)} m`,
           ),
           row(tr.t('detail.access'), (trip) => tr.t(`access.${trip.destination.access}`)),
-          row(tr.t('detail.website'), (trip) =>
-            externalLink(trip.destination.website, {}, tr.t('detail.website')),
+          row(tr.t('compare.link'), (trip) =>
+            externalLink(
+              trip.destination.website,
+              {},
+              tr.t(WEBSITE_TEXT[trip.destination.category]),
+            ),
           ),
           row(tr.t('detail.directions'), ({ destination }) =>
             externalLink(

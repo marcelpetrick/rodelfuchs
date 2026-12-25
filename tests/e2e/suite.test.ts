@@ -184,8 +184,11 @@ test('a card opens the detail with the official link', async () => {
   await open();
   await press('card');
   await visible('detail');
-  const link = await visible('officialLink');
-  assert.match((await link.getAttribute('href')) ?? '', /^https?:\/\//);
+  // New data redraws the detail, so look for the link again until it answers.
+  const href = await until('the official link', async () =>
+    (await visible('officialLink')).getAttribute('href'),
+  );
+  assert.match(href, /^https?:\/\//);
 });
 
 const look = (): Promise<string> =>
@@ -368,7 +371,7 @@ test('the toolbar fits also with a wide font', async () => {
        return getComputedStyle(document.querySelector('header button')).fontFamily`,
     );
     assert.match(font, /DejaVu Sans/);
-    for (const width of [900, 1024, 1201, 1280, 1301, 1366, 1431, 1440]) {
+    for (const width of [900, 1001, 1024, 1261, 1280, 1301, 1366, 1431, 1440]) {
       await browser.resize(width, 900);
       assert.deepEqual(await cutWords(), [], `${lang} at ${width} px`);
     }
