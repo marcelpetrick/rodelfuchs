@@ -254,6 +254,14 @@ describe('quick filters', () => {
     );
   });
 
+  it('explains the places when no price is known', () => {
+    const price: Trip['price'] = { kind: 'unknown', minCents: null, maxCents: null, lines: [] };
+    show([place('unknown', { price, reasons: ['price-unknown', 'too-young'] })]);
+    click('quick-free');
+    expect(all('group-free')).toHaveLength(0);
+    expect(text('group-price-unknown')).toContain('Ort unknown');
+  });
+
   it('points to the mountains when the hills for small children have no snow', () => {
     const child = { smallChildrenUrl: 'https://example.org/kids' };
     show([
@@ -269,15 +277,18 @@ describe('quick filters', () => {
     expect(all('low-snow')).toHaveLength(0);
   });
 
-  it.each([snow(5), snow(80, { stale: true })])('promises no snow that is not there', (depth) => {
-    const child = { smallChildrenUrl: 'https://example.org/kids' };
-    show([
-      place('hill', { destination: child, snow: snow(0) }),
-      place('mountain', { snow: depth, reasons: ['not-small-children'] }),
-    ]);
-    click('quick-smallChildren');
-    expect(all('low-snow')).toHaveLength(0);
-  });
+  it.each([snow(5), snow(null), snow(80, { stale: true })])(
+    'promises no snow that is not there',
+    (depth) => {
+      const child = { smallChildrenUrl: 'https://example.org/kids' };
+      show([
+        place('hill', { destination: child, snow: snow(0) }),
+        place('mountain', { snow: depth, reasons: ['not-small-children'] }),
+      ]);
+      click('quick-smallChildren');
+      expect(all('low-snow')).toHaveLength(0);
+    },
+  );
 
   it.each([null, 20])('does not say so when a depth is %s', (depthCm) => {
     const child = { smallChildrenUrl: 'https://example.org/kids' };
@@ -449,6 +460,14 @@ describe('the back button of the browser', () => {
     location.hash = '#map=9/47.2000/11.2000&lang=en';
     settle();
     expect(isList()).toBe(true);
+  });
+
+  it('follows a pasted link also in a browser that reports only the new address', () => {
+    show([place('a')]);
+    history.replaceState(null, '', '#map=10/47.1000/11.1000&place=a');
+    window.dispatchEvent(new Event('hashchange'));
+    settle();
+    expect(text('detail')).toContain('Ort a');
   });
 
   it('leaves an open list alone', () => {
