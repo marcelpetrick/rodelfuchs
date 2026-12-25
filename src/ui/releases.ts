@@ -10,6 +10,21 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.7.0',
+    notes: {
+      de: [
+        'Neu: die Schneekarte. Farben zeigen, wie viel Schnee zwischen den Messstationen ungefähr liegt',
+        'Ein- und ausschalten mit dem Knopf „Schneekarte“; ein Tipp auf die Karte nennt Höhe und Schnee',
+        'Die Werte sind berechnet, nicht gemessen. Wo zu wenig bekannt ist, ist die Karte schraffiert',
+      ],
+      en: [
+        'New: the snow map. Colours show roughly how much snow lies between the measuring stations',
+        'Switch it on and off with the button “Snow map”; a tap on the map gives the height and the snow',
+        'The values are calculated, not measured. Where too little is known, the map is hatched',
+      ],
+    },
+  },
+  {
     version: '0.6.1',
     notes: {
       de: [
