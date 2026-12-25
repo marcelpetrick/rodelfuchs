@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Adds version.json and the SBOM (SPDX) to dist/ after the build.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { coverageBadge, type Coverage } from '#scripts/badges';
 
 if (!existsSync('dist/index.html')) throw new Error('Build the page first: npm run build');
 
@@ -18,6 +19,18 @@ const text = execFileSync('npm', ['sbom', '--sbom-format=spdx', '--package-lock-
 });
 writeFileSync(sbomFile, text);
 
+// The badges in the README read these files from the public page.
+const summary = 'coverage/coverage-summary.json';
+if (existsSync(summary)) {
+  const { total } = JSON.parse(readFileSync(summary, 'utf8')) as {
+    total: Record<'lines' | 'branches', Coverage>;
+  };
+  mkdirSync('dist/badges', { recursive: true });
+  for (const kind of ['lines', 'branches'] as const) {
+    const badge = coverageBadge(kind, total[kind]);
+    writeFileSync(`dist/badges/${kind}.json`, `${JSON.stringify(badge)}\n`);
+  }
+}
 interface Sbom {
   spdxVersion: string;
   packages: { name: string; versionInfo: string }[];

@@ -3,6 +3,10 @@
 [![CI](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/ci.yml)
 [![Licence: GPL v3 or later](https://img.shields.io/badge/licence-GPL--3.0--or--later-blue)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/marcelpetrick/rodelfuchs)](https://github.com/marcelpetrick/rodelfuchs/releases/latest)
+[![Coverage: lines](https://img.shields.io/endpoint?url=https%3A%2F%2Fmarcelpetrick.github.io%2Frodelfuchs%2Fbadges%2Flines.json)](docs/workflow.md)
+[![Coverage: branches](https://img.shields.io/endpoint?url=https%3A%2F%2Fmarcelpetrick.github.io%2Frodelfuchs%2Fbadges%2Fbranches.json)](docs/workflow.md)
+[![Page](https://img.shields.io/website?url=https%3A%2F%2Fmarcelpetrick.github.io%2Frodelfuchs%2F&label=page)](https://marcelpetrick.github.io/rodelfuchs/)
+[![SBOM: SPDX](https://img.shields.io/badge/SBOM-SPDX_2.3-blue)](https://marcelpetrick.github.io/rodelfuchs/sbom.spdx.json)
 
 **Open the map: <https://marcelpetrick.github.io/rodelfuchs/>**
 

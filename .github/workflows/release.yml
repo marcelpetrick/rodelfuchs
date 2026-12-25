@@ -46,7 +46,10 @@ jobs:
       - name: Build the page and the release files
         run: |
           npm ci --no-fund --no-audit
+          # The badges on the page show the coverage of this commit.
+          npm run coverage
           GITHUB_SHA="$(git rev-parse HEAD)" npm run build:site
+          test -s dist/badges/lines.json && test -s dist/badges/branches.json
           node scripts/release-files.ts artifacts/release
       - name: Keep the page for the browser tests
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -21,6 +21,10 @@ Checked on 25 December 2026 for v0.3.0. How to report a problem: [SECURITY.md](.
 | Dependabot alerts and security updates    | off   | tells us about new problems between releases |
 | Protection of `main` and of the tags `v*` | off   | a stolen token could push a release          |
 
+## Maintenance pass
+
+Mutation tests: deferred by the owner ([D-005](plan.md#decisions)). All other steps of the pass are in the [release checklist](release-checklist.md).
+
 ## Limits
 
 - GitHub Pages cannot send headers. So there is no protection against framing (`frame-ancestors`). The page has no login and no action that a frame could misuse.
