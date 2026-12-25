@@ -2,6 +2,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
+import { cspPlugin } from './csp.ts';
 
 const version = readFileSync('VERSION', 'utf8').trim();
 
@@ -16,6 +17,7 @@ function commit(): string {
 export default defineConfig({
   // Relative URLs work under any GitHub Pages project path.
   base: './',
+  plugins: [cspPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __APP_COMMIT__: JSON.stringify(process.env['GITHUB_SHA'] ?? commit()),
