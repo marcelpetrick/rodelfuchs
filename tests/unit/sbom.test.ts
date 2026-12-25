@@ -4,6 +4,7 @@ import {
   checkCycloneDx,
   checkSpdx,
   compareSboms,
+  repairCycloneDx,
   repairSpdx,
   type CycloneDx,
   type Spdx,
@@ -42,6 +43,22 @@ const cyclonedx = (change: Partial<CycloneDx> = {}): CycloneDx => ({
   components: [part],
   dependencies: [{ ref: 'app@1.0.0', dependsOn: ['a_b@2.0.0'] }, { ref: 'a_b@2.0.0' }],
   ...change,
+});
+
+describe('CycloneDX from a clone with another folder name', () => {
+  it('gets the name of the project, also in the dependencies', () => {
+    const purl = 'pkg:npm/clone@1.0.0';
+    const clone = { ...app, name: 'clone', 'bom-ref': 'clone@1.0.0', purl };
+    const wrong = cyclonedx({
+      metadata: { component: clone },
+      dependencies: [{ ref: 'clone@1.0.0', dependsOn: ['a_b@2.0.0'] }, { ref: 'a_b@2.0.0' }],
+    });
+    const right = repairCycloneDx(wrong, 'app');
+    expect(checkCycloneDx(right)).toEqual(['a_b@2.0.0', 'app@1.0.0']);
+    expect(right.metadata.component.purl).toBe('pkg:npm/app@1.0.0');
+    expect(right.dependencies).toEqual(cyclonedx().dependencies);
+    expect(repairCycloneDx(cyclonedx(), 'app')).toEqual(cyclonedx());
+  });
 });
 
 describe('SPDX', () => {

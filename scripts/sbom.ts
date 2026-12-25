@@ -24,6 +24,7 @@ interface Component {
   name: string;
   version: string;
   'bom-ref': string;
+  purl?: string;
   licenses?: unknown[];
 }
 export interface CycloneDx {
@@ -48,6 +49,25 @@ export function repairSpdx(sbom: Spdx): Spdx {
       ...item,
       spdxElementId: id(item.spdxElementId),
       relatedSpdxElement: id(item.relatedSpdxElement),
+    })),
+  };
+}
+
+/** npm names the project after its folder. A clone can have any folder name. */
+export function repairCycloneDx(sbom: CycloneDx, name: string): CycloneDx {
+  const root = sbom.metadata.component;
+  const wrong = root['bom-ref'];
+  const right = `${name}@${root.version}`;
+  const ref = (value: string): string => (value === wrong ? right : value);
+  const component = { ...root, name, 'bom-ref': right };
+  if (root.purl) component.purl = `pkg:npm/${right}`;
+  return {
+    ...sbom,
+    metadata: { ...sbom.metadata, component },
+    dependencies: sbom.dependencies.map((item) => ({
+      ...item,
+      ref: ref(item.ref),
+      ...(item.dependsOn && { dependsOn: item.dependsOn.map(ref) }),
     })),
   };
 }

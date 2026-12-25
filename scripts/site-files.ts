@@ -7,6 +7,7 @@ import {
   checkCycloneDx,
   checkSpdx,
   compareSboms,
+  repairCycloneDx,
   repairSpdx,
   SBOM_FILES,
   type CycloneDx,
@@ -32,11 +33,11 @@ function npmSbom(format: SbomFormat): unknown {
 }
 
 const spdx = repairSpdx(npmSbom('spdx') as Spdx);
-const cyclonedx = npmSbom('cyclonedx') as CycloneDx;
 const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as {
   name: string;
   dependencies: Record<string, string>;
 };
+const cyclonedx = repairCycloneDx(npmSbom('cyclonedx') as CycloneDx, manifest.name);
 const wanted = Object.entries({ [manifest.name]: version, ...manifest.dependencies });
 const listed = checkSpdx(spdx);
 compareSboms(
