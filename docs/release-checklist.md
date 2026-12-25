@@ -22,6 +22,20 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.3.0 (2026-12-25)
+
+| Check                                  | Result                                                                                                                           |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                           | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51698905268)                                                    |
+| Release workflow                       | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51698907927), all seven jobs, with the check of the public page |
+| `version.json`                         | 0.3.0, commit 5afe02b                                                                                                            |
+| Release page                           | [zip, checksums, SBOM, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.3.0)                               |
+| Live check, Chrome 159 and Firefox 162 | all good, 693 records                                                                                                            |
+| Pictures of the public page            | 320, 390 and 1440 px, light and dark, no sideways scrolling. On a phone the credit line covers the scale                         |
+| Links of the 16 new places             | all 26 answer                                                                                                                    |
+| Snow values, family prices             | not checked again; the values from v0.2.0 did not change                                                                         |
+| Real phone                             | not checked, needs the owner                                                                                                     |
+
 ### v0.2.0 (2026-12-24)
 
 | Check                                     | Result                                                                                                                              |

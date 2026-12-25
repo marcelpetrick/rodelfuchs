@@ -3,6 +3,13 @@
 Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.3.0
+
+2026-12-25 01:07 UTC. 16 more checked places, almost 200 more runs from OpenStreetMap marked as not checked, licence
+texts and credits, and a Content-Security-Policy.
+
+![The map of v0.3.0 on a wide screen](img/timeline/v0.3.0.png)
+
 ## v0.2.0
 
 2026-12-24 23:00 UTC. Ten new hills in and around Munich, quick filters, and the pages that recommend each tip.
