@@ -10,6 +10,11 @@ export const DATA_HOSTS = [
   'https://tourism.opendatahub.com',
   'https://wiski.tirol.gv.at',
 ];
+/**
+ * Heights of the ground for the snow map. Only this folder: the host also serves the files of
+ * other people. The page loads them, not a worker, so the policy really covers them.
+ */
+export const HEIGHT_TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/';
 export const TILE_HOST = 'https://tile.openstreetmap.org';
 
 /** Allows our own files and the inline scripts of this page, and nothing else. */
@@ -23,7 +28,7 @@ export function contentSecurityPolicy(html: string): string {
     "style-src 'self'",
     `img-src 'self' data: ${TILE_HOST}`,
     "font-src 'self'",
-    ["connect-src 'self'", ...DATA_HOSTS].join(' '),
+    ["connect-src 'self'", ...DATA_HOSTS, HEIGHT_TILES].join(' '),
     "worker-src 'self'",
     "manifest-src 'self'",
     "base-uri 'none'",

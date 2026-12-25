@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Synthetic answers of the data sources. The shapes follow real answers of
 // 2026-12-24; the values are invented. Times are relative to now.
+import { terrariumPng } from '../fixtures/map/png.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -290,6 +291,11 @@ const TILE = Buffer.from(
 );
 const tile = (): Answer => ({ type: 'image/png', body: TILE });
 
+/** Heights: valleys at 500 m and ridges at 2100 m, eight of them on each tile. */
+const HEIGHTS = Buffer.from(
+  terrariumPng((x, y) => 1300 + 800 * Math.sin((x * Math.PI) / 16) * Math.cos((y * Math.PI) / 32)),
+);
+
 /** Every host that the page may ask, without the names of sub-hosts of tile servers. */
 export const SOURCES: Record<string, (url: URL) => Answer> = {
   'wiski.tirol.gv.at': avalancheReport,
@@ -304,4 +310,5 @@ export const SOURCES: Record<string, (url: URL) => Answer> = {
   'tile.openstreetmap.de': tile,
   'tile.opentopomap.org': tile,
   'basemaps.cartocdn.com': tile,
+  's3.amazonaws.com': () => ({ type: 'image/png', body: HEIGHTS }),
 };

@@ -272,6 +272,34 @@ const texts = {
   'layers.destinations': 'Posti per slittini',
   'layers.stations': 'Stazioni neve',
   'layers.empty': 'Stazioni senza misura',
+  'layers.snow': 'Mappa della neve (calcolata)',
+  'snowmap.button': 'Mappa della neve',
+  'snowmap.tip': 'Mostra quanta neve c’è tra le stazioni. Calcolato, non misurato',
+  'snowmap.scale': 'Altezza neve in cm, calcolata',
+  'snowmap.none': 'nessun dato',
+  'snowmap.bare': 'Senza colore: meno di 1 cm.',
+  'snowmap.basis': 'Calcolato da {count} stazioni e dall’altitudine del terreno, non misurato.',
+  'snowmap.zoomIn': 'Ingrandisci la mappa per vedere l’altezza neve.',
+  'snowmap.few': 'Troppo poche stazioni intorno.',
+  'snowmap.leftOut':
+    'Escluse perché il valore non è affatto in linea con le stazioni vicine: {count}.',
+  'snowmap.error': 'In media il valore sbaglia di circa {cm} cm.',
+  'snowmap.times': 'Misure: da {from} a {to}.',
+  'snowmap.onlyMap': 'L’elenco e i filtri non usano questo valore.',
+  'snowmap.loading': 'Le stazioni si stanno ancora caricando.',
+  'snowmap.old':
+    'Al momento non ci sono misure recenti, o sono troppo poche. Perciò la mappa della neve resta vuota.',
+  'snowmap.heightsFailed':
+    'Le altitudini del terreno non si caricano in questo momento. Perciò la mappa della neve ha dei vuoti.',
+  'snowmap.value': '≈ {cm} cm (calcolato)',
+  'snowmap.noValue': 'Nessun dato qui',
+  'snowmap.far': 'Troppo lontano dalle stazioni.',
+  'snowmap.high': 'Questo punto è molto più in alto delle stazioni intorno.',
+  'snowmap.low': 'Questo punto è molto più in basso delle stazioni intorno.',
+  'snowmap.noHeight': 'Manca l’altitudine del terreno.',
+  'snowmap.wait': 'Le altitudini si stanno ancora caricando.',
+  'snowmap.ground': 'Altitudine del terreno: {m} m',
+  'snowmap.nearest': 'Stazione più vicina: {name}, {cm} cm a {m} m di altitudine, distanza {km} km',
 
   'distance.title': 'Misura in linea d’aria',
   'distance.origin': 'Partenza',
@@ -372,7 +400,7 @@ const texts = {
   'about.components': 'Software utilizzato',
   'about.privacy': 'Privacy',
   'about.privacyText':
-    'Non raccogliamo dati. Le impostazioni e le misure restano nel tuo browser. Chi ospita la pagina, la mappa e le fonti dei dati vedono il tuo indirizzo IP, come per ogni sito web. Chiediamo la tua posizione solo se lo vuoi tu.',
+    'Non raccogliamo dati. Le impostazioni e le misure restano nel tuo browser. Chi ospita la pagina, la mappa e le fonti dei dati vedono il tuo indirizzo IP, come per ogni sito web. Se attivi la mappa della neve, anche Amazon Web Services vede il tuo indirizzo IP: da lì arrivano le altitudini del terreno. Chiediamo la tua posizione solo se lo vuoi tu.',
   'about.limits': 'Limiti dei dati',
   'about.limitsText':
     'Le stazioni neve sono spesso più in alto del pendio per slittini. I valori con ~ sono stimati. Non conosciamo tutti i posti per slittini. Solo il gestore sa con certezza se un posto è aperto. Questa pagina non avvisa del pericolo di valanghe.',
@@ -392,7 +420,7 @@ const texts = {
   'help.controls': 'I pulsanti',
   'help.keyboard': 'Con la tastiera',
   'help.keyboardText':
-    'Tab passa all’elemento successivo. Le frecce spostano la mappa, + e − cambiano lo zoom. Invio apre un posto, Esc chiude una finestra.',
+    'Tab passa all’elemento successivo. Le frecce spostano la mappa, + e − cambiano lo zoom. Invio apre un posto, Esc chiude una finestra. Con la mappa della neve attiva, Invio sulla mappa mostra il valore al centro.',
 
   'compare.title': 'Confronto',
   'compare.link': 'Altre informazioni',

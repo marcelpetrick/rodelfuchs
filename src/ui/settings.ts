@@ -58,7 +58,7 @@ export function defaultSettings(): Settings {
     filters: structuredClone(DEFAULT_FILTERS),
     sort: 'recommended',
     origin: 'munich',
-    layers: { destinations: true, stations: true, empty: false },
+    layers: { destinations: true, stations: true, empty: false, snow: false },
     favourites: [],
     onlyFavourites: false,
   };
@@ -141,6 +141,7 @@ export function sanitize(input: unknown): Settings {
       destinations: bool(layers['destinations'], base.layers.destinations),
       stations: bool(layers['stations'], base.layers.stations),
       empty: bool(layers['empty'], base.layers.empty),
+      snow: bool(layers['snow'], base.layers.snow),
     },
     favourites: Array.isArray(favourites)
       ? favourites.filter((id): id is string => typeof id === 'string')
@@ -194,6 +195,8 @@ export function encodeUrl(settings: Settings, view: MapViewState, place: string 
     settings.layers.destinations && 'd',
     settings.layers.stations && 's',
     settings.layers.empty && 'e',
+    // "s" is taken by the stations.
+    settings.layers.snow && 'n',
   ]
     .filter(Boolean)
     .join('');
@@ -257,6 +260,7 @@ export function decodeUrl(hash: string, stored: Settings): UrlState {
       destinations: layers.includes('d'),
       stations: layers.includes('s'),
       empty: layers.includes('e'),
+      snow: layers.includes('n'),
     },
   });
   const valid =

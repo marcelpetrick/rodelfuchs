@@ -356,7 +356,21 @@ const cutWords = (): Promise<string[]> =>
        .map((e) => e.textContent)`,
   );
 
+/** Ten times "i" in DejaVu Sans at 100 px. Hinting moves it by 2 px. Noto Sans has 258. */
+const DEJAVU_WIDTH = 278;
+
 test('the toolbar fits also with a wide font', async () => {
+  // The style of an element names the wanted font also when it is not installed. The width does not lie.
+  const width = await browser.driver.executeScript<number>(
+    `const pen = document.createElement('canvas').getContext('2d');
+     pen.font = '100px "DejaVu Sans", monospace';
+     return pen.measureText('iiiiiiiiii').width`,
+  );
+  assert.ok(
+    Math.abs(width - DEJAVU_WIDTH) < 3,
+    `The font "DejaVu Sans" is not installed (width ${width}, wanted ${DEJAVU_WIDTH}), ` +
+      'so this test cannot check a wide font. Install it: docs/workflow.md#browser-tests',
+  );
   for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
     await browser.driver.get('about:blank');
     await browser.driver.get(`${site.url}#map=8/47.6000/11.6000&lang=${lang}`);
@@ -366,12 +380,12 @@ test('the toolbar fits also with a wide font', async () => {
     // The security policy of the page blocks a style element, but not a sheet made by a script.
     const font = await browser.driver.executeScript<string>(
       `const sheet = new CSSStyleSheet();
-       sheet.replaceSync('* { font-family: "DejaVu Sans", Verdana, sans-serif !important }');
+       sheet.replaceSync('* { font-family: "DejaVu Sans" !important }');
        document.adoptedStyleSheets = [sheet];
        return getComputedStyle(document.querySelector('header button')).fontFamily`,
     );
     assert.match(font, /DejaVu Sans/);
-    for (const width of [900, 1001, 1024, 1261, 1280, 1301, 1366, 1431, 1440]) {
+    for (const width of [900, 1001, 1024, 1261, 1280, 1301, 1366, 1440, 1480, 1481]) {
       await browser.resize(width, 900);
       assert.deepEqual(await cutWords(), [], `${lang} at ${width} px`);
     }
@@ -539,8 +553,8 @@ test('a direct reload works under the project path', async () => {
   assert.deepEqual(site.missing, []);
 });
 
-test('axe-core finds no serious or critical issue', async () => {
-  await open();
+/** Serious and critical findings of axe-core on the page as it is now. */
+async function axeFindings(): Promise<string[]> {
   await browser.driver.executeScript(readFileSync('node_modules/axe-core/axe.min.js', 'utf8'));
   const violations = await browser.driver.executeAsyncScript<
     { id: string; impact: string; nodes: { target: string[] }[] }[]
@@ -548,8 +562,198 @@ test('axe-core finds no serious or critical issue', async () => {
     `const done = arguments[arguments.length - 1];
      axe.run(document, { resultTypes: ['violations'] }).then((r) => done(r.violations));`,
   );
-  const bad = violations
+  return violations
     .filter(({ impact }) => impact === 'serious' || impact === 'critical')
     .map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(' ')).join(', ')}`);
-  assert.deepEqual(bad, []);
+}
+
+test('axe-core finds no serious or critical issue', async () => {
+  await open();
+  assert.deepEqual(await axeFindings(), []);
 });
+
+// The snow map (REQ-088)
+
+const HEIGHT_HOST = 's3.amazonaws.com';
+const heightRequests = (): number =>
+  upstream.requests.filter((url) => url.includes(HEIGHT_HOST)).length;
+
+/** Opens a view between four stations with a depth. The markers are off, so none is in the way. */
+async function openBetweenStations(layers: string, lang = 'de'): Promise<void> {
+  await browser.driver.get('about:blank');
+  await browser.driver.get(`${site.url}#map=10/47.3000/11.5500&lang=${lang}&layers=${layers}`);
+  await until('all sources have answered', async () => /6\/6/.test(await textOf('progress')));
+}
+
+/** Tiles with a strong colour. The hatching of "no data" is much weaker. */
+const colouredTiles = (): Promise<number> =>
+  browser.driver.executeScript(
+    `return [...document.querySelectorAll('.leaflet-snow-pane canvas')].filter((e) =>
+       e.getContext('2d').getImageData(0, 0, e.width, e.height).data
+         .some((value, i) => i % 4 === 3 && value > 150)).length`,
+  );
+const coloursAppear = (): Promise<boolean> =>
+  until('colours appear', async () => (await colouredTiles()) > 0);
+const snowIsOn = async (): Promise<boolean> =>
+  (await (await visible('snowMap')).getAttribute('aria-pressed')) === 'true';
+const credits = (): Promise<string> =>
+  browser.driver.executeScript(
+    'return document.querySelector(arguments[0]).textContent',
+    LEAFLET.credits,
+  );
+const openLegend = (): Promise<void> =>
+  browser.driver.executeScript('document.querySelector(arguments[0]).open = true', css('legend'));
+const popupText = (): Promise<string> =>
+  until('the popup has its answer', async () => {
+    const text = await textOf('snowPopup');
+    // It opens at once and fills when the height of the point is there.
+    return text !== '' && !/Höhen laden noch|heights are still loading/.test(text) && text;
+  });
+
+test('the snow map shows colours, explains itself and survives a reload', async () => {
+  await openBetweenStations('-');
+  assert.equal(await snowIsOn(), false);
+  assert.equal(heightRequests(), 0, 'The page asked for heights without the snow map');
+  assert.doesNotMatch(await credits(), /EU-DEM/);
+
+  await press('snowMap');
+  assert.equal(await snowIsOn(), true);
+  await coloursAppear();
+  assert.match(await credits(), /Copernicus.*EU-DEM.*Digitales Geländemodell/);
+  assert.match(await (await visible('snowKey')).getText(), /200\+/);
+  await openLegend();
+  assert.match(await textOf('snowLegend'), /Berechnet aus \d+ Stationen/);
+
+  await (await visible('map')).click();
+  assert.match(await popupText(), /≈ \d+ cm \(berechnet\)/);
+  assert.match(await popupText(), /Test(wiese|bruck|kirch|horn)/i);
+
+  await until('the link names the layer', async () =>
+    /layers=[a-z-]*n/.test(await browser.driver.getCurrentUrl()),
+  );
+  // Without a link, so the stored setting alone counts.
+  await browser.driver.get('about:blank');
+  await browser.driver.get(site.url);
+  await until('the snow map is still on', snowIsOn);
+
+  await press('snowMap');
+  await browser.driver.get('about:blank');
+  await browser.driver.get(site.url);
+  assert.equal(await snowIsOn(), false);
+  const before = heightRequests();
+  await browser.driver.findElement(By.css(LEAFLET.zoomIn)).click();
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  assert.equal(heightRequests(), before, 'The page asked for heights without the snow map');
+  assert.deepEqual(browser.errors, []);
+});
+
+test('a link carries the snow map, and the keyboard reads its value', async () => {
+  await openBetweenStations('n', 'en');
+  assert.equal(await snowIsOn(), true);
+  await coloursAppear();
+  await browser.driver.executeScript('arguments[0].focus()', await visible('map'));
+  await pressKey(Key.ENTER);
+  assert.match(await popupText(), /≈ \d+ cm/);
+  assert.equal(await focused(), TEST_IDS.snowPopup);
+  await pressKey(Key.ESCAPE);
+  await until('the focus is on the map again', async () => (await focused()) === TEST_IDS.map);
+  assert.deepEqual(browser.errors, []);
+});
+
+test('the snow map has no value far out, and switching it on zooms in', async () => {
+  const farOut = async (layers: string, lang = 'de'): Promise<void> => {
+    await browser.driver.get('about:blank');
+    await browser.driver.get(`${site.url}#map=6/47.3000/11.5500&lang=${lang}&layers=${layers}`);
+    await until('all sources have answered', async () => /6\/6/.test(await textOf('progress')));
+  };
+  await browser.resize(320, 640);
+  for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
+    await farOut('n', lang);
+    await until(`the page is ${lang}`, async () => (await language()) === lang);
+    assert.deepEqual(await overlaps(), [], lang);
+    assert.deepEqual(await cutWords(), [], lang);
+  }
+  await browser.resize(1440, 900);
+  await farOut('n');
+  assert.match(await textOf('snowKey'), /Zoome näher heran/);
+  await (await visible('map')).click();
+  assert.match(await popupText(), /Keine Angabe hier.*Zoome näher heran/is);
+  // Hatched everywhere: no colour, and no gap that looks like bare ground.
+  const alphas = await browser.driver.executeScript<number[]>(
+    `return [...document.querySelectorAll('.leaflet-snow-pane canvas')].flatMap((e) => {
+       const data = e.getContext('2d').getImageData(0, 0, e.width, e.height).data;
+       const alphas = data.filter((_, i) => i % 4 === 3);
+       return [alphas.reduce((a, b) => Math.min(a, b)), alphas.reduce((a, b) => Math.max(a, b))];
+     })`,
+  );
+  assert.ok(alphas.length > 0 && Math.min(...alphas) > 20 && Math.max(...alphas) < 120);
+  assert.match(await browser.driver.getCurrentUrl(), /map=6\//);
+  assert.equal(heightRequests(), 0, 'The page asked for heights that it cannot use');
+
+  await press('snowMap');
+  await farOut('-');
+  await press('snowMap');
+  await until('the map zooms in', async () =>
+    /map=8\/47\.[23]/.test(await browser.driver.getCurrentUrl()),
+  );
+  await coloursAppear();
+  assert.match(await textOf('snowKey'), /200\+/);
+  assert.deepEqual(browser.errors, []);
+});
+
+test('the page says that the heights do not load, and the next try works', async () => {
+  upstream.faults.set(HEIGHT_HOST, 'http-500');
+  await openBetweenStations('-');
+  await press('snowMap');
+  await until('the page says so', async () => /Höhen/.test(await textOf('toast')));
+  await (await visible('map')).click();
+  assert.match(await popupText(), /Keine Angabe hier/i);
+  assert.equal(await colouredTiles(), 0);
+  upstream.faults.clear();
+  await press('snowMap');
+  await press('snowMap');
+  await coloursAppear();
+});
+
+/** Pairs of controls on the map that lie on each other. */
+const overlaps = (): Promise<string[]> =>
+  browser.driver.executeScript(
+    `const boxes = [...document.querySelectorAll(arguments[0])]
+       .filter((e) => e.checkVisibility())
+       .map((e) => [e.dataset.testid ?? e.className, e.getBoundingClientRect()]);
+     return boxes.flatMap(([a, p], i) => boxes.slice(i + 1)
+       .filter(([, q]) => p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom)
+       .map(([b]) => a + ' / ' + b));`,
+    [
+      css('snowMap'),
+      css('legend'),
+      css('snowKey'),
+      '.leaflet-control-zoom',
+      '.leaflet-control-scale',
+      LEAFLET.credits,
+    ].join(),
+  );
+
+for (const width of [320, 390, 900, 1440]) {
+  test(`the snow map fits at ${width} px and passes axe-core`, async () => {
+    await browser.resize(width, width < 700 ? 640 : 900);
+    for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
+      await openBetweenStations('n', lang);
+      await until(`the page is ${lang}`, async () => (await language()) === lang);
+      const button = await (await visible('snowMap')).getRect();
+      assert.ok(button.height >= 44 && button.width >= 44, `${button.width} x ${button.height} px`);
+      assert.deepEqual(await overlaps(), [], lang);
+      const scroll = await browser.driver.executeScript<number>(
+        'return Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)',
+      );
+      assert.ok(scroll <= width, `${lang}: the page is ${scroll} px wide`);
+      assert.deepEqual(await cutWords(), [], lang);
+    }
+    await coloursAppear();
+    await browser.driver.executeScript('arguments[0].focus()', await visible('map'));
+    await pressKey(Key.ENTER);
+    await popupText();
+    await openLegend();
+    assert.deepEqual(await axeFindings(), []);
+  });
+}

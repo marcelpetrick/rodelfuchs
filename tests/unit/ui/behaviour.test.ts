@@ -227,6 +227,9 @@ describe('windows', () => {
     expect(byId('about-sbom').getAttribute('href')).toBe('./sbom.spdx.json');
     expect(byId('about-sbom-cyclonedx').getAttribute('href')).toBe('./sbom.cdx.json');
     expect(byId<HTMLAnchorElement>('about-missing').href).toContain('missing-place.yml');
+    for (const words of ['EU-DEM layers', 'CC BY 3.0 AT', 'U.S. Geological Survey', 'ETOPO1']) {
+      expect(byId('about-dialog').textContent).toContain(words);
+    }
   });
 
   it('names a source without a safe address as plain text', () => {

@@ -277,7 +277,7 @@ describe('settings', () => {
     const settings = sanitize({
       lang,
       sort: 'price',
-      layers: { destinations: false, stations: true, empty: true },
+      layers: { destinations: false, stations: true, empty: true, snow: true },
       filters: {
         minSnowCm: 35,
         snowMode: 'estimated',
@@ -299,6 +299,21 @@ describe('settings', () => {
     expect(back.settings).toEqual({ ...settings, favourites: ['x'] });
     expect(back.view).toEqual({ lat: 47.5, lon: 11.25, zoom: 9 });
     expect(back.place).toBe('a&b');
+  });
+
+  it('keeps the meaning of old links and old settings without a snow map', () => {
+    const on = { ...defaultSettings(), layers: { ...defaultSettings().layers, snow: true } };
+    const layersOf = (layers: string): unknown =>
+      decodeUrl(`#map=8/47.5/11.5${layers}`, on).settings.layers;
+    const all = { destinations: true, stations: true, empty: true, snow: false };
+    expect(layersOf('&layers=dse')).toEqual(all);
+    expect(layersOf('')).toEqual({ ...all, empty: false });
+    expect(layersOf('&layers=dsen')).toEqual({ ...all, snow: true });
+    expect(sanitize({ layers: { stations: false } }).layers).toEqual({
+      ...all,
+      stations: false,
+      empty: false,
+    });
   });
 
   it('can share empty layers and countries', () => {

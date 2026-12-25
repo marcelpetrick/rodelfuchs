@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { contentSecurityPolicy, DATA_HOSTS, TILE_HOST } from '../../config/csp';
+import { contentSecurityPolicy, DATA_HOSTS, HEIGHT_TILES, TILE_HOST } from '../../config/csp';
 
 describe('Content-Security-Policy', () => {
   const policy = contentSecurityPolicy(readFileSync('index.html', 'utf8'));
@@ -19,6 +19,16 @@ describe('Content-Security-Policy', () => {
     const origins = active.flatMap(({ endpoints }) => endpoints.map((url) => new URL(url).origin));
     expect([...new Set(origins)].sort()).toEqual([...DATA_HOSTS].sort());
     for (const origin of origins) expect(policy).toContain(origin);
+  });
+
+  it('allows the heights of the snow map from one folder only', () => {
+    const connect = policy.split('; ').find((rule) => rule.startsWith('connect-src'));
+    expect(connect).toContain(` ${HEIGHT_TILES}`);
+    expect(HEIGHT_TILES).toMatch(/^https:\/\/s3\.amazonaws\.com\/[\w-]+\/terrarium\/$/);
+    expect(readFileSync('src/map/snow-layer.ts', 'utf8')).toContain(HEIGHT_TILES);
+    // The worker is outside the policy, so it must not load anything.
+    for (const name of ['snow-worker', 'snow-calculator', 'snow-paint', 'png'])
+      expect(readFileSync(`src/map/${name}.ts`, 'utf8')).not.toMatch(/fetch\(|XMLHttpRequest/);
   });
 
   it('names only hosts that the code uses', () => {

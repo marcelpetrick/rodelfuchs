@@ -17,6 +17,7 @@ import { createTranslator, type TextKey, type Translator } from '../i18n';
 import { LANGUAGES } from '../i18n/languages';
 import { isLoaded, loadLanguage } from '../i18n/packs';
 import { MapView } from '../map/map-view';
+import { MIN_SNOW_ZOOM } from '../map/tiles';
 import { renderDetail, renderStation } from './detail';
 import { openDialog } from './dialog';
 import { h, hiddenText, icon, redraw, replaceContent, type Child } from './dom';
@@ -47,6 +48,7 @@ import {
   type ThemeChoice,
 } from './settings';
 import { settingsStore, type SettingsChange } from './settings-store';
+import { createSnowMap } from './snow-map';
 
 export interface AppDeps {
   createClient(): DataClient;
@@ -237,6 +239,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     },
     onPoint: (point) => {
       if (measuring) setTarget(point, null);
+      else snowMap.tap(point);
+    },
+    onEnter: (point) => {
+      if (!measuring) snowMap.tap(point, true);
     },
     onMove: (view) => {
       // Somebody moved the map away from the place: this view stays.
@@ -249,6 +255,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     },
   });
   const sheet = new Sheet(panel, handle, () => map.resize());
+  const snowMap = createSnowMap(map, { toggle: showSnow, announce });
+  legendBox.before(snowMap.button);
+  overlay.append(snowMap.key);
 
   function isNear(a: LatLon, b: LatLon): boolean {
     return Math.abs(a.lat - b.lat) < SAME_VIEW_DEG && Math.abs(a.lon - b.lon) < SAME_VIEW_DEG;
@@ -368,6 +377,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     writeUrl();
   }
 
+  function showSnow(on: boolean): void {
+    settings.layers = { ...settings.layers, snow: on };
+    save({ layers: { snow: on } });
+    const inLegend = legendBox.querySelector<HTMLInputElement>('[data-testid="layer-snow"]');
+    if (inLegend) inLegend.checked = on;
+    // Further out there is no value, so the first look would show nothing. A link or the saved
+    // setting does not come through here: they leave the map where it is.
+    if (on && map.view().zoom < MIN_SNOW_ZOOM) map.focus(map.view(), MIN_SNOW_ZOOM);
+    renderSnow();
+  }
+
   function setTarget(point: LatLon, name: string | null): void {
     target = { point, name };
     renderDistance();
@@ -387,6 +407,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     }
     const inBox = distanceBox.contains(document.activeElement);
     measuring = on;
+    snowMap.closePopup();
     if (!on) {
       target = null;
       if (sheetBefore && sheet.state === 'peek') sheet.set(sheetBefore);
@@ -983,6 +1004,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         layer('destinations', 'layer-destinations'),
         layer('stations', 'layer-stations'),
         layer('empty', 'layer-empty'),
+        toggle(
+          tr.t('layers.snow'),
+          settings.layers.snow,
+          'layer-snow',
+          showSnow,
+          tr.t('snowmap.tip'),
+        ),
+        snowMap.legend,
         h('h3', {}, tr.t('legend.title')),
         h('p', {}, sample('sample-place', icon('sled', 14), '35'), tr.t('legend.destination')),
         h('p', {}, sample('sample-station depth-3', '80'), tr.t('legend.station')),
@@ -1163,7 +1192,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (quick) quick.scrollLeft = quickScroll;
   }
 
+  function renderSnow(): void {
+    snowMap.update({
+      tr,
+      now: deps.now(),
+      on: settings.layers.snow,
+      stations: snapshot.stations,
+      loading: snapshot.loading,
+    });
+  }
+
   function renderMap(): void {
+    renderSnow();
     map.update({
       tr,
       now: deps.now(),
@@ -1293,6 +1333,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       unsubscribe();
       client?.dispose();
       snowfall.set(false);
+      snowMap.dispose();
       map.map.remove();
     },
   };

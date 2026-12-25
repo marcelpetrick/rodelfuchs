@@ -273,6 +273,35 @@ const texts = {
   'layers.destinations': 'Sites de luge',
   'layers.stations': 'Stations de neige',
   'layers.empty': 'Stations sans mesure',
+  'layers.snow': 'Carte de neige (calculée)',
+  'snowmap.button': 'Carte de neige',
+  'snowmap.tip': 'Montre combien de neige il y a entre les stations. Calculé, pas mesuré',
+  'snowmap.scale': 'Hauteur de neige en cm, calculée',
+  'snowmap.none': 'pas de données',
+  'snowmap.bare': 'Sans couleur : moins de 1 cm.',
+  'snowmap.basis': 'Calculé à partir de {count} stations et de l’altitude du terrain, pas mesuré.',
+  'snowmap.zoomIn': 'Zoome pour voir la hauteur de neige.',
+  'snowmap.few': 'Trop peu de stations autour.',
+  'snowmap.leftOut':
+    'Écartées, car la valeur ne correspond pas du tout aux stations voisines : {count}.',
+  'snowmap.error': 'En moyenne, la valeur se trompe d’environ {cm} cm.',
+  'snowmap.times': 'Mesures du {from} au {to}.',
+  'snowmap.onlyMap': 'La liste et les filtres n’utilisent pas cette valeur.',
+  'snowmap.loading': 'Les stations se chargent encore.',
+  'snowmap.old':
+    'En ce moment, il n’y a pas de mesures récentes, ou trop peu. La carte de neige reste donc vide.',
+  'snowmap.heightsFailed':
+    'Les altitudes du terrain ne se chargent pas en ce moment. La carte de neige a donc des trous.',
+  'snowmap.value': '≈ {cm} cm (calculé)',
+  'snowmap.noValue': 'Pas de données ici',
+  'snowmap.far': 'Trop loin des stations.',
+  'snowmap.high': 'Ce lieu est bien plus haut que les stations autour.',
+  'snowmap.low': 'Ce lieu est bien plus bas que les stations autour.',
+  'snowmap.noHeight': 'L’altitude du terrain manque.',
+  'snowmap.wait': 'Les altitudes se chargent encore.',
+  'snowmap.ground': 'Altitude du terrain : {m} m',
+  'snowmap.nearest':
+    'Station la plus proche : {name}, {cm} cm à {m} m d’altitude, distance {km} km',
 
   'distance.title': 'Mesurer à vol d’oiseau',
   'distance.origin': 'Départ',
@@ -373,7 +402,7 @@ const texts = {
   'about.components': 'Logiciels utilisés',
   'about.privacy': 'Vie privée',
   'about.privacyText':
-    'Nous ne collectons aucune donnée. Les réglages et les mesures restent dans ton navigateur. L’hébergeur de la page, la carte et les sources voient ton adresse IP, comme sur tout site web. Nous demandons ta position seulement si tu le veux.',
+    'Nous ne collectons aucune donnée. Les réglages et les mesures restent dans ton navigateur. L’hébergeur de la page, la carte et les sources voient ton adresse IP, comme sur tout site web. Si tu actives la carte de neige, Amazon Web Services voit aussi ton adresse IP : les altitudes du terrain viennent de là. Nous demandons ta position seulement si tu le veux.',
   'about.limits': 'Limites des données',
   'about.limitsText':
     'Les stations de neige sont souvent plus haut que la pente de luge. Les valeurs avec ~ sont estimées. Nous ne connaissons pas tous les sites de luge. Seul l’exploitant sait avec certitude si un site est ouvert. Cette page n’avertit pas des avalanches.',
@@ -394,7 +423,7 @@ const texts = {
   'help.controls': 'Les boutons',
   'help.keyboard': 'Avec le clavier',
   'help.keyboardText':
-    'Tab passe à l’élément suivant. Les flèches déplacent la carte, + et − changent le zoom. Entrée ouvre un site, Échap ferme une fenêtre.',
+    'Tab passe à l’élément suivant. Les flèches déplacent la carte, + et − changent le zoom. Entrée ouvre un site, Échap ferme une fenêtre. Quand la carte de neige est active, Entrée sur la carte montre la valeur en son centre.',
 
   'compare.title': 'Comparaison',
   'compare.link': 'En savoir plus',

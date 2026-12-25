@@ -271,6 +271,34 @@ const texts = {
   'layers.destinations': 'Lugares para trineos',
   'layers.stations': 'Estaciones de nieve',
   'layers.empty': 'Estaciones sin medición',
+  'layers.snow': 'Mapa de nieve (calculado)',
+  'snowmap.button': 'Mapa de nieve',
+  'snowmap.tip': 'Muestra cuánta nieve hay entre las estaciones. Calculado, no medido',
+  'snowmap.scale': 'Altura de nieve en cm, calculada',
+  'snowmap.none': 'sin datos',
+  'snowmap.bare': 'Sin color: menos de 1 cm.',
+  'snowmap.basis': 'Calculado con {count} estaciones y la altitud del terreno, no medido.',
+  'snowmap.zoomIn': 'Acerca el mapa para ver la altura de nieve.',
+  'snowmap.few': 'Hay muy pocas estaciones cerca.',
+  'snowmap.leftOut':
+    'Descartadas porque el valor no encaja en absoluto con las estaciones vecinas: {count}.',
+  'snowmap.error': 'De media, el valor falla en unos {cm} cm.',
+  'snowmap.times': 'Mediciones: de {from} a {to}.',
+  'snowmap.onlyMap': 'La lista y los filtros no usan este valor.',
+  'snowmap.loading': 'Las estaciones todavía se están cargando.',
+  'snowmap.old':
+    'Ahora no hay mediciones recientes, o son muy pocas. Por eso el mapa de nieve queda vacío.',
+  'snowmap.heightsFailed':
+    'Las altitudes del terreno no se cargan ahora. Por eso el mapa de nieve tiene huecos.',
+  'snowmap.value': '≈ {cm} cm (calculado)',
+  'snowmap.noValue': 'Sin datos aquí',
+  'snowmap.far': 'Demasiado lejos de las estaciones.',
+  'snowmap.high': 'Este lugar está mucho más alto que las estaciones cercanas.',
+  'snowmap.low': 'Este lugar está mucho más bajo que las estaciones cercanas.',
+  'snowmap.noHeight': 'Falta la altitud del terreno.',
+  'snowmap.wait': 'Las altitudes todavía se están cargando.',
+  'snowmap.ground': 'Altitud del terreno: {m} m',
+  'snowmap.nearest': 'Estación más cercana: {name}, {cm} cm a {m} m de altitud, distancia {km} km',
 
   'distance.title': 'Medir en línea recta',
   'distance.origin': 'Salida',
@@ -371,7 +399,7 @@ const texts = {
   'about.components': 'Software utilizado',
   'about.privacy': 'Privacidad',
   'about.privacyText':
-    'No recogemos datos. Los ajustes y las mediciones se quedan en tu navegador. El proveedor de la página, el mapa y las fuentes de datos ven tu dirección IP, como en cualquier web. Solo pedimos tu ubicación si tú quieres.',
+    'No recogemos datos. Los ajustes y las mediciones se quedan en tu navegador. El proveedor de la página, el mapa y las fuentes de datos ven tu dirección IP, como en cualquier web. Si activas el mapa de nieve, Amazon Web Services también ve tu dirección IP: de ahí vienen las altitudes del terreno. Solo pedimos tu ubicación si tú quieres.',
   'about.limits': 'Límites de los datos',
   'about.limitsText':
     'Las estaciones de nieve suelen estar más altas que la ladera para trineos. Los valores con ~ son estimados. No conocemos todos los lugares para trineos. Solo el responsable sabe con seguridad si un lugar está abierto. Esta página no avisa de aludes.',
@@ -392,7 +420,7 @@ const texts = {
   'help.controls': 'Los botones',
   'help.keyboard': 'Con el teclado',
   'help.keyboardText':
-    'Tab pasa al siguiente elemento. Las flechas mueven el mapa, + y − cambian el zoom. Intro abre un lugar, Escape cierra una ventana.',
+    'Tab pasa al siguiente elemento. Las flechas mueven el mapa, + y − cambian el zoom. Intro abre un lugar, Escape cierra una ventana. Con el mapa de nieve activo, Intro sobre el mapa muestra el valor en su centro.',
 
   'compare.title': 'Comparación',
   'compare.link': 'Más información',

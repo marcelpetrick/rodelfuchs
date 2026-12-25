@@ -44,6 +44,14 @@ export const TEST_IDS = {
   layerStations: 'layer-stations',
   layerDestinations: 'layer-destinations',
   legend: 'legend',
+  /** The switch of the snow map beside the legend. */
+  snowMap: 'snow-map',
+  /** The colours, in view while the snow map is on. */
+  snowKey: 'snow-key',
+  /** What the values are made of, inside the legend. */
+  snowLegend: 'snow-legend',
+  /** The calculated value at a point. */
+  snowPopup: 'snow-popup',
 } as const;
 
 export type TestId = keyof typeof TEST_IDS;
@@ -59,4 +67,5 @@ export const LEAFLET = {
   pane: '.leaflet-map-pane',
   zoomProxy: '.leaflet-proxy',
   marker: '.leaflet-marker-icon',
+  credits: '.leaflet-control-attribution',
 } as const;

@@ -17,6 +17,8 @@ export interface MapEvents {
   onDestination(id: string): void;
   onStation(station: Station): void;
   onPoint(point: LatLon): void;
+  /** The Enter key on the map itself means its centre. */
+  onEnter(point: LatLon): void;
   onMove(view: MapViewState): void;
 }
 
@@ -47,6 +49,27 @@ interface Entry {
 type Kind = 'destination' | 'station';
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
+
+/** A window whose content can change. It gives the focus back only when it has the focus. */
+export class PointPopup extends L.Popup {
+  override onRemove(map: L.Map): this {
+    // Asked before Leaflet takes the window away, because the focus goes with it.
+    const hadFocus = this.getElement()?.contains(document.activeElement);
+    super.onRemove(map);
+    if (hadFocus) map.getContainer().focus({ preventScroll: true });
+    return this;
+  }
+
+  /** Fits the window to its new content. The map stays where the visitor has moved it. */
+  resize(): void {
+    this.options.autoPan = false;
+    const focused = document.activeElement as HTMLElement;
+    const isInside = this.getElement()?.contains(focused);
+    // Leaflet takes the content out and puts it in again, and that drops the focus.
+    this.update();
+    if (isInside) focused.focus({ preventScroll: true });
+  }
+}
 
 /** The Leaflet map with its two marker layers and the distance line. */
 export class MapView {
@@ -99,6 +122,9 @@ export class MapView {
       this.events.onPoint({ lat: event.latlng.lat, lon: event.latlng.lng }),
     );
     this.map.on('moveend', () => this.events.onMove(this.view()));
+    container.addEventListener('keydown', ({ key, target }) => {
+      if (key === 'Enter' && target === container) this.events.onEnter(this.view());
+    });
   }
 
   view(): MapViewState {
@@ -199,6 +225,32 @@ export class MapView {
         className: 'measure-label',
       })
       .addTo(this.line);
+  }
+
+  /** A small window at a point of the map. "focus" moves the keyboard into it, and back later. */
+  popup(at: LatLon, content: HTMLElement, closeLabel: string, focus: boolean): PointPopup {
+    const popup = new PointPopup({
+      maxWidth: 240,
+      autoPan: !focus,
+      autoPanPadding: [12, 12],
+      className: 'point-popup',
+    })
+      .setLatLng([at.lat, at.lon])
+      .setContent(content)
+      .openOn(this.map);
+    const close = popup.getElement()?.querySelector('.leaflet-popup-close-button');
+    close?.setAttribute('aria-label', closeLabel);
+    if (!focus) return popup;
+    content.focus({ preventScroll: true });
+    // Leaflet listens to the keys only while the map itself has the focus.
+    popup.getElement()?.addEventListener('keydown', ({ key }) => {
+      if (key === 'Escape') this.closePopup();
+    });
+    return popup;
+  }
+
+  closePopup(): void {
+    this.map.closePopup();
   }
 
   resize(): void {

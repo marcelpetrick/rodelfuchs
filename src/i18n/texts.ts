@@ -395,6 +395,64 @@ export const TEXTS = {
   'layers.destinations': ['Rodelplätze', 'Sledding places'],
   'layers.stations': ['Schneestationen', 'Snow stations'],
   'layers.empty': ['Stationen ohne Messwert', 'Stations without a reading'],
+  'layers.snow': ['Schneekarte (berechnet)', 'Snow map (calculated)'],
+  'snowmap.button': ['Schneekarte', 'Snow map'],
+  'snowmap.tip': [
+    'Zeigt, wie viel Schnee zwischen den Stationen liegt. Berechnet, nicht gemessen',
+    'Shows how much snow lies between the stations. Calculated, not measured',
+  ],
+  'snowmap.scale': ['Schneehöhe in cm, berechnet', 'Snow depth in cm, calculated'],
+  'snowmap.none': ['keine Angabe', 'no data'],
+  'snowmap.zoomIn': [
+    'Zoome näher heran, um die Schneehöhe zu sehen.',
+    'Zoom in to see the snow depth.',
+  ],
+  'snowmap.bare': ['Ohne Farbe: weniger als 1 cm.', 'No colour: less than 1 cm.'],
+  'snowmap.basis': [
+    'Berechnet aus {count} Stationen und der Höhe des Geländes, nicht gemessen.',
+    'Calculated from {count} stations and the height of the ground, not measured.',
+  ],
+  'snowmap.leftOut': [
+    'Weggelassen, weil der Wert gar nicht zu den Nachbarn passt: {count}.',
+    'Left out because the value does not fit its neighbours at all: {count}.',
+  ],
+  'snowmap.error': [
+    'Der Wert liegt im Mittel um etwa {cm} cm daneben.',
+    'On average the value is off by about {cm} cm.',
+  ],
+  'snowmap.times': ['Messwerte von {from} bis {to}.', 'Readings from {from} to {to}.'],
+  'snowmap.onlyMap': [
+    'Die Liste und die Filter benutzen diesen Wert nicht.',
+    'The list and the filters do not use this value.',
+  ],
+  'snowmap.loading': ['Die Stationen laden noch.', 'The stations are still loading.'],
+  'snowmap.old': [
+    'Zurzeit gibt es keine aktuellen Messwerte, oder es sind zu wenige. Deshalb bleibt die Schneekarte leer.',
+    'Right now there are no recent readings, or too few. So the snow map stays empty.',
+  ],
+  'snowmap.heightsFailed': [
+    'Die Höhen des Geländes laden gerade nicht. Die Schneekarte hat deshalb Lücken.',
+    'The heights of the ground do not load right now. So the snow map has gaps.',
+  ],
+  'snowmap.value': ['≈ {cm} cm (berechnet)', '≈ {cm} cm (calculated)'],
+  'snowmap.noValue': ['Keine Angabe hier', 'No data here'],
+  'snowmap.far': ['Zu weit weg von den Messstationen.', 'Too far from the snow stations.'],
+  'snowmap.few': ['Zu wenige Messstationen in der Umgebung.', 'Too few snow stations in the area.'],
+  'snowmap.high': [
+    'Der Ort liegt viel höher als die Stationen ringsum.',
+    'This place is much higher than the stations around it.',
+  ],
+  'snowmap.low': [
+    'Der Ort liegt viel tiefer als die Stationen ringsum.',
+    'This place is much lower than the stations around it.',
+  ],
+  'snowmap.noHeight': ['Die Höhe des Geländes fehlt.', 'The height of the ground is missing.'],
+  'snowmap.wait': ['Die Höhen laden noch.', 'The heights are still loading.'],
+  'snowmap.ground': ['Höhe des Geländes: {m} m', 'Height of the ground: {m} m'],
+  'snowmap.nearest': [
+    'Nächste Station: {name}, {cm} cm auf {m} m, {km} km entfernt',
+    'Nearest station: {name}, {cm} cm at {m} m, {km} km away',
+  ],
 
   'distance.title': ['Luftlinie messen', 'Measure a straight line'],
   'distance.origin': ['Startpunkt', 'Start'],
@@ -522,8 +580,8 @@ export const TEXTS = {
   'about.components': ['Verwendete Software', 'Software we use'],
   'about.privacy': ['Datenschutz', 'Privacy'],
   'about.privacyText': [
-    'Wir sammeln keine Daten. Einstellungen und Messwerte bleiben in deinem Browser. Der Anbieter der Seite, die Karte und die Datenquellen sehen deine IP-Adresse, wie bei jeder Webseite. Deinen Standort fragen wir nur, wenn du es willst.',
-    'We collect no data. Settings and readings stay in your browser. The host of the page, the map and the data sources see your IP address, as with every website. We ask for your position only when you want it.',
+    'Wir sammeln keine Daten. Einstellungen und Messwerte bleiben in deinem Browser. Der Anbieter der Seite, die Karte und die Datenquellen sehen deine IP-Adresse, wie bei jeder Webseite. Schaltest du die Schneekarte ein, sieht auch Amazon Web Services deine IP-Adresse: Von dort kommen die Höhen des Geländes. Deinen Standort fragen wir nur, wenn du es willst.',
+    'We collect no data. Settings and readings stay in your browser. The host of the page, the map and the data sources see your IP address, as with every website. When you switch on the snow map, Amazon Web Services sees your IP address too: the heights of the ground come from there. We ask for your position only when you want it.',
   ],
   'about.limits': ['Grenzen der Daten', 'Limits of the data'],
   'about.limitsText': [
@@ -561,8 +619,8 @@ export const TEXTS = {
   'help.controls': ['Die Knöpfe', 'The buttons'],
   'help.keyboard': ['Mit der Tastatur', 'With the keyboard'],
   'help.keyboardText': [
-    'Tab springt weiter. Pfeiltasten bewegen die Karte, + und − zoomen. Eingabe öffnet einen Ort, Escape schließt ein Fenster.',
-    'Tab goes to the next item. Arrow keys move the map, + and − zoom. Enter opens a place, Escape closes a window.',
+    'Tab springt weiter. Pfeiltasten bewegen die Karte, + und − zoomen. Eingabe öffnet einen Ort, Escape schließt ein Fenster. Ist die Schneekarte an, zeigt Eingabe auf der Karte den Wert in ihrer Mitte.',
+    'Tab goes to the next item. Arrow keys move the map, + and − zoom. Enter opens a place, Escape closes a window. While the snow map is on, Enter on the map shows the value at its centre.',
   ],
 
   'compare.title': ['Vergleich', 'Compare'],

@@ -315,6 +315,8 @@ export interface Layers {
   stations: boolean;
   /** Stations without a reading. */
   empty: boolean;
+  /** The snow depth calculated between the stations. */
+  snow: boolean;
 }
 
 /** The centre and the zoom of the map. */

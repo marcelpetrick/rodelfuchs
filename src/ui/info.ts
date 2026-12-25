@@ -2,6 +2,7 @@
 import type { Snapshot, SourceState, Trip } from '../contract/types';
 import { isFresh, isTariffFresh, WEATHER_MAX_AGE_HOURS } from '../domain';
 import type { TextKey, Translator } from '../i18n';
+import { ALL_HEIGHT_CREDITS } from '../map/height-credits';
 import { externalLink, h, icon, type Child } from './dom';
 import {
   ageKey,
@@ -192,6 +193,14 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
         'ul',
         { class: 'link-list' },
         link('https://www.openstreetmap.org/copyright', '© OpenStreetMap (ODbL)'),
+        h(
+          'li',
+          {},
+          ...ALL_HEIGHT_CREDITS.flatMap(({ text, url }, index) => [
+            index > 0 && ' · ',
+            url ? externalLink(url, {}, text) : text,
+          ]),
+        ),
         ...sources.map((source) => {
           const text = `${source.name} (${source.licence})`;
           return h('li', {}, externalLink(source.url, {}, text) ?? text);
@@ -233,6 +242,7 @@ const HELP: [Parameters<typeof icon>[0], TextKey, TextKey][] = [
   ['ruler', 'tool.distance', 'tool.distance.tip'],
   ['flake', 'tool.snowfall', 'tool.snowfall.tip'],
   ['pin', 'legend.title', 'legend.tip'],
+  ['layers', 'snowmap.button', 'snowmap.tip'],
   ['fit', 'tool.fit', 'tool.fit.tip'],
   ['home', 'tool.home', 'tool.home.tip'],
   ['refresh', 'tool.refresh', 'tool.refresh.tip'],

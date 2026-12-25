@@ -16,6 +16,7 @@
   --open: light-dark(#11693f, #74dca5);
   --closed: light-dark(#a8213a, #ff9fae);
   --partial: light-dark(#7d5200, #f3c566);
+  --plum: light-dark(#7a2a78, #dda5e3);
   --shadow: 0 1px 2px rgb(20 45 80 / 0.1), 0 6px 22px rgb(20 45 80 / 0.14);
   --radius: 16px;
   --toolbar: 64px;
@@ -382,7 +383,7 @@ main {
 }
 
 /* The words are longer in some languages, and wider in the fonts of some systems. */
-@media (min-width: 56.25em) and (max-width: 89.375em) {
+@media (min-width: 56.25em) and (max-width: 92.5em) {
   .progress small,
   .brand .tagline {
     display: none;
@@ -1204,6 +1205,8 @@ select {
   top: 12px;
   right: 70px;
   display: grid;
+  grid-template-columns: auto auto;
+  justify-content: end;
   justify-items: end;
   gap: 10px;
   max-height: calc(100% - 60px);
@@ -1212,6 +1215,13 @@ select {
   > * {
     pointer-events: auto;
   }
+}
+
+/* The button and the closed legend share a row. Everything else takes a row of its own. */
+.distance-panel,
+.legend[open],
+.snow-key {
+  grid-column: 1 / -1;
 }
 
 .legend,
@@ -1267,6 +1277,158 @@ select {
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+}
+
+/* The snow map */
+
+.snow-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-size: 0.875rem;
+  font-weight: 700;
+
+  &:hover {
+    background: var(--ice);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--plum);
+    background: var(--plum);
+    color: var(--paper);
+  }
+}
+
+.snow-key {
+  display: grid;
+  gap: 4px;
+  /* The zoom buttons stay free. */
+  width: min(280px, 100vw - 80px);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-size: 0.75rem;
+
+  > :first-child {
+    font-weight: 700;
+  }
+}
+
+.snow-scale {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.snow-step {
+  display: grid;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+
+  i {
+    height: 14px;
+    border-left: 1.5px solid light-dark(#35206b, #0a1220);
+    background: light-dark(var(--on-light), var(--on-dark));
+  }
+
+  &:first-child i {
+    border-radius: 5px 0 0 5px;
+  }
+
+  &:last-child i {
+    border-radius: 0 5px 5px 0;
+  }
+}
+
+.snow-none {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  i {
+    width: 28px;
+    height: 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        transparent 0 4px,
+        var(--muted) 4px 5px,
+        transparent 5px 6px
+      ),
+      color-mix(in srgb, var(--muted) 16%, transparent);
+  }
+}
+
+.snow-legend {
+  display: grid;
+  gap: 6px;
+}
+
+/* The names of the map stay dark on every colour, and in the dark theme they stay light. */
+.leaflet-snow-pane {
+  mix-blend-mode: multiply;
+  pointer-events: none;
+
+  [data-theme='dark'] & {
+    mix-blend-mode: screen;
+  }
+
+  canvas {
+    pointer-events: none;
+  }
+}
+
+/* A quiet base map: its green woods would change the colours of the snow. */
+.map:has(.leaflet-snow-pane canvas) .leaflet-tile-pane {
+  filter: grayscale(0.85) contrast(1.05) brightness(1.04);
+
+  [data-theme='dark'] & {
+    filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(1) contrast(0.8);
+  }
+}
+
+.point-popup {
+  .leaflet-popup-content-wrapper,
+  .leaflet-popup-tip {
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+  }
+
+  .leaflet-popup-content {
+    margin: 12px 40px 12px 16px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .leaflet-popup-content p {
+    margin: 4px 0 0;
+  }
+
+  .leaflet-popup-close-button {
+    width: 44px !important;
+    height: 44px !important;
+    color: var(--muted) !important;
+    font-size: 1.375rem !important;
+    line-height: 44px !important;
+  }
+}
+
+.snow-popup {
+  outline: none;
+
+  strong {
+    font-size: 1.0625rem;
   }
 }
 
@@ -2137,10 +2299,25 @@ legend {
   .map-overlay {
     right: auto;
     left: 12px;
+    justify-content: start;
     justify-items: start;
     max-height: calc(100% - var(--sheet) - 24px);
     max-width: calc(100% - 80px);
-    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .snow-button {
+    padding-inline: 10px;
+  }
+
+  /* The sources of the heights ask for long texts. */
+  .map:has(.leaflet-snow-pane canvas) .leaflet-control-attribution {
+    font-size: 0.625rem;
+    line-height: 1.25;
+  }
+
+  .legend:not([open]) summary {
+    padding-inline: 10px;
   }
 
   .legend,
@@ -2149,7 +2326,7 @@ legend {
   }
 
   /* On a phone there is room for one of them. */
-  .map-overlay:has(.distance-panel:not([hidden])) .legend {
+  .map-overlay:has(.distance-panel:not([hidden])) :is(.legend, .snow-button, .snow-key) {
     display: none;
   }
 
@@ -2292,6 +2469,16 @@ legend {
     max-width: 62px;
     font-size: 0.6875rem;
   }
+
+  /* The words alone fit beside the zoom buttons. */
+  .snow-button,
+  .legend:not([open]) summary {
+    padding-inline: 8px;
+
+    svg {
+      display: none;
+    }
+  }
 }
 
 /* The credits take the full width of a phone, so the scale stands above them. */
@@ -2305,6 +2492,34 @@ legend {
 @media (max-width: 389px) {
   .leaflet-bottom.leaflet-left {
     bottom: 62px;
+  }
+}
+
+/* The snow map has more sources to name. The scale stays free beside or above them. */
+.map:has(.leaflet-snow-pane canvas) {
+  @media (min-width: 56.25em) {
+    .leaflet-control-attribution {
+      max-width: calc(100vw - 540px);
+    }
+  }
+
+  @media (max-width: 56.24em) {
+    .leaflet-bottom.leaflet-left {
+      bottom: 92px;
+    }
+  }
+
+  @media (max-width: 389px) {
+    .leaflet-bottom.leaflet-left {
+      bottom: 118px;
+    }
+  }
+
+  /* No room for the scale beside the colours and the sources. */
+  @media (max-width: 359px) {
+    .leaflet-control-scale {
+      display: none;
+    }
   }
 }
 
