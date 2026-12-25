@@ -380,9 +380,15 @@ main {
   }
 }
 
-@media (min-width: 900px) and (max-width: 1240px) {
+/* The words are longer in some languages, and wider in the fonts of some systems. */
+@media (min-width: 900px) and (max-width: 1430px) {
   .progress small,
-  .brand .tagline,
+  .brand .tagline {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1300px) {
   .more .tool[data-testid='print'],
   .more .tool[data-testid='home'] {
     display: none;
@@ -390,8 +396,9 @@ main {
 }
 
 /* Longer languages: the names give way before the bar gets wider than the window. */
-@media (min-width: 900px) and (max-width: 1120px) {
+@media (min-width: 900px) and (max-width: 1200px) {
   .brand h1,
+  .lang-switch > span[lang],
   .tool[data-testid='distance-tool'] > span {
     position: absolute;
     width: 1px;

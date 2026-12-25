@@ -354,6 +354,28 @@ const cutWords = (): Promise<string[]> =>
        .map((e) => e.textContent)`,
   );
 
+test('the toolbar fits also with a wide font', async () => {
+  for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
+    await browser.driver.get('about:blank');
+    await browser.driver.get(`${site.url}#map=8/47.6000/11.6000&lang=${lang}`);
+    await until(`the page is ${lang}`, async () => (await language()) === lang);
+    await until('all sources have answered', async () => /6\/6/.test(await textOf('progress')));
+    // Each system brings its own font. This one is about a tenth wider than the usual ones.
+    // The security policy of the page blocks a style element, but not a sheet made by a script.
+    const font = await browser.driver.executeScript<string>(
+      `const sheet = new CSSStyleSheet();
+       sheet.replaceSync('* { font-family: "DejaVu Sans", Verdana, sans-serif !important }');
+       document.adoptedStyleSheets = [sheet];
+       return getComputedStyle(document.querySelector('header button')).fontFamily`,
+    );
+    assert.match(font, /DejaVu Sans/);
+    for (const width of [900, 1024, 1201, 1280, 1301, 1366, 1431, 1440]) {
+      await browser.resize(width, 900);
+      assert.deepEqual(await cutWords(), [], `${lang} at ${width} px`);
+    }
+  }
+});
+
 for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
   test(`the texts in ${lang} fit on the page`, async () => {
     for (const width of [320, 390, 900, 1024, 1440]) {
