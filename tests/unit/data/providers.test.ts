@@ -384,8 +384,9 @@ describe('Open-Meteo', () => {
       snowfallCm: 0,
     });
     expect(weather.snowingNow).toBe(false);
-    expect(weather.hourly).toHaveLength(49);
-    expect(weather.hourly[0]?.time).toBe('2026-12-24T22:00:00.000Z');
+    expect(weather.hourly).toHaveLength(72);
+    // From midnight in Munich on, also the hours that are over.
+    expect(weather.hourly[0]?.time).toBe('2026-12-23T23:00:00.000Z');
     expect(weather.daily.map(({ date }) => date)[0]).toBe('2026-12-24');
     expect(weather.daily[1]).toMatchObject({ date: '2026-12-25', minC: 1.4, maxC: 4.7 });
     expect(weather.freshSnow24hCm).not.toBeNull();
@@ -400,6 +401,16 @@ describe('Open-Meteo', () => {
     hourly: { time: snowfall.map((_, i) => hourOf(i + 72 - snowfall.length)), snowfall },
     hourly_units: units,
     daily: { time: [null] },
+  });
+
+  it('adds showers to the rain and keeps an unknown rain unknown', () => {
+    const units = { rain: 'mm', showers: 'mm' };
+    const answer = {
+      ...small([0, 0, 0]),
+      hourly: { time: [69, 70, 71].map(hourOf), rain: [1, 2, null], showers: [0.5, null, 3] },
+      hourly_units: units,
+    };
+    expect(parseWeather(answer, NOW).hourly.map(({ rainMm }) => rainMm)).toEqual([1.5, 2, null]);
   });
 
   it('sums fresh snow only when every hour is known', () => {

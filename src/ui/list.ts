@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Filters, ReasonCode, Trip } from '../contract/types';
-import { isExcluded, MIN_RECOMMENDATIONS } from '../domain';
+import { isExcluded, isTariffFresh, MIN_RECOMMENDATIONS } from '../domain';
 import { dayRain, ENOUGH_SNOW_CM, RAINY_DAY_MM, sortTrips } from '../domain/sort';
 import type { Translator } from '../i18n';
 import { externalLink, h, hiddenText, icon, type Child } from './dom';
-import { WEBSITE_TEXT, depthText, kmText, priceText, statusView, weatherView } from './format';
+import {
+  ageKey,
+  WEBSITE_TEXT,
+  depthText,
+  kmText,
+  priceText,
+  statusView,
+  weatherView,
+} from './format';
 import { clearChoice, isFree, renderChoice, renderQuickFilters } from './quick';
 import { SORT_KEYS, type Settings } from './settings';
 
@@ -187,6 +195,7 @@ function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElem
       ' ',
       forecastTime(tr, trip, now),
     ),
+    status !== 'unknown' && statusBadge(tr, trip),
     missing.length > 0 && h('p', {}, tr.t('answer.missing', { facts: missing.join(', ') })),
     externalLink(
       destination.website,
@@ -297,13 +306,21 @@ function card(
         'p',
         { class: 'card-snow' },
         h('strong', {}, depthText(tr, snow.depthCm, snow.evidence)),
-        h('span', {}, evidenceText(tr, trip), snow.stale && ` · ${tr.t('time.stale')}`),
+        h('span', {}, evidenceText(tr, trip), snow.stale && ` · ${tr.t(ageKey(snow.observedAt))}`),
       ),
       h(
         'div',
         { class: 'card-facts' },
         statusBadge(tr, trip),
-        h('span', { class: 'fact' }, icon('euro', 16), priceText(tr, trip)),
+        h(
+          'span',
+          { class: 'fact' },
+          icon('euro', 16),
+          priceText(tr, trip),
+          trip.price.kind !== 'unknown' &&
+            !isTariffFresh(destination, model.now) &&
+            h('span', { class: 'stale' }, tr.t('time.stale')),
+        ),
         h('span', { class: 'fact' }, ...weatherLine(tr, trip)),
         forecastTime(tr, trip, model.now),
       ),
@@ -472,7 +489,9 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
   const rest = check.filter((trip) => !free.includes(trip));
   const lowSnow =
     settings.filters.smallChildren &&
-    trips.every(({ snow: { depthCm } }) => depthCm !== null && depthCm < ENOUGH_SNOW_CM);
+    trips.every(({ snow: { depthCm } }) => depthCm !== null && depthCm < ENOUGH_SNOW_CM) &&
+    // The text promises more snow elsewhere, so it must be there.
+    model.trips.some(({ snow: { depthCm, stale } }) => !stale && (depthCm ?? 0) >= ENOUGH_SNOW_CM);
 
   return [
     head,

@@ -42,7 +42,7 @@ describe('page', () => {
     run();
     click('filters-open');
     choose('filter-snow', '80', 'input');
-    expect(byId('empty-pass').textContent).toContain('Heute noch nichts bestätigt');
+    expect(byId('empty-pass').textContent).toContain('Noch passt kein Ziel sicher');
     expect(all('card')).toHaveLength(SHOWN);
     click('filter-done');
     click('empty-filters');

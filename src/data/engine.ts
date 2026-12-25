@@ -211,7 +211,7 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
       const wanted = places.filter((place) => {
         const known = forecasts.get(place.id);
         const fresh =
-          known?.place === placeKey(place) && age(known.weather) <= LIMITS.weatherFreshMs;
+          known?.place === placeKey(place) && age(known.weather) <= LIMITS.weatherReloadMs;
         return !fresh && !asked.has(place.id);
       });
       if (wanted.length === 0) {

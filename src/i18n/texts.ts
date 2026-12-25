@@ -574,8 +574,8 @@ export const TEXTS = {
 
   // Quick answer
   'answer.title': [
-    'Heute noch nichts bestätigt. Hier lohnt sich ein Anruf oder Klick:',
-    'Nothing confirmed yet today. These are worth a call or a click:',
+    'Noch passt kein Ziel sicher. Hier lohnt sich ein Anruf oder Klick:',
+    'No place is a sure match yet. These are worth a call or a click:',
   ],
   'answer.missing': ['Es fehlt: {facts}', 'Missing: {facts}'],
   'answer.status': ['Betrieb heute', 'open today'],
@@ -600,7 +600,7 @@ export const TEXTS = {
     'All snow depths are estimates today.',
   ],
   'list.forAll': ['Gilt für alle: {reasons}', 'True for all: {reasons}'],
-  'list.free': ['Sicher kostenlos', 'Confirmed free'],
+  'list.free': ['Kostenlos', 'Free'],
   'list.priceUnknown': ['Preis unbekannt, bitte prüfen', 'Price unknown, please check'],
   'list.lowSnow': [
     'Diese Hügel haben gerade kaum Schnee. In den Bergen liegt mehr.',

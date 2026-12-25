@@ -14,7 +14,7 @@ export const OPEN_METEO_URL = 'https://api.open-meteo.com/v1/forecast';
 const PAGE = 'https://open-meteo.com/en/docs';
 const CURRENT =
   'temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code,snow_depth,snowfall';
-const HOURLY = 'temperature_2m,snowfall,rain,snow_depth,weather_code';
+const HOURLY = 'temperature_2m,snowfall,rain,showers,snow_depth,weather_code';
 const DAILY = 'temperature_2m_min,temperature_2m_max,snowfall_sum,weather_code';
 
 const HOUR_S = 3_600;
@@ -61,6 +61,7 @@ const WANTED: Record<string, string> = {
   snowfall: 'cm',
   snowfall_sum: 'cm',
   rain: 'mm',
+  showers: 'mm',
 };
 
 /** Reads one block and converts with the units that the answer names. */
@@ -88,6 +89,12 @@ function freshSnow(hours: Table, times: (number | null)[], nowS: number, count: 
     sum += value;
   }
   return p.round1(sum);
+}
+
+/** All rain of one hour. The source gives showers apart from steady rain. */
+function rainOf(hours: Table, index: number): number | null {
+  const rain = hours('rain', index);
+  return rain === null ? null : p.round1(rain + (hours('showers', index) ?? 0));
 }
 
 export function isSnowing(snowfallCm: number | null, code: number | null): boolean | null {
@@ -140,14 +147,15 @@ export function parseWeather(answer: unknown, now: number): Weather {
     freshSnow48hCm: freshSnow(hours, hourTimes, nowS, 48),
     freshSnow72hCm: freshSnow(hours, hourTimes, nowS, 72),
     hourly: hourTimes.flatMap((at, i) =>
-      at === null || at <= nowS - HOUR_S || at > nowS + FORECAST_HOURS * HOUR_S
+      // The hours of today that are over stay: the rain of the whole day counts for a sled run.
+      at === null || localDay(at) < today || at > nowS + FORECAST_HOURS * HOUR_S
         ? []
         : [
             {
               time: iso(at),
               temperatureC: hours('temperature_2m', i),
               snowfallCm: hours('snowfall', i),
-              rainMm: hours('rain', i),
+              rainMm: rainOf(hours, i),
               snowDepthCm: hours('snow_depth', i),
               weatherCode: hours('weather_code', i),
             },

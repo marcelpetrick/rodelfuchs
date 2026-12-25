@@ -17,6 +17,8 @@ export const LIMITS = {
   /** After this time the page goes on without the local storage. */
   storageMs: 2_000,
   weatherFreshMs: HOUR,
+  /** Shorter than "fresh", so that a new forecast is there before the old one counts as old. */
+  weatherReloadMs: 45 * MINUTE,
   /** Older cached forecasts are not shown at all. */
   weatherMaxAgeMs: 12 * HOUR,
   weatherBatch: 40,

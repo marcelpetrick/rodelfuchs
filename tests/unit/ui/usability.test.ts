@@ -87,7 +87,7 @@ describe('quick answer', () => {
       place('three', { distanceKm: 61 }),
     ]);
     expect(answers()).toEqual(['one', 'two', 'three']);
-    expect(text('empty-pass')).toContain('Heute noch nichts bestätigt');
+    expect(text('empty-pass')).toContain('Noch passt kein Ziel sicher');
     expect(text('list-count')).toContain('0 passen');
     const [row] = all('answer');
     expect(row?.textContent).toContain('56 km Luftlinie');
@@ -130,6 +130,13 @@ describe('quick answer', () => {
     expect(all('card')).toHaveLength(9);
   });
 
+  it('shows the status when there is one', () => {
+    show([place('a', { status: 'partial' }), place('b', { status: 'unknown', distanceKm: 300 })]);
+    const [known, unknown] = all('answer');
+    expect(known?.querySelector('.status')?.textContent).toContain('teilweise offen');
+    expect(unknown?.querySelector('.status')).toBeNull();
+  });
+
   it('is not there when a place passes', () => {
     show([place('pass', { reasons: [] }), place('check')]);
     expect(all('answer')).toHaveLength(0);
@@ -147,6 +154,20 @@ describe('quick answer', () => {
 });
 
 describe('cards', () => {
+  it('mark an old price, and a depth without a time as such', () => {
+    const old = observation<Destination['tariffs']['value']>([], {
+      observedAt: '2026-11-01T08:00:00Z',
+      fetchedAt: '2026-11-01T08:00:00Z',
+    });
+    show([
+      place('old', { destination: { tariffs: old } }),
+      place('untimed', { snow: snow(30, { stale: true, observedAt: null }) }),
+    ]);
+    expect(cardText('old')).toContain('veraltet');
+    expect(cardText('untimed')).toContain('Zeit unbekannt');
+    expect(cardText('untimed')).not.toContain('veraltet');
+  });
+
   it('warn about rain during the day', () => {
     show([place('wet', { weather: RAIN }), place('dry', { weather: rainy('x', 12) })]);
     expect(cardText('wet')).toContain('Regen am Tag (Modell)');
@@ -224,7 +245,7 @@ describe('quick filters', () => {
     ]);
     expect(all('group-free')).toHaveLength(0);
     click('quick-free');
-    expect(text('group-free')).toContain('Sicher kostenlos1');
+    expect(text('group-free')).toContain('Kostenlos1');
     expect(text('group-free')).toContain('Ort free');
     expect(text('group-price-unknown')).toContain('Preis unbekannt, bitte prüfen1');
     expect(text('group-price-unknown')).toContain('Ort unknown');
@@ -235,13 +256,26 @@ describe('quick filters', () => {
 
   it('points to the mountains when the hills for small children have no snow', () => {
     const child = { smallChildrenUrl: 'https://example.org/kids' };
-    show([place('hill', { destination: child, snow: snow(0) })]);
+    show([
+      place('hill', { destination: child, snow: snow(0) }),
+      place('mountain', { reasons: ['not-small-children'] }),
+    ]);
     expect(all('low-snow')).toHaveLength(0);
     click('quick-smallChildren');
     expect(text('low-snow')).toContain('In den Bergen liegt mehr');
     expect(all('empty-pass')).toHaveLength(0);
     click('low-snow-clear');
     expect(byId('quick-smallChildren').getAttribute('aria-pressed')).toBe('false');
+    expect(all('low-snow')).toHaveLength(0);
+  });
+
+  it.each([snow(5), snow(80, { stale: true })])('promises no snow that is not there', (depth) => {
+    const child = { smallChildrenUrl: 'https://example.org/kids' };
+    show([
+      place('hill', { destination: child, snow: snow(0) }),
+      place('mountain', { snow: depth, reasons: ['not-small-children'] }),
+    ]);
+    click('quick-smallChildren');
     expect(all('low-snow')).toHaveLength(0);
   });
 
@@ -266,6 +300,14 @@ describe('missing data', () => {
     emit({ sources: [failed('w', 'Modell', 'weather')] });
     expect(text('missing-data')).toBe('Wetter fehlt gerade');
     emit({ sources: [failed('w', 'Modell', 'weather'), failed('s', 'Netz', 'stations')] });
+    expect(text('missing-data')).toBe('Gerade fehlt: Wetter, Netz');
+    // A new try does not bring the data yet.
+    emit({
+      sources: [failed('w', 'Modell', 'weather'), failed('s', 'Netz', 'stations')].map((entry) => ({
+        ...entry,
+        status: 'loading' as const,
+      })),
+    });
     expect(text('missing-data')).toBe('Gerade fehlt: Wetter, Netz');
     emit({ sources: [failed('s', 'Netz', 'stations')], online: false });
     expect(all('missing-data')).toHaveLength(0);
@@ -358,6 +400,42 @@ describe('the back button of the browser', () => {
       ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(all('station-detail')).toHaveLength(1);
     back();
+    expect(isList()).toBe(true);
+    history.forward();
+    settle();
+    expect(all('station-detail')).toHaveLength(1);
+  });
+
+  it('finds the earlier map also after a reload', () => {
+    const first = show([place('a')]);
+    first.app.map.map.setView([47.9, 11.9], 9, { animate: false });
+    open('a');
+    first.app.dispose();
+    const { app } = show([place('a')]);
+    expect(text('detail')).toContain('Ort a');
+    expect(app.map.view().zoom).toBe(11);
+    back();
+    expect(isList()).toBe(true);
+    expect(app.map.view().zoom).toBe(9);
+    expect(app.map.view().lat).toBeCloseTo(47.9, 2);
+  });
+
+  it('forgets the place of a link that never loaded', () => {
+    history.replaceState(null, '', '#map=9/47.5000/11.5000&place=later');
+    show([place('a')]);
+    open('a');
+    back();
+    expect(location.hash).not.toContain('place=');
+    expect(isList()).toBe(true);
+  });
+
+  it('closes an open window as well', () => {
+    show([place('a')]);
+    open('a');
+    click('filters-open');
+    expect(all('filters')).toHaveLength(1);
+    back();
+    expect(all('filters')).toHaveLength(0);
     expect(isList()).toBe(true);
   });
 

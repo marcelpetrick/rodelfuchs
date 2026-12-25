@@ -57,7 +57,7 @@ function dayWindow(now: Date): DayWindow {
 
 /**
  * Forecast rain between 9 and 16 h. From 16 h on, the next day counts. null = no forecast.
- * The forecast keeps only the hours to come, so during the day this is the rain that is left.
+ * Hours of today that are over count too: rain in the morning spoils the run in the afternoon.
  */
 export function dayRain(weather: Weather | null, now: Date): DayRain | null {
   if (weather === null) return null;

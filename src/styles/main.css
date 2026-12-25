@@ -2113,8 +2113,13 @@ legend {
 }
 
 @media (max-width: 559px) {
+  /* No room to see it, but a screen reader still needs the title. */
   .brand h1 {
-    display: none;
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 
   .progress > .icon {
@@ -2155,6 +2160,13 @@ legend {
 @media (max-width: 899px) {
   .leaflet-bottom.leaflet-left {
     bottom: 44px;
+  }
+}
+
+/* Here the credits need two lines. */
+@media (max-width: 389px) {
+  .leaflet-bottom.leaflet-left {
+    bottom: 62px;
   }
 }
 
