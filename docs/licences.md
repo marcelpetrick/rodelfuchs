@@ -4,7 +4,7 @@ This page lists the rights of everything that the public page shows or ships: li
 
 **This is a careful technical check. It is not legal advice.** We read the licence or terms page of each provider on 25 December 2026 between 01:42 and 01:54 CET, for the code of commit `098c9be` and the public page v0.2.0. Terms can change. When a case matters, ask a lawyer or the provider.
 
-Related: decision [D-013](plan.md), [source audit](source-audit.md), [destinations](destinations.md), [pictures](assets.md).
+Related: decision [D-013](decisions.md), [source audit](source-audit.md), [destinations](destinations.md), [pictures](assets.md).
 
 ## Verdicts
 
@@ -66,6 +66,19 @@ Related: decision [D-013](plan.md), [source audit](source-audit.md), [destinatio
 | Dark style            | The tile policy has no rule against it. The credit must stay                                                                                                                                               | A style rule inverts the colours in the browser. No tile is changed or stored by us. The credit is outside the inverted layer and stays legible                      | ok                                                                              |
 | No promise of service | The service can stop without notice. The policy recommends a tile address that can change without a new release, a contact, and a link to report map errors                                                | The address is fixed in the code. The link is missing                                                                                                                | ok, recommendation: add <https://www.openstreetmap.org/fixthemap> under "About" |
 | Tests                 | Programs that move the map to load tiles are forbidden                                                                                                                                                     | The browser tests use a stand-in for the tile server. `scripts/live-smoke.ts` opens the real page; keep it rare                                                      | ok                                                                              |
+
+### Heights for the snow map
+
+The page loads [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (made by Mapzen) from Amazon S3 while the snow map is on. The [credit rules](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) of the tiles ask for the words below. "About" always shows all of them. While the snow map is on, the map shows the first two and a link to the full list. The other two are in the public domain, and on a phone the long text would hide the map. The words are in [height-credits.ts](../src/map/height-credits.ts).
+
+| Source of the heights     | Licence                                                                | Words on the page                                                                                                 | Seen in the tiles of our region |
+| ------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| EU-DEM (Copernicus)       | free with the credit                                                   | `Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers` | zoom 9 to 11                    |
+| DGM Österreich            | [CC BY 3.0 AT](https://creativecommons.org/licenses/by/3.0/at/deed.de) | `Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich`                      | zoom 11                         |
+| SRTM and GMTED2010 (USGS) | public domain; the credit is a wish                                    | `SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey`                                          | zoom 7 and 8                    |
+| ETOPO1 (NOAA)             | public domain; the credit is a wish                                    | `Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration`                                 | zoom 7, near the Adriatic Sea   |
+
+Each tile names its sources in the header `x-amz-meta-x-imagery-sources`. We read this header of a few tiles on 25 December 2026, not of all. We change the data: the page calculates snow depths from the heights and says "calculated".
 
 **To check the Referer:** open the public page, press F12, open "Network", click one tile. The request must show `Referer: https://marcelpetrick.github.io/`. Write the date here when it is done: _open_.
 

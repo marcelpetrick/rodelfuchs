@@ -9,89 +9,71 @@
 [![SBOM: SPDX](https://img.shields.io/badge/SBOM-SPDX_2.3-blue)](https://marcelpetrick.github.io/rodelfuchs/sbom.spdx.json)
 [![SBOM: CycloneDX](https://img.shields.io/badge/SBOM-CycloneDX_1.5-blue)](https://marcelpetrick.github.io/rodelfuchs/sbom.cdx.json)
 
-**Open the map: <https://marcelpetrick.github.io/rodelfuchs/>**
+**Where is snow today, and where can the kids sled?** One map for families south of Munich.
+Free, in your browser, without login or app.
 
-RodelFuchs is a public map for families who plan a sledding trip south of Munich.
-It shows snow depths, sledding places, prices and links to the operators.
-It needs no login, no app and no server of its own.
+## 👉 [Open the map](https://marcelpetrick.github.io/rodelfuchs/)
 
-_Deutsch: RodelFuchs ist eine öffentliche Karte für Familien, die südlich von München rodeln wollen.
-Sie zeigt Schneehöhen, Rodelplätze, Preise und die Seiten der Betreiber._
+_Deutsch: Die Rodelkarte für Familien südlich von München, mit Schneehöhen, Rodelplätzen und Preisen._
 
-![The map with the list of places and the quick filters](docs/img/desktop.png)
+[![The map with sledding places, snow stations and suggestions for today](docs/img/desktop.png)](https://marcelpetrick.github.io/rodelfuchs/)
 
-| On a phone                                              | Dark                                               |
-| ------------------------------------------------------- | -------------------------------------------------- |
-| ![Suggestions for today on a phone](docs/img/phone.png) | ![The dark theme with a filter](docs/img/dark.png) |
+## What you get
+
+- ❄️ **Live snow.** Your browser reads open data from Austria and South Tyrol.
+- 🛷 **68 places with sources**, 18 of them local tips. Plus about 190 runs from OpenStreetMap, marked "not checked".
+- 🗺️ **Snow map.** One tap colours the mountains by depth, calculated between the stations and marked as calculated.
+- 🔍 **Honest values.** `~` is an estimate, `?` is unknown, and old values say so.
+- 👨‍👩‍👧 **Made for families.** The price for your family where we know it, and filters for free places and small children.
+- 🌧️ **A plan for today.** Rain moves a place down. If nothing is confirmed, you see who is worth a call.
+- 🌍 **Five languages**: German, English, French, Spanish and Italian. Light and dark, phone and desktop.
+
+[![The snow map: colours show the calculated depth, hatching means that nothing is known](docs/img/snow-map.png)](https://marcelpetrick.github.io/rodelfuchs/#layers=n)
+
+_The snow map. White valleys are bare, hatched areas have no data._
+
+| On a phone                                                           | In the dark                                                     |
+| -------------------------------------------------------------------- | --------------------------------------------------------------- |
+| <img src="docs/img/phone.png" alt="The map on a phone" width="240"/> | <img src="docs/img/dark.png" alt="The dark theme" width="520"/> |
 
 ## Use it
 
-1. Open the map. German comes first; you can switch to English.
-2. Zoom and move the map. Click a marker or an entry in the list to see its details.
-3. Tap a quick filter: free, for small children, local tip, recommended more than once.
-4. Read where a snow value comes from. `~` means that it is an estimate: from a station nearby, a ski area or a model, not from the hill. `?` means that nobody knows.
-5. **Open the official website before you drive.** Only the operator knows if a run is open today.
+1. Open the map and look at the list "Wohin heute?" (where to go today).
+2. Tap a filter, a card or a marker to see the details.
+3. **Open the official website before you drive.** Only the operator knows if a run is open today.
 
-## What it cannot do
+The snow at a station is not the snow on the run, and nothing here promises that a run is safe.
+RodelFuchs gives no avalanche advice. Distances are straight lines, not driving distances.
+Something wrong or missing?
+[Suggest a place](https://github.com/marcelpetrick/rodelfuchs/issues/new?template=missing-place.yml) or
+[report an error](https://github.com/marcelpetrick/rodelfuchs/issues/new?template=wrong-data.yml).
 
-- It gives no promise that a run is open or safe. It gives no avalanche advice.
-- Many operators publish their status only on their own page, and a browser may not read it from here.
-  RodelFuchs then shows a value with the date of the check, or "unknown".
-- A snow depth from a weather station is not the snow depth on the sledding run.
-- Distances are straight lines, not driving distances.
+## Run it yourself
 
-## Data sources
-
-Your browser asks the public sources directly. The list with licences, limits and test results is in
-[docs/source-audit.md](docs/source-audit.md). How the project treats the data is in
-[docs/data-quality.md](docs/data-quality.md), and the places are in
-[docs/destinations.md](docs/destinations.md). The data and the map pictures keep their own licences.
-
-The project has no tracking and sets no cookies. Your settings stay in your browser.
-The data sources and the map server see your IP address, as with every website.
-
-## Where to find what
-
-| What                                  | Where                                                                                                                                                                     |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public page                           | <https://marcelpetrick.github.io/rodelfuchs/>                                                                                                                             |
-| Version and commit of the public page | [version.json](https://marcelpetrick.github.io/rodelfuchs/version.json)                                                                                                   |
-| Components of the public page (SBOM)  | [sbom.spdx.json](https://marcelpetrick.github.io/rodelfuchs/sbom.spdx.json) (SPDX), [sbom.cdx.json](https://marcelpetrick.github.io/rodelfuchs/sbom.cdx.json) (CycloneDX) |
-| Components with exact versions        | [package.json](package.json), [package-lock.json](package-lock.json)                                                                                                      |
-| Releases with zip, SBOM and checksums | [Releases](https://github.com/marcelpetrick/rodelfuchs/releases)                                                                                                          |
-| GitHub Pages deployments              | [Deployments](https://github.com/marcelpetrick/rodelfuchs/deployments/github-pages)                                                                                       |
-| Pipeline runs                         | [CI](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/ci.yml), [Release](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/release.yml)          |
-
-## Build and test
-
-You need Linux, Git, Node.js 24 with npm, Python 3, curl, ShellCheck,
-Google Chrome with a matching chromedriver, and Mozilla Firefox.
+You need Linux, Git and Node.js 24.
 
 ```bash
 git clone https://github.com/marcelpetrick/rodelfuchs.git
 cd rodelfuchs
 npm ci
-npm run dev          # local page with live data
+npm run dev          # the page with live data
 ./localPipeline.sh   # every check, the build and the browser tests
 ```
 
-The last line of `localPipeline.sh` says `Pipeline part "all" passed.` when everything is good.
-More in [docs/workflow.md](docs/workflow.md).
+The pipeline needs [some more programs](docs/workflow.md#what-you-need). It is good when the last line says
+`Pipeline part "all" passed.`
 
-## Documents
+## How it is made
 
-[Requirements](docs/requirements.md) · [Architecture](docs/architecture.md) ·
-[Decisions](docs/decisions.md) · [Operations](docs/operations.md) · [Workflow](docs/workflow.md) ·
-[Release checklist](docs/release-checklist.md) · [Timeline](docs/timeline.md) ·
-[Plan](docs/plan.md) · [Changelog](docs/CHANGELOG.md) · [Security](.github/SECURITY.md)
+A static page in TypeScript with Leaflet. No server, no cookies, no tracking. The map and data servers
+see your IP address, as with every website. The server of the heights sees it only while the snow map is on. Each release is tested in Chrome and Firefox.
 
-## Help
+[All documents](docs/README.md) · [Releases with checksums](https://github.com/marcelpetrick/rodelfuchs/releases) ·
+[Deployments](https://github.com/marcelpetrick/rodelfuchs/deployments/github-pages) (may need a GitHub login) ·
+[Packages](package.json) · [Security](.github/SECURITY.md)
 
-- A place is missing: [suggest it](https://github.com/marcelpetrick/rodelfuchs/issues/new?template=missing-place.yml).
-- Something is wrong: [tell us](https://github.com/marcelpetrick/rodelfuchs/issues/new?template=wrong-data.yml).
+## Licence and credits
 
-## Licence
-
-The code is under [GPL-3.0-or-later](LICENSE). Data, map pictures and libraries keep their own licences: [list](docs/licences.md).
-
-The points of the places in `registry/` that come from OpenStreetMap are © OpenStreetMap contributors and available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The GPL does not cover them.
+The code is under [GPL-3.0-or-later](LICENSE). Data, map and libraries keep [their own licences](docs/licences.md).
+Snow and weather: Land Tirol, Landeswetterdienst Südtirol, GeoSphere Austria, Open Data Hub Südtirol, Open-Meteo.
+Map, and points in `registry/` that come from it: © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), not GPL.

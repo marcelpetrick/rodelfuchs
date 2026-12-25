@@ -1,5 +1,16 @@
 # Workflow
 
+This page shows how to check, test and release RodelFuchs.
+
+## What you need
+
+- Linux, Git, Node.js 24 with npm (exact version: [.nvmrc](../.nvmrc)), curl and ShellCheck.
+- Google Chrome with a matching chromedriver, and Mozilla Firefox.
+- The font DejaVu Sans, for one [browser test](#browser-tests).
+- Python 3, only to pack the files of a release by hand ([release-files.ts](../scripts/release-files.ts)).
+
+The pipeline installs the rest: the npm packages, actionlint and geckodriver, each in a fixed version.
+
 ## Check your work
 
 ```bash
@@ -9,12 +20,14 @@
 It stops at the first failure. The last line says `Pipeline part "all" passed.` when everything is good.
 If a step had nothing to check, the end lists it under `Skipped`. In CI a skipped step is an error.
 
-| Setting                     | What runs                                                                          |
-| --------------------------- | ---------------------------------------------------------------------------------- |
-| `PIPELINE_PART=checks`      | form, lint, types, versions, licences, security, unit tests, coverage, build, SBOM |
-| `PIPELINE_PART=e2e-chrome`  | build and browser tests in the installed Chrome                                    |
-| `PIPELINE_PART=e2e-firefox` | build and browser tests in the installed Firefox                                   |
-| `PIPELINE_USE_DIST=1`       | browser tests use the `dist/` that is already there                                |
+| Setting                     | What runs                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| `PIPELINE_PART=checks`      | format, lint, types, versions, licences, security, unit tests, coverage, build, SBOM |
+| `PIPELINE_PART=e2e-chrome`  | build and browser tests in the installed Chrome                                      |
+| `PIPELINE_PART=e2e-firefox` | build and browser tests in the installed Firefox                                     |
+| `PIPELINE_USE_DIST=1`       | browser tests use the `dist/` that is already there                                  |
+
+CI runs the first three parts as parallel jobs. Coverage below 99 % (lines, branches, functions, statements) is a failure.
 
 ## Browser tests
 
@@ -28,17 +41,22 @@ local port. `dist/` stays unchanged.
 - Pictures of each case: `artifacts/e2e-chrome/` and `artifacts/e2e-firefox/`.
 - Other programs: set `E2E_CHROME`, `E2E_CHROMEDRIVER` or `E2E_FIREFOX` to a full path.
 
+**The font DejaVu Sans.** The case "the toolbar fits also with a wide font" needs it and fails with a clear message
+without it. The Ubuntu package is `fonts-dejavu-core`.
+Check it with `fc-list "DejaVu Sans"`: the list must not be empty. On GitHub the workflows install a fixed version
+with [install-tool.sh](../scripts/install-tool.sh) (D-115).
+
 The narrow sizes are set inside the desktop browser. This is not a test on a real phone.
 
 ## Set up GitHub once
 
 1. Settings → Pages → Source: **GitHub Actions**.
 2. Settings → Environments → `github-pages` → Deployment branches and tags: add the **tag** rule `v*`.
-   The release deploys from a tag. If the environment allows only the main branch, the job "GitHub Pages"
-   stops with a message about environment protection rules.
+   The release deploys from a tag. Keep the rule for `main`: the rollback deploys from there.
+   Without the right rule the deploy job stops with a message about environment protection rules.
 3. Settings → Code security: switch on private vulnerability reporting.
 
-Step 2 is done when the page of the environment lists the rule `v*`.
+Step 2 is done when the page of the environment lists `main` and `v*`.
 
 ## Release and deploy
 
@@ -64,5 +82,8 @@ The release is complete when the job "Check the public page" is green and the re
 | GitHub Pages                         | Check "Set up GitHub once", then "Re-run failed jobs"                                                          |
 | Check the public page                | Open the page. The new version can take some minutes; then "Re-run failed jobs"                                |
 
-Do not use "Re-run all jobs". It uploads the page a second time, and the Pages job may then find two copies.
-To build again, start the workflow by hand with the same tag.
+- "Re-run failed jobs" works for 7 days. Then GitHub deletes the built files.
+- **Never use "Re-run all jobs".** It uploads the page a second time, and the Pages job stops when it finds two copies.
+- **Is the release public already?** Then do not build it again: a new build has other SBOM files than the release page.
+  Run the [rollback workflow](operations.md#go-back-to-an-older-version) with the same tag. It deploys the published zip.
+- **Is the release not public yet?** Start the workflow "Release" by hand with the same tag. It builds again.

@@ -1,70 +1,47 @@
 # Plan
 
-Status: 2026-12-25 13:00 CET. v0.6.0 is live. It brings five languages, a much faster list and the fixes for all 16 findings of the review of the whole code. Open: decisions and settings of the owner (see [security review](security-review.md) and [licences](licences.md)), and a test on a real phone.
+This page shows what runs now, what comes next and what waits for the owner.
 
-## Verdict
+## Now
 
-A static page can do the job. The browser reads open snow data directly, without a server.
-The first release is a small working map. Small releases follow until the deadline.
+Status: 2026-12-25, 21:00 CET. **v0.6.1 is public** ([proof](release-checklist.md#v061-2026-12-25)): closures and prices of the day, and the fixes of the second review of the whole code.
 
-## What was measured before the plan (2026-12-24)
+- Ready for v0.7.0: the snow map (P10, reviewed three times) and the shorter documents (P9).
 
-| Source                            | Browser access (CORS)  | Content                                                  |
-| --------------------------------- | ---------------------- | -------------------------------------------------------- |
-| avalanche.report station file     | yes, `*`               | 261 stations, 146 with snow depth, minutes old           |
-| South Tyrol weather service       | yes, `*`               | 40 mountain stations, 25 with snow depth                 |
-| GeoSphere Austria TAWES           | yes, `*`               | 288 stations, parameter `SCHNEE` in cm                   |
-| Open Data Hub South Tyrol         | yes, echoes the origin | 81 sledding entries, 85 snow measuring points            |
-| Open-Meteo                        | yes, `*`               | weather and modelled snow depth, many places per request |
-| Bright Sky (DWD warnings)         | yes, `*`               | official DWD warnings, no snow depth                     |
-| DWD map server                    | yes, `*`               | snow layers still to be checked                          |
-| DWD open data files               | **no**                 | cannot be read from a browser                            |
-| Operator pages (Firstalm, Kühtai) | **no**                 | curated values with a check date instead                 |
+## Next
 
-These checks used an `Origin` header from the command line. The check from the deployed page follows after the first deploy.
+1. Small findings of the last review of the snow map (P10), all without effect on the stations of 25 December:
+   - A correct high station can fall out when all others are 33 to 40 km away.
+   - A wrong station just over 40 km from all others is not tested.
+   - With only two or three stations around, the check can leave out the right one.
+   - The legend misses the error and the number of stations left out after the web worker breaks.
+   - After the computer slept, a healthy worker can count as broken. The values stay right.
+2. Try the [rollback workflow](operations.md#go-back-to-an-older-version) once on GitHub. It has never run there.
+3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 
-## Decisions
+## Open for the owner
 
-| ID    | Decision                                                                                                                                                                                                                                                | Reason                                                                                                                                        | Source                |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| D-001 | TypeScript, Vite, Leaflet, no UI framework                                                                                                                                                                                                              | The page is a browser program; the vision gives free choice of stack. Exception to "Shell, Python"                                            | vision, final mandate |
-| D-002 | Licence GPL-3.0-or-later                                                                                                                                                                                                                                | The project instructions require it; MIT was only a proposal. Owner confirmed GPL v3 on 2026-12-24                                            | AGENTS.md, owner      |
-| D-003 | Deploy only from a version tag                                                                                                                                                                                                                          | The project instructions require it                                                                                                           | AGENTS.md             |
-| D-004 | Coverage gate starts at 99 % lines, goal 100 %                                                                                                                                                                                                          | A usable page comes first; the gap is reported                                                                                                | AGENTS.md, vision     |
-| D-005 | No mutation tests                                                                                                                                                                                                                                       | Rule of the owner                                                                                                                             | AGENTS.md             |
-| D-006 | Snowfall animation over the page, with an off switch, off with reduced motion                                                                                                                                                                           | Replaces the vision's "never over the entire map"                                                                                             | owner, 2026-12-24     |
-| D-007 | Pipeline parts: `checks`, `e2e-chrome`, `e2e-firefox`                                                                                                                                                                                                   | The six parts in the instructions belong to a game with touch and scene tests                                                                 | coordinator           |
-| D-008 | TypeScript 6.0.3 instead of 7.1.2                                                                                                                                                                                                                       | typescript-eslint 8.77.0 supports only versions below 6.1.0                                                                                   | npm registry          |
-| D-009 | Curated status is never shown as current                                                                                                                                                                                                                | Operator pages cannot be read live. Yesterday's "open" is not today's "open"                                                                  | vision, section 4     |
-| D-010 | SBOM in SPDX format (`sbom.spdx.json`), made by `npm sbom`; replaced CycloneDX from the vision until D-111 added it again                                                                                                                               | Newer wish of the owner; the project instructions allow SPDX; no extra tool needed                                                            | owner, 2026-12-24     |
-| D-011 | Local tips are a separate kind of place with the source of the tip, status "unknown" and no snow promise                                                                                                                                                | A report by a visitor does not prove permission, safety or opening                                                                            | coordinator           |
-| D-012 | Places, local tips, prices and recommendations are part of the app build; the page never fetches them. Only snow, weather and open status from open data load live                                                                                      | Works at once and offline; static facts do not need a request                                                                                 | owner, 2026-12-24     |
-| D-013 | Only sources with a licence or terms that allow our use. From web pages we take single facts and a link, never text, pictures, ratings or whole lists. Places from OpenStreetMap carry its credit and the ODbL. A source with unclear rights stays out  | Respect copyright, database rights and terms of use                                                                                           | owner, 2026-12-24     |
-| D-014 | A place that a filter rules out for sure (too far, not free, other type) leaves the list and the map. A place with an unknown fact stays, with the reason                                                                                               | A filter must shorten the list; an unknown fact must not hide a place silently                                                                | coordinator           |
-| D-015 | No Google Maps ratings in the data. The page links to Google Maps, and "recommended more than once" counts independent pages                                                                                                                            | The terms of Google do not allow a copy                                                                                                       | coordinator           |
-| D-016 | Named sled runs from OpenStreetMap are a third kind of place, "not checked". They get 40 points less in the ranking, and their weather loads only when somebody looks at them                                                                           | The owner wants more official and unofficial places; one map cannot prove opening or permission; the weather service limits places per minute | owner, 2026-12-25     |
-| D-017 | Content-Security-Policy in the built page, as a meta tag                                                                                                                                                                                                | GitHub Pages cannot send headers; a foreign script must not run, whatever a data source answers                                               | coordinator           |
-| D-018 | When no place passes the strict filter, the list names up to three places that are worth a call and says what is missing. They need a hill that allows own sleds and suits families, 20 cm of snow by an estimate, and nothing that speaks against them | An empty answer does not help a family; the strict filter itself does not change                                                              | coordinator           |
-| D-019 | 2 mm of forecast rain or more between 9 and 16 h costs 25 points in the ranking                                                                                                                                                                         | Rain on snow makes a poor and icy day                                                                                                         | coordinator           |
+| What                                                                                            | Why                                                 | More                                                                     |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
+| Switch on private vulnerability reporting, Dependabot alerts, and protection of `main` and `v*` | They were off at the last check                     | [Security review](security-review.md#open-needs-the-owner)               |
+| Send two emails: to Land Tirol and to four operators                                            | Their terms ask for it                              | [Licences](licences.md#state-on-25-december-2026-0200-cet), no. 7 and 12 |
+| Open the page on a real phone                                                                   | All checks so far used a small window on a computer | REQ-072                                                                  |
+| Find native speakers for French, Spanish and Italian                                            | Nobody has read these texts yet                     | [Translations](translations.md#sentences-to-check-with-a-native-speaker) |
+| Print every card or stop at 60? A full list is about 45 pages                                   | Today every card is printed, as REQ-086 says        | [Requirements](requirements.md)                                          |
+| Correct AGENTS.md: it names D-026, D-030, six CI jobs and `docs/reviews`                        | These parts belong to another project               | [AGENTS.md](../AGENTS.md)                                                |
 
-## Steps
+## Risks
 
-| Step | Delivers                                                                 | Files                                     | Status              |
-| ---- | ------------------------------------------------------------------------ | ----------------------------------------- | ------------------- |
-| P0   | Scaffold, shared contract, plan                                          | root, `src/contract`                      | done                |
-| P1-A | Live data: providers, web worker, cache                                  | `src/data`                                | done                |
-| P1-B | Page: map, list, details, themes, languages, snowfall, foxes             | `src/ui`, `src/map`, `src/i18n`, `public` | done                |
-| P1-C | Destination registry, prices, filters, distance                          | `registry`, `src/domain`                  | done                |
-| P1-D | Pipeline, release, browser tests, SBOM, project documents                | `.github`, `scripts`, `tests/e2e`, `docs` | done                |
-| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox | all                                       | done                |
-| P3   | Reviews in a fresh context: code, design and usability, facts, security  | all                                       | done                |
-| P4   | Fixes and features in small releases                                     | all                                       | running             |
-| P5   | GitHub description and topics, maintenance pass, release checklist       | docs                                      | waits for the owner |
-| P6   | SBOM in both formats (v0.5.0)                                            | `scripts`, release                        | done                |
-| P7   | Profiling, whole-code review, fixes                                      | all                                       | done                |
-| P8   | Five languages with a flag menu                                          | `src/i18n`, `src/ui`                      | done                |
+| Risk                                         | Answer                                                                                |
+| -------------------------------------------- | ------------------------------------------------------------------------------------- |
+| No place is confirmed open                   | Name up to three places that are worth a call. Never relax the strict filter silently |
+| Nobody measures snow in Bavaria for browsers | Show the modelled value, marked with `~` ([why](source-audit.md#rejected))            |
+| A source changes or fails                    | Each source is separate. The last good value stays, marked as old                     |
+| Rain and thaw at low altitude                | Rain counts in the order and is named. Thaw has no own warning yet (REQ-033)          |
 
 ## Owner feedback log
+
+Every wish of the owner, with the step that handles it.
 
 | Date       | Wish                                                                                                             | Step       |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -95,12 +72,48 @@ These checks used an `Origin` header from the command line. The check from the d
 | 2026-12-25 | Performance review with profiling; fix the bottlenecks                                                           | P7         |
 | 2026-12-25 | Review the whole code and the architecture; fix all findings                                                     | P7         |
 | 2026-12-25 | Five languages (German first, English, French, Spanish, Italian); a menu with a flag; review of the translations | P8         |
+| 2026-12-25 | Documents that "pop", crisp and nice to read                                                                     | P9         |
+| 2026-12-25 | GitHub description, topics and link to the page                                                                  | P5         |
+| 2026-12-25 | Second review of the whole code; fix all findings                                                                | P7         |
+| 2026-12-25 | Look for new facts about the places and new weather data                                                         | P4         |
+| 2026-12-25 | A snow map: the calculated snow depth between the stations                                                       | P10        |
 
-## Risks
+## Steps
 
-| Risk                                           | Answer                                                                                                                     |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Few places are confirmed open on Christmas Day | Show an honest "check before you drive" list with the official link and phone page; never relax the strict filter silently |
-| Snow depth in Bavaria is missing               | Check the DWD map server; otherwise show the modelled value, marked with `~`                                               |
-| A source changes or fails                      | Each source is separate; the last good value stays visible, marked as stale                                                |
-| Rain and thaw at low altitude                  | Show the forecast and a rain warning next to the snow depth                                                                |
+| Step | Delivers                                                                 | Files                                     | Status  |
+| ---- | ------------------------------------------------------------------------ | ----------------------------------------- | ------- |
+| P0   | Scaffold, shared contract, plan                                          | root, `src/contract`                      | done    |
+| P1-A | Live data: providers, web worker, cache                                  | `src/data`                                | done    |
+| P1-B | Page: map, list, details, themes, languages, snowfall, foxes             | `src/ui`, `src/map`, `src/i18n`, `public` | done    |
+| P1-C | Destination registry, prices, filters, distance                          | `registry`, `src/domain`                  | done    |
+| P1-D | Pipeline, release, browser tests, SBOM, project documents                | `.github`, `scripts`, `tests/e2e`, `docs` | done    |
+| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox | all                                       | done    |
+| P3   | Reviews in a fresh context: code, design and usability, facts, security  | all                                       | done    |
+| P4   | Fixes and features in small releases                                     | all                                       | running |
+| P5   | GitHub description and topics, maintenance pass, release checklist       | docs                                      | done    |
+| P6   | SBOM in both formats (v0.5.0)                                            | `scripts`, release                        | done    |
+| P7   | Profiling, whole-code review, fixes                                      | all                                       | done    |
+| P8   | Five languages with a flag menu                                          | `src/i18n`, `src/ui`                      | done    |
+| P9   | Documents that are crisp and correct, fixes in the pipeline              | `docs`, `README.md`, `.github`            | done    |
+| P10  | Layer with the calculated snow depth between the stations                | `src`, `docs`                             | done    |
+
+## Decisions
+
+All decisions are in [decisions.md](decisions.md).
+
+## History: before the first release
+
+The question on 2026-12-24 was: can a static page do the job? Yes, the browser reads open snow data without a server.
+These first checks came from the command line. The [source audit](source-audit.md) has the newer numbers.
+
+| Source                            | Browser access (CORS)  | Content                                                  |
+| --------------------------------- | ---------------------- | -------------------------------------------------------- |
+| avalanche.report station file     | yes, `*`               | 261 stations, 146 with snow depth, minutes old           |
+| South Tyrol weather service       | yes, `*`               | 40 mountain stations, 25 with snow depth                 |
+| GeoSphere Austria TAWES           | yes, `*`               | 288 stations, parameter `SCHNEE` in cm                   |
+| Open Data Hub South Tyrol         | yes, echoes the origin | 81 sledding entries, 85 snow measuring points            |
+| Open-Meteo                        | yes, `*`               | weather and modelled snow depth, many places per request |
+| Bright Sky (DWD warnings)         | yes, `*`               | official DWD warnings, no snow depth                     |
+| DWD map server                    | yes, `*`               | snow layers to be checked; later: none fits              |
+| DWD open data files               | **no**                 | cannot be read from a browser                            |
+| Operator pages (Firstalm, Kühtai) | **no**                 | curated values with a check date instead                 |

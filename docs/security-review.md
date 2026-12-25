@@ -1,5 +1,6 @@
 # Security review
 
+This page shows what we checked for security, what is open and what the limits are.
 Checked on 25 December 2026 for v0.3.0. How to report a problem: [SECURITY.md](../.github/SECURITY.md).
 
 | Check                                         | Result                                                                                                                                    |
@@ -13,6 +14,16 @@ Checked on 25 December 2026 for v0.3.0. How to report a problem: [SECURITY.md](.
 | Downloaded tools                              | fixed version with a checked SHA-256                                                                                                      |
 | Secret scanning and push protection on GitHub | on                                                                                                                                        |
 
+## Change for the snow map (REQ-088)
+
+| Point          | State                                                                                                                                                                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Policy         | `connect-src` also allows `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/`. Only this folder, because the same host serves files of anybody                                                                                                                                                 |
+| Redirects      | A browser does not compare the folder after a redirect. The host could then send another of its files. The page would only try to read it as heights                                                                                                                                                  |
+| Foreign files  | The decoder accepts one kind of PNG with 256 x 256 points and stops at anything else, before it unpacks the file or takes memory for it. A download ends after 15 seconds. The result is only numbers                                                                                                 |
+| Privacy        | Amazon sees the IP address of the visitor and which part of the map is open, but only while the snow map is on and the map is at zoom 8 or closer. A tap asks for the tile of that point, about 13 km wide. A shared link can switch the snow map on. The page names Amazon in its text about privacy |
+| New web worker | It gets its files from the page and never uses the network                                                                                                                                                                                                                                            |
+
 ## Open, needs the owner
 
 | Setting on GitHub                         | State | Why                                          |
@@ -23,7 +34,7 @@ Checked on 25 December 2026 for v0.3.0. How to report a problem: [SECURITY.md](.
 
 ## Maintenance pass
 
-Mutation tests: deferred by the owner ([D-005](plan.md#decisions)). All other steps of the pass are in the [release checklist](release-checklist.md).
+Mutation tests: deferred by the owner ([D-005](decisions.md)). All other steps of the pass are in the [release checklist](release-checklist.md).
 
 ## Limits
 

@@ -1,7 +1,14 @@
 # Timeline
 
-Each public version gets an entry: version, UTC time and a picture of the deployed page
+This page shows how RodelFuchs grew. Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
+
+## v0.6.1
+
+2026-12-25 19:39 UTC. Closures and prices of the day, honest family prices when a ticket is missing, and large text from
+the browser. The list stays short after a visit to the map.
+
+![The map of v0.6.1 on a wide screen](img/timeline/v0.6.1.png)
 
 ## v0.6.0
 

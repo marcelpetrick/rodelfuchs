@@ -1,16 +1,16 @@
 # Operations
 
-There is no server to look after. This page says what to do when something is wrong.
+This page says what to do when something is wrong. There is no server to look after.
 
 ## See the state
 
-| Question                        | Where to look                                                                                  |
-| ------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Which version is public?        | <https://marcelpetrick.github.io/rodelfuchs/version.json>                                      |
-| Is the public page complete?    | `npm run smoke` ends with `all good`                                                           |
-| Do the live sources work?       | `npm run live-smoke`, then `artifacts/live-smoke/report.json`; or the source panel of the page |
-| Was the last pipeline run good? | [Actions](https://github.com/marcelpetrick/rodelfuchs/actions)                                 |
-| What was deployed, and when?    | [Deployments](https://github.com/marcelpetrick/rodelfuchs/deployments/github-pages)            |
+| Question                        | Where to look                                                                                                    |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Which version is public?        | <https://marcelpetrick.github.io/rodelfuchs/version.json>                                                        |
+| Is the public page complete?    | `npm run smoke` ends with `all good`                                                                             |
+| Do the live sources work?       | `npm run live-smoke`, then `artifacts/live-smoke/report.json`; or the source panel of the page                   |
+| Was the last pipeline run good? | [Actions](https://github.com/marcelpetrick/rodelfuchs/actions)                                                   |
+| What was deployed, and when?    | [Deployments](https://github.com/marcelpetrick/rodelfuchs/deployments/github-pages) (404 without a GitHub login) |
 
 ## A source fails
 
@@ -24,14 +24,21 @@ Never replace a missing value by a guess. "Unknown" is a correct answer.
 
 ## Go back to an older version
 
+Use this when a release is bad, or to deploy a public release once more.
+
 1. Open [the rollback workflow](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/rollback.yml).
-2. Choose "Run workflow" on `main` and enter the older tag, for example `v0.4.0`.
-3. Wait for the job. It checks the zip of that release against its SHA-256, puts it online and waits until
-   `version.json` shows the older version.
+2. Choose "Run workflow" on `main` and enter the tag, for example `v0.4.0`.
+3. Wait for both jobs. "Get the earlier release" checks the zip against its SHA-256. "Deploy the earlier release"
+   puts it online and waits until `version.json` shows the version.
 
-The workflow builds nothing and changes no release. So it also works when a new security notice would stop a build.
+It is done when both jobs are green. The workflow builds nothing and changes no release. So it also works when a new
+security notice would stop a build.
 
-`npm run smoke` compares the page with your own `VERSION`. Check out the older tag before you use it.
+**When it fails:** use "Re-run failed jobs", not "Re-run all jobs". It repeats only the failed job, for 7 days.
+After that, start a new run.
+
+`npm run smoke` compares the page with the `VERSION` and the commit that you have checked out.
+Check out the older tag before you use it.
 
 ## Check the public page with real sources
 

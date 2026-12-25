@@ -1,6 +1,6 @@
 # Translations
 
-The page speaks German, English, French, Spanish and Italian.
+This page explains how to change a text in five languages. The page speaks German, English, French, Spanish and Italian.
 German is the default for everybody, whatever language the browser prefers.
 
 ## Where the texts are

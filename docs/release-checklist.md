@@ -1,6 +1,6 @@
 # Release checklist
 
-Copy this list for each release into "Results" and fill in what you saw. Write "not checked" when you
+This page is the check of each release and its results. Copy the list for each release into "Results" and fill in what you saw. Write "not checked" when you
 did not check something. Never write a result that you did not see.
 
 ## List
@@ -21,6 +21,24 @@ did not check something. Never write a result that you did not see.
 | Known limits are in the README or on the page                  | list                                      |
 
 ## Results
+
+### v0.6.1 (2026-12-25)
+
+| Check                                   | Result                                                                                                                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                            | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51833406513)                                                                                           |
+| Release workflow                        | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51835720570), all seven jobs                                                                           |
+| `version.json`                          | 0.6.1, commit 714261b                                                                                                                                                   |
+| Release page                            | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.6.1); all checksums are right; the page has the same two SBOM files |
+| Live check, Chrome 159 and Firefox 162  | all good, 693 records                                                                                                                                                   |
+| Pictures of the public page             | 320, 390 and 1440 px in light, 1440 px in dark; no sideways scrolling                                                                                                   |
+| Family prices and closures              | Blomberg, Wallberg, Serles, Pinnisalm and Elfer compared with the page of the operator on 25 December, 19:21                                                            |
+| Review of the change in a fresh context | 2 medium and 4 low findings. Five fixed; the family field of Blomberg stays open with the reason in [destinations](destinations.md#known-weak-points)                   |
+| Rollback workflow                       | not tried on GitHub yet                                                                                                                                                 |
+| Snow values, links                      | not checked again                                                                                                                                                       |
+| Real phone                              | not checked, needs the owner                                                                                                                                            |
+
+## Earlier releases
 
 ### v0.6.0 (2026-12-25)
 

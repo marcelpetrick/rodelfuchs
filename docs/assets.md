@@ -1,6 +1,7 @@
 # Pictures
 
-All pictures are own drawings for this project. No image service and no foreign picture was used.
+This page shows where each picture of the public page comes from. All are own drawings for this project.
+No image service and no foreign picture was used.
 
 | File                        | Shows                                               | Size     | Used in                             |
 | --------------------------- | --------------------------------------------------- | -------- | ----------------------------------- |

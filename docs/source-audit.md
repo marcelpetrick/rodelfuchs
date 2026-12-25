@@ -114,6 +114,20 @@ Requests are plain GETs without own headers. Each try has 15 seconds. After a ti
 - **Quota:** fewer than 10,000 calls per day, 5,000 per hour and 600 per minute, per IP address ([terms](https://open-meteo.com/en/terms)). One place costs 1.6 calls (header `X-RateLimit-Cost`: 3.2 for two places). The page asks for up to 40 places at once and keeps each forecast for one hour.
 - **Licence:** CC BY 4.0, free of charge only for non-commercial use. The [licence page](https://open-meteo.com/en/licence) asks for a link next to every place that shows the data.
 
+## Terrain Tiles: heights for the snow map
+
+Checked on 2026-12-25. These are heights of the ground, not snow. The page asks for them only while the snow map is on.
+
+- **Endpoint:** `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`
+- **Browser access:** yes, `Access-Control-Allow-Origin: *`. No key and no login.
+- **Format:** PNG with 256 x 256 points. Height in m = red × 256 + green + blue / 256 − 32768. The page reads the file with its own decoder, because a canvas may change the colours a little.
+- **Zoom:** one level below the zoom of the map, at most 11. So four pictures of the map share one height tile.
+- **Size:** 86 to 158 kB for each tile in the Alps. The first view needs 4 to 9 of them.
+- **Age:** the tile that we looked at is from 2017. Mountains do not change much; glaciers do.
+- **Quota:** none found. The page loads at most four at once, stops downloads that nobody needs any more and keeps 40 tiles in memory.
+- **No promise of service:** when the server does not answer, the page says so once and shows the hatching for "no data".
+- **Licence and credits:** see [licences](licences.md#heights-for-the-snow-map).
+
 ## Rejected
 
 | Source                                                   | Result of the check                                                                                                                            |

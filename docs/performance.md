@@ -1,5 +1,10 @@
 # Performance
 
+This page shows how fast RodelFuchs is, how we measured it and what we changed.
+
+**In short:** with a slowed-down processor, loading the page costs about 40 % less work than before, and a tap on a
+quick filter is 5 times faster (REQ-086). Nobody has measured a real phone.
+
 Two reviews on 2026-12-25, both with invented data. No live source was asked.
 
 ## Second review: Chrome, phone and desktop (version 0.6.0)

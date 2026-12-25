@@ -1,7 +1,8 @@
 # Architecture
 
-The page has no server of its own. Everything runs in the browser of the visitor.
-The diagrams follow the C4 model. They show the plan of 2026-12-24; check them after each larger change.
+This page shows the parts of RodelFuchs and how they work together. There is no server of our own:
+everything runs in the browser of the visitor. The diagrams follow the C4 model and match the code of v0.7.0.
+Check them after each larger change.
 
 ## System context (C4 level 1)
 
@@ -13,6 +14,7 @@ flowchart TB
   rodel["RodelFuchs<br/>(software system)<br/>map of snow and sledding places"]
   snow["Snow and weather services<br/>(external)<br/>Land Tirol, South Tyrol, GeoSphere,<br/>Open Data Hub, Open-Meteo"]
   tiles["Map tile server<br/>(external)"]
+  heights["Terrain Tiles on Amazon S3<br/>(external)<br/>height of the ground"]
   operators["Operator websites<br/>(external)<br/>status and prices of today"]
   google["Google Maps<br/>(external)<br/>directions and ratings"]
   github["GitHub<br/>(external)<br/>code, releases, Pages, feedback"]
@@ -20,6 +22,7 @@ flowchart TB
   family -->|"opens the map (HTTPS)"| rodel
   rodel -->|"reads observations and forecasts (HTTPS, CORS)"| snow
   rodel -->|"loads map pictures (HTTPS)"| tiles
+  rodel -->|"loads heights, only while the snow map is on (HTTPS, CORS)"| heights
   family -->|"checks the status by following a link"| operators
   family -->|"plans the route or reads ratings by following a link"| google
   family -->|"reports a missing place or wrong data"| github
@@ -38,12 +41,14 @@ flowchart TB
   subgraph browser["Browser of the visitor"]
     page["Page<br/>(TypeScript, Leaflet)<br/>map, list, details, filters, prices"]
     worker["Web worker<br/>(TypeScript)<br/>fetches, checks and converts data"]
+    painter["Snow map worker<br/>(TypeScript)<br/>calculates depths and paints tiles, no network"]
     cache[("IndexedDB<br/>last good observations")]
     settings[("localStorage<br/>language, theme, settings")]
   end
   pages["GitHub Pages<br/>(static files)<br/>page, place registry, SBOM, version.json"]
   sources["Snow and weather services (external)"]
   tiles["Map tile server (external)"]
+  heights["Terrain Tiles on Amazon S3 (external)"]
 
   family -->|"uses"| page
   page -->|"loads program and registry (HTTPS)"| pages
@@ -51,6 +56,9 @@ flowchart TB
   worker -->|"answers source by source (messages)"| page
   worker -->|"asks (HTTPS, CORS)"| sources
   page -->|"loads pictures (HTTPS)"| tiles
+  page -->|"loads heights while the snow map is on (HTTPS, CORS)"| heights
+  page -->|"sends station values and height files (messages)"| painter
+  painter -->|"answers with painted tiles and values (messages)"| page
   page -->|"keeps the choices"| settings
   worker -->|"keeps the last good data"| cache
 ```
@@ -59,35 +67,46 @@ The worker has a fallback. When it cannot start, does not answer in time or brea
 code in its main thread (`createHost` in `src/data/protocol.ts`). Then the page itself asks the sources and
 writes the cache. The sources panel shows which of the two is active.
 
+The snow map worker starts when somebody switches the snow map on, and ends when it goes off. The page
+loads the height files itself, so the security policy covers them. Until they are there, the page hatches the
+tiles as "no data". The worker leaves out stations that cannot be right, unpacks the heights, calculates and
+paints. Without a worker the page does this work itself (`src/map/snow-calculator.ts`). Nothing of the
+result goes back into the places ([D-116](decisions.md#decisions)).
+
 Errors stay in the browser. `report` in `src/ui/report.ts` logs an error to the console and keeps its text
 for the technical part of the sources panel. Nothing is sent.
 
 ## Build and release
 
-Purpose: how does a tag become the public page? Scope: GitHub Actions.
+Purpose: how does a version become the public page? Scope: GitHub Actions. There are two ways: a new release, and the
+[rollback](operations.md#go-back-to-an-older-version) to a published one.
 
 ```mermaid
-flowchart LR
+flowchart TB
   tag["Tag vX.Y.Z"] -->|"starts"| build["Build once"]
   tag -->|"starts"| checks["checks"]
   build -->|"gives the same files to"| browser["e2e-chrome, e2e-firefox"]
   checks -->|"must be green"| release["GitHub release"]
   browser -->|"must be green"| release
   release -->|"then"| deploy["GitHub Pages"]
-  deploy -->|"then"| smoke["Check the public page"]
+  deploy -->|"puts the new build online"| page["Public page"]
+  smoke["Check the public page"] -->|"compares version and commit"| page
+  deploy -->|"then"| smoke
+  release -.->|"keeps the zip for"| rollback["Rollback<br/>(started by hand, builds nothing)"]
+  rollback -->|"puts the published zip online"| page
 ```
 
 ## Parts of the code
 
-| Folder                            | Task                                                                             |
-| --------------------------------- | -------------------------------------------------------------------------------- |
-| `src/contract`                    | Types shared by all parts                                                        |
-| `src/data`                        | Sources, web worker, cache                                                       |
-| `src/domain`                      | Registry, distance, prices, filters; no network and no page                      |
-| `src/ui`, `src/map`, `src/i18n`   | Page, map, texts                                                                 |
-| `tests/unit`, `tests/integration` | Tests of single parts and of parts together                                      |
-| `tests/e2e`                       | Tests of the built page in Chrome and Firefox ([how](workflow.md#browser-tests)) |
-| `scripts`                         | Checks, SBOM, release files, smoke checks                                        |
+| Folder                            | Task                                                                                   |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| `src/contract`                    | Types shared by all parts                                                              |
+| `src/data`                        | Sources, web worker, cache                                                             |
+| `src/domain`                      | Registry, distance, prices, filters, snow between the stations; no network and no page |
+| `src/ui`, `src/map`, `src/i18n`   | Page, map, texts                                                                       |
+| `tests/unit`, `tests/integration` | Tests of single parts and of parts together                                            |
+| `tests/e2e`                       | Tests of the built page in Chrome and Firefox ([how](workflow.md#browser-tests))       |
+| `scripts`                         | Checks, SBOM, release files, smoke checks                                              |
 
 ## Allowed imports
 
@@ -118,4 +137,5 @@ flowchart BT
 - `src/map` and `src/ui` import each other. This cycle is known and may stay: `src/map` uses only
   `src/ui/dom` and `src/ui/format`.
 
-ESLint checks these rules (`config/eslint.config.js`). A forbidden import makes `npm run lint` fail.
+ESLint checks these rules (`config/eslint.config.js`). A forbidden import makes `npm run lint` fail,
+also as `import()`.
