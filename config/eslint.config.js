@@ -4,15 +4,23 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 /** Which part of the code may import which: docs/architecture.md. */
-const boundary = (folder, forbidden, allowed) => ({
-  files: [`src/${folder}/**/*.ts`],
-  rules: {
-    'no-restricted-imports': [
-      'error',
-      { patterns: [{ regex: forbidden, message: `src/${folder} may import only ${allowed}.` }] },
-    ],
-  },
-});
+const boundary = (folder, forbidden, allowed) => {
+  const message = `src/${folder} may import only ${allowed}.`;
+  // A selector ends its pattern at the first "/", so the slash needs its code.
+  const pattern = `/${forbidden.replaceAll('/', '\\u002F')}/`;
+  return {
+    files: [`src/${folder}/**/*.ts`],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ regex: forbidden, message }] }],
+      // The rule above does not see import().
+      'no-restricted-syntax': [
+        'error',
+        { selector: `ImportExpression > Literal[value=${pattern}]`, message },
+        { selector: `ImportExpression > TemplateLiteral > [value.raw=${pattern}]`, message },
+      ],
+    },
+  };
+};
 
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'artifacts', 'node_modules', '.claude'] },

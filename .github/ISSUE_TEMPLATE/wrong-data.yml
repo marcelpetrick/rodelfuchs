@@ -42,4 +42,4 @@ body:
     id: version
     attributes:
       label: Version der Karte / Version of the map
-      placeholder: 0.1.0
+      placeholder: 0.6.0

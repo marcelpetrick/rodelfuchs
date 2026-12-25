@@ -72,6 +72,8 @@ jobs:
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist/
+          # As long as the other files: a late "Re-run failed jobs" still needs the page.
+          retention-days: 7
 
   checks:
     name: checks
@@ -121,6 +123,12 @@ jobs:
         with:
           name: site
           path: dist/
+      - name: Install the wide font of the browser tests
+        run: |
+          set -o pipefail
+          font="$(scripts/install-tool.sh dejavu-sans | tail -n 1)"
+          mkdir -p "$HOME/.local/share/fonts"
+          cp "$(dirname "$font")"/*.ttf "$HOME/.local/share/fonts/"
       - run: ./localPipeline.sh
         env:
           PIPELINE_PART: ${{ matrix.part }}

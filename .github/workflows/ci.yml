@@ -31,6 +31,13 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Install the wide font of the browser tests
+        if: ${{ matrix.part != 'checks' }}
+        run: |
+          set -o pipefail
+          font="$(scripts/install-tool.sh dejavu-sans | tail -n 1)"
+          mkdir -p "$HOME/.local/share/fonts"
+          cp "$(dirname "$font")"/*.ttf "$HOME/.local/share/fonts/"
       - name: Run the pipeline part
         env:
           PIPELINE_PART: ${{ matrix.part }}

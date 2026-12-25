@@ -18,20 +18,16 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+
+# Two jobs: "Re-run failed jobs" then deploys again without a second upload. The Pages action
+# stops when one run has two uploads.
 jobs:
-  rollback:
-    name: Deploy an earlier release
+  prepare:
+    name: Get the earlier release
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    env:
-      RELEASE_TAG: ${{ inputs.tag }}
+    timeout-minutes: 10
     steps:
       - name: Get and check the files of the release
         env:
@@ -51,6 +47,20 @@ jobs:
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist/
+          retention-days: 7
+
+  deploy:
+    name: Deploy the earlier release
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
