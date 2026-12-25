@@ -3,6 +3,13 @@
 Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.6.0
+
+2026-12-25 11:49 UTC. Five languages with a flag menu: German, English, French, Spanish and Italian. The list answers
+much faster on a phone, and the toolbar fits into narrow windows.
+
+![The map of v0.6.0 with the open language menu](img/timeline/v0.6.0.png)
+
 ## v0.5.0
 
 2026-12-25 09:51 UTC. The list of software components comes in two formats, SPDX and CycloneDX, on the release page and

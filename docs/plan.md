@@ -1,6 +1,6 @@
 # Plan
 
-Status: 2026-12-25 11:30 CET. v0.6.0 brings five languages, a much faster list and the fixes for all 16 findings of the review of the whole code. Open: decisions and settings of the owner (see [security review](security-review.md) and [licences](licences.md)), and a test on a real phone.
+Status: 2026-12-25 13:00 CET. v0.6.0 is live. It brings five languages, a much faster list and the fixes for all 16 findings of the review of the whole code. Open: decisions and settings of the owner (see [security review](security-review.md) and [licences](licences.md)), and a test on a real phone.
 
 ## Verdict
 
