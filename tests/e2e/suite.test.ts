@@ -4,9 +4,9 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
-import { type Actions, By, type WebElement } from 'selenium-webdriver';
+import { type Actions, By, Key, type WebElement } from 'selenium-webdriver';
 import { type Browser, startBrowser, wantedBrowser } from '#e2e/browser';
-import { css, LEAFLET, type TestId } from '#e2e/selectors';
+import { css, LEAFLET, TEST_IDS, type TestId } from '#e2e/selectors';
 import {
   type Barrier,
   type Site,
@@ -267,6 +267,83 @@ test('the page keeps its data when the network goes away', async () => {
     return states === 'ok,stale,stale,stale,stale,stale';
   });
   assert.deepEqual(await stationMarkers(), before);
+});
+
+/** The data-testid of the element with the focus, else its tag name. */
+const focused = (): Promise<string> =>
+  browser.driver.executeScript(
+    'const e = document.activeElement; return e.dataset.testid ?? e.tagName',
+  );
+
+test('the keyboard focus survives the phone menu and the windows', async () => {
+  await browser.resize(390, 720);
+  await open();
+  const enter = async (id: TestId): Promise<void> => {
+    await until(`${id} takes the focus`, async () => {
+      const element = await visible(id);
+      await browser.driver.executeScript('arguments[0].focus()', element);
+      return (await focused()) === TEST_IDS[id];
+    });
+    await browser.driver.actions().sendKeys(Key.ENTER).perform();
+  };
+  await enter('menu');
+  await enter('themeSwitch');
+  assert.equal(await focused(), TEST_IDS.themeSwitch);
+  await enter('about');
+  await visible('dialogClose');
+  await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
+  await until('the focus is on the title', async () => (await focused()) === 'H2');
+  // The list draws this button again while the window is open.
+  await enter('filters');
+  await browser.driver.executeScript(
+    'const e = arguments[0]; e.value = "80"; e.dispatchEvent(new Event("input", { bubbles: true }))',
+    await visible('filterSnow'),
+  );
+  await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
+  await until('the focus is back', async () => (await focused()) === TEST_IDS.filters);
+});
+
+test('a message is visible inside the source window on a phone', async () => {
+  await browser.resize(390, 720);
+  await open();
+  await openSources();
+  await press('refresh');
+  await press('refresh');
+  await until('nothing covers the message', () =>
+    browser.driver.executeScript(
+      `const e = document.querySelector(arguments[0]);
+       const { left, top, width, height } = e.getBoundingClientRect();
+       return e.textContent !== '' &&
+         document.elementFromPoint(left + width / 2, top + height / 2) === e`,
+      css('sourceStatus'),
+    ),
+  );
+});
+
+test('the page works in a browser without popovers', async () => {
+  const stop = await browser.beforePage(`() => {
+    for (const name of ['popover', 'showPopover', 'hidePopover', 'togglePopover'])
+      delete HTMLElement.prototype[name];
+    const { matches } = Element.prototype;
+    Element.prototype.matches = function (selector) {
+      if (selector.includes(':popover-open')) throw new SyntaxError(selector);
+      return matches.call(this, selector);
+    };
+    // The real button still knows popovers.
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('[popovertarget]')) event.preventDefault();
+    }, true);
+  }`);
+  try {
+    await browser.resize(390, 720);
+    await open();
+    await press('menu');
+    await press('themeSwitch');
+    await visible('themeSwitch');
+    assert.deepEqual(browser.errors, []);
+  } finally {
+    await stop();
+  }
 });
 
 test('a direct reload works under the project path', async () => {

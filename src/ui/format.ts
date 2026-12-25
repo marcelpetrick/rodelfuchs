@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Evidence, Family, LatLon, Status, Trip, Weather } from '../contract/types';
-import { munichHour, type TextKey, type Translator } from '../i18n';
+import { munichHour } from '../domain/time';
+import type { TextKey, Translator } from '../i18n';
 import type { IconName } from './icons';
 
 /** These values do not come from the hill itself, so they carry a "~". */

@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as L from 'leaflet';
 import { MarkerClusterGroup, type MarkerCluster } from 'leaflet.markercluster';
-import type { LatLon, Station, Trip } from '../contract/types';
+import type { LatLon, Layers, MapViewState, Station, Trip } from '../contract/types';
 import { MUNICH } from '../domain';
 import type { Translator } from '../i18n';
-import type { Layers, MapViewState } from '../ui/settings';
 import {
   clusterIcon,
   destinationIcon,

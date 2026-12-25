@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Translator } from '../i18n';
-import { h, hiddenText, icon, type Child } from './dom';
+import { h, hiddenText, icon, restoreFocus, type Child } from './dom';
 
 export interface DialogOptions {
   title: string;
@@ -10,13 +10,17 @@ export interface DialogOptions {
   onClose?: () => void;
 }
 
-/** Opens a modal window. The browser traps the focus, closes on Escape and restores the focus. */
+/**
+ * Opens a modal window. The browser traps the focus, closes on Escape and restores the focus. When
+ * a redraw has replaced the control that opened the window, its new version gets the focus.
+ */
 export function openDialog(
   tr: Translator,
   options: DialogOptions,
   body: Child[],
   footer: Child[] = [],
 ): HTMLDialogElement {
+  const key = document.querySelector<HTMLElement>(':focus')?.dataset['focus'];
   const titleId = `${options.testid}-title`;
   const dialog = h(
     'dialog',
@@ -45,6 +49,7 @@ export function openDialog(
   dialog.addEventListener('close', () => {
     dialog.remove();
     options.onClose?.();
+    if (document.activeElement === document.body) restoreFocus(document, key);
   });
   // A press on the dimmed area hits the dialog element itself, not its content.
   dialog.addEventListener('click', (event) => {

@@ -2,7 +2,8 @@
 import type { DivIcon } from 'leaflet';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Lang, Station, Trip } from '../../../src/contract/types';
-import { createTranslator, munichHour } from '../../../src/i18n';
+import { munichHour } from '../../../src/domain/time';
+import { createTranslator } from '../../../src/i18n';
 import { TEXTS } from '../../../src/i18n/texts';
 import { destinationIcon, stationDepth, stationIcon } from '../../../src/map/markers';
 import { renderDetail, renderStation } from '../../../src/ui/detail';
@@ -28,11 +29,11 @@ import {
   encodeUrl,
   loadSettings,
   sanitize,
-  saveSettings,
   SETTINGS_KEY,
   START_VIEW,
   THEME_KEY,
 } from '../../../src/ui/settings';
+import { settingsStore } from '../../../src/ui/settings-store';
 import {
   destination,
   NOW,
@@ -253,7 +254,7 @@ describe('settings', () => {
 
   it('stores and loads, and survives damaged or denied storage', () => {
     const settings = { ...defaultSettings(), theme: 'dark' as const, sort: 'snow' as const };
-    saveSettings(settings);
+    settingsStore.save(settings);
     expect(localStorage.getItem(THEME_KEY)).toBe('dark');
     expect(loadSettings()).toEqual(settings);
     localStorage.setItem(SETTINGS_KEY, '{');
@@ -264,7 +265,7 @@ describe('settings', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(deny);
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(deny);
     expect(loadSettings()).toEqual(defaultSettings());
-    expect(() => saveSettings(settings)).not.toThrow();
+    expect(() => settingsStore.save(settings)).not.toThrow();
   });
 
   it('puts view, layers, filters and language into the address and back', () => {

@@ -617,6 +617,34 @@ export const TEXTS = {
     'Fehlenden Ort melden (GitHub-Konto nötig)',
     'Report a missing place (GitHub account needed)',
   ],
+
+  // Review fixes
+  'app.unexpected': [
+    'Auf der Seite ist ein Fehler passiert. Lade sie neu, wenn etwas fehlt.',
+    'Something went wrong on this page. Load it again if something is missing.',
+  ],
+  'sources.lastError': ['Letzter Fehler: {error}', 'Last error: {error}'],
+  'list.favouritesNotLoaded': [
+    'Deine gespeicherten Orte sind gerade nicht geladen. Sie sind nicht gelöscht.',
+    'Your saved places are not loaded right now. They are not deleted.',
+  ],
+  'progress.sources.one': ['{ok}/{total} Quelle geladen', '{ok}/{total} source loaded'],
+  'refresh.done.one': [
+    'Fertig: {ok} von {total} Quellen geladen, {stations} Station.',
+    'Done: {ok} of {total} sources loaded, {stations} station.',
+  ],
+  'list.hidden.one': ['{count} Ort ausgeblendet', '{count} place hidden'],
+  'marker.cluster.destination.one': [
+    '{count} Rodelplatz, vergrößern',
+    '{count} sledding place, zoom in',
+  ],
+  'marker.cluster.station.one': [
+    '{count} Schneestation, vergrößern',
+    '{count} snow station, zoom in',
+  ],
+  'sources.records.one': ['{count} Eintrag', '{count} entry'],
+  'worker.messages.one': ['{count} Nachricht', '{count} message'],
+  'compare.open.one': ['{count} Ziel vergleichen', 'Compare {count} place'],
 } as const satisfies Record<string, readonly [de: string, en: string]>;
 
 export type TextKey = keyof typeof TEXTS;

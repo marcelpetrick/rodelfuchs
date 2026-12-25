@@ -1,22 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { Country, Family, Filters, Lang, SortKey } from '../contract/types';
+import type {
+  Country,
+  Family,
+  Filters,
+  Lang,
+  Layers,
+  MapViewState,
+  SortKey,
+} from '../contract/types';
 import { DEFAULT_FAMILY, DEFAULT_FILTERS } from '../domain';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
 export type OriginPreset = 'munich' | 'trudering';
-
-export interface Layers {
-  destinations: boolean;
-  stations: boolean;
-  /** Stations without a reading. */
-  empty: boolean;
-}
-
-export interface MapViewState {
-  lat: number;
-  lon: number;
-  zoom: number;
-}
 
 export interface Settings {
   lang: Lang;
@@ -153,21 +148,27 @@ export function sanitize(input: unknown): Settings {
   };
 }
 
-export function loadSettings(): Settings {
-  let stored: unknown = null;
+/** What is stored, not checked yet. Only src/ui/settings-store.ts writes it. */
+export function storedSettings(): Raw {
   try {
-    stored = JSON.parse(readStorage(SETTINGS_KEY) ?? 'null');
+    const stored: unknown = JSON.parse(readStorage(SETTINGS_KEY) ?? 'null');
+    if (isObject(stored)) return stored;
   } catch {
     // Damaged settings count as no settings.
   }
-  const settings = sanitize(stored);
-  settings.theme = oneOf(readStorage(THEME_KEY), ['system', 'light', 'dark'], 'system');
-  return settings;
+  return {};
 }
 
-export function saveSettings(settings: Settings): void {
-  writeStorage(SETTINGS_KEY, JSON.stringify(settings));
-  writeStorage(THEME_KEY, settings.theme);
+/** True when the visitor once chose to see the stations or to hide them. */
+export function choseStations(): boolean {
+  const { layers } = storedSettings();
+  return isObject(layers) && typeof layers['stations'] === 'boolean';
+}
+
+export function loadSettings(): Settings {
+  const settings = sanitize(storedSettings());
+  settings.theme = oneOf(readStorage(THEME_KEY), ['system', 'light', 'dark'], 'system');
+  return settings;
 }
 
 const DEFAULTS = defaultSettings();

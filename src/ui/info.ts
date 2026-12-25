@@ -33,7 +33,8 @@ function sourceItem(tr: Translator, source: SourceState): HTMLElement {
     h(
       'div',
       { class: 'source-head' },
-      externalLink(source.url, {}, source.name) ?? h('span', {}, source.name),
+      externalLink(source.url, { attrs: { 'data-focus': source.id } }, source.name) ??
+        h('span', {}, source.name),
       h('span', { class: 'pill' }, tr.t(`sources.status.${source.status}`)),
     ),
     h(
@@ -55,13 +56,20 @@ function sourceItem(tr: Translator, source: SourceState): HTMLElement {
       { class: 'muted' },
       source.attribution,
       ' · ',
-      externalLink(source.licenceUrl, {}, tr.t('sources.licence', { name: source.licence })) ??
+      externalLink(
+        source.licenceUrl,
+        { attrs: { 'data-focus': `${source.id}-licence` } },
         tr.t('sources.licence', { name: source.licence }),
+      ) ?? tr.t('sources.licence', { name: source.licence }),
     ),
   );
 }
 
-export function renderSources(tr: Translator, snapshot: Snapshot): HTMLElement[] {
+export function renderSources(
+  tr: Translator,
+  snapshot: Snapshot,
+  error: string | null = null,
+): Child[] {
   const { worker, sources } = snapshot;
   const run =
     worker.lastRunMs === null
@@ -87,6 +95,12 @@ export function renderSources(tr: Translator, snapshot: Snapshot): HTMLElement[]
       h('strong', {}, tr.t(worker.mode === 'worker' ? 'worker.active' : 'worker.fallback')),
       ` · ${tr.t('worker.messages', { count: tr.number(worker.messages) })} · ${run}`,
     ),
+    error !== null &&
+      h(
+        'p',
+        { class: 'muted', attrs: { 'data-testid': 'last-error' } },
+        tr.t('sources.lastError', { error }),
+      ),
   ];
 }
 

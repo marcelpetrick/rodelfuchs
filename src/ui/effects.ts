@@ -21,7 +21,8 @@ export function createTheme(initial: ThemeChoice): { set(choice: ThemeChoice): v
     set(next) {
       choice = next;
       if ('startViewTransition' in document && !prefersReducedMotion()) {
-        document.startViewTransition(apply);
+        // The browser may skip the effect, for example in a hidden tab. The theme changes anyway.
+        document.startViewTransition(apply).ready.catch(() => undefined);
       } else apply();
     },
   };

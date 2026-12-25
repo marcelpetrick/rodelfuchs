@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { Builder, type WebDriver } from 'selenium-webdriver';
 import openContext from 'selenium-webdriver/bidi/browsingContext.js';
+import openScripts from 'selenium-webdriver/bidi/scriptManager.js';
 import openLog from 'selenium-webdriver/bidi/logInspector.js';
 import chrome from 'selenium-webdriver/chrome.js';
 import firefox from 'selenium-webdriver/firefox.js';
@@ -15,6 +16,8 @@ export interface Browser {
   driver: WebDriver;
   /** Errors from the console and uncaught exceptions. */
   errors: string[];
+  /** Runs this function in each new page before its own scripts. Returns the way to stop that. */
+  beforePage(script: string): Promise<() => Promise<void>>;
   /** Sets the inner size of the page, also below the smallest window size. */
   resize(width: number, height: number): Promise<void>;
   close(): Promise<void>;
@@ -82,6 +85,17 @@ export async function startBrowser(name: BrowserName, proxy: string | null): Pro
       name,
       driver,
       errors,
+      beforePage: async (script) => {
+        const scripts = await openScripts(
+          await driver.getWindowHandle(),
+          driver as unknown as Parameters<typeof openScripts>[1],
+        );
+        // The published types want a function, but the command sends a text.
+        const id = await scripts.addPreloadScript(script as unknown as () => void);
+        return async () => {
+          await scripts.removePreloadScript(id);
+        };
+      },
       resize: (width, height) => context.setViewport(width, height),
       close: () => driver.quit(),
     };

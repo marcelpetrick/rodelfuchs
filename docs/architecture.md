@@ -14,15 +14,19 @@ flowchart TB
   snow["Snow and weather services<br/>(external)<br/>Land Tirol, South Tyrol, GeoSphere,<br/>Open Data Hub, Open-Meteo"]
   tiles["Map tile server<br/>(external)"]
   operators["Operator websites<br/>(external)<br/>status and prices of today"]
+  google["Google Maps<br/>(external)<br/>directions and ratings"]
   github["GitHub<br/>(external)<br/>code, releases, Pages, feedback"]
 
   family -->|"opens the map (HTTPS)"| rodel
   rodel -->|"reads observations and forecasts (HTTPS, CORS)"| snow
   rodel -->|"loads map pictures (HTTPS)"| tiles
   family -->|"checks the status by following a link"| operators
+  family -->|"plans the route or reads ratings by following a link"| google
   family -->|"reports a missing place or wrong data"| github
   github -->|"serves the files of the page"| rodel
 ```
+
+The page only links to Google Maps. It loads nothing from there and copies no rating.
 
 ## Containers (C4 level 2)
 
@@ -51,6 +55,13 @@ flowchart TB
   worker -->|"keeps the last good data"| cache
 ```
 
+The worker has a fallback. When it cannot start, does not answer in time or breaks, the page runs the same
+code in its main thread (`createHost` in `src/data/protocol.ts`). Then the page itself asks the sources and
+writes the cache. The sources panel shows which of the two is active.
+
+Errors stay in the browser. `report` in `src/ui/report.ts` logs an error to the console and keeps its text
+for the technical part of the sources panel. Nothing is sent.
+
 ## Build and release
 
 Purpose: how does a tag become the public page? Scope: GitHub Actions.
@@ -77,3 +88,34 @@ flowchart LR
 | `tests/unit`, `tests/integration` | Tests of single parts and of parts together                                      |
 | `tests/e2e`                       | Tests of the built page in Chrome and Firefox ([how](workflow.md#browser-tests)) |
 | `scripts`                         | Checks, SBOM, release files, smoke checks                                        |
+
+## Allowed imports
+
+Purpose: which part of the code may use which? Scope: the folders in `src`. An arrow means "imports".
+
+```mermaid
+flowchart BT
+  main["src/main.ts"] -->|"starts"| ui["src/ui"]
+  main -->|"creates the client"| data["src/data"]
+  main -->|"passes the functions"| domain["src/domain"]
+  ui -->|"calculates with"| domain
+  ui -->|"takes texts from"| i18n["src/i18n"]
+  ui -->|"draws with"| map["src/map"]
+  map -->|"builds elements with ui/dom and ui/format"| ui
+  map -->|"calculates with"| domain
+  map -->|"takes texts from"| i18n
+  domain -->|"types"| contract["src/contract"]
+  data -->|"types"| contract
+  i18n -->|"types"| contract
+  ui -->|"types"| contract
+  map -->|"types"| contract
+```
+
+- `src/contract` imports nothing from the other folders.
+- `src/data`, `src/domain` and `src/i18n` import only `src/contract`, files of their own and the
+  JSON files in `registry`.
+- `src/ui` does not import `src/data`. It gets the client from `src/main.ts`.
+- `src/map` and `src/ui` import each other. This cycle is known and may stay: `src/map` uses only
+  `src/ui/dom` and `src/ui/format`.
+
+ESLint checks these rules (`config/eslint.config.js`). A forbidden import makes `npm run lint` fail.

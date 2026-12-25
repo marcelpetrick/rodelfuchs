@@ -82,6 +82,7 @@ export function createClient(createWorker: () => Worker): DataClient {
       return;
     }
     if (response.type === 'done') info.lastRunMs = response.ms;
+    if (response.type === 'error') info.failure = { message: response.message };
     const done = pending.get(response.id);
     pending.delete(response.id);
     publish({ worker: info, loading: pending.size > 0 });

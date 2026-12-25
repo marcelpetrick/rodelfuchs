@@ -206,7 +206,11 @@ export function renderFilters(tr: Translator, settings: Settings, actions: Filte
         drawFamily(next, key);
       }),
     );
-    if (focus) familyBox.querySelector<HTMLElement>(`[data-focus="${focus}"]`)?.focus();
+    if (!focus) return;
+    // A button at its limit is inactive and takes no focus.
+    const active = 'button:enabled, select:enabled';
+    const same = [...familyBox.querySelectorAll<HTMLElement>(active)];
+    (same.find((element) => element.dataset['focus'] === focus) ?? same[0])?.focus();
   };
   drawFamily(settings.family);
   let countries = filters.countries;

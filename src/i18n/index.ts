@@ -12,6 +12,7 @@ export type Params = Record<string, string | number>;
 /** Texts, numbers, prices and times in one language. */
 export interface Translator {
   lang: Lang;
+  /** A count of 1 takes the text with ".one" at the end of its key, where there is one. */
   t(key: TextKey, params?: Params): string;
   number(value: number, digits?: number): string;
   euro(cents: number): string;
@@ -29,6 +30,11 @@ function keep<T>(create: (digits: number) => T): (digits: number) => T {
     made.set(digits, known);
     return known;
   };
+}
+
+function forCount(key: TextKey, count: string | number | undefined): TextKey {
+  const one = `${key}.one`;
+  return String(count) === '1' && one in TEXTS ? (one as TextKey) : key;
 }
 
 export function createTranslator(lang: Lang): Translator {
@@ -56,7 +62,7 @@ export function createTranslator(lang: Lang): Translator {
   return {
     lang,
     t: (key, params = {}) =>
-      TEXTS[key][index].replace(/\{(\w+)\}/g, (match, name: string) =>
+      TEXTS[forCount(key, params['count'])][index].replace(/\{(\w+)\}/g, (match, name: string) =>
         String(params[name] ?? match),
       ),
     number,
@@ -66,21 +72,4 @@ export function createTranslator(lang: Lang): Translator {
     dateTime: times({ day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
     day: times({ day: '2-digit', month: '2-digit', year: 'numeric' }),
   };
-}
-
-const MUNICH_HOUR = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: TIME_ZONE,
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-});
-
-/**
- * The wall clock hour in Munich, "YYYY-MM-DDTHH". Weather sources send either times with an
- * offset or plain local times without one; both become comparable.
- */
-export function munichHour(time: string | Date): string {
-  if (typeof time === 'string' && !/(Z|[+-]\d{2}:?\d{2})$/.test(time)) return time.slice(0, 13);
-  return MUNICH_HOUR.format(new Date(time)).replace(' ', 'T');
 }

@@ -24,6 +24,12 @@ export const TEST_IDS = {
   workerState: 'worker-state',
   /** Inside the source panel. */
   refresh: 'source-refresh',
+  /** Messages inside the source panel. */
+  sourceStatus: 'source-status',
+  menu: 'menu',
+  filters: 'filters-open',
+  filterSnow: 'filter-snow',
+  dialogClose: 'dialog-close',
   distanceTool: 'distance-tool',
   about: 'about',
   layerStations: 'layer-stations',

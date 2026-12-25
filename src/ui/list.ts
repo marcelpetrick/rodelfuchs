@@ -411,7 +411,9 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
       hidden > 0
         ? 'list.noMatch'
         : settings.onlyFavourites
-          ? 'list.noFavourites'
+          ? settings.favourites.length > 0
+            ? 'list.favouritesNotLoaded'
+            : 'list.noFavourites'
           : model.loading
             ? 'welcome.loading'
             : 'list.none';

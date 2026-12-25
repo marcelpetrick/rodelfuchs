@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { SortKey, Status, Trip, Weather } from '../contract/types';
-import { munichHour } from '../i18n';
 import { timeOf } from './freshness';
 import { compareText } from './text';
+import { munichHour } from './time';
 
 const STATUS_POINTS: Record<Status, number> = {
   open: 0,

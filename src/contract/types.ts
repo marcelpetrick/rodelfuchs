@@ -178,6 +178,8 @@ export interface WorkerInfo {
   messages: number;
   /** Duration of the last fetch and parse run in the worker. */
   lastRunMs: number | null;
+  /** The last request that failed as a whole. A new failure is a new object. */
+  failure?: { message: string };
 }
 
 export interface Snapshot {
@@ -303,6 +305,21 @@ export interface Filters {
 }
 
 export type SortKey = 'recommended' | 'distance' | 'price' | 'snow' | 'freshness';
+
+/** What the map shows. */
+export interface Layers {
+  destinations: boolean;
+  stations: boolean;
+  /** Stations without a reading. */
+  empty: boolean;
+}
+
+/** The centre and the zoom of the map. */
+export interface MapViewState {
+  lat: number;
+  lon: number;
+  zoom: number;
+}
 
 /** A destination with everything the UI shows about it. */
 export interface Trip {

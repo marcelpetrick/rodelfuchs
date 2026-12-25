@@ -75,17 +75,37 @@ export function hiddenText(text: string): HTMLElement {
   return h('span', { class: 'sr-only' }, text);
 }
 
-/** Replaces the content and keeps keyboard focus (by data-focus) and the scroll position. */
-export function replaceContent(container: HTMLElement, ...children: Child[]): void {
-  const active = document.activeElement;
-  const key =
-    active instanceof HTMLElement && container.contains(active) ? active.dataset['focus'] : null;
-  const scroll = container.scrollTop;
-  container.replaceChildren(...children.filter((child): child is Node | string => Boolean(child)));
-  container.scrollTop = scroll;
-  if (!key) return;
+/**
+ * Moves the focus to the element with this data-focus key. When there is none, or when it takes no
+ * focus (closed menu, inactive button), the title of the window or of the panel gets the focus.
+ */
+export function restoreFocus(container: ParentNode, key: string | undefined): void {
   const next = [...container.querySelectorAll<HTMLElement>('[data-focus]')].find(
     (element) => element.dataset['focus'] === key,
   );
   next?.focus({ preventScroll: true });
+  if (next && document.activeElement === next) return;
+  const area =
+    (container instanceof Element && container.closest('dialog')) ||
+    document.querySelector('.panel-body');
+  const title = area?.querySelector<HTMLElement>('h2');
+  if (!title) return;
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
+}
+
+/** Replaces the content and keeps keyboard focus (by data-focus) and the scroll position. */
+export function replaceContent(container: HTMLElement, ...children: Child[]): void {
+  redraw(container, children);
+}
+
+/** Like replaceContent. "ready" runs before the focus returns, for example to open a menu. */
+export function redraw(container: HTMLElement, children: Child[], ready?: () => void): void {
+  const active = document.activeElement;
+  const focused = active instanceof HTMLElement && container.contains(active) ? active : null;
+  const scroll = container.scrollTop;
+  container.replaceChildren(...children.filter((child): child is Node | string => Boolean(child)));
+  container.scrollTop = scroll;
+  ready?.();
+  if (focused) restoreFocus(container, focused.dataset['focus']);
 }

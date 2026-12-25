@@ -20,7 +20,8 @@ const REDUCED = '(prefers-reduced-motion: reduce)';
 const WIDE = '(min-width: 900px)';
 let page: Harness | null = null;
 const run = (...args: Parameters<typeof start>): Harness => (page = start(...args));
-const live = (): string => byId('live-region').textContent ?? '';
+/** Messages stand in the sources window while it is open. */
+const live = (): string => (all('source-status')[0] ?? byId('live-region')).textContent ?? '';
 const openCard = (index: number): void =>
   document.querySelectorAll<HTMLElement>('.card-open')[index]?.click();
 /** The browser goes back in its own time. */
@@ -119,7 +120,7 @@ describe('map', () => {
     expect(count('.place, .cluster-destination')).toBe(0);
     click('layer-destinations');
     click('layer-empty');
-    expect(stored()['layers']).toEqual({ destinations: true, stations: true, empty: true });
+    expect(stored()['layers']).toEqual({ destinations: true, empty: true });
     page?.emit({ stations: [] });
     expect(count('.station, .cluster-station')).toBe(0);
   });
@@ -290,7 +291,11 @@ describe('toolbar', () => {
     expect(theme()).toBe('dark');
     click('theme-switch');
     expect(theme()).toBe('light');
-    const transition = vi.fn((update: () => void) => update());
+    // A skipped effect rejects "ready". Without a catch the test run fails.
+    const transition = vi.fn((update: () => void) => {
+      update();
+      return { ready: Promise.reject(new DOMException('skipped', 'AbortError')) };
+    });
     Object.assign(document, { startViewTransition: transition });
     click('theme-switch');
     expect(theme()).toBe('dark');

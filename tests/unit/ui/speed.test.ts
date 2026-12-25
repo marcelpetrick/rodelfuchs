@@ -3,7 +3,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { Weather } from '../../../src/contract/types';
 import { dayRain } from '../../../src/domain/sort';
-import { createTranslator, munichHour } from '../../../src/i18n';
+import { munichHour } from '../../../src/domain/time';
+import { createTranslator } from '../../../src/i18n';
 
 afterEach(() => {
   vi.restoreAllMocks();

@@ -5,6 +5,7 @@ import type {
   DataClient,
   Destination,
   LatLon,
+  MapViewState,
   Snapshot,
   SortKey,
   Station,
@@ -15,7 +16,7 @@ import { createTranslator, type TextKey, type Translator } from '../i18n';
 import { MapView } from '../map/map-view';
 import { renderDetail, renderStation } from './detail';
 import { openDialog } from './dialog';
-import { h, hiddenText, icon, replaceContent, type Child } from './dom';
+import { h, hiddenText, icon, redraw, replaceContent, type Child } from './dom';
 import {
   createSnowfall,
   createTheme,
@@ -29,19 +30,19 @@ import { renderFilters, toggle } from './filters';
 import type { IconName } from './icons';
 import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
 import { renderList } from './list';
+import { installMenuFallback, isMenuOpen, setMenu, toggleMenu } from './menu';
+import { lastError, report } from './report';
 import {
+  choseStations,
   decodeUrl,
   encodeUrl,
   loadSettings,
-  readStorage,
-  saveSettings,
-  SETTINGS_KEY,
   START_VIEW,
   START_VIEW_PHONE,
-  type MapViewState,
   type Settings,
   type ThemeChoice,
 } from './settings';
+import { settingsStore, type SettingsChange } from './settings-store';
 
 export interface AppDeps {
   createClient(): DataClient;
@@ -72,13 +73,15 @@ interface Entry {
   station: string | null;
   /** The map before the page zoomed to the place, so that "back" finds it also after a reload. */
   view: MapViewState | null;
+  /** Counts the pasted links. Entries of another link have filters of their own. */
+  link: number;
 }
 
 /** null = the entry is not from this page, for example a shared link that somebody pasted. */
 function entryOf(state: unknown): Entry | null {
   if (typeof state !== 'object' || state === null || !('opened' in state)) return null;
-  const { opened, station = null, view = null } = state as Partial<Entry>;
-  return { opened: opened === true, station, view };
+  const { opened, station = null, view = null, link = 0 } = state as Partial<Entry>;
+  return { opened: opened === true, station, view, link };
 }
 
 /** About five pixels at zoom 11: a resize shifts the map a little, a finger shifts it more. */
@@ -105,7 +108,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const settings: Settings = url.settings;
   const wide = (): boolean => window.matchMedia('(min-width: 900px)').matches;
   // On a phone the station circles cover the places. A saved choice or a shared link wins.
-  if (!wide() && url.view === null && readStorage(SETTINGS_KEY) === null) {
+  if (!wide() && url.view === null && !choseStations()) {
     settings.layers.stations = false;
   }
   let tr: Translator = createTranslator(settings.lang);
@@ -118,6 +121,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let broken = false;
   let origin: OriginChoice = settings.origin;
   let position: LatLon | null = null;
+  /** Counts the choices of the start point. A late position belongs to an older one. */
+  let originChoice = 0;
   let measuring = false;
   /** The sheet before the distance tool made room for the map. */
   let sheetBefore: SheetState | null = null;
@@ -126,10 +131,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   /** The map before the page zoomed to a place; null = nothing to restore. */
   let viewBefore: MapViewState | null = entryOf(history.state)?.view ?? null;
   let zoomedTo: LatLon | null = viewBefore && url.view;
+  let link = entryOf(history.state)?.link ?? 0;
   let target: { point: LatLon; name: string | null } | null = null;
   let compared: string[] = [];
   let awaitingRefresh = false;
   let refreshSources: (() => void) | null = null;
+  /** The line for messages in the open sources window, which covers the toast. */
+  let sourceStatus: HTMLElement | null = null;
   const requested = new Set<string>();
   let client: DataClient | null = null;
 
@@ -175,6 +183,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
 
   let toastTimer = 0;
   const announce = (text: string): void => {
+    if (sourceStatus) {
+      sourceStatus.textContent = text;
+      return;
+    }
     live.textContent = text;
     live.classList.add('is-open');
     window.clearTimeout(toastTimer);
@@ -231,7 +243,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function entry(opened: boolean): Entry {
-    return { opened, station: stationId, view: viewBefore };
+    return { opened, station: stationId, view: viewBefore, link };
   }
 
   /** Changes the address of the current entry. It never adds an entry and never fires popstate. */
@@ -239,12 +251,16 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     history.replaceState(entry(entryOf(history.state)?.opened ?? false), '', address());
   }
 
-  /** Shows what the address names. A foreign address also brings its own filters and map view. */
+  /**
+   * Shows what the address names. A foreign address also brings its own filters and map view, and
+   * so does an entry from before or after such an address.
+   */
   function followAddress(own: Entry | null): void {
     const next = decodeUrl(location.hash, settings);
-    if (!own) {
+    if (own?.link !== link) {
+      link = own?.link ?? link + 1;
       Object.assign(settings, next.settings);
-      viewBefore = null;
+      viewBefore = own?.view ?? null;
       zoomedTo = null;
       recompute();
       renderAll();
@@ -272,8 +288,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   window.addEventListener('popstate', onPopState);
   window.addEventListener('hashchange', onHashChange);
 
-  function save(): void {
-    saveSettings(settings);
+  /** Stores the change that the visitor made. The caller has changed "settings" already. */
+  function save(change: SettingsChange): void {
+    settingsStore.save(change);
     writeUrl();
   }
 
@@ -294,6 +311,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       if (!measuring) sheetBefore = sheet.state;
       sheet.set('peek');
     }
+    const inBox = distanceBox.contains(document.activeElement);
     measuring = on;
     if (!on) {
       target = null;
@@ -302,6 +320,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     }
     renderHeader();
     renderDistance();
+    if (!on && inBox) header.querySelector<HTMLElement>('[data-focus="distance-tool"]')?.focus();
   }
 
   /** Leaves the panel in a state where the new content is visible, and moves the focus to it. */
@@ -399,7 +418,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
 
   function favourite(id: string): void {
     settings.favourites = flip(settings.favourites, id);
-    save();
+    settingsStore.star(id, settings.favourites.includes(id));
     renderPanel();
     renderMap();
   }
@@ -428,15 +447,16 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         deps.now(),
       );
       broken = false;
-    } catch {
+    } catch (error) {
+      report(error, 'list');
       // Keep the last good list and say that something is wrong.
       broken = true;
     }
   }
 
   /** After a change of filters, family, order or origin. */
-  function changed(): void {
-    save();
+  function changed(change: SettingsChange): void {
+    save(change);
     recompute();
     renderPanel();
     renderMap();
@@ -444,7 +464,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
 
   function changeFilters(change: Partial<Settings['filters']>): void {
     settings.filters = { ...settings.filters, ...change };
-    changed();
+    changed({ filters: change });
   }
 
   function openFilters(): void {
@@ -452,7 +472,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       filters: changeFilters,
       family: (family: Settings['family']) => {
         settings.family = family;
-        changed();
+        changed({ family });
       },
     };
     const form = h('div', { class: 'form' }, ...renderFilters(tr, settings, actions));
@@ -470,7 +490,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
               click: () => {
                 settings.filters = structuredClone(DEFAULT_FILTERS);
                 settings.family = structuredClone(DEFAULT_FAMILY);
-                changed();
+                changed({ filters: settings.filters, family: settings.family });
                 form.replaceChildren(
                   ...renderFilters(tr, settings, actions).filter((part) => part instanceof Node),
                 );
@@ -493,8 +513,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function openSources(): void {
-    const list = h('div', {}, ...renderSources(tr, snapshot));
-    refreshSources = () => replaceContent(list, ...renderSources(tr, snapshot));
+    const list = h('div', {}, ...renderSources(tr, snapshot, lastError()));
+    refreshSources = () => replaceContent(list, ...renderSources(tr, snapshot, lastError()));
+    const status = h('p', {
+      class: 'dialog-message',
+      attrs: { role: 'status', 'data-testid': 'source-status' },
+    });
     openDialog(
       tr,
       {
@@ -503,10 +527,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         shape: 'side',
         onClose: () => {
           refreshSources = null;
+          sourceStatus = null;
         },
       },
       [list],
       [
+        status,
         h(
           'button',
           {
@@ -532,6 +558,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         ),
       ],
     );
+    sourceStatus = status;
   }
 
   function announceRefresh(): void {
@@ -542,6 +569,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         ok,
         total: snapshot.sources.length,
         stations: tr.number(snapshot.stations.length),
+        count: snapshot.stations.length,
       }),
     );
   }
@@ -579,14 +607,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function chooseOrigin(choice: OriginChoice): void {
+    originChoice += 1;
+    const asked = originChoice;
     if (choice !== 'me') {
       origin = choice;
       settings.origin = choice;
-      changed();
+      changed({ origin: choice });
       renderDistance();
       return;
     }
     const denied = (): void => {
+      if (asked !== originChoice) return;
       announce(tr.t('distance.denied', { origin: originName() }));
       renderDistance();
     };
@@ -597,10 +628,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     announce(tr.t('distance.locating'));
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        if (asked !== originChoice) return;
         position = { lat: coords.latitude, lon: coords.longitude };
         origin = 'me';
         // The position is never stored and never part of the address.
-        changed();
+        changed({});
         renderDistance();
       },
       denied,
@@ -716,19 +748,20 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   function renderHeader(): void {
     const ok = snapshot.sources.filter((source) => source.status === 'ok').length;
     const total = snapshot.sources.length;
-    const progress = total > 0 ? tr.t('progress.sources', { ok, total }) : tr.t('progress.loading');
+    const progress =
+      total > 0 ? tr.t('progress.sources', { ok, total, count: total }) : tr.t('progress.loading');
     const updated = snapshot.lastSuccessAt
       ? tr.t('progress.updated', { time: tr.dateTime(snapshot.lastSuccessAt) })
       : tr.t('progress.never');
     const look = THEMES[settings.theme];
-    const wasOpen = header.querySelector('.more')?.matches(':popover-open') ?? false;
+    const wasOpen = isMenuOpen(header.querySelector<HTMLElement>('.more'));
     const more = h(
       'div',
       { class: 'more', attrs: { id: 'more', popover: 'auto', 'data-testid': 'more' } },
       tool('refresh', tr.t('tool.refresh'), 'tool.refresh.tip', 'refresh', () => void refresh()),
       tool('globe', tr.t('tool.lang'), 'tool.lang.tip', 'lang-switch', () => {
         settings.lang = settings.lang === 'de' ? 'en' : 'de';
-        save();
+        save({ lang: settings.lang });
         renderAll();
       }),
       tool(
@@ -739,7 +772,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         () => {
           settings.theme = look.next;
           theme.set(settings.theme);
-          save();
+          save({ theme: settings.theme });
           renderHeader();
         },
         { 'data-theme-choice': settings.theme },
@@ -761,8 +794,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         ),
       ),
     );
-    replaceContent(
-      header,
+    const children = [
       h(
         'div',
         { class: 'brand' },
@@ -823,7 +855,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           () => {
             settings.snowfall = !snowing();
             snowfall.set(settings.snowfall);
-            save();
+            save({ snowfall: settings.snowfall });
             renderHeader();
           },
           { role: 'switch', 'aria-checked': String(snowing()) },
@@ -833,14 +865,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           tr.t('tool.menu'),
           'tool.menu.tip',
           'menu',
-          () => undefined,
+          () => toggleMenu(more),
           { popovertarget: 'more' },
           'menu-button',
         ),
         more,
       ),
-    );
-    if (wasOpen) more.showPopover();
+    ];
+    // The menu opens first: a control in a closed menu takes no focus.
+    redraw(header, children, () => {
+      if (wasOpen) setMenu(more, true);
+    });
   }
 
   function renderLegend(): void {
@@ -851,7 +886,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         testid,
         (checked) => {
           settings.layers = { ...settings.layers, [key]: checked };
-          save();
+          save({ layers: { [key]: checked } });
           renderMap();
         },
         tr.t('tool.layers.tip'),
@@ -954,12 +989,16 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     );
   }
 
-  function renderPanel(): void {
-    const trip = findTrip(selectedId);
-    const station = snapshot.stations.find((entry) => entry.id === stationId);
+  function renderBanner(): void {
     const message = problem ?? (broken ? 'app.dataError' : snapshot.online ? null : 'app.offline');
     banner.hidden = message === null;
     banner.textContent = message === null ? '' : tr.t(message);
+  }
+
+  function renderPanel(): void {
+    const trip = findTrip(selectedId);
+    const station = snapshot.stations.find((entry) => entry.id === stationId);
+    renderBanner();
     const view = trip ? 'detail' : station ? 'station-detail' : 'list';
     // The row of quick filters must not jump back when the list is drawn again.
     const quickScroll = body.querySelector('.quick')?.scrollLeft ?? 0;
@@ -1022,11 +1061,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                   filters: changeFilters,
                   sort: (key) => {
                     settings.sort = key as SortKey;
-                    changed();
+                    changed({ sort: settings.sort });
                   },
                   onlyFavourites: (on) => {
                     settings.onlyFavourites = on;
-                    save();
+                    save({ onlyFavourites: on });
                     renderPanel();
                   },
                 },
@@ -1068,6 +1107,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function onSnapshot(next: Snapshot): void {
+    const { failure } = next.worker;
+    if (failure && failure !== snapshot.worker.failure) report(failure.message, 'worker');
     snapshot = next;
     recompute();
     // Live destinations arrive after the start and need their own weather.
@@ -1083,20 +1124,40 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (awaitingRefresh && !next.loading) announceRefresh();
   }
 
+  /** An error that no other code expected. It can break any part, so only the banner is drawn. */
+  function onUnexpected(error: unknown): void {
+    report(error, 'page');
+    problem ??= 'app.unexpected';
+    renderBanner();
+    refreshSources?.();
+  }
+  const onError = ({ error }: ErrorEvent): void => {
+    // Notes of the browser, for example about ResizeObserver, and foreign scripts have no error.
+    if (error) onUnexpected(error);
+  };
+  const onRejection = ({ reason }: PromiseRejectionEvent): void => onUnexpected(reason);
+  window.addEventListener('error', onError);
+  window.addEventListener('unhandledrejection', onRejection);
+
   installTooltips();
+  installMenuFallback(header);
   // In the wide layout the menu is part of the bar and must not stay open as a window.
   window.matchMedia('(min-width: 900px)').addEventListener('change', () => {
-    header.querySelector<HTMLElement>('.more:popover-open')?.hidePopover();
+    const menu = header.querySelector<HTMLElement>('.more');
+    if (menu && isMenuOpen(menu)) setMenu(menu, false);
   });
   let unsubscribe = (): void => undefined;
   try {
     registry = deps.loadRegistry();
-  } catch {
+  } catch (error) {
+    report(error, 'places');
     problem = 'app.registryError';
   }
   // The known places are there at once, also when no source ever answers.
   recompute();
   renderAll();
+  // "Back" from a pasted link needs the filters of this entry in its address.
+  writeUrl();
   snowfall.set(snowing());
 
   // Several sources often answer together: draw once for all of them.
@@ -1122,7 +1183,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     for (const { id } of first) requested.add(id);
     client.start(first.map(({ id, location: place }) => ({ id, location: place })));
     wantWeather();
-  } catch {
+  } catch (error) {
+    report(error, 'data');
     problem = 'app.dataError';
     renderPanel();
   }
@@ -1134,6 +1196,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       window.clearTimeout(toastTimer);
       window.removeEventListener('popstate', onPopState);
       window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection);
       unsubscribe();
       client?.dispose();
       snowfall.set(false);

@@ -1587,6 +1587,16 @@ select {
   border-top: 1px solid var(--line);
   background: var(--paper);
 
+  .dialog-message {
+    flex: 1 0 100%;
+    margin: 0;
+
+    /* Not "display: none": a screen reader would miss the first message. */
+    &:empty {
+      margin-bottom: -10px;
+    }
+  }
+
   .button {
     flex: 1 1 auto;
     padding: 0 12px;
@@ -2094,6 +2104,12 @@ legend {
     box-shadow: var(--shadow);
 
     &:popover-open {
+      display: grid;
+    }
+
+    /* A rule of its own: a browser without popovers drops the whole rule above. */
+    &.is-open {
+      z-index: 2000;
       display: grid;
     }
 

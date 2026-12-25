@@ -122,6 +122,7 @@ describe('worker', () => {
     worker.answer({ id: 1, type: 'error', message: 'x' });
     await vi.advanceTimersByTimeAsync(0);
     expect(last()).toMatchObject({ loading: false, worker: { lastRunMs: null } });
+    expect(last().worker.failure).toEqual({ message: 'x' });
   });
 
   it.each(['error', 'messageerror'])('moves to the main thread after "%s"', async (type) => {
