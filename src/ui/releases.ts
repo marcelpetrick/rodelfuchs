@@ -10,6 +10,23 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.3.0',
+    notes: {
+      de: [
+        '16 geprüfte Rodelplätze mehr: Lenggries, Mittenwald, Aschau, Achensee, Bad Tölz und andere',
+        'Fast 200 weitere Bahnen aus OpenStreetMap, klar als „nicht geprüft“ markiert',
+        'Zwei Betreiber wollen nicht, dass wir ihre Daten speichern: Dort gibt es nur noch den Link',
+        'Mehr Schutz: Die Seite lädt nur eigene Dateien und die genannten Datenquellen',
+      ],
+      en: [
+        '16 more checked sledding places: Lenggries, Mittenwald, Aschau, Achensee, Bad Tölz and others',
+        'Almost 200 more runs from OpenStreetMap, clearly marked as “not checked”',
+        'Two operators do not want us to store their data: there we only show the link',
+        'Better protection: the page loads only its own files and the named data sources',
+      ],
+    },
+  },
+  {
     version: '0.2.0',
     notes: {
       de: [
