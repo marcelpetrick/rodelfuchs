@@ -10,6 +10,23 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.6.1',
+    notes: {
+      de: [
+        'Neu geprüft am 25.12.: Serles, Pinnisalm und Blomberg sind zu; Preise für Blomberg und Wallberg',
+        'Preise: Fehlt die Karte für ein Kind, zählen die bekannten Karten der anderen weiter mit',
+        'Städtische Hügel: Rodeln ist kostenlos, ob Parken etwas kostet, steht jetzt als unbekannt da',
+        'Große Schrift aus deinem Browser wird übernommen, und der Ausdruck nennt die Zeit der Daten',
+      ],
+      en: [
+        'Checked again on 25 December: Serles, Pinnisalm and Blomberg are closed; prices for Blomberg and Wallberg',
+        'Prices: when the ticket of one child is missing, the known tickets of the others still count',
+        'City hills: sledding is free; whether parking costs something is now marked as unknown',
+        'The page follows the large text of your browser, and the printout names the time of the data',
+      ],
+    },
+  },
+  {
     version: '0.6.0',
     notes: {
       de: [
