@@ -7,6 +7,14 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PAGE } from '#scripts/changelog';
+import {
+  checkCycloneDx,
+  checkSpdx,
+  compareSboms,
+  SBOM_FILES,
+  type CycloneDx,
+  type Spdx,
+} from '#scripts/sbom';
 
 const base = process.argv[2] ?? PAGE;
 const wanted = readFileSync('VERSION', 'utf8').trim();
@@ -38,9 +46,17 @@ async function check(): Promise<string[]> {
   const pageShowsVersion = [html, ...contents].some((text) => text.includes(wanted));
   if (!pageShowsVersion) throw new Error(`No file of the page contains the version ${wanted}`);
 
-  const sbom = JSON.parse(await load('sbom.spdx.json')) as { spdxVersion: string };
-  if (!sbom.spdxVersion.startsWith('SPDX-')) throw new Error('sbom.spdx.json is not SPDX');
-  return [`version ${site.version}`, `commit ${site.commit}`, `${assets.length} assets`, 'SBOM'];
+  compareSboms(
+    checkSpdx(JSON.parse(await load(SBOM_FILES.spdx)) as Spdx),
+    checkCycloneDx(JSON.parse(await load(SBOM_FILES.cyclonedx)) as CycloneDx),
+    [`rodelfuchs@${wanted}`],
+  );
+  return [
+    `version ${site.version}`,
+    `commit ${site.commit}`,
+    `${assets.length} assets`,
+    'both SBOMs',
+  ];
 }
 
 const end = Date.now() + waitMs;

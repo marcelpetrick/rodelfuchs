@@ -163,7 +163,8 @@ jobs:
               --notes-file release-notes.md
           fi
           gh release upload "$RELEASE_TAG" --clobber \
-            "rodelfuchs-${RELEASE_TAG#v}.zip" SHA256SUMS sbom.spdx.json CHANGELOG.md
+            "rodelfuchs-${RELEASE_TAG#v}.zip" SHA256SUMS \
+            sbom.spdx.json sbom.cdx.json CHANGELOG.md
 
   deploy:
     name: GitHub Pages

@@ -1,8 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Adds version.json and the SBOM (SPDX) to dist/ after the build.
+// Adds version.json and the SBOM (SPDX and CycloneDX) to dist/ after the build.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { coverageBadge, type Coverage } from '#scripts/badges';
+import {
+  checkCycloneDx,
+  checkSpdx,
+  compareSboms,
+  repairSpdx,
+  SBOM_FILES,
+  type CycloneDx,
+  type SbomFormat,
+  type Spdx,
+} from '#scripts/sbom';
 
 if (!existsSync('dist/index.html')) throw new Error('Build the page first: npm run build');
 
@@ -12,12 +22,32 @@ const commit =
   execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 writeFileSync('dist/version.json', `${JSON.stringify({ version, commit })}\n`);
 
-const sbomFile = 'dist/sbom.spdx.json';
-const text = execFileSync('npm', ['sbom', '--sbom-format=spdx', '--package-lock-only'], {
-  encoding: 'utf8',
-  maxBuffer: 64 * 1024 * 1024,
-});
-writeFileSync(sbomFile, text);
+function npmSbom(format: SbomFormat): unknown {
+  const options = [`--sbom-format=${format}`, '--sbom-type=application', '--package-lock-only'];
+  const text = execFileSync('npm', ['sbom', ...options], {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return JSON.parse(text);
+}
+
+const spdx = repairSpdx(npmSbom('spdx') as Spdx);
+const cyclonedx = npmSbom('cyclonedx') as CycloneDx;
+const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as {
+  name: string;
+  dependencies: Record<string, string>;
+};
+const wanted = Object.entries({ [manifest.name]: version, ...manifest.dependencies });
+const listed = checkSpdx(spdx);
+compareSboms(
+  listed,
+  checkCycloneDx(cyclonedx),
+  wanted.map(([name, number]) => `${name}@${number}`),
+);
+for (const [format, content] of Object.entries({ spdx, cyclonedx })) {
+  const name = SBOM_FILES[format as SbomFormat];
+  writeFileSync(`dist/${name}`, `${JSON.stringify(content, null, 2)}\n`);
+}
 
 // The badges in the README read these files from the public page.
 const summary = 'coverage/coverage-summary.json';
@@ -31,20 +61,7 @@ if (existsSync(summary)) {
     writeFileSync(`dist/badges/${kind}.json`, `${JSON.stringify(badge)}\n`);
   }
 }
-interface Sbom {
-  spdxVersion: string;
-  packages: { name: string; versionInfo: string }[];
-}
-const sbom = JSON.parse(text) as Sbom;
-if (!sbom.spdxVersion.startsWith('SPDX-')) throw new Error('The SBOM is not in SPDX format');
-const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as {
-  name: string;
-  dependencies: Record<string, string>;
-};
-const wantedPackages = { [manifest.name]: version, ...manifest.dependencies };
-for (const [name, wanted] of Object.entries(wantedPackages)) {
-  const listed = sbom.packages.some((item) => item.name === name && item.versionInfo === wanted);
-  if (!listed) throw new Error(`The SBOM does not list ${name}@${wanted}`);
-}
-console.log(`dist/: version.json (${version}, ${commit}) and ${sbomFile}`);
-console.log(`SBOM: ${sbom.spdxVersion}, ${sbom.packages.length} packages`);
+console.log(`dist/: version.json (${version}, ${commit})`);
+console.log(
+  `SBOM: ${spdx.spdxVersion} and CycloneDX ${cyclonedx.specVersion}, ${listed.length} packages each`,
+);

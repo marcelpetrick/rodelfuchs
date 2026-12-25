@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Writes the files of a GitHub release from a finished dist/:
-// the zip, the SBOM, CHANGELOG.md, SHA256SUMS and the release text.
+// the zip, the SBOM (SPDX and CycloneDX), CHANGELOG.md, SHA256SUMS and the release text.
 // Usage: node scripts/release-files.ts [output directory]
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { PAGE, parseLog, previousTag, renderChangelog, REPOSITORY } from '#scripts/changelog';
+import { SBOM_FILES } from '#scripts/sbom';
 
 const output = process.argv[2] ?? 'artifacts/release';
 const git = (...args: string[]): string => execFileSync('git', args, { encoding: 'utf8' });
@@ -30,7 +31,8 @@ const zip = `${folder}.zip`;
 execFileSync('python3', ['-m', 'zipfile', '-c', `../${zip}`, folder], { cwd: `${output}/stage` });
 rmSync(`${output}/stage`, { recursive: true });
 
-copyFileSync('dist/sbom.spdx.json', `${output}/sbom.spdx.json`);
+const sboms = Object.values(SBOM_FILES);
+for (const name of sboms) copyFileSync(`dist/${name}`, `${output}/${name}`);
 
 const before = previousTag(git('tag', '--merged', 'HEAD').split('\n'), tag);
 const range = before === null ? 'HEAD' : `${before}..HEAD`;
@@ -38,7 +40,7 @@ const commits = parseLog(git('log', '--no-merges', '--format=%H%x1f%s%x1f%b%x1e'
 const changes = renderChangelog(commits);
 writeFileSync(`${output}/CHANGELOG.md`, `# Changelog\n\n## ${version}\n\n${changes}`);
 
-const sums = [zip, 'sbom.spdx.json', 'CHANGELOG.md'].map((name) => {
+const sums = [zip, ...sboms, 'CHANGELOG.md'].map((name) => {
   const hash = createHash('sha256').update(readFileSync(`${output}/${name}`));
   return `${hash.digest('hex')}  ${name}\n`;
 });
@@ -55,7 +57,8 @@ writeFileSync(
 | What | Where |
 | --- | --- |
 | Public page | <${PAGE}> |
-| Components (SBOM, SPDX) | [sbom.spdx.json](${REPOSITORY}/releases/download/${tag}/sbom.spdx.json) |
+| Components (SBOM, SPDX 2.3) | [${SBOM_FILES.spdx}](${REPOSITORY}/releases/download/${tag}/${SBOM_FILES.spdx}) |
+| Components (SBOM, CycloneDX) | [${SBOM_FILES.cyclonedx}](${REPOSITORY}/releases/download/${tag}/${SBOM_FILES.cyclonedx}) |
 | Commit | [${commit}](${REPOSITORY}/commit/${commit}) |
 | Pages deployments | [list](${REPOSITORY}/deployments/github-pages) |
 
@@ -63,4 +66,4 @@ ${since}
 
 ${changes}`,
 );
-console.log(`${output}: ${zip}, sbom.spdx.json, CHANGELOG.md, SHA256SUMS, release-notes.md`);
+console.log(`${output}: ${zip}, ${sboms.join(', ')}, CHANGELOG.md, SHA256SUMS, release-notes.md`);

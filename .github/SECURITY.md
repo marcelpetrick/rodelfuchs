@@ -13,7 +13,7 @@ Do not write details into a public issue. Only the latest release gets fixes.
 - The pipeline checks the shipped packages for known problems (`npm audit`, level high) and fails on a finding.
 - Every package has an exact version and a checksum in `package-lock.json`.
 - GitHub Actions are fixed to a commit. Jobs get only the rights that they need.
-- Every release has an SBOM (`sbom.spdx.json`) and `SHA256SUMS`.
+- Every release has an SBOM in two formats (`sbom.spdx.json`, `sbom.cdx.json`) and `SHA256SUMS`.
 
 ## Check a download
 

@@ -7,6 +7,7 @@
 [![Coverage: branches](https://img.shields.io/endpoint?url=https%3A%2F%2Fmarcelpetrick.github.io%2Frodelfuchs%2Fbadges%2Fbranches.json)](docs/workflow.md)
 [![Page](https://img.shields.io/website?url=https%3A%2F%2Fmarcelpetrick.github.io%2Frodelfuchs%2F&label=page)](https://marcelpetrick.github.io/rodelfuchs/)
 [![SBOM: SPDX](https://img.shields.io/badge/SBOM-SPDX_2.3-blue)](https://marcelpetrick.github.io/rodelfuchs/sbom.spdx.json)
+[![SBOM: CycloneDX](https://img.shields.io/badge/SBOM-CycloneDX_1.5-blue)](https://marcelpetrick.github.io/rodelfuchs/sbom.cdx.json)
 
 **Open the map: <https://marcelpetrick.github.io/rodelfuchs/>**
 
@@ -51,15 +52,15 @@ The data sources and the map server see your IP address, as with every website.
 
 ## Where to find what
 
-| What                                  | Where                                                                                                                                                            |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public page                           | <https://marcelpetrick.github.io/rodelfuchs/>                                                                                                                    |
-| Version and commit of the public page | [version.json](https://marcelpetrick.github.io/rodelfuchs/version.json)                                                                                          |
-| Components of the public page (SBOM)  | [sbom.spdx.json](https://marcelpetrick.github.io/rodelfuchs/sbom.spdx.json) (SPDX)                                                                               |
-| Components with exact versions        | [package.json](package.json), [package-lock.json](package-lock.json)                                                                                             |
-| Releases with zip, SBOM and checksums | [Releases](https://github.com/marcelpetrick/rodelfuchs/releases)                                                                                                 |
-| GitHub Pages deployments              | [Deployments](https://github.com/marcelpetrick/rodelfuchs/deployments/github-pages)                                                                              |
-| Pipeline runs                         | [CI](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/ci.yml), [Release](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/release.yml) |
+| What                                  | Where                                                                                                                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public page                           | <https://marcelpetrick.github.io/rodelfuchs/>                                                                                                                             |
+| Version and commit of the public page | [version.json](https://marcelpetrick.github.io/rodelfuchs/version.json)                                                                                                   |
+| Components of the public page (SBOM)  | [sbom.spdx.json](https://marcelpetrick.github.io/rodelfuchs/sbom.spdx.json) (SPDX), [sbom.cdx.json](https://marcelpetrick.github.io/rodelfuchs/sbom.cdx.json) (CycloneDX) |
+| Components with exact versions        | [package.json](package.json), [package-lock.json](package-lock.json)                                                                                                      |
+| Releases with zip, SBOM and checksums | [Releases](https://github.com/marcelpetrick/rodelfuchs/releases)                                                                                                          |
+| GitHub Pages deployments              | [Deployments](https://github.com/marcelpetrick/rodelfuchs/deployments/github-pages)                                                                                       |
+| Pipeline runs                         | [CI](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/ci.yml), [Release](https://github.com/marcelpetrick/rodelfuchs/actions/workflows/release.yml)          |
 
 ## Build and test
 

@@ -224,6 +224,7 @@ describe('windows', () => {
     click('about');
     expect(byId<HTMLAnchorElement>('about-release').href).toContain('/releases/tag/v');
     expect(byId('about-sbom').getAttribute('href')).toBe('./sbom.spdx.json');
+    expect(byId('about-sbom-cyclonedx').getAttribute('href')).toBe('./sbom.cdx.json');
     expect(byId<HTMLAnchorElement>('about-missing').href).toContain('missing-place.yml');
   });
 

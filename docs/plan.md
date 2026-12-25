@@ -1,6 +1,6 @@
 # Plan
 
-Status: 2026-12-25 03:00 CET. v0.4.0 is live. All findings of the reviews are fixed. Open: decisions and settings of the owner (see [security review](security-review.md) and [licences](licences.md)), and a test on a real phone. Deadline: 2026-12-25 08:00 CET.
+Status: 2026-12-25 10:15 CET. v0.5.0 adds the CycloneDX SBOM. Running: profiling, a review of the whole code, five languages. Open: decisions and settings of the owner (see [security review](security-review.md) and [licences](licences.md)), and a test on a real phone.
 
 ## Verdict
 
@@ -36,7 +36,7 @@ These checks used an `Origin` header from the command line. The check from the d
 | D-007 | Pipeline parts: `checks`, `e2e-chrome`, `e2e-firefox`                                                                                                                                                                                                   | The six parts in the instructions belong to a game with touch and scene tests                                                                 | coordinator           |
 | D-008 | TypeScript 6.0.3 instead of 7.1.2                                                                                                                                                                                                                       | typescript-eslint 8.77.0 supports only versions below 6.1.0                                                                                   | npm registry          |
 | D-009 | Curated status is never shown as current                                                                                                                                                                                                                | Operator pages cannot be read live. Yesterday's "open" is not today's "open"                                                                  | vision, section 4     |
-| D-010 | SBOM in SPDX format (`sbom.spdx.json`), made by `npm sbom`; replaces CycloneDX from the vision                                                                                                                                                          | Newer wish of the owner; the project instructions allow SPDX; no extra tool needed                                                            | owner, 2026-12-24     |
+| D-010 | SBOM in SPDX format (`sbom.spdx.json`), made by `npm sbom`; replaced CycloneDX from the vision until D-111 added it again                                                                                                                               | Newer wish of the owner; the project instructions allow SPDX; no extra tool needed                                                            | owner, 2026-12-24     |
 | D-011 | Local tips are a separate kind of place with the source of the tip, status "unknown" and no snow promise                                                                                                                                                | A report by a visitor does not prove permission, safety or opening                                                                            | coordinator           |
 | D-012 | Places, local tips, prices and recommendations are part of the app build; the page never fetches them. Only snow, weather and open status from open data load live                                                                                      | Works at once and offline; static facts do not need a request                                                                                 | owner, 2026-12-24     |
 | D-013 | Only sources with a licence or terms that allow our use. From web pages we take single facts and a link, never text, pictures, ratings or whole lists. Places from OpenStreetMap carry its credit and the ODbL. A source with unclear rights stays out  | Respect copyright, database rights and terms of use                                                                                           | owner, 2026-12-24     |
@@ -60,34 +60,41 @@ These checks used an `Origin` header from the command line. The check from the d
 | P3   | Reviews in a fresh context: code, design and usability, facts, security  | all                                       | done                |
 | P4   | Fixes and features in small releases                                     | all                                       | running             |
 | P5   | GitHub description and topics, maintenance pass, release checklist       | docs                                      | waits for the owner |
+| P6   | SBOM in both formats (v0.5.0)                                            | `scripts`, release                        | done                |
+| P7   | Profiling, whole-code review, fixes                                      | all                                       | running             |
+| P8   | Five languages with a flag menu                                          | `src/i18n`, `src/ui`                      | running             |
 
 ## Owner feedback log
 
-| Date       | Wish                                                                                                | Step       |
-| ---------- | --------------------------------------------------------------------------------------------------- | ---------- |
-| 2026-12-24 | Usable page by 08:00 on 2026-12-25                                                                  | P2         |
-| 2026-12-24 | Many GitHub releases                                                                                | P2, P4     |
-| 2026-12-24 | Review of design and usability                                                                      | P3         |
-| 2026-12-24 | Overview map of where to go sledding                                                                | P1-B       |
-| 2026-12-24 | Fitting, pretty look; snowfall animation with an off switch                                         | P1-B       |
-| 2026-12-24 | Links between page, SBOM, used components, releases and Pages deploys                               | P1-B, P1-D |
-| 2026-12-24 | Proof that the web workers work                                                                     | P1-A, P1-D |
-| 2026-12-24 | Tool: straight-line distance in km from the centre of Munich                                        | P1-B, P1-C |
-| 2026-12-24 | Map can be zoomed and panned; layout for phone and desktop                                          | P1-B       |
-| 2026-12-24 | Dark and light mode                                                                                 | P1-B       |
-| 2026-12-24 | Modern web technologies                                                                             | P1-B       |
-| 2026-12-24 | Check the GitHub Pages site in a real browser                                                       | P2, P3     |
-| 2026-12-24 | GPL v3 licence; SBOM in SPDX format                                                                 | P1-D, P2   |
-| 2026-12-24 | Watch GitHub issues every 5 minutes; handle requests of the owner                                   | P2 to P5   |
-| 2026-12-24 | Filters: free or paid; official run or local tip. Web research for hills that locals recommend      | P4         |
-| 2026-12-24 | Filters for small children and for places with several recommendations; fresh, pretty filter design | P4         |
-| 2026-12-24 | Only free and usable sources, no copyright breach; rights check of every source before v0.1.0       | P2, P3     |
-| 2026-12-24 | Tidy root folder: vision moved to docs, tool settings move to `config/`                             | P2         |
-| 2026-12-24 | Review the whole code and fix the findings                                                          | P3, P4     |
-| 2026-12-25 | More official and unofficial sledding places and hills on the map                                   | P4         |
-| 2026-12-25 | Review the current state, fix all bugs                                                              | P3, P4     |
-| 2026-12-25 | Check the security                                                                                  | P3, P4     |
-| 2026-12-25 | Maintenance pass                                                                                    | P5         |
+| Date       | Wish                                                                                                             | Step       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- | ---------- |
+| 2026-12-24 | Usable page by 08:00 on 2026-12-25                                                                               | P2         |
+| 2026-12-24 | Many GitHub releases                                                                                             | P2, P4     |
+| 2026-12-24 | Review of design and usability                                                                                   | P3         |
+| 2026-12-24 | Overview map of where to go sledding                                                                             | P1-B       |
+| 2026-12-24 | Fitting, pretty look; snowfall animation with an off switch                                                      | P1-B       |
+| 2026-12-24 | Links between page, SBOM, used components, releases and Pages deploys                                            | P1-B, P1-D |
+| 2026-12-24 | Proof that the web workers work                                                                                  | P1-A, P1-D |
+| 2026-12-24 | Tool: straight-line distance in km from the centre of Munich                                                     | P1-B, P1-C |
+| 2026-12-24 | Map can be zoomed and panned; layout for phone and desktop                                                       | P1-B       |
+| 2026-12-24 | Dark and light mode                                                                                              | P1-B       |
+| 2026-12-24 | Modern web technologies                                                                                          | P1-B       |
+| 2026-12-24 | Check the GitHub Pages site in a real browser                                                                    | P2, P3     |
+| 2026-12-24 | GPL v3 licence; SBOM in SPDX format                                                                              | P1-D, P2   |
+| 2026-12-24 | Watch GitHub issues every 5 minutes; handle requests of the owner                                                | P2 to P5   |
+| 2026-12-24 | Filters: free or paid; official run or local tip. Web research for hills that locals recommend                   | P4         |
+| 2026-12-24 | Filters for small children and for places with several recommendations; fresh, pretty filter design              | P4         |
+| 2026-12-24 | Only free and usable sources, no copyright breach; rights check of every source before v0.1.0                    | P2, P3     |
+| 2026-12-24 | Tidy root folder: vision moved to docs, tool settings move to `config/`                                          | P2         |
+| 2026-12-24 | Review the whole code and fix the findings                                                                       | P3, P4     |
+| 2026-12-25 | More official and unofficial sledding places and hills on the map                                                | P4         |
+| 2026-12-25 | Review the current state, fix all bugs                                                                           | P3, P4     |
+| 2026-12-25 | Check the security                                                                                               | P3, P4     |
+| 2026-12-25 | Maintenance pass                                                                                                 | P5         |
+| 2026-12-25 | SBOM on the release page as SPDX and also as CycloneDX                                                           | P6         |
+| 2026-12-25 | Performance review with profiling; fix the bottlenecks                                                           | P7         |
+| 2026-12-25 | Review the whole code and the architecture; fix all findings                                                     | P7         |
+| 2026-12-25 | Five languages (German first, English, French, Spanish, Italian); a menu with a flag; review of the translations | P8         |
 
 ## Risks
 

@@ -93,6 +93,12 @@ export function renderSources(tr: Translator, snapshot: Snapshot): HTMLElement[]
 export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
   const link = (url: string, text: string, testid?: string): HTMLElement =>
     h('li', {}, externalLink(url, { attrs: { 'data-testid': testid } }, text));
+  const ownFile = (href: string, text: string, testid: string): HTMLElement =>
+    h(
+      'li',
+      {},
+      h('a', { attrs: { href, target: '_blank', rel: 'noopener', 'data-testid': testid } }, text),
+    );
   const part = (title: TextKey, ...children: Child[]): HTMLElement =>
     h('section', { class: 'block' }, h('h3', {}, tr.t(title)), ...children);
   const commit = __APP_COMMIT__;
@@ -116,22 +122,8 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
         'about-commit',
       ),
       link(`${REPOSITORY}/blob/main/docs/timeline.md`, tr.t('about.timeline'), 'about-timeline'),
-      h(
-        'li',
-        {},
-        h(
-          'a',
-          {
-            attrs: {
-              href: './sbom.spdx.json',
-              target: '_blank',
-              rel: 'noopener',
-              'data-testid': 'about-sbom',
-            },
-          },
-          tr.t('about.sbom'),
-        ),
-      ),
+      ownFile('./sbom.spdx.json', `${tr.t('about.sbom')}: SPDX`, 'about-sbom'),
+      ownFile('./sbom.cdx.json', `${tr.t('about.sbom')}: CycloneDX`, 'about-sbom-cyclonedx'),
       link(
         `${REPOSITORY}/issues/new?template=missing-place.yml`,
         tr.t('about.missingPlace'),

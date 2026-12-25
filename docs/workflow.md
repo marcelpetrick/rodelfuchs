@@ -52,7 +52,7 @@ Step 2 is done when the page of the environment lists the rule `v*`.
 7. Follow the [release checklist](release-checklist.md) and add the entry to the [timeline](timeline.md).
 
 The release is complete when the job "Check the public page" is green and the release page lists
-`rodelfuchs-<version>.zip`, `SHA256SUMS`, `sbom.spdx.json` and `CHANGELOG.md`.
+`rodelfuchs-<version>.zip`, `SHA256SUMS`, `sbom.spdx.json`, `sbom.cdx.json` and `CHANGELOG.md`.
 
 ## When a release job fails
 
