@@ -10,6 +10,25 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.6.0',
+    notes: {
+      de: [
+        'Fünf Sprachen: Deutsch, Englisch, Französisch, Spanisch und Italienisch, mit Flagge im Menü',
+        'Viel schneller auf dem Handy: Die Liste baut nur die Orte auf, die du gleich siehst',
+        'Ein geteilter Link ändert deine gespeicherten Filter und Favoriten nicht mehr',
+        'Preise: Die Liste zeigt jetzt auch die teurere Karte und was sie ersetzt',
+        'Fällt ein Teil der Vorhersagen aus, bleiben die anderen gespeichert',
+      ],
+      en: [
+        'Five languages: German, English, French, Spanish and Italian, with flags in the menu',
+        'Much faster on phones: the list only builds the places that you are about to see',
+        'A shared link no longer changes your saved filters and favourites',
+        'Prices: the list now also shows the dearer ticket and what it replaces',
+        'When some forecasts fail to load, the others stay saved',
+      ],
+    },
+  },
+  {
     version: '0.5.0',
     notes: {
       de: ['Die Stückliste der Software gibt es jetzt in zwei Formaten: SPDX und CycloneDX'],
