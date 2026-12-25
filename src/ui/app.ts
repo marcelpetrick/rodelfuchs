@@ -117,7 +117,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   if (!wide() && url.view === null && !choseStations()) {
     settings.layers.stations = false;
   }
-  let tr: Translator = createTranslator(isLoaded(settings.lang) ? settings.lang : 'de');
+  let tr: Translator = createTranslator(
+    // The language of a link still loads: the stored one shows until then.
+    [settings.lang, loadSettings().lang].find(isLoaded) ?? 'de',
+  );
   /** The last choice. An older one that arrives late does not count any more. */
   let wanted: UiLang | null = tr.lang;
   let snapshot: Snapshot = EMPTY;
@@ -294,10 +297,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     }
     writeUrl();
   }
-  /** The back and forward buttons of the browser. */
-  const onPopState = (event: PopStateEvent): void => {
+  const closeWindows = (): void => {
     for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[open]'))
       dialog.close();
+  };
+  /** The back and forward buttons of the browser. */
+  const onPopState = (event: PopStateEvent): void => {
+    closeWindows();
     followAddress(entryOf(event.state));
   };
   /** A shared link that somebody pasted into this page. Not every browser sends popstate for it. */
@@ -337,6 +343,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       if (wanted !== lang) return;
     }
     settings.lang = lang;
+    // An open window would keep the words of the old language.
+    if (lang !== tr.lang) closeWindows();
     tr = createTranslator(lang);
     done();
     renderAll();
@@ -428,6 +436,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       selectedId = null;
       return;
     }
+    paging.keep = returnFocus;
     display(null, null);
     body.querySelector<HTMLElement>(`[data-focus="${CSS.escape(returnFocus)}"]`)?.focus();
     const view = viewBefore;
@@ -1056,6 +1065,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const view = trip ? 'detail' : station ? 'station-detail' : 'list';
     // The row of quick filters must not jump back when the list is drawn again.
     const quickScroll = body.querySelector('.quick')?.scrollLeft ?? 0;
+    paging.keep ??= body.querySelector<HTMLElement>(':focus')?.dataset['focus'];
     replaceContent(
       body,
       h(
@@ -1127,6 +1137,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
               )),
       ),
     );
+    paging.keep = undefined;
     const quick = body.querySelector('.quick');
     if (quick) quick.scrollLeft = quickScroll;
   }

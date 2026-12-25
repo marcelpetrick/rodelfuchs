@@ -1,19 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The list draws its cards in steps, because laying out hundreds of cards is slow on a phone.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Trip } from '../../../src/contract/types';
 import { destination, FixtureClient, trip } from '../../fixtures/ui/fixture';
 import { all, byId, click, media, polyfill, small, start, type Harness } from './setup';
 
 let page: Harness | null = null;
-const show = (count: number): void => {
+const show = (count: number): Trip[] => {
   const trips = Array.from({ length: count }, (_, index) =>
     trip({ destination: destination({ id: `p${index}`, name: `Ort ${index}` }) }),
   );
   page = start(
-    { loadRegistry: () => trips.map((entry) => entry.destination), buildTrips: () => trips },
+    {
+      loadRegistry: () => trips.map((entry) => entry.destination),
+      buildTrips: () => [...trips],
+      sortTrips: (all) => [...all],
+    },
     new FixtureClient(small()),
   );
+  return trips;
 };
+const focusedKey = (): string | undefined =>
+  (document.activeElement as HTMLElement | null)?.dataset['focus'];
 const more = (): HTMLElement | null => document.querySelector('[data-testid="list-more"]');
 
 beforeEach(() => {
@@ -65,6 +73,47 @@ describe('a long list', () => {
     expect(all('card')).toHaveLength(70);
     window.dispatchEvent(new Event('afterprint'));
     expect(all('card')).toHaveLength(30);
+  });
+
+  it('goes back to a card that new data has moved behind the drawn ones', async () => {
+    const trips = show(70);
+    document.querySelector<HTMLElement>('[data-focus="card-p5"]')?.click();
+    expect(byId('detail')).toBeTruthy();
+    trips.push(...trips.splice(5, 1));
+    page?.emit({});
+    click('detail-back');
+    await vi.advanceTimersByTimeAsync(50);
+    expect(focusedKey()).toBe('card-p5');
+    expect(all('card')).toHaveLength(70);
+  });
+
+  it('keeps the focus on a card that new data moves behind the drawn ones', () => {
+    const trips = show(70);
+    document.querySelector<HTMLElement>('[data-focus="card-p5"]')?.focus();
+    trips.push(...trips.splice(5, 1));
+    page?.emit({});
+    expect(focusedKey()).toBe('card-p5');
+    expect(all('card')).toHaveLength(70);
+  });
+
+  it('moves the focus to the first new card when the last cards come by scrolling', () => {
+    let near = (): void => undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(told: (entries: { isIntersecting: boolean }[]) => void) {
+          near = () => told([{ isIntersecting: true }]);
+        }
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    show(50);
+    more()?.focus();
+    near();
+    expect(more()).toBeNull();
+    expect(focusedKey()).toBe('card-p30');
   });
 
   it('adds cards when the end of the list comes near', () => {

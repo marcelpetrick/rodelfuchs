@@ -19,6 +19,8 @@ import { SORT_KEYS, type Settings } from './settings';
 /** How many cards are there. It outlives a drawing, so the list keeps its length. */
 export interface Paging {
   shown: number;
+  /** The control that has the focus, or gets it back. Its card is drawn in any case. */
+  keep?: string | undefined;
 }
 
 export interface ListModel {
@@ -381,7 +383,12 @@ function moreButton(
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
-        add();
+        const focused = document.activeElement === button;
+        const first = add();
+        // The last cards remove the button. The keyboard goes on at the first new card.
+        if (focused && !button.isConnected) {
+          first?.querySelector('button')?.focus({ preventScroll: true });
+        }
         // Watching again gives a new answer when the button is still in view.
         observer.unobserve(button);
         if (button.isConnected) observer.observe(button);
@@ -475,7 +482,7 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
     return [head, tools, mascot(tr.t(text))];
   }
 
-  let room = model.paging.shown;
+  let room = 0;
   const waiting: (() => HTMLElement)[] = [];
   const cards = (items: Trip[], said: ReadonlySet<ReasonCode>): HTMLElement => {
     const list = h('ul', { class: 'cards' });
@@ -556,6 +563,12 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
   const onlyFree = settings.filters.cost === 'free';
   const free = onlyFree ? check.filter(isFree) : [];
   const rest = check.filter((trip) => !free.includes(trip));
+  const { paging } = model;
+  const kept = [...pass, ...free, ...rest].findIndex(({ destination: { id } }) =>
+    [`card-${id}`, `star-${id}`].includes(paging.keep ?? ''),
+  );
+  paging.shown = Math.max(paging.shown, kept + 1);
+  room = paging.shown;
   const lowSnow =
     settings.filters.smallChildren &&
     trips.every(({ snow: { depthCm } }) => depthCm !== null && depthCm < ENOUGH_SNOW_CM) &&
@@ -597,7 +610,5 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
         )
       : checkGroup(tr.t('list.check'), rest, 'group-check', hint),
   ];
-  return [...parts, moreButton(tr, waiting, model.paging)].filter(
-    (part) => part instanceof HTMLElement,
-  );
+  return [...parts, moreButton(tr, waiting, paging)].filter((part) => part instanceof HTMLElement);
 }

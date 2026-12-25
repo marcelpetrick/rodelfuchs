@@ -248,6 +248,32 @@ describe('language of the page', () => {
     expect(stored()).toContain('"lang":"it"');
   });
 
+  it('stays in the stored language when the language of a link does not load', async () => {
+    localStorage.setItem(SETTINGS_KEY, '{"lang":"en"}');
+    history.replaceState(null, '', '/#map=9/47.2000/11.2000&lang=fr');
+    const waiting = holdLanguages();
+    run();
+    vi.advanceTimersByTime(1500);
+    expect(shown()).toBe('en');
+    waiting.get('fr')?.fail();
+    await arrive();
+    expect(shown()).toBe('en');
+    expect(byId('live-region').textContent).toContain('Français');
+  });
+
+  it('closes a window of the old language when a slow language arrives', async () => {
+    localStorage.setItem(SETTINGS_KEY, '{"lang":"it"}');
+    const waiting = holdLanguages();
+    run();
+    vi.advanceTimersByTime(1500);
+    click('about');
+    expect(document.querySelector('dialog[open]')).not.toBeNull();
+    waiting.get('it')?.arrive();
+    await arrive();
+    expect(shown()).toBe('it');
+    expect(document.querySelector('dialog[open]')).toBeNull();
+  });
+
   it('ignores a language that arrives after the page is gone', async () => {
     const waiting = holdLanguages();
     run();

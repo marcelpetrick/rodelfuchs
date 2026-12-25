@@ -71,6 +71,25 @@ describe('a browser without the popover API', () => {
     expect(isOpen()).toBe(false);
   });
 
+  it('closes only the language list on the first Escape', () => {
+    run();
+    const style = document.createElement('style');
+    style.textContent = '.more.is-open { display: grid; }';
+    byId('panel').append(style);
+    click('menu');
+    click('lang-switch');
+    const escape = (): void =>
+      void (document.activeElement ?? document.body).dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+    byId('lang-en').focus();
+    escape();
+    expect(byId('lang-menu').hidden).toBe(true);
+    expect(isOpen()).toBe(true);
+    escape();
+    expect(isOpen()).toBe(false);
+  });
+
   it('closes the menu on Escape, on a press beside it and in the wide layout', () => {
     run();
     // The own style sheet of jsdom knows popovers and hides them. An old browser does not.

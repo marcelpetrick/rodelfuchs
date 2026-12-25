@@ -35,6 +35,8 @@ export function installMenuFallback(header: HTMLElement): void {
     if (menu && !inside) setMenu(menu, false);
   });
   document.addEventListener('keydown', (event) => {
+    // The language list inside the menu has used this Escape already.
+    if (event.defaultPrevented) return;
     const menu = openMenu();
     if (event.key !== 'Escape' || !menu || document.querySelector('dialog[open]')) return;
     const inside = menu.contains(document.activeElement);
