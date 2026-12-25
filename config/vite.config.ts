@@ -23,7 +23,14 @@ export default defineConfig({
     __APP_COMMIT__: JSON.stringify(process.env['GITHUB_SHA'] ?? commit()),
   },
   worker: { format: 'es' },
-  build: { target: 'es2022', sourcemap: true },
+  build: {
+    target: 'es2022',
+    sourcemap: true,
+    // The places change more often than the code, so the browser caches them apart.
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'places', test: /\/registry\// }] } },
+    },
+  },
   test: {
     environment: 'jsdom',
     include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
