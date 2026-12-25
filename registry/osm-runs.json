@@ -1500,19 +1500,6 @@
       "url": "https://www.winterrodeln.org/wiki/Rinner_Alm"
     },
     {
-      "osm": "relation/11336053",
-      "name": "Rodelbahn am Hohen Kranzberg",
-      "place": "Mittenwald",
-      "district": "Landkreis Garmisch-Partenkirchen",
-      "kind": "trail",
-      "lat": 47.44726,
-      "lon": 11.24823,
-      "lengthM": null,
-      "lit": null,
-      "difficulty": "moderate",
-      "url": null
-    },
-    {
       "osm": "relation/3924430",
       "name": "Rodelbahn Eckaualm",
       "place": "Ramsau bei Berchtesgaden",
@@ -2340,19 +2327,6 @@
       "lat": 47.61049,
       "lon": 12.14079,
       "lengthM": 750,
-      "lit": null,
-      "difficulty": "unknown",
-      "url": null
-    },
-    {
-      "osm": "relation/1861743",
-      "name": "Unterberg",
-      "place": "Steinberg am Rofan",
-      "district": "Bezirk Schwaz",
-      "kind": "trail",
-      "lat": 47.52638,
-      "lon": 11.79084,
-      "lengthM": null,
       "lit": null,
       "difficulty": "unknown",
       "url": null

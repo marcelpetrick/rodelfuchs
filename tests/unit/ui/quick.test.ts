@@ -72,7 +72,10 @@ describe('quick filters', () => {
     run();
     click('quick-local-tip');
     document.querySelector<HTMLElement>('[data-focus="card-ostpark"]')?.click();
-    expect(byId('recommendations').querySelectorAll('a')).toHaveLength(3);
+    const ostpark = loadRegistry().find(({ id }) => id === 'ostpark');
+    expect(byId('recommendations').querySelectorAll('a')).toHaveLength(
+      ostpark?.recommendations.length ?? 0,
+    );
     expect(byId('detail').textContent).toContain('Ein Tipp ist keine Zusage');
     expect(byId('website').textContent).toContain('Seite mit dem Tipp');
     expect(byId<HTMLAnchorElement>('ratings').href).toContain(
