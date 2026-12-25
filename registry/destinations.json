@@ -199,15 +199,45 @@
         }
       },
       "tariffs": {
-        "value": null,
-        "sourceUrl": "https://www.wallbergbahn.de/de/die-rodelbahn.html",
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 1600,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 16,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 950,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 6,
+            "maxAge": 15,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "maxAge": 5,
+            "required": true,
+            "conditions": {
+              "de": "Frei mit zahlender Begleitung",
+              "en": "Free with a paying adult"
+            }
+          }
+        ],
+        "sourceUrl": "https://www.wallbergbahn.de/de/rodeltickets.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "fetchedAt": "2026-12-25T19:21:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Preis nicht gefunden.",
-          "en": "Price not found."
+          "de": "Preise für eine Bergfahrt. Zwei oder drei Fahrten zusammen sind günstiger.",
+          "en": "Prices for one ride up. Two or three rides together are cheaper."
         }
       },
       "webcamUrl": "https://www.wallbergbahn.de/de/webcams.html",
@@ -1378,78 +1408,144 @@
       "name": "Blomberg (Bad Tölz)",
       "region": "Tölzer Land",
       "country": "DE",
-      "website": "https://www.blombergbahn.de/",
+      "website": "https://www.der-blomberg.de/winterrodeln",
       "location": {
-        "lat": 47.73393,
-        "lon": 11.50622,
-        "elevationM": 1229
+        "lat": 47.74022,
+        "lon": 11.51084,
+        "elevationM": 915
       },
       "parking": null,
       "kind": "trail",
-      "lengthM": null,
+      "lengthM": 2000,
       "ascentMinutes": null,
-      "elevationGainM": null,
+      "elevationGainM": 220,
       "access": "both",
       "difficulty": "unknown",
       "minAge": null,
       "ownSledAllowed": {
-        "value": null,
-        "sourceUrl": "https://www.muenchen.de/freizeit/skigebiete/blomberg",
+        "value": true,
+        "sourceUrl": "https://www.der-blomberg.de/nachtrodeln",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:15:49+01:00",
+        "fetchedAt": "2026-12-25T19:21:00+01:00",
         "validUntil": null,
-        "evidence": "unknown",
+        "evidence": "trail-report",
         "notes": {
-          "de": "Die Seite der Stadt München sagt dazu nichts. Die Seite des Betreibers war nicht erreichbar.",
-          "en": "The page of the city of Munich says nothing about this. The operator page could not be reached."
+          "de": "Der Betreiber nennt eigene Schlitten und den Verleih.",
+          "en": "The operator mentions own sleds and rental."
         }
       },
       "familySuitable": {
         "value": null,
-        "sourceUrl": "https://www.muenchen.de/freizeit/skigebiete/blomberg",
+        "sourceUrl": "https://www.der-blomberg.de/winterrodeln",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:15:49+01:00",
+        "fetchedAt": "2026-12-25T19:21:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Die Seite der Stadt München sagt dazu nichts. Die Seite des Betreibers war nicht erreichbar.",
-          "en": "The page of the city of Munich says nothing about this. The operator page could not be reached."
+          "de": "Die Abfahrt ins Tal ist laut Betreiber nur für Geübte. Im Tal gibt es einen Übungshang.",
+          "en": "The operator says the run to the valley is only for practised sledders. There is a practice hill in the valley."
         }
       },
       "snow": {
         "value": null,
-        "sourceUrl": "https://www.muenchen.de/freizeit/skigebiete/blomberg",
+        "sourceUrl": "https://www.der-blomberg.de/",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:15:49+01:00",
+        "fetchedAt": "2026-12-25T19:21:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Die Seite der Stadt München sagt dazu nichts. Die Seite des Betreibers war nicht erreichbar.",
-          "en": "The page of the city of Munich says nothing about this. The operator page could not be reached."
+          "de": "Kein Schneebericht für diese Bahn gefunden.",
+          "en": "No snow report found for this run."
         }
       },
       "status": {
-        "value": null,
-        "sourceUrl": "https://www.muenchen.de/freizeit/skigebiete/blomberg",
+        "value": "closed",
+        "sourceUrl": "https://www.der-blomberg.de/",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:15:49+01:00",
+        "fetchedAt": "2026-12-25T19:21:00+01:00",
         "validUntil": null,
-        "evidence": "unknown",
+        "evidence": "trail-report",
         "notes": {
-          "de": "Die Seite des Betreibers war beim Prüfen nicht erreichbar. Bitte vor der Fahrt nachfragen.",
-          "en": "The operator page could not be reached during the check. Please ask before you drive."
+          "de": "Zu warm und zu wenig Schnee, die Seilbahn steht wegen des Wetters. Die Meldung trägt kein Datum, gelesen am 25.12.",
+          "en": "Too warm and not enough snow, and the cable car stands still because of the weather. The notice has no date, read on 25 December."
         }
       },
       "tariffs": {
-        "value": null,
-        "sourceUrl": "https://www.muenchen.de/freizeit/skigebiete/blomberg",
+        "value": [
+          {
+            "product": "single-ascent",
+            "amountCents": 1000,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 14,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 650,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 3,
+            "maxAge": 13,
+            "required": true
+          },
+          {
+            "product": "single-ascent",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "maxAge": 2,
+            "required": true,
+            "conditions": {
+              "de": "Unter 3 Jahren frei",
+              "en": "Free under 3"
+            }
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 3200,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 14,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 1900,
+            "currency": "EUR",
+            "unit": "person",
+            "minAge": 3,
+            "maxAge": 13,
+            "required": true
+          },
+          {
+            "product": "day-pass",
+            "amountCents": 0,
+            "currency": "EUR",
+            "unit": "person",
+            "maxAge": 2,
+            "required": true,
+            "conditions": {
+              "de": "Unter 3 Jahren frei",
+              "en": "Free under 3"
+            }
+          },
+          {
+            "product": "parking",
+            "amountCents": 500,
+            "currency": "EUR",
+            "unit": "vehicle",
+            "required": true
+          }
+        ],
+        "sourceUrl": "https://www.der-blomberg.de/blomberg-preise",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:15:49+01:00",
+        "fetchedAt": "2026-12-25T19:21:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Die Seite der Stadt München sagt dazu nichts. Die Seite des Betreibers war nicht erreichbar.",
-          "en": "The page of the city of Munich says nothing about this. The operator page could not be reached."
+          "de": "Preise für eine Bergfahrt oder die Tageskarte. Parken kostet 5 € am Tag. Die kleinen Lifte kosten extra.",
+          "en": "Prices for one ride up or the day ticket. Parking costs €5 a day. The small lifts cost extra."
         }
       },
       "webcamUrl": null,
@@ -1458,8 +1554,8 @@
         "en": "Lift during the Christmas holidays 9:00 to 16:00 daily, says the city of Munich"
       },
       "hints": {
-        "de": "Nur bei genug Naturschnee. Der „Blomberg Blitz“ ist eine Bahn auf Schienen und kein Ersatz für den eigenen Schlitten.",
-        "en": "Only with enough natural snow. The “Blomberg Blitz” is a coaster on rails, not a run for your own sled."
+        "de": "Steigt an der Mittelstation aus: Der Weg von der Bergstation bis dorthin ist keine freigegebene Rodelbahn.",
+        "en": "Get off at the middle station: the way down to it from the top is not an open sled run."
       },
       "category": "official",
       "smallChildrenUrl": null,
@@ -2106,13 +2202,13 @@
       "status": {
         "value": "open",
         "sourceUrl": "https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/",
-        "observedAt": "2026-12-24T23:05:00+01:00",
-        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "observedAt": "2026-12-25T19:15:00+01:00",
+        "fetchedAt": "2026-12-25T19:21:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Der Betreiber zeigte die Bahnen am 24.12. um 23:05 Uhr als offen.",
-          "en": "The operator showed the runs as open on 24 December at 23:05."
+          "de": "Der Betreiber zeigte die Bahn am 25.12. um 19:15 Uhr als offen.",
+          "en": "The operator showed the run as open on 25 December at 19:15."
         }
       },
       "tariffs": {
@@ -2248,15 +2344,15 @@
         }
       },
       "status": {
-        "value": "open",
+        "value": "closed",
         "sourceUrl": "https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/",
-        "observedAt": "2026-12-24T23:05:00+01:00",
-        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "observedAt": "2026-12-25T19:15:00+01:00",
+        "fetchedAt": "2026-12-25T19:21:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Der Betreiber zeigte die Bahn am 24.12. um 23:05 Uhr als offen.",
-          "en": "The operator showed the run as open on 24 December at 23:05."
+          "de": "Der Betreiber zeigte die Bahn am 25.12. um 19:15 Uhr als geschlossen.",
+          "en": "The operator showed the run as closed on 25 December at 19:15."
         }
       },
       "tariffs": {
@@ -2432,15 +2528,15 @@
         }
       },
       "status": {
-        "value": "open",
+        "value": "closed",
         "sourceUrl": "https://www.stubai.at/skigebiete/serlesbahnen/",
-        "observedAt": "2026-12-24T14:54:00+01:00",
-        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "observedAt": "2026-12-25T07:59:00+01:00",
+        "fetchedAt": "2026-12-25T19:21:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Offen am 24.12., Betrieb an diesem Tag nur bis 15 Uhr.",
-          "en": "Open on 24 December, that day only until 15:00."
+          "de": "Am 25.12. wegen der Wetterlage gesperrt.",
+          "en": "Closed on 25 December because of the weather."
         }
       },
       "tariffs": {
@@ -2568,12 +2664,12 @@
         "value": null,
         "sourceUrl": "https://www.muttereralm.at/winter/rodeln",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "fetchedAt": "2026-12-25T19:21:00+01:00",
         "validUntil": null,
         "evidence": "unknown",
         "notes": {
-          "de": "Keine Angabe zum Betrieb gefunden. Bitte vor der Fahrt nachfragen.",
-          "en": "No opening report found. Please ask before you drive."
+          "de": "Laut Betreiber öffnet die Familienrodelbahn am 26.12. Bitte vor der Fahrt prüfen.",
+          "en": "The operator says the family run opens on 26 December. Please check before you drive."
         }
       },
       "tariffs": {
@@ -4011,8 +4107,8 @@
         "en": "Cable car 8:30 to 17:00"
       },
       "hints": {
-        "de": "Sehr lange Bahn mit Beschneiung, geplant von Mitte Dezember bis Anfang März.",
-        "en": "A very long run with snow cannons, planned from mid-December to early March."
+        "de": "Pflicht für alle Rodler: Helm und Haftpflichtversicherung. Sehr lange Bahn mit Beschneiung.",
+        "en": "Compulsory for all sledders: helmet and liability insurance. A very long run with snow cannons."
       },
       "category": "official",
       "smallChildrenUrl": null,
