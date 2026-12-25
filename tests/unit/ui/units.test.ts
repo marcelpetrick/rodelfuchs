@@ -578,6 +578,7 @@ describe('other parts', () => {
           loading: false,
           now: NOW,
           missing: null,
+          paging: { shown: 30 },
           trips: [
             trip({
               snow: { ...trip().snow, stale: true },

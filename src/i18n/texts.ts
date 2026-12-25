@@ -654,6 +654,7 @@ export const TEXTS = {
   'sources.records.one': ['{count} Eintrag', '{count} entry'],
   'worker.messages.one': ['{count} Nachricht', '{count} message'],
   'compare.open.one': ['{count} Ziel vergleichen', 'Compare {count} place'],
+  'list.more': ['Mehr Orte zeigen (noch {count})', 'Show more places ({count} left)'],
 } as const satisfies Record<string, readonly [de: string, en: string]>;
 
 export type TextKey = keyof typeof TEXTS;

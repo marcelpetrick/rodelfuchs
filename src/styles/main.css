@@ -497,6 +497,11 @@ select {
   text-align: center;
 }
 
+.list-more {
+  width: 100%;
+  margin-top: 12px;
+}
+
 .cards {
   display: grid;
   gap: 12px;

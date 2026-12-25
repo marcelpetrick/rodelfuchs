@@ -7,7 +7,11 @@ import { all, byId, click, media, polyfill, start, type Harness } from './setup'
 let page: Harness | null = null;
 const run = (registry: Destination[] = loadRegistry()): Harness =>
   (page = start({ loadRegistry: () => registry, buildTrips }));
-const names = (): string[] => all('card').map((card) => card.dataset['id'] ?? '');
+/** The list draws its cards in steps. This asks for all of them. */
+const names = (): string[] => {
+  while (all('list-more').length > 0) click('list-more');
+  return all('card').map((card) => card.dataset['id'] ?? '');
+};
 const count = (id: string): number =>
   Number(byId(`quick-${id}`).querySelector('.count')?.textContent);
 
@@ -115,6 +119,7 @@ describe('quick filters', () => {
     move();
     expect(client.weatherFor).toEqual([near]);
     shows.mockReturnValue(true);
+    names();
     document.querySelector<HTMLElement>(`[data-focus="card-${open}"]`)?.click();
     expect(client.weatherFor).toEqual([near, open]);
   });

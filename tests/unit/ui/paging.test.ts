@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The list draws its cards in steps, because laying out hundreds of cards is slow on a phone.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { destination, FixtureClient, trip } from '../../fixtures/ui/fixture';
+import { all, byId, click, media, polyfill, small, start, type Harness } from './setup';
+
+let page: Harness | null = null;
+const show = (count: number): void => {
+  const trips = Array.from({ length: count }, (_, index) =>
+    trip({ destination: destination({ id: `p${index}`, name: `Ort ${index}` }) }),
+  );
+  page = start(
+    { loadRegistry: () => trips.map((entry) => entry.destination), buildTrips: () => trips },
+    new FixtureClient(small()),
+  );
+};
+const more = (): HTMLElement | null => document.querySelector('[data-testid="list-more"]');
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  polyfill();
+  media.clear();
+  localStorage.clear();
+  history.replaceState(null, '', '/');
+});
+afterEach(() => {
+  page?.app.dispose();
+  page = null;
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+describe('a long list', () => {
+  it('draws 30 cards and adds the others on request', () => {
+    show(70);
+    expect(all('card')).toHaveLength(30);
+    expect(more()?.textContent).toBe('Mehr Orte zeigen (noch 40)');
+    click('list-more');
+    expect(all('card')).toHaveLength(60);
+    // The keyboard goes on at the first new card.
+    expect((document.activeElement as HTMLElement).dataset['focus']).toBe('card-p30');
+    expect(more()?.textContent).toContain('noch 10');
+    click('list-more');
+    expect(all('card')).toHaveLength(70);
+    expect(more()).toBeNull();
+  });
+
+  it('keeps its length when it is drawn again', () => {
+    show(70);
+    click('list-more');
+    click('only-favourites');
+    click('only-favourites');
+    expect(all('card')).toHaveLength(60);
+  });
+
+  it('needs no button when all cards fit', () => {
+    show(30);
+    expect(all('card')).toHaveLength(30);
+    expect(more()).toBeNull();
+  });
+
+  it('puts every card on paper', () => {
+    show(70);
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(all('card')).toHaveLength(70);
+    window.dispatchEvent(new Event('afterprint'));
+    expect(all('card')).toHaveLength(30);
+  });
+
+  it('adds cards when the end of the list comes near', () => {
+    let near: (seen: boolean) => void = vi.fn();
+    const observe = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(told: (entries: { isIntersecting: boolean }[]) => void) {
+          near = (isIntersecting) => told([{ isIntersecting }]);
+        }
+        observe = observe;
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    show(70);
+    const before = observe.mock.calls.length;
+    near(false);
+    expect(all('card')).toHaveLength(30);
+    near(true);
+    expect(all('card')).toHaveLength(60);
+    // Still in view? The browser must answer again.
+    expect(observe).toHaveBeenCalledTimes(before + 1);
+    near(true);
+    expect(all('card')).toHaveLength(70);
+    expect(observe).toHaveBeenCalledTimes(before + 1);
+    expect(byId('list')).toBeTruthy();
+  });
+});

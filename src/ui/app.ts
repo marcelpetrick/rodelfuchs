@@ -33,7 +33,7 @@ import { renderFilters, toggle } from './filters';
 import type { IconName } from './icons';
 import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
 import { closeLanguageMenuOutside, isLanguageMenuOpen, renderLanguageMenu } from './language-menu';
-import { renderList } from './list';
+import { CARDS_PER_STEP, renderList, type Paging } from './list';
 import { installMenuFallback, isMenuOpen, setMenu, toggleMenu } from './menu';
 import { lastError, report } from './report';
 import {
@@ -147,6 +147,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   /** The line for messages in the open sources window, which covers the toast. */
   let sourceStatus: HTMLElement | null = null;
   const requested = new Set<string>();
+  const paging: Paging = { shown: CARDS_PER_STEP };
   let client: DataClient | null = null;
 
   // The stored language starts to load before everything else. Only the map shows until then.
@@ -303,6 +304,19 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const onHashChange = (): void => {
     if (entryOf(history.state) === null) followAddress(null);
   };
+  /** Paper has no scrolling, so it gets every card. */
+  let shownBefore = paging.shown;
+  const onPrint = (): void => {
+    shownBefore = paging.shown;
+    paging.shown = Infinity;
+    renderPanel();
+  };
+  const onPrinted = (): void => {
+    paging.shown = shownBefore;
+    renderPanel();
+  };
+  window.addEventListener('beforeprint', onPrint);
+  window.addEventListener('afterprint', onPrinted);
   window.addEventListener('popstate', onPopState);
   window.addEventListener('hashchange', onHashChange);
 
@@ -1089,6 +1103,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                   loading: snapshot.loading,
                   now: deps.now(),
                   missing: missingData(),
+                  paging,
                 },
                 {
                   select: (id, focus) => {
@@ -1237,6 +1252,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       window.clearTimeout(revealTimer);
       wanted = null;
       stopLanguageMenu();
+      window.removeEventListener('beforeprint', onPrint);
+      window.removeEventListener('afterprint', onPrinted);
       window.removeEventListener('popstate', onPopState);
       window.removeEventListener('hashchange', onHashChange);
       window.removeEventListener('error', onError);

@@ -454,6 +454,7 @@ const texts = {
   'sources.records.one': 'entrées : {count}',
   'worker.messages.one': 'messages : {count}',
   'compare.open.one': 'Comparer ({count})',
+  'list.more': 'Voir plus de sites (encore {count})',
 } as const satisfies Record<TextKey, string>;
 
 export default { texts, places };

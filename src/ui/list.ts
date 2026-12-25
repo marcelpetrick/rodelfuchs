@@ -16,7 +16,13 @@ import {
 import { clearChoice, isFree, renderChoice, renderQuickFilters } from './quick';
 import { SORT_KEYS, type Settings } from './settings';
 
+/** How many cards are there. It outlives a drawing, so the list keeps its length. */
+export interface Paging {
+  shown: number;
+}
+
 export interface ListModel {
+  paging: Paging;
   tr: Translator;
   settings: Settings;
   trips: Trip[];
@@ -339,6 +345,55 @@ function mascot(text: string): HTMLElement {
   );
 }
 
+/** One drawing builds this many cards. The others follow when somebody scrolls to the end. */
+export const CARDS_PER_STEP = 30;
+
+let endOfList: IntersectionObserver | null = null;
+
+/** The button at the end of the list. It adds the next cards without a new drawing. */
+function moreButton(
+  tr: Translator,
+  waiting: (() => HTMLElement)[],
+  paging: Paging,
+): HTMLElement | null {
+  endOfList?.disconnect();
+  endOfList = null;
+  if (waiting.length === 0) return null;
+  const label = (): string => tr.t('list.more', { count: waiting.length });
+  const button = h(
+    'button',
+    {
+      class: 'button list-more',
+      attrs: { type: 'button', 'data-testid': 'list-more', 'data-focus': 'list-more' },
+      // The keyboard goes on at the first new card.
+      on: { click: () => add()?.querySelector('button')?.focus() },
+    },
+    label(),
+  );
+  const add = (): HTMLElement | undefined => {
+    const [first] = waiting.splice(0, CARDS_PER_STEP).map((append) => append());
+    paging.shown += CARDS_PER_STEP;
+    button.textContent = label();
+    if (waiting.length === 0) button.remove();
+    return first;
+  };
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        add();
+        // Watching again gives a new answer when the button is still in view.
+        observer.unobserve(button);
+        if (button.isConnected) observer.observe(button);
+      },
+      { scrollMargin: '600px' } as IntersectionObserverInit,
+    );
+    observer.observe(button);
+    endOfList = observer;
+  }
+  return button;
+}
+
 export function renderList(model: ListModel, actions: ListActions): HTMLElement[] {
   const { tr, settings } = model;
   const chosen = settings.onlyFavourites
@@ -420,6 +475,18 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
     return [head, tools, mascot(tr.t(text))];
   }
 
+  let room = model.paging.shown;
+  const waiting: (() => HTMLElement)[] = [];
+  const cards = (items: Trip[], said: ReadonlySet<ReasonCode>): HTMLElement => {
+    const list = h('ul', { class: 'cards' });
+    for (const trip of items) {
+      const append = (): HTMLElement => list.appendChild(card(model, trip, said, actions));
+      if (room > 0) append();
+      else waiting.push(append);
+      room -= 1;
+    }
+    return list;
+  };
   const group = (
     title: string,
     items: Trip[],
@@ -432,7 +499,7 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
       { class: 'group', attrs: { 'data-testid': testid } },
       h('h3', {}, title, h('span', { class: 'count' }, String(items.length))),
       ...intro,
-      h('ul', { class: 'cards' }, ...items.map((trip) => card(model, trip, said, actions))),
+      cards(items, said),
     );
 
   // A sentence that is true for every card stands once above the cards, not on each of them.
@@ -495,7 +562,7 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
     // The text promises more snow elsewhere, so it must be there.
     model.trips.some(({ snow: { depthCm, stale } }) => !stale && (depthCm ?? 0) >= ENOUGH_SNOW_CM);
 
-  return [
+  const parts = [
     head,
     lowSnow &&
       h(
@@ -529,5 +596,8 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
           free.length === 0 && hint,
         )
       : checkGroup(tr.t('list.check'), rest, 'group-check', hint),
-  ].filter((part) => part instanceof HTMLElement);
+  ];
+  return [...parts, moreButton(tr, waiting, model.paging)].filter(
+    (part) => part instanceof HTMLElement,
+  );
 }
