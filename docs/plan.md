@@ -1,6 +1,6 @@
 # Plan
 
-Status: 2026-12-25 11:00 CET. v0.5.0 with the SBOM in SPDX and CycloneDX is public. The review of the whole code gave 16 findings: 7 are fixed on `main`, 9 are in work. Running: profiling and five languages. Open: decisions and settings of the owner (see [security review](security-review.md) and [licences](licences.md)), and a test on a real phone.
+Status: 2026-12-25 11:30 CET. v0.6.0 brings five languages, a much faster list and the fixes for all 16 findings of the review of the whole code. Open: decisions and settings of the owner (see [security review](security-review.md) and [licences](licences.md)), and a test on a real phone.
 
 ## Verdict
 
@@ -61,8 +61,8 @@ These checks used an `Origin` header from the command line. The check from the d
 | P4   | Fixes and features in small releases                                     | all                                       | running             |
 | P5   | GitHub description and topics, maintenance pass, release checklist       | docs                                      | waits for the owner |
 | P6   | SBOM in both formats (v0.5.0)                                            | `scripts`, release                        | done                |
-| P7   | Profiling, whole-code review, fixes                                      | all                                       | running             |
-| P8   | Five languages with a flag menu                                          | `src/i18n`, `src/ui`                      | running             |
+| P7   | Profiling, whole-code review, fixes                                      | all                                       | done                |
+| P8   | Five languages with a flag menu                                          | `src/i18n`, `src/ui`                      | done                |
 
 ## Owner feedback log
 

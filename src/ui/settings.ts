@@ -3,18 +3,19 @@ import type {
   Country,
   Family,
   Filters,
-  Lang,
   Layers,
   MapViewState,
   SortKey,
+  UiLang,
 } from '../contract/types';
 import { DEFAULT_FAMILY, DEFAULT_FILTERS } from '../domain';
+import { LANGS } from '../i18n/languages';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
 export type OriginPreset = 'munich' | 'trudering';
 
 export interface Settings {
-  lang: Lang;
+  lang: UiLang;
   theme: ThemeChoice;
   /** null = never chosen: on, unless the system asks for reduced motion. */
   snowfall: boolean | null;
@@ -105,7 +106,7 @@ export function sanitize(input: unknown): Settings {
   const ages = family['childAges'];
   const favourites = input['favourites'];
   return {
-    lang: oneOf(input['lang'], ['de', 'en'], base.lang),
+    lang: oneOf(input['lang'], LANGS, base.lang),
     theme: oneOf(input['theme'], ['system', 'light', 'dark'], base.theme),
     snowfall: oneOf(input['snowfall'], [true, false, null], null),
     family: {

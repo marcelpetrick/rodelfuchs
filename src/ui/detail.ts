@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { Observation, Station, Trip, Weather } from '../contract/types';
+import type { Lang, Observation, Station, Trip, Weather } from '../contract/types';
 import { isFresh, isTariffFresh, SNOW_MAX_AGE_HOURS, WEATHER_MAX_AGE_HOURS } from '../domain';
 import type { Translator } from '../i18n';
 import { externalLink, h, icon, type Child } from './dom';
@@ -39,16 +39,27 @@ function sourceLink(tr: Translator, url: string | null): HTMLElement | null {
   return externalLink(url, { class: 'source' }, tr.t('detail.source'), icon('link', 13));
 }
 
+/** A remark of a place. English words on a French page are marked for the screen reader. */
+function remark(
+  tr: Translator,
+  texts: Record<Lang, string> | null | undefined,
+  tag: 'span' | 'small' = 'span',
+  className?: string,
+): HTMLElement | null {
+  if (!texts) return null;
+  const { text, lang } = tr.remark(texts);
+  return h(tag, { class: className, attrs: { lang } }, text);
+}
+
 /** "Stand 24.12., 21:40 · Quelle" or the day on which a person checked the source. */
 function provenance(tr: Translator, value: Observation<unknown>): HTMLElement {
   const time = value.observedAt
     ? tr.t('time.observed', { time: tr.dateTime(value.observedAt) })
     : tr.t('time.checked', { time: tr.day(value.fetchedAt) });
-  const note = value.notes?.[tr.lang];
   return h(
     'p',
     { class: 'provenance' },
-    note && h('span', { class: 'note' }, note),
+    remark(tr, value.notes, 'span', 'note'),
     `${time} `,
     sourceLink(tr, value.sourceUrl),
   );
@@ -102,7 +113,7 @@ function tipSection(tr: Translator, { destination }: Trip): HTMLElement | null {
       h(
         'p',
         { class: 'provenance' },
-        `${tr.t('tips.children')}: `,
+        `${tr.t('tips.children')}${tr.t('text.colon')}`,
         sourceLink(tr, smallChildrenUrl),
       ),
     category === 'local-tip' && h('p', { class: 'muted' }, tr.t('tips.hint')),
@@ -157,7 +168,7 @@ function snowSection(tr: Translator, trip: Trip): HTMLElement {
       h(
         'p',
         { class: 'nearby', attrs: { 'data-testid': 'nearby' } },
-        h('strong', {}, `${tr.t('detail.nearby')}: `),
+        h('strong', {}, `${tr.t('detail.nearby')}${tr.t('text.colon')}`),
         tr.t('detail.nearbyText', {
           name: nearby.station.name,
           depth:
@@ -201,7 +212,7 @@ function priceSection(tr: Translator, trip: Trip, settings: Settings, now: Date)
                     ? 'price.alternative'
                     : 'price.optional',
               )})`,
-              line.conditions && h('small', {}, line.conditions[tr.lang]),
+              remark(tr, line.conditions, 'small'),
             ),
             h('span', {}, tr.euro(line.amountCents * line.count)),
           ),
@@ -439,8 +450,8 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
         [tr.t('detail.difficulty'), tr.t(`difficulty.${d.difficulty}`)],
         [tr.t('detail.minAge'), d.minAge === null ? null : tr.t('detail.years', { age: d.minAge })],
         [tr.t('detail.parking'), d.parking?.name],
-        [tr.t('detail.hours'), d.openingHours?.[tr.lang]],
-        [tr.t('detail.hints'), d.hints?.[tr.lang]],
+        [tr.t('detail.hours'), remark(tr, d.openingHours)],
+        [tr.t('detail.hints'), remark(tr, d.hints)],
       ]),
     ),
     h('p', { class: 'warning' }, icon('warn', 16), tr.t('detail.safety')),

@@ -27,8 +27,9 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: true,
     // The places change more often than the code, so the browser caches them apart.
+    // Their translations in registry/i18n belong to the files of the languages.
     rolldownOptions: {
-      output: { codeSplitting: { groups: [{ name: 'places', test: /\/registry\// }] } },
+      output: { codeSplitting: { groups: [{ name: 'places', test: /\/registry\/[^/]+$/ }] } },
     },
   },
   test: {

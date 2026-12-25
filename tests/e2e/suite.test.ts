@@ -200,7 +200,6 @@ const snowfall = (): Promise<string> =>
   );
 
 for (const [id, state] of [
-  ['langSwitch', language],
   ['themeSwitch', look],
   ['snowfallSwitch', snowfall],
 ] as const) {
@@ -218,6 +217,174 @@ for (const [id, state] of [
     await browser.driver.navigate().refresh();
     await visible('map');
     await until(`${id} is still changed`, async () => (await state()) === second);
+  });
+}
+
+/** The language files that the browser has loaded, for example ["fr"]. */
+const loadedLanguages = (): Promise<string[]> =>
+  browser.driver.executeScript(
+    `return performance.getEntriesByType('resource')
+       .map((e) => /assets\\/(fr|es|it)-[^/]*\\.js$/.exec(e.name)?.[1]).filter(Boolean)`,
+  );
+/** The data-testid of the element with the focus, else its tag name. */
+const focused = (): Promise<string> =>
+  browser.driver.executeScript(
+    'const e = document.activeElement; return e.dataset.testid ?? e.tagName',
+  );
+const pressKey = (...keys: string[]): Promise<void> =>
+  browser.driver
+    .actions()
+    .sendKeys(...keys)
+    .perform();
+const langMenuIsOpen = (): Promise<boolean> =>
+  browser.driver.executeScript(
+    'return document.querySelector(arguments[0]).hidden === false',
+    css('langMenu'),
+  );
+
+test('a language loads when somebody chooses it, and survives a reload', async () => {
+  await open();
+  assert.equal(await language(), 'de');
+  assert.deepEqual(await loadedLanguages(), [], 'The first load grew');
+  await press('langSwitch');
+  await press('langFr');
+  await until('the page is French', async () => (await language()) === 'fr');
+  assert.deepEqual(await loadedLanguages(), ['fr']);
+  assert.equal(await focused(), 'lang-switch');
+  assert.match(await browser.driver.getCurrentUrl(), /lang=fr/);
+  // The address names the language too, so the reload uses the stored choice alone.
+  await browser.driver.get('about:blank');
+  await browser.driver.get(site.url);
+  await until('the page is French again', async () => (await language()) === 'fr');
+  await press('card');
+  await visible('detail');
+  // The language is in the memory of the page, so it also works without a network.
+  site.online = false;
+  await press('langSwitch');
+  await pressKey(Key.HOME, Key.ENTER);
+  await until('the page is German', async () => (await language()) === 'de');
+  await press('langSwitch');
+  await press('langFr');
+  await until('the page is French offline', async () => (await language()) === 'fr');
+  assert.deepEqual(browser.errors, [], 'For example a file that the security policy blocks');
+  assert.deepEqual(site.missing, []);
+});
+
+test('a language that does not load leaves the page as it is', async () => {
+  await open();
+  site.online = false;
+  await press('langSwitch');
+  await press('langEs');
+  await until('the page says so', async () => /Español/.test(await textOf('toast')));
+  assert.equal(await language(), 'de');
+  site.online = true;
+  await browser.driver.navigate().refresh();
+  await visible('map');
+  await press('langSwitch');
+  await press('langEs');
+  await until('the next try works', async () => (await language()) === 'es');
+});
+
+test('the language list works with the keyboard', async () => {
+  await open();
+  await press('langSwitch');
+  await pressKey(Key.END);
+  assert.equal(await focused(), 'lang-it');
+  await pressKey(Key.ARROW_DOWN);
+  assert.equal(await focused(), 'lang-en');
+  await pressKey(Key.ESCAPE);
+  assert.equal(await langMenuIsOpen(), false);
+  assert.equal(await focused(), 'lang-switch');
+  await pressKey(Key.ARROW_DOWN);
+  assert.equal(await langMenuIsOpen(), true);
+  await pressKey(Key.TAB);
+  assert.equal(await langMenuIsOpen(), false);
+  assert.equal(await focused(), 'refresh');
+  await press('langSwitch');
+  await (await visible('map')).click();
+  assert.equal(await langMenuIsOpen(), false);
+});
+
+/** Entries that are smaller than a finger or reach out of the window. */
+const badEntries = (): Promise<string[]> =>
+  browser.driver.executeScript(
+    `return [...document.querySelectorAll(arguments[0] + ' button')].filter((e) => {
+       const box = e.getBoundingClientRect();
+       return box.height < 44 || box.width < 44 || box.left < 0 || box.right > innerWidth ||
+         box.top < 0 || box.bottom > innerHeight;
+     }).map((e) => e.dataset.testid)`,
+    css('langMenu'),
+  );
+
+for (const width of [320, 390, 1440]) {
+  test(`the language list fits at ${width} px`, async () => {
+    await browser.resize(width, width < 700 ? 640 : 900);
+    await open();
+    const phone = width < 900;
+    if (phone) await press('menu');
+    await press('langSwitch');
+    assert.equal(await langMenuIsOpen(), true);
+    assert.deepEqual(await badEntries(), []);
+    if (phone) {
+      await pressKey(Key.ESCAPE);
+      assert.equal(await langMenuIsOpen(), false);
+      await visible('themeSwitch');
+      await press('langSwitch');
+    }
+    await press('langIt');
+    await until('the page is Italian', async () => (await language()) === 'it');
+    assert.equal(await (await visible('langSwitch')).isDisplayed(), true);
+    assert.equal(await focused(), 'lang-switch');
+  });
+}
+
+/** Buttons and labels whose words do not fit into their box, or whose box is cut at the side. */
+const cutWords = (): Promise<string[]> =>
+  browser.driver.executeScript(
+    `return [...document.querySelectorAll('button, .button, .chip, .segments span, .tips li, .reasons li, .toggle')]
+       .filter((e) => {
+         // Firefox also measures what a closed legend hides.
+         if (!e.checkVisibility()) return false;
+         const box = e.getBoundingClientRect();
+         // The quick filters scroll sideways on purpose. Hidden names are one pixel wide.
+         if (box.width <= 1 || e.closest('.sr-only, .quick, .leaflet-container')) return false;
+         const frame = (e.closest('dialog') ?? document.documentElement).getBoundingClientRect();
+         return e.scrollWidth > e.clientWidth + 1 || box.left < frame.left - 1 || box.right > frame.right + 1;
+       })
+       .map((e) => e.textContent)`,
+  );
+
+for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
+  test(`the texts in ${lang} fit on the page`, async () => {
+    for (const width of [320, 390, 900, 1024, 1440]) {
+      await browser.resize(width, width < 700 ? 720 : 900);
+      await browser.driver.get('about:blank');
+      await browser.driver.get(`${site.url}#map=8/47.6000/11.6000&lang=${lang}`);
+      await until(`the page is ${lang}`, async () => (await language()) === lang);
+      await until('a source is loaded', async () => /[1-9]\d*\/\d+/.test(await textOf('progress')));
+      const check = async (part: string): Promise<void> => {
+        const scroll = await browser.driver.executeScript<number>(
+          'return Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)',
+        );
+        assert.ok(scroll <= width, `${part} is ${scroll} px wide in a window of ${width} px`);
+        assert.deepEqual(await cutWords(), [], `${part} at ${width} px`);
+      };
+      await check('the list');
+      const legendBox = await browser.driver.findElement(By.css(css('legend')));
+      const legend = (open: boolean): Promise<void> =>
+        browser.driver.executeScript('arguments[0].open = arguments[1]', legendBox, open);
+      await legend(true);
+      await check('the legend');
+      await legend(false);
+      // Between the phone and the wide layout only the toolbar is tight.
+      if (width === 900 || width === 1024) continue;
+      await press('card');
+      await visible('detail');
+      await check('the detail');
+      await press('filtersOpen');
+      await visible('filterDialog');
+      await check('the filter window');
+    }
   });
 }
 
@@ -269,12 +436,6 @@ test('the page keeps its data when the network goes away', async () => {
   assert.deepEqual(await stationMarkers(), before);
 });
 
-/** The data-testid of the element with the focus, else its tag name. */
-const focused = (): Promise<string> =>
-  browser.driver.executeScript(
-    'const e = document.activeElement; return e.dataset.testid ?? e.tagName',
-  );
-
 test('the keyboard focus survives the phone menu and the windows', async () => {
   await browser.resize(390, 720);
   await open();
@@ -294,13 +455,13 @@ test('the keyboard focus survives the phone menu and the windows', async () => {
   await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
   await until('the focus is on the title', async () => (await focused()) === 'H2');
   // The list draws this button again while the window is open.
-  await enter('filters');
+  await enter('filtersOpen');
   await browser.driver.executeScript(
     'const e = arguments[0]; e.value = "80"; e.dispatchEvent(new Event("input", { bubbles: true }))',
     await visible('filterSnow'),
   );
   await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
-  await until('the focus is back', async () => (await focused()) === TEST_IDS.filters);
+  await until('the focus is back', async () => (await focused()) === TEST_IDS.filtersOpen);
 });
 
 test('a message is visible inside the source window on a phone', async () => {

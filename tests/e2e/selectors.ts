@@ -10,7 +10,16 @@ export const TEST_IDS = {
   detail: 'detail-back',
   /** The link to the operator inside the detail. */
   officialLink: 'website',
+  /** The button with the current language. It opens the list of the others. */
   langSwitch: 'lang-switch',
+  langMenu: 'lang-menu',
+  langFr: 'lang-fr',
+  langEs: 'lang-es',
+  langIt: 'lang-it',
+  /** Opens the other tools on a phone. */
+  menu: 'menu',
+  more: 'more',
+  toast: 'live-region',
   themeSwitch: 'theme-switch',
   snowfallSwitch: 'snowfall-switch',
   /** Opens the source panel. */
@@ -26,14 +35,15 @@ export const TEST_IDS = {
   refresh: 'source-refresh',
   /** Messages inside the source panel. */
   sourceStatus: 'source-status',
-  menu: 'menu',
-  filters: 'filters-open',
   filterSnow: 'filter-snow',
   dialogClose: 'dialog-close',
   distanceTool: 'distance-tool',
   about: 'about',
+  filtersOpen: 'filters-open',
+  filterDialog: 'filters',
   layerStations: 'layer-stations',
   layerDestinations: 'layer-destinations',
+  legend: 'legend',
 } as const;
 
 export type TestId = keyof typeof TEST_IDS;

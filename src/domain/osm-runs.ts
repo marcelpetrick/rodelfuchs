@@ -26,6 +26,8 @@ export interface OsmRun {
 /** Two points this near are the same hill, also when the names differ. */
 const SAME_HILL_KM = 0.35;
 
+export const LIT_HINT = { de: 'Laut Karte beleuchtet.', en: 'Lit, says the map.' };
+
 /** A run that people drew in OpenStreetMap. Everything that the map does not say stays unknown. */
 export function mappedDestination(run: OsmRun, fetchedAt: string): Destination {
   const osmUrl = `https://www.openstreetmap.org/${run.osm}`;
@@ -59,7 +61,7 @@ export function mappedDestination(run: OsmRun, fetchedAt: string): Destination {
     tariffs: unknown,
     webcamUrl: null,
     openingHours: null,
-    hints: run.lit === true ? { de: 'Laut Karte beleuchtet.', en: 'Lit, says the map.' } : null,
+    hints: run.lit === true ? LIT_HINT : null,
     category: 'mapped',
     smallChildrenUrl: null,
     recommendations: [],

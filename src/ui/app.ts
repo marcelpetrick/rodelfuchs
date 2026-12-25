@@ -10,9 +10,12 @@ import type {
   SortKey,
   Station,
   Trip,
+  UiLang,
 } from '../contract/types';
 import { DEFAULT_FAMILY, DEFAULT_FILTERS, isExcluded, MUNICH, type TripContext } from '../domain';
 import { createTranslator, type TextKey, type Translator } from '../i18n';
+import { LANGUAGES } from '../i18n/languages';
+import { isLoaded, loadLanguage } from '../i18n/packs';
 import { MapView } from '../map/map-view';
 import { renderDetail, renderStation } from './detail';
 import { openDialog } from './dialog';
@@ -29,6 +32,7 @@ import { DEPTH_STEPS, kmText } from './format';
 import { renderFilters, toggle } from './filters';
 import type { IconName } from './icons';
 import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
+import { closeLanguageMenuOutside, isLanguageMenuOpen, renderLanguageMenu } from './language-menu';
 import { renderList } from './list';
 import { installMenuFallback, isMenuOpen, setMenu, toggleMenu } from './menu';
 import { lastError, report } from './report';
@@ -59,6 +63,8 @@ const TRUDERING: LatLon = { lat: 48.126, lon: 11.6634 };
 const MAX_COMPARE = 4;
 /** More mapped runs than this on the map: the visitor looks at the region, not at the runs. */
 const MAX_WEATHER_ON_MAP = 25;
+/** So long the page waits for the stored language before it shows German. */
+const LANGUAGE_WAIT_MS = 1000;
 const THEMES: Record<ThemeChoice, { next: ThemeChoice; icon: IconName }> = {
   system: { next: 'light', icon: 'auto' },
   light: { next: 'dark', icon: 'sun' },
@@ -111,7 +117,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   if (!wide() && url.view === null && !choseStations()) {
     settings.layers.stations = false;
   }
-  let tr: Translator = createTranslator(settings.lang);
+  let tr: Translator = createTranslator(isLoaded(settings.lang) ? settings.lang : 'de');
+  /** The last choice. An older one that arrives late does not count any more. */
+  let wanted: UiLang | null = tr.lang;
   let snapshot: Snapshot = EMPTY;
   let trips: Trip[] = [];
   let registry: Destination[] = [];
@@ -140,6 +148,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let sourceStatus: HTMLElement | null = null;
   const requested = new Set<string>();
   let client: DataClient | null = null;
+
+  // The stored language starts to load before everything else. Only the map shows until then.
+  const reveal = (): void => root.classList.remove('is-waiting');
+  let revealTimer = 0;
+  if (tr.lang !== settings.lang) {
+    root.classList.add('is-waiting');
+    revealTimer = window.setTimeout(reveal, LANGUAGE_WAIT_MS);
+    void setLanguage(settings.lang, () => undefined).then(reveal);
+  }
 
   const theme = createTheme(settings.theme);
   const snowfall = createSnowfall();
@@ -259,11 +276,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const next = decodeUrl(location.hash, settings);
     if (own?.link !== link) {
       link = own?.link ?? link + 1;
-      Object.assign(settings, next.settings);
+      Object.assign(settings, next.settings, { lang: settings.lang });
       viewBefore = own?.view ?? null;
       zoomedTo = null;
       recompute();
       renderAll();
+      void setLanguage(next.settings.lang, writeUrl);
       if (next.view) map.home(next.view);
     }
     if (own?.station) display(null, own.station);
@@ -287,6 +305,28 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   };
   window.addEventListener('popstate', onPopState);
   window.addEventListener('hashchange', onHashChange);
+
+  /**
+   * Shows a language. German and English are there at once. The page keeps its language while
+   * another one loads, and also when that fails.
+   */
+  async function setLanguage(lang: UiLang, done: () => void): Promise<void> {
+    wanted = lang;
+    if (!isLoaded(lang)) {
+      try {
+        await loadLanguage(lang);
+      } catch (error) {
+        report(error, 'language');
+        if (wanted === lang) announce(tr.t('lang.failed', { name: LANGUAGES[lang] }));
+        return;
+      }
+      if (wanted !== lang) return;
+    }
+    settings.lang = lang;
+    tr = createTranslator(lang);
+    done();
+    renderAll();
+  }
 
   /** Stores the change that the visitor made. The caller has changed "settings" already. */
   function save(change: SettingsChange): void {
@@ -758,12 +798,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const more = h(
       'div',
       { class: 'more', attrs: { id: 'more', popover: 'auto', 'data-testid': 'more' } },
+      renderLanguageMenu(
+        tr,
+        isLanguageMenuOpen(header),
+        (lang) => void setLanguage(lang, () => save({ lang })),
+      ),
       tool('refresh', tr.t('tool.refresh'), 'tool.refresh.tip', 'refresh', () => void refresh()),
-      tool('globe', tr.t('tool.lang'), 'tool.lang.tip', 'lang-switch', () => {
-        settings.lang = settings.lang === 'de' ? 'en' : 'de';
-        save({ lang: settings.lang });
-        renderAll();
-      }),
       tool(
         look.icon,
         tr.t('tool.theme', { name: tr.t(`theme.${settings.theme}`) }),
@@ -1092,8 +1132,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function renderAll(): void {
-    tr = createTranslator(settings.lang);
-    document.documentElement.lang = settings.lang;
+    document.documentElement.lang = tr.lang;
     document.title = `${tr.t('app.title')} – ${tr.t('app.tagline')}`;
     skip.textContent = tr.t('app.skip');
     mapBox.setAttribute('aria-label', tr.t('app.mapLabel'));
@@ -1141,6 +1180,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
 
   installTooltips();
   installMenuFallback(header);
+  const stopLanguageMenu = closeLanguageMenuOutside(header);
   // In the wide layout the menu is part of the bar and must not stay open as a window.
   window.matchMedia('(min-width: 900px)').addEventListener('change', () => {
     const menu = header.querySelector<HTMLElement>('.more');
@@ -1194,6 +1234,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     dispose() {
       window.clearTimeout(timer);
       window.clearTimeout(toastTimer);
+      window.clearTimeout(revealTimer);
+      wanted = null;
+      stopLanguageMenu();
       window.removeEventListener('popstate', onPopState);
       window.removeEventListener('hashchange', onHashChange);
       window.removeEventListener('error', onError);

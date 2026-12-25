@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SETTINGS_KEY } from '../../../src/ui/settings';
 import { buildTrips, FixtureClient } from '../../fixtures/ui/fixture';
 import { all, byId, choose, click, media, polyfill, start, type Harness } from './setup';
 
@@ -73,14 +72,6 @@ describe('page', () => {
     expect(byId('distance-result').textContent).toContain('Trudering');
     click('distance-close');
     expect(byId('distance-panel').hidden).toBe(true);
-  });
-
-  it('switches the language and keeps the settings', () => {
-    run();
-    click('lang-switch');
-    expect(byId('panel').textContent).toContain('Where to go today?');
-    expect(document.documentElement.lang).toBe('en');
-    expect(localStorage.getItem(SETTINGS_KEY)).toContain('"lang":"en"');
   });
 
   it('keeps the map when the modules behind it fail', () => {

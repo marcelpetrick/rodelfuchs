@@ -116,6 +116,8 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
   const part = (title: TextKey, ...children: Child[]): HTMLElement =>
     h('section', { class: 'block' }, h('h3', {}, tr.t(title)), ...children);
   const commit = __APP_COMMIT__;
+  // The release notes exist only in German and English.
+  const notesLang = tr.lang === 'de' ? 'de' : 'en';
   return [
     h('img', {
       class: 'about-hero',
@@ -127,7 +129,7 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
       { class: 'link-list' },
       link(
         `${REPOSITORY}/releases/tag/v${__APP_VERSION__}`,
-        `${tr.t('about.version', { version: __APP_VERSION__ })}: ${tr.t('about.release')}`,
+        `${tr.t('about.version', { version: __APP_VERSION__ })}${tr.t('text.colon')}${tr.t('about.release')}`,
         'about-release',
       ),
       link(
@@ -136,8 +138,12 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
         'about-commit',
       ),
       link(`${REPOSITORY}/blob/main/docs/timeline.md`, tr.t('about.timeline'), 'about-timeline'),
-      ownFile('./sbom.spdx.json', `${tr.t('about.sbom')}: SPDX`, 'about-sbom'),
-      ownFile('./sbom.cdx.json', `${tr.t('about.sbom')}: CycloneDX`, 'about-sbom-cyclonedx'),
+      ownFile('./sbom.spdx.json', `${tr.t('about.sbom')}${tr.t('text.colon')}SPDX`, 'about-sbom'),
+      ownFile(
+        './sbom.cdx.json',
+        `${tr.t('about.sbom')}${tr.t('text.colon')}CycloneDX`,
+        'about-sbom-cyclonedx',
+      ),
       link(
         `${REPOSITORY}/issues/new?template=missing-place.yml`,
         tr.t('about.missingPlace'),
@@ -150,7 +156,16 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
       'about.new',
       ...RELEASES.flatMap((release) => [
         h('h4', {}, release.version),
-        h('ul', {}, ...release.notes[tr.lang].map((note) => h('li', {}, note))),
+        h(
+          'ul',
+          {
+            attrs: {
+              'data-testid': 'release-notes',
+              lang: notesLang === tr.lang ? null : notesLang,
+            },
+          },
+          ...release.notes[notesLang].map((note) => h('li', {}, note)),
+        ),
       ]),
     ),
     h('img', {

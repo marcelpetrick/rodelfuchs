@@ -6,7 +6,10 @@
 export type Evidence = 'direct' | 'trail-report' | 'station' | 'resort' | 'model' | 'unknown';
 export type Status = 'open' | 'closed' | 'partial' | 'scheduled' | 'unknown';
 export type Country = 'DE' | 'AT' | 'IT';
+/** The languages in which the data and the release notes are written. */
 export type Lang = 'de' | 'en';
+/** The languages of the page. */
+export type UiLang = Lang | 'fr' | 'es' | 'it';
 
 export interface LatLon {
   lat: number;

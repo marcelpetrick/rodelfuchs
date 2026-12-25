@@ -101,7 +101,7 @@ export function starButton(
       on: { click: onClick },
     },
     icon('star'),
-    hiddenText(`${tr.t('detail.favourite')}: ${trip.destination.name}`),
+    hiddenText(`${tr.t('detail.favourite')}${tr.t('text.colon')}${trip.destination.name}`),
   );
 }
 
@@ -201,7 +201,7 @@ function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElem
       destination.website,
       { class: 'button' },
       tr.t(WEBSITE_TEXT[destination.category]),
-      hiddenText(`: ${destination.name}`),
+      hiddenText(`${tr.t('text.colon')}${destination.name}`),
     ),
   );
 }

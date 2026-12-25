@@ -146,6 +146,7 @@ describe('a shared link', () => {
     run();
     document.querySelector<HTMLElement>('.card-open')?.click();
     click('lang-switch');
+    click('lang-en');
     back();
     expect(all('list')).toHaveLength(1);
     expect(document.documentElement.lang).toBe('en');
@@ -155,6 +156,7 @@ describe('a shared link', () => {
 it('keeps the stations off on a phone after another setting was saved', () => {
   run();
   click('lang-switch');
+  click('lang-en');
   page?.app.dispose();
   history.replaceState(null, '', '/');
   run();

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/** Every text of the page: [German, English]. A missing translation is a type error. */
+/**
+ * Every text of the page: [German, English]. A missing translation is a type error, also in the
+ * files fr.ts, es.ts and it.ts. How to change a text: docs/translations.md
+ */
 export const TEXTS = {
   // Age and unknown values
   'status.entry': ['laut Eintrag {status}', 'listed as {status}'],
@@ -65,8 +68,14 @@ export const TEXTS = {
   ],
   'tool.refresh': ['Aktualisieren', 'Refresh'],
   'tool.refresh.tip': ['Alle Live-Daten neu laden', 'Load all live data again'],
-  'tool.lang': ['English', 'Deutsch'],
-  'tool.lang.tip': ['Sprache wechseln: Englisch', 'Change the language: German'],
+  'tool.lang': ['Sprache', 'Language'],
+  'tool.lang.tip': ['Sprache wählen', 'Choose the language'],
+  'lang.failed': [
+    '{name} konnte nicht geladen werden. Die Sprache bleibt, wie sie ist.',
+    '{name} could not be loaded. The language stays as it is.',
+  ],
+  // Stands between a name and its value.
+  'text.colon': [': ', ': '],
   'tool.theme': ['Farbschema: {name}', 'Colours: {name}'],
   'tool.theme.tip': [
     'Helles, dunkles oder automatisches Farbschema',

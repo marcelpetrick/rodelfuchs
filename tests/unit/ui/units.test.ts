@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Lang, Station, Trip } from '../../../src/contract/types';
 import { munichHour } from '../../../src/domain/time';
 import { createTranslator } from '../../../src/i18n';
+import { LANGS } from '../../../src/i18n/languages';
 import { TEXTS } from '../../../src/i18n/texts';
 import { destinationIcon, stationDepth, stationIcon } from '../../../src/map/markers';
 import { renderDetail, renderStation } from '../../../src/ui/detail';
@@ -237,7 +238,7 @@ describe('settings', () => {
     expect(sanitize('x')).toEqual(defaultSettings());
     expect(sanitize({ filters: 1, family: 2, layers: null })).toEqual(defaultSettings());
     const repaired = sanitize({
-      lang: 'fr',
+      lang: 'xx',
       snowfall: false,
       family: { adults: 99, childAges: [3, 'x', 40] },
       filters: { minSnowCm: -5, countries: ['AT', 'XX'], maxPriceCents: -1, maxDistanceKm: 80 },
@@ -268,9 +269,9 @@ describe('settings', () => {
     expect(() => settingsStore.save(settings)).not.toThrow();
   });
 
-  it('puts view, layers, filters and language into the address and back', () => {
+  it.each(LANGS)('puts view, layers, filters and language %s into the address and back', (lang) => {
     const settings = sanitize({
-      lang: 'en',
+      lang,
       sort: 'price',
       layers: { destinations: false, stations: true, empty: true },
       filters: {
@@ -308,6 +309,7 @@ describe('settings', () => {
   it('keeps the stored settings without an address and ignores a wrong view', () => {
     const stored = { ...defaultSettings(), sort: 'snow' as const };
     expect(decodeUrl('', stored)).toEqual({ settings: stored, view: null, place: null });
+    expect(decodeUrl('#map=8/47/11&lang=xx', { ...stored, lang: 'fr' }).settings.lang).toBe('de');
     expect(decodeUrl('#map=8/x/11', stored).view).toBeNull();
     expect(decodeUrl('#map=8', stored).view).toBeNull();
     expect(decodeUrl('#map=8/95/11', stored).view).toBeNull();

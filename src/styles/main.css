@@ -289,13 +289,88 @@ main {
   }
 }
 
+/* The language menu */
+
+.lang {
+  position: relative;
+}
+
+.flag {
+  flex: none;
+  /* White parts stay visible on white. */
+  outline: 1px solid var(--control);
+  border-radius: 2px;
+}
+
+.lang-switch {
+  white-space: nowrap;
+
+  &::after {
+    width: 7px;
+    height: 7px;
+    margin: -4px 2px 0 0;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    content: '';
+    transform: rotate(45deg);
+  }
+
+  &[aria-expanded='true']::after {
+    margin-top: 4px;
+    transform: rotate(225deg);
+  }
+}
+
+.lang-menu {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  min-width: 100%;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.lang-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus {
+    background: var(--ice);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+/* The stored language is on its way: no flash of German. */
+#app.is-waiting :is(.toolbar, .panel, .map-overlay) {
+  visibility: hidden;
+}
+
 .menu-button {
   display: none;
 }
 
 /* The secondary tools show only their icon in the bar; the name stays for screen readers. */
 @media (min-width: 900px) {
-  .more .tool:not([data-testid='lang-switch']) > span,
+  .more .tool:not(.lang-switch) > span,
   .tool[data-testid='snowfall-switch'] > span {
     position: absolute;
     width: 1px;
@@ -311,6 +386,18 @@ main {
   .more .tool[data-testid='print'],
   .more .tool[data-testid='home'] {
     display: none;
+  }
+}
+
+/* Longer languages: the names give way before the bar gets wider than the window. */
+@media (min-width: 900px) and (max-width: 1120px) {
+  .brand h1,
+  .tool[data-testid='distance-tool'] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -708,13 +795,14 @@ select {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 6px 16px;
   border: 1px solid var(--control);
   border-radius: 12px;
   background: var(--paper);
   color: var(--ink);
   font-size: 0.9375rem;
   font-weight: 600;
+  line-height: 1.25;
   text-decoration: none;
 
   &:hover {
@@ -1672,6 +1760,8 @@ legend {
 
 .segments > div {
   display: flex;
+  /* Four long words need two rows on a small phone. */
+  flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
@@ -2116,6 +2206,22 @@ legend {
     .tool {
       justify-content: start;
       padding: 0 12px;
+    }
+
+    .lang-switch {
+      width: 100%;
+
+      &::after {
+        margin-left: auto;
+      }
+    }
+
+    /* The phone menu scrolls, so the list opens inside it and is never cut off. */
+    .lang-menu {
+      position: static;
+      margin: 2px 0 6px;
+      background: var(--snow);
+      box-shadow: none;
     }
   }
 

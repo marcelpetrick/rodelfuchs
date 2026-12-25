@@ -542,11 +542,11 @@ describe('stations on the map', () => {
   it('can change while the layer is hidden', () => {
     const { emit } = show([place('a')]);
     emit({ stations: [station({ depthCm: 1 })] });
-    click('lang-switch');
+    click('lang-en');
     emit({ stations: [station({ depthCm: 2 })] });
     click('layer-stations');
     click('layer-destinations');
-    click('lang-switch');
+    click('lang-de');
     click('layer-destinations');
     expect(document.querySelectorAll('.station, .cluster-station')).toHaveLength(1);
     expect(document.querySelectorAll('.place, .cluster-destination')).toHaveLength(1);
