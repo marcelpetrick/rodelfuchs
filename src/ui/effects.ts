@@ -40,8 +40,11 @@ export interface Snowfall {
   set(on: boolean): void;
 }
 
-/** Decorative flakes above the page. They never take clicks and stop when the tab is hidden. */
-export function createSnowfall(random: () => number = Math.random): Snowfall {
+/** Decorative flakes inside "home". They never take clicks and stop when the tab is hidden. */
+export function createSnowfall(
+  random: () => number = Math.random,
+  home: HTMLElement = document.body,
+): Snowfall {
   const canvas = h('canvas', {
     class: 'snowfall',
     attrs: { 'aria-hidden': 'true', 'data-testid': 'snowfall-canvas' },
@@ -97,7 +100,7 @@ export function createSnowfall(random: () => number = Math.random): Snowfall {
       return;
     }
     if (!canvas.isConnected) {
-      document.body.append(canvas);
+      home.append(canvas);
       resize();
     }
     if (document.hidden) return;

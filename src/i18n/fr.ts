@@ -495,7 +495,7 @@ const texts = {
   'wmo.unknown': 'inconnu',
 
   'answer.title':
-    'Aucun site ne convient encore à coup sûr. Pour ceux-ci, un appel ou un clic vaut la peine :',
+    'Aucun site ne convient encore à coup sûr. Pour ceux-ci, un coup d’œil à la page web vaut la peine :',
   'answer.missing': 'Il manque : {facts}',
   'answer.status': 'ouverture aujourd’hui',
   'answer.snow': 'hauteur de neige sur la pente',
@@ -549,6 +549,17 @@ const texts = {
   'detail.dayRange': 'de {min} à {max}',
   'detail.daySnow': '{cm} cm de neige fraîche',
   'sources.error.limit': 'la source n’accepte plus de demandes en ce moment, car il y en a eu trop',
+
+  // Toolbar, map and theme
+  'progress.loaded': 'Chargé :',
+  'marker.match': '{label}, correspond à tous les filtres',
+  'marker.matchGroup': '{label}, avec un lieu qui correspond à tous les filtres',
+  'legend.match': 'Correspond à tous les filtres, aussi dans un groupe',
+  'legend.mapped': 'Pointillés : d’OpenStreetMap, non vérifié',
+
+  // List and filters
+  'filters.active': 'actifs : {count}',
+  'list.start': 'À vol d’oiseau (départ : {origin})',
 } as const satisfies Record<TextKey, string>;
 
 export default { texts, places };

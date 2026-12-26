@@ -321,6 +321,12 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
     const list = AMOUNT_STEPS.map((step) => tr.number(step, 1)).join(' · ');
     legend.replaceChildren(
       h('h3', {}, tr.t('layers.weather')),
+      // On a short phone the key has no room for them.
+      h(
+        'ul',
+        { class: 'weather-samples' },
+        ...SIGNS.map(([kind, text]) => h('li', {}, weatherSample(kind), tr.t(text))),
+      ),
       h('p', {}, tr.t('weathermap.amounts', { list, cm: tr.number(SNOW_CM_PER_MM, 1) })),
       h('p', {}, tr.t('weathermap.height', { m: LINE_ERROR_M })),
       h('p', {}, tr.t('weathermap.limits', { m: LINE_ERROR_M })),

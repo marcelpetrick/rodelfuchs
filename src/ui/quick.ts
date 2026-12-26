@@ -3,7 +3,9 @@ import type { Filters, Trip } from '../contract/types';
 import { MIN_RECOMMENDATIONS } from '../domain';
 import type { Translator } from '../i18n';
 import { h, icon } from './dom';
+import { countFilters } from './filters';
 import type { IconName } from './icons';
+import type { Settings } from './settings';
 
 interface QuickFilter {
   id: 'free' | 'paid' | 'official' | 'local-tip' | 'mapped' | 'smallChildren' | 'recommended';
@@ -78,15 +80,20 @@ export function clearChoice(filters: Filters): Partial<Filters> {
   return Object.assign({}, ...active.map(({ off }) => off)) as Partial<Filters>;
 }
 
-/** Says how many places the choice hides, and takes the choice back. */
+/**
+ * Says how many places the choice hides, and takes the choice back. "reset" also takes back what
+ * the quick filters do not show.
+ */
 export function renderChoice(
   tr: Translator,
-  filters: Filters,
+  { filters, onlyFavourites }: Settings,
   hidden: number,
   change: (change: Partial<Filters>) => void,
+  reset: () => void,
 ): HTMLElement | null {
   const active = QUICK_FILTERS.filter((filter) => isOn(filters, filter));
   if (hidden === 0 && active.length === 0) return null;
+  const others = onlyFavourites || countFilters({ ...filters, ...clearChoice(filters) }) > 0;
   return h(
     'p',
     { class: 'choice muted' },
@@ -108,6 +115,17 @@ export function renderChoice(
         },
         icon('close', 16),
         tr.t('quick.clear'),
+      ),
+    hidden > 0 &&
+      others &&
+      h(
+        'button',
+        {
+          class: 'chip',
+          attrs: { type: 'button', 'data-testid': 'list-reset', 'data-focus': 'list-reset' },
+          on: { click: reset },
+        },
+        tr.t('filters.reset'),
       ),
   );
 }
