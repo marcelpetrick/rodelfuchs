@@ -55,6 +55,16 @@ describe('strong gusts', () => {
   });
 });
 
+it('gusts that are over are no warning any more', () => {
+  const day = hours([
+    ['2026-12-25T09:00:00Z', { gustKmh: 90 }],
+    ['2026-12-25T14:00:00Z', { gustKmh: 55 }],
+  ]);
+  expect(dayWarnings(day, SNOW, new Date('2026-12-25T08:30:00Z')).gustKmh).toBe(90);
+  expect(dayWarnings(day, SNOW, new Date('2026-12-25T10:00:00Z')).gustKmh).toBe(55);
+  expect(dayWarnings(day, SNOW, new Date('2026-12-25T14:00:00Z')).gustKmh).toBeNull();
+});
+
 describe('thaw', () => {
   const thaw = (temperatures: (number | null)[], snow: typeof SNOW | object = SNOW): boolean =>
     dayWarnings(

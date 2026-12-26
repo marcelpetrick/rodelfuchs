@@ -137,7 +137,7 @@ The colour has four strengths. They start at 0.1, 0.5, 1 and 2.5 mm of water in 
 
 They come from the weather model (Open-Meteo) for 9 to 16 h, like the rain. From 16 h on they count for the next day. The code is in [src/domain/warnings.ts](../src/domain/warnings.ts), the reasons are in [D-120](decisions.md#decisions).
 
-- **Gusts:** the highest known gust, from 50 km/h on. The model stands for its grid cell, not for an open ridge.
+- **Gusts:** the highest known gust of the hours that are still ahead, from 50 km/h on. The model stands for its grid cell, not for an open ridge.
 - **Thaw:** three hours or more with at least 2 °C, and known snow of 1 cm or more that is not out of date.
 
 No line means: nothing to point out, or unknown. It never means calm or cold. The page does not read the official warnings. It only links to them.
