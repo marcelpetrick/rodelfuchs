@@ -3,6 +3,13 @@
 This page shows how RodelFuchs grew. Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.9.0
+
+2026-12-26 22:00 UTC. The details of a place point out strong gusts and thaw, and link to the official avalanche and weather
+warnings. The weather buttons fit on small phones.
+
+![The map of v0.9.0 on a wide screen](img/timeline/v0.9.0.png)
+
 ## v0.8.1
 
 2026-12-26 13:25 UTC. Maintenance: Node.js 26 and corrected documents. The page looks the same.
