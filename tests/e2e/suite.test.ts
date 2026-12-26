@@ -1486,3 +1486,103 @@ test('a visit with every layer leaves no cookie, also when the sources offer one
   assert.match(await textOf('aboutDialog'), /Datenschutz.*Wir sammeln keine Daten/s);
   assert.deepEqual(browser.errors, []);
 });
+
+// The search (REQ-013)
+
+/** The cards of the list, as soon as all of them have these words. */
+const onlyCardsWith = (words: RegExp): Promise<string[]> =>
+  until(`every card has ${words}`, async () => {
+    const cards = await browser.driver.executeScript<string[]>(
+      'return [...document.querySelectorAll(arguments[0])].map((e) => e.textContent)',
+      css('card'),
+    );
+    return cards.length > 0 && cards.every((card) => words.test(card)) && cards;
+  });
+const searched = (): Promise<string> =>
+  browser.driver.executeScript('return document.querySelector(arguments[0]).value', css('search'));
+
+test('the search fits on a small phone in five languages and finds a place (REQ-013)', async () => {
+  await browser.resize(320, 640);
+  for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
+    await browser.driver.get('about:blank');
+    await browser.driver.get(`${site.url}#map=8/47.6000/11.6000&lang=${lang}`);
+    await until(`the page is ${lang}`, async () => (await language()) === lang);
+    await settled();
+    await until('the field takes the focus', async () => {
+      await (await visible('search')).click();
+      return (await focused()) === TEST_IDS.search;
+    });
+    await until('the list has the whole phone', async () =>
+      browser.driver.executeScript<boolean>('return document.body.dataset.sheet === "full"'),
+    );
+    await pressKey('t', 'o', 'l', 'z');
+    await onlyCardsWith(/Tölz/);
+    await atRest();
+    const field = await visible('search');
+    const { height } = await field.getRect();
+    assert.ok(height >= 44, `${lang}: the field is ${height} px high`);
+    assert.ok(parseFloat(await field.getCssValue('font-size')) >= 16, lang);
+    const clear = await (await visible('searchClear')).getRect();
+    assert.ok(clear.height >= 44 && clear.width >= 44, `${clear.width} x ${clear.height} px`);
+    const covered = await browser.driver.executeScript<string[]>(
+      `const field = document.querySelector(arguments[0]);
+       const row = field.parentElement;
+       const boxes = [...row.parentElement.children].filter((e) => e !== row)
+         .concat(...row.querySelectorAll('input, button'))
+         .map((e) => [e.dataset.testid ?? e.className, e.getBoundingClientRect()]);
+       return boxes.flatMap(([a, p], i) => boxes.slice(i + 1)
+         .filter(([, q]) => p.left < q.right - 1 && q.left < p.right - 1 &&
+           p.top < q.bottom - 1 && q.top < p.bottom - 1)
+         .map(([b]) => a + ' / ' + b));`,
+      css('search'),
+    );
+    assert.deepEqual(covered, [], lang);
+    const scroll = await browser.driver.executeScript<number>(
+      'return Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)',
+    );
+    assert.ok(scroll <= 320, `${lang}: the page is ${scroll} px wide`);
+    assert.deepEqual(await cutWords(), [], lang);
+    await press('searchClear');
+    assert.equal(await searched(), '');
+    assert.equal(await focused(), TEST_IDS.search);
+  }
+  assert.deepEqual(browser.errors, []);
+});
+
+test('the search works with the keyboard alone (REQ-013)', async () => {
+  await open();
+  await settled();
+  const count = await textOf('listCount');
+  await browser.driver.executeScript('arguments[0].focus()', await visible('search'));
+  await pressKey('w', 'a', 'l', 'l', 'b');
+  await onlyCardsWith(/Wallb/i);
+  // The list is new, the field and its letters are not.
+  assert.deepEqual([await focused(), await searched()], [TEST_IDS.search, 'wallb']);
+  assert.doesNotMatch(await browser.driver.getCurrentUrl(), /wallb/i);
+  assert.deepEqual(await axeFindings(), []);
+  await pressKey(Key.ESCAPE);
+  await until('the whole list is back', async () => (await textOf('listCount')) === count);
+  assert.deepEqual([await focused(), await searched()], [TEST_IDS.search, '']);
+
+  await pressKey('w', 'a', 'l', 'l', 'b');
+  await onlyCardsWith(/Wallb/i);
+  let isOnCard = false;
+  for (let i = 0; i < 25 && !isOnCard; i += 1) {
+    await pressKey(Key.TAB);
+    isOnCard = await browser.driver.executeScript<boolean>(
+      'return document.activeElement.classList.contains("card-open")',
+    );
+  }
+  assert.ok(isOnCard, 'The Tab key does not reach the first card');
+  await pressKey(Key.ENTER);
+  await visible('detail');
+  await until('the way back takes the focus', async () => {
+    await browser.driver.executeScript('arguments[0].focus()', await visible('detail'));
+    return (await focused()) === TEST_IDS.detail;
+  });
+  await pressKey(Key.ENTER);
+  await visible('search');
+  assert.equal(await searched(), 'wallb');
+  await onlyCardsWith(/Wallb/i);
+  assert.deepEqual(browser.errors, []);
+});

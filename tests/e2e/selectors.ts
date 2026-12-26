@@ -7,6 +7,10 @@ export const TEST_IDS = {
   /** For example "Passend: 1, zu prüfen: 67". */
   listCount: 'list-count',
   onlyFavourites: 'only-favourites',
+  /** The search field above the cards. */
+  search: 'search',
+  /** Empties the field. In view only while there is a text. */
+  searchClear: 'search-clear',
   /** One entry of the list. */
   card: 'card',
   /** Only the detail view has the way back to the list. */

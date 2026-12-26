@@ -163,6 +163,15 @@ export function nextDay(weather: Weather, now: Date): WeatherSlot[] {
   return slots;
 }
 
+/** The days that the source forecasts after today. */
+const MAX_DAYS = 6;
+
+/** The forecast from tomorrow on. The dates of the source are days in Munich. */
+export function nextDays(weather: Weather, now: Date): Weather['daily'] {
+  const today = munichHour(now).slice(0, 10);
+  return weather.daily.filter(({ date }) => date > today).slice(0, MAX_DAYS);
+}
+
 /** Opens the navigation of the visitor's choice with a plain web address. */
 export function directionsUrl(point: LatLon): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${point.lat.toFixed(6)},${point.lon.toFixed(6)}&travelmode=driving`;

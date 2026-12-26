@@ -7,6 +7,13 @@ export function compareText(a: string, b: string): number {
   return collator.compare(a.normalize('NFC'), b.normalize('NFC'));
 }
 
+/** Lower case without accents: "Kühtai" becomes "kuhtai", and "ß" becomes "ss". */
+function fold(text: string): string {
+  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ß', 'ss');
+}
+
+const BETWEEN_WORDS = /[^\p{L}\p{N}]+/u;
+
 /** Words that say "sledding" or "hut" and not which place it is. */
 const GENERIC_WORDS = new Set(
   (
@@ -24,13 +31,7 @@ const MIN_COMMON_START = 5;
  * Text in brackets is left out: it names the village or valley, which neighbours share.
  */
 export function nameTokens(name: string): string[] {
-  const plain = name
-    .replace(/\([^)]*\)/gu, ' ')
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replaceAll('ß', 'ss');
-  const words = plain.split(/[^\p{L}\p{N}]+/u);
+  const words = fold(name.replace(/\([^)]*\)/gu, ' ')).split(BETWEEN_WORDS);
   return words.filter((word) => word.length > 2 && !GENERIC_WORDS.has(word));
 }
 
@@ -44,4 +45,21 @@ function sameWord(a: string, b: string): boolean {
 export function similarNames(a: string, b: string): boolean {
   const tokensB = nameTokens(b);
   return nameTokens(a).some((token) => tokensB.some((other) => sameWord(token, other)));
+}
+
+/** From this length on a searched word also counts inside a word: "berg" finds "Wallbergbahn". */
+const MIN_INSIDE = 3;
+
+/** The words that somebody searches. A text without a letter or a digit has none. */
+export function searchWords(query: string): string[] {
+  return fold(query).split(BETWEEN_WORDS).filter(Boolean);
+}
+
+/** True when every searched word is in one of the texts. Without a word every text matches. */
+export function matchesSearch(words: string[], ...texts: string[]): boolean {
+  const known = searchWords(texts.join(' '));
+  return words.every((word) => {
+    const inside = [...word].length >= MIN_INSIDE;
+    return known.some((other) => (inside ? other.includes(word) : other.startsWith(word)));
+  });
 }

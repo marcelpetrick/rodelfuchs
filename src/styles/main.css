@@ -483,6 +483,40 @@ main {
   }
 }
 
+.search {
+  /* The hidden texts stay inside. */
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  border: 1px solid var(--control);
+  border-radius: 12px;
+  background: var(--paper);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    /* An iPhone zooms into a field with smaller letters. */
+    font-size: max(1rem, 16px);
+    appearance: none;
+
+    &::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+  }
+
+  /* The page has its own button, because Firefox has none. */
+  ::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
 select {
   min-width: 0;
   min-height: 44px;
@@ -704,6 +738,8 @@ select {
 
 .empty {
   display: grid;
+  /* A long word in the search must not make the page wider. */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 8px;
   padding: 40px 16px;
@@ -1177,6 +1213,41 @@ select {
     font-size: 0.6875rem;
     line-height: 1.2;
     text-align: center;
+  }
+}
+
+.days-title {
+  margin-top: 12px;
+  font-size: 0.875rem;
+}
+
+.days {
+  display: grid;
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 10px;
+    padding: 5px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  b {
+    min-width: 2.75em;
+  }
+
+  .icon {
+    display: block;
+  }
+
+  .days-snow {
+    margin-left: auto;
+    color: var(--muted);
   }
 }
 
@@ -2378,6 +2449,15 @@ legend {
   }
 }
 
+/* A long press shows the tooltip, so it must not select the words. */
+@media (pointer: coarse) {
+  [data-tip] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
 .snowfall {
   position: fixed;
   /* Above the map, below the texts: a flake must not look like a dot in a sentence. */
@@ -2591,6 +2671,13 @@ legend {
 
   .dialog-body {
     padding-inline: 16px;
+  }
+}
+
+/* The keyboard of a phone covers the end of the list. This room lets the last card move above it. */
+@media screen and (max-width: 56.24em) {
+  .panel-body:has(.search input:is(:focus, :not(:placeholder-shown))) {
+    padding-bottom: 50dvh;
   }
 }
 
@@ -2849,6 +2936,7 @@ legend {
   .map-overlay,
   .sheet-handle,
   .list-tools,
+  .search,
   .quick,
   .star,
   .compare-bar,

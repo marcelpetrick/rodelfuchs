@@ -814,6 +814,19 @@ export const TEXTS = {
   'worker.messages.one': ['{count} Nachricht', '{count} message'],
   'compare.open.one': ['{count} Ziel vergleichen', 'Compare {count} place'],
   'list.more': ['Mehr Orte zeigen (noch {count})', 'Show more places ({count} left)'],
+
+  // Search
+  'search.label': ['Ort suchen', 'Find a place'],
+  'search.clear': ['Suche löschen', 'Clear search'],
+  'search.found': ['{count} Orte gefunden', '{count} places found'],
+  'search.found.one': ['{count} Ort gefunden', '{count} place found'],
+  'search.nothing': ['Kein Ort gefunden für „{text}“.', 'No place found for “{text}”.'],
+  'search.paper': ['Suche: {text}', 'Search: {text}'],
+
+  // The next days
+  'detail.days': ['Die nächsten Tage (Modell)', 'The next days (model)'],
+  'detail.dayRange': ['{min} bis {max}', '{min} to {max}'],
+  'detail.daySnow': ['{cm} cm Neuschnee', '{cm} cm of new snow'],
 } as const satisfies Record<string, readonly [de: string, en: string]>;
 
 export type TextKey = keyof typeof TEXTS;

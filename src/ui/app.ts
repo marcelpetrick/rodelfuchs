@@ -13,6 +13,7 @@ import type {
   UiLang,
 } from '../contract/types';
 import { DEFAULT_FAMILY, DEFAULT_FILTERS, isExcluded, MUNICH, type TripContext } from '../domain';
+import { searchWords } from '../domain/text';
 import { createTranslator, type TextKey, type Translator } from '../i18n';
 import { LANGUAGES } from '../i18n/languages';
 import { isLoaded, loadLanguage } from '../i18n/packs';
@@ -20,7 +21,7 @@ import { MapView } from '../map/map-view';
 import { MIN_SNOW_ZOOM } from '../map/tiles';
 import { renderDetail, renderStation } from './detail';
 import { openDialog } from './dialog';
-import { h, hiddenText, icon, redraw, replaceContent, type Child } from './dom';
+import { h, hiddenText, icon, redraw, replaceContent, restoreFocus, type Child } from './dom';
 import {
   createSnowfall,
   createTheme,
@@ -34,7 +35,14 @@ import { renderFilters, toggle } from './filters';
 import type { IconName } from './icons';
 import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
 import { closeLanguageMenuOutside, isLanguageMenuOpen, renderLanguageMenu } from './language-menu';
-import { CARDS_PER_STEP, renderList, type Paging } from './list';
+import {
+  CARDS_PER_STEP,
+  chooseTrips,
+  createSearch,
+  isFound,
+  renderList,
+  type Paging,
+} from './list';
 import { installMenuFallback, isMenuOpen, setMenu, toggleMenu } from './menu';
 import { lastError, report } from './report';
 import {
@@ -68,6 +76,8 @@ const MAX_COMPARE = 4;
 const MAX_WEATHER_ON_MAP = 25;
 /** So long the page waits for the stored language before it shows German. */
 const LANGUAGE_WAIT_MS = 1000;
+/** Who types a word makes shorter pauses than this. */
+const SEARCH_PAUSE_MS = 200;
 const THEMES: Record<ThemeChoice, { next: ThemeChoice; icon: IconName }> = {
   system: { next: 'light', icon: 'auto' },
   light: { next: 'dark', icon: 'sun' },
@@ -95,6 +105,10 @@ function entryOf(state: unknown): Entry | null {
 
 /** About five pixels at zoom 11: a resize shifts the map a little, a finger shifts it more. */
 const SAME_VIEW_DEG = 0.004;
+
+/** A new button under a pressed finger would lose the tap. */
+const isPressed = (): boolean =>
+  document.querySelector('button:active, a:active, select:active') !== null;
 
 const EMPTY: Snapshot = {
   stations: [],
@@ -157,6 +171,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const requested = new Set<string>();
   const paging: Paging = { shown: CARDS_PER_STEP };
   let client: DataClient | null = null;
+  /** The words of the search. They are no setting: nothing stores them, a reload forgets them. */
+  let words: string[] = [];
+  let searchTimer = 0;
+  /** The length of the list without the search. */
+  let shownInAll = paging.shown;
 
   // The stored language starts to load before everything else. Only the map shows until then.
   const reveal = (): void => root.classList.remove('is-waiting');
@@ -222,9 +241,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const originPoint = (): LatLon =>
     origin === 'me' && position ? position : origin === 'trudering' ? TRUDERING : MUNICH;
   const originName = (): string => tr.t(`origin.${origin}`);
-  /** The open place stays on the map, also when a filter rules it out. */
+  /** The open place stays on the map, also when a filter or the search rules it out. */
   const visibleTrips = (): Trip[] =>
-    trips.filter((trip) => !isExcluded(trip) || trip.destination.id === selectedId);
+    trips.filter(
+      (trip) => (!isExcluded(trip) && isFound(trip, words)) || trip.destination.id === selectedId,
+    );
   const findTrip = (id: string | null): Trip | undefined =>
     trips.find((trip) => trip.destination.id === id);
 
@@ -256,6 +277,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     },
   });
   const sheet = new Sheet(panel, handle, () => map.resize());
+  const search = createSearch({
+    type: (now) => {
+      setWords(searchWords(search.text()));
+      if (now) drawSearch();
+      else searchTimer = window.setTimeout(drawSearch, SEARCH_PAUSE_MS);
+    },
+    focus: () => {
+      // The keyboard of a phone covers the lower half, where the small list is.
+      if (!wide()) sheet.set('full');
+    },
+  });
   const snowMap = createSnowMap(map, { toggle: (on) => showLayer('snow', on), announce });
   /** True while the list is small only for the window of a point. */
   let madeRoom = false;
@@ -318,6 +350,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (own?.link !== link) {
       link = own?.link ?? link + 1;
       Object.assign(settings, next.settings, { lang: settings.lang });
+      search.empty();
+      setWords([]);
       viewBefore = own?.view ?? null;
       zoomedTo = null;
       // The card that was open before the link has nothing to do with this place.
@@ -417,6 +451,48 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (layer === 'snow' && on && map.view().zoom < MIN_SNOW_ZOOM)
       map.focus(map.view(), MIN_SNOW_ZOOM);
     renderLayers();
+  }
+
+  /** Each search starts with the first cards. Without one the list is as long as before. */
+  function setWords(next: string[]): void {
+    window.clearTimeout(searchTimer);
+    if (words.length === 0) shownInAll = paging.shown;
+    words = next;
+    paging.shown = words.length > 0 ? CARDS_PER_STEP : shownInAll;
+  }
+
+  function drawSearch(): void {
+    if (isPressed()) {
+      searchTimer = window.setTimeout(drawSearch, 100);
+      return;
+    }
+    renderPanel();
+    renderMap();
+    // Somebody may have opened a place since the last letter.
+    if (words.length === 0 || !search.box.isConnected) return;
+    const { trips: found, hidden } = chooseTrips(trips, settings, words);
+    const count = found.length;
+    search.say(
+      [tr.t('search.found', { count }), hidden > 0 && tr.t('list.hidden', { count: hidden })]
+        .filter(Boolean)
+        .join(' · '),
+    );
+  }
+
+  /**
+   * Draws the list around the search field. Taken out of the page, even for a moment, the field
+   * would lose the cursor and what an input method has begun.
+   */
+  function drawAroundSearch(parts: HTMLElement[]): void {
+    const { box } = search;
+    const active = document.activeElement;
+    const lost = active instanceof HTMLElement && body.contains(active) && !box.contains(active);
+    const scroll = body.scrollTop;
+    for (const old of body.querySelectorAll('.view > :not(.search)')) old.remove();
+    box.before(...parts.slice(0, 1));
+    box.after(...parts.slice(1));
+    body.scrollTop = scroll;
+    if (lost) restoreFocus(body, active.dataset['focus']);
   }
 
   function setTarget(point: LatLon, name: string | null): void {
@@ -1149,86 +1225,98 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       ? tr.t('progress.updated', { time: tr.dateTime(snapshot.lastSuccessAt) })
       : tr.t('progress.never');
 
+  function show(view: string, parts: Child[]): void {
+    replaceContent(body, h('div', { class: 'view', attrs: { 'data-testid': view } }, ...parts));
+  }
+
+  function listParts(): HTMLElement[] {
+    return renderList(
+      {
+        tr,
+        settings,
+        trips,
+        originName: originName(),
+        selectedId,
+        loading: snapshot.loading,
+        now: deps.now(),
+        missing: missingData(),
+        paging,
+        search: { text: search.text(), words },
+        updated: updatedText(),
+      },
+      {
+        select: (id, focus) => {
+          select(id, null, focus);
+          const chosen = findTrip(id);
+          if (chosen) zoomTo(chosen.destination.location);
+        },
+        favourite,
+        openFilters,
+        filters: changeFilters,
+        sort: (key) => {
+          settings.sort = key as SortKey;
+          changed({ sort: settings.sort });
+        },
+        onlyFavourites: (on) => {
+          settings.onlyFavourites = on;
+          save({ onlyFavourites: on });
+          renderPanel();
+        },
+      },
+    );
+  }
+
   function renderPanel(): void {
     const trip = findTrip(selectedId);
     const station = snapshot.stations.find((entry) => entry.id === stationId);
     renderBanner();
-    const view = trip ? 'detail' : station ? 'station-detail' : 'list';
     // The row of quick filters must not jump back when the list is drawn again.
     const quickScroll = body.querySelector('.quick')?.scrollLeft ?? 0;
     paging.keep ??= body.querySelector<HTMLElement>(':focus')?.dataset['focus'];
-    replaceContent(
-      body,
-      h(
-        'div',
-        { class: 'view', attrs: { 'data-testid': view } },
-        ...(trip
-          ? renderDetail(
-              {
-                tr,
-                settings,
-                trip,
-                originName: originName(),
-                comparing: compared.includes(trip.destination.id),
-                now: deps.now(),
-              },
-              {
-                back: closePlace,
-                favourite,
-                compare,
-                measure: (id) => {
-                  const measured = findTrip(id);
-                  setMeasuring(true);
-                  if (measured) {
-                    setTarget(measured.destination.location, measured.destination.name);
-                    fit([originPoint(), measured.destination.location]);
-                  }
-                },
-                showOnMap: (id) => {
-                  const shown = findTrip(id);
-                  if (!shown) return;
-                  if (sheet.state === 'full') sheet.set('half');
-                  zoomTo(shown.destination.location);
-                },
-              },
-            )
-          : station
-            ? renderStation(tr, station, closePlace, deps.now(), stationForecast(station))
-            : renderList(
-                {
-                  tr,
-                  settings,
-                  trips,
-                  originName: originName(),
-                  selectedId,
-                  loading: snapshot.loading,
-                  now: deps.now(),
-                  missing: missingData(),
-                  paging,
-                  updated: updatedText(),
-                },
-                {
-                  select: (id, focus) => {
-                    select(id, null, focus);
-                    const chosen = findTrip(id);
-                    if (chosen) zoomTo(chosen.destination.location);
-                  },
-                  favourite,
-                  openFilters,
-                  filters: changeFilters,
-                  sort: (key) => {
-                    settings.sort = key as SortKey;
-                    changed({ sort: settings.sort });
-                  },
-                  onlyFavourites: (on) => {
-                    settings.onlyFavourites = on;
-                    save({ onlyFavourites: on });
-                    renderPanel();
-                  },
-                },
-              )),
-      ),
-    );
+    if (trip) {
+      show(
+        'detail',
+        renderDetail(
+          {
+            tr,
+            settings,
+            trip,
+            originName: originName(),
+            comparing: compared.includes(trip.destination.id),
+            now: deps.now(),
+          },
+          {
+            back: closePlace,
+            favourite,
+            compare,
+            measure: (id) => {
+              const measured = findTrip(id);
+              setMeasuring(true);
+              if (measured) {
+                setTarget(measured.destination.location, measured.destination.name);
+                fit([originPoint(), measured.destination.location]);
+              }
+            },
+            showOnMap: (id) => {
+              const shown = findTrip(id);
+              if (!shown) return;
+              if (sheet.state === 'full') sheet.set('half');
+              zoomTo(shown.destination.location);
+            },
+          },
+        ),
+      );
+    } else if (station) {
+      show(
+        'station-detail',
+        renderStation(tr, station, closePlace, deps.now(), stationForecast(station)),
+      );
+    } else {
+      search.label(tr);
+      const parts = listParts();
+      if (search.box.isConnected) drawAroundSearch(parts);
+      else show('list', [...parts.slice(0, 1), search.box, ...parts.slice(1)]);
+    }
     paging.keep = undefined;
     const quick = body.querySelector('.quick');
     if (quick) quick.scrollLeft = quickScroll;
@@ -1312,7 +1400,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   window.addEventListener('error', onError);
   window.addEventListener('unhandledrejection', onRejection);
 
-  installTooltips();
+  const stopTooltips = installTooltips();
   installMenuFallback(header);
   const stopLanguageMenu = closeLanguageMenuOutside(header);
   // In the wide layout the menu is part of the bar and must not stay open as a window.
@@ -1338,8 +1426,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let timer = 0;
   let latest: Snapshot = EMPTY;
   const draw = (): void => {
-    // A new button under a pressed finger would lose the tap.
-    if (document.querySelector('button:active, a:active, select:active')) {
+    if (isPressed()) {
       timer = window.setTimeout(draw, 100);
       return;
     }
@@ -1371,6 +1458,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       window.clearTimeout(revealTimer);
       wanted = null;
       stopLanguageMenu();
+      stopTooltips();
+      window.clearTimeout(searchTimer);
       window.removeEventListener('beforeprint', onPrint);
       window.removeEventListener('afterprint', onPrinted);
       window.removeEventListener('popstate', onPopState);

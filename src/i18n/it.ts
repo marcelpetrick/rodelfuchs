@@ -533,6 +533,15 @@ const texts = {
   'worker.messages.one': 'messaggi: {count}',
   'compare.open.one': 'Confronta ({count})',
   'list.more': 'Mostra altri posti (ancora {count})',
+  'search.label': 'Cerca un posto',
+  'search.clear': 'Cancella la ricerca',
+  'search.found': 'Posti trovati: {count}',
+  'search.found.one': 'Posti trovati: {count}',
+  'search.nothing': 'Nessun posto trovato per «{text}».',
+  'search.paper': 'Ricerca: {text}',
+  'detail.days': 'I prossimi giorni (modello)',
+  'detail.dayRange': 'da {min} a {max}',
+  'detail.daySnow': '{cm} cm di neve fresca',
 } as const satisfies Record<TextKey, string>;
 
 export default { texts, places };
