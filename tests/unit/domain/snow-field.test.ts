@@ -66,6 +66,19 @@ describe('snow field', () => {
     expect(depthOf(points, 500)).toBeLessThan(1);
   });
 
+  it('does not call a valley bare because of one station alone', () => {
+    const points = around([900, 1000, 1200], (heightM) => (heightM === 900 ? 0 : 40));
+    // Its own reading still counts, also a little below it.
+    expect(depthOf(points, 900)).toBeLessThan(40);
+    expect(depthOf(points, 750)).toBeLessThan(40);
+    // Nobody confirms that the ground is bare, so nobody knows the valley.
+    expect(depthOf(points, 500)).toBe('low');
+    // A second one without snow, also higher up, confirms it. 5 cm are snow.
+    const second = (depthCm: number) => [...points, { ...HERE, heightM: 1100, depthCm }];
+    expect(depthOf(second(5), 500)).toBe('low');
+    expect(depthOf(second(4), 500)).toBeLessThan(1);
+  });
+
   it('does not depend on the order of two stations at the same height', () => {
     const [low, high] = around([600, 1200], () => 60) as [FieldPoint, FieldPoint];
     const bare = { ...low, lat: low.lat + 0.02, depthCm: 0 };
@@ -342,6 +355,7 @@ describe('snow field with the stations of 2026-12-25', () => {
     expect(quality?.mostCm).toBeLessThan(30);
     expect(quality?.meanCm).toBeLessThan(distanceOnly * 0.55);
     // The numbers in docs/data-quality.md.
+    expect(quality?.count).toBe(202);
     expect(quality?.meanCm).toBeCloseTo(18, 0);
     expect(quality?.mostCm).toBeCloseTo(28, 0);
     expect(distanceOnly).toBeCloseTo(38, 0);

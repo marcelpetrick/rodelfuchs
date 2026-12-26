@@ -16,7 +16,7 @@ What happened on 2026-12-26:
 
 ## Next
 
-1. The five small findings of the last review of the snow map (P10) are fixed. The [check of the stations](data-quality.md#snow-map) has one known gap: with fewer than three other stations around, it does not find a station that wrongly reports bare ground.
+1. The [check of the stations](data-quality.md#snow-map) finds no wrong 0 cm at usual depths. Since P13 a single one no longer makes the valley below it bare (D-121). To test a sharper rule we need snapshots of days with deep snow.
 2. Done on 2026-12-26: the [rollback workflow](operations.md#go-back-to-an-older-version) ran on GitHub, [to v0.8.0](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52005347657) and [back to v0.8.1](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52005413564).
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 4. Done on 2026-12-26: v0.8.0 and v0.8.1 were reviewed in a fresh context. Three findings of medium severity: covered zoom buttons at 360 to 389 px, a hidden slider on a phone held sideways, and no check that the wide font is in use. All are fixed in P13.
@@ -82,7 +82,7 @@ Holes that we looked for, and the answers:
 | No place is confirmed open                   | Name up to three places that are worth a call. Never relax the strict filter silently |
 | Nobody measures snow in Bavaria for browsers | Show the modelled value, marked with `~` ([why](source-audit.md#rejected))            |
 | A source changes or fails                    | Each source is separate. The last good value stays, marked as old                     |
-| Rain and thaw at low altitude                | Rain counts in the order and is named. Thaw has no own warning yet (REQ-033)          |
+| Rain and thaw at low altitude                | Rain counts in the order and is named. Since P13 the detail names thaw (D-120)        |
 
 ## Owner feedback log
 

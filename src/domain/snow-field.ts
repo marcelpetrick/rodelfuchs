@@ -47,6 +47,8 @@ const FADE_START_KM = 14;
 const FADE_HEIGHT_M = 150;
 /** Below a lowest station that measured less snow than this, the ground may count as bare. */
 const BARE_CM = 5;
+/** So many stations must measure less than BARE_CM for that: a single one may be wrong. */
+const BARE_STATIONS = 2;
 /** Never less than this share of the smallest supporting reading: snow all around is no bare ground. */
 const FLOOR_SHARE = 0.25;
 /** Never more than this share of the deepest reading near the point: 10 % for a deeper spot. */
@@ -148,7 +150,7 @@ interface Line {
   /** The limits for a value, from the smallest and the deepest reading. */
   floor: number;
   ceiling: number;
-  /** 1 when the lowest station measured no snow, 0 from BARE_CM on. */
+  /** 1 when the lowest station measured no snow, 0 from BARE_CM on or without a second bare one. */
   bare: number;
 }
 
@@ -157,6 +159,7 @@ function fitLine(at: LatLon, points: FieldPoint[]): Line | null {
   let [weights, height, depth] = [0, 0, 0];
   let [nearestKm, low, high] = [Infinity, Infinity, -Infinity];
   let [lowestCm, leastCm, mostCm] = [0, Infinity, 0];
+  let bareStations = 0;
   const used: [weight: number, point: FieldPoint][] = [];
   for (const point of points) {
     const km = kmBetween(at, point);
@@ -170,6 +173,7 @@ function fitLine(at: LatLon, points: FieldPoint[]): Line | null {
     // Of two stations at the lowest height the deeper one counts: snow there is no bare ground.
     if (point.heightM < low) lowestCm = point.depthCm;
     else if (point.heightM === low) lowestCm = Math.max(lowestCm, point.depthCm);
+    if (point.depthCm < BARE_CM) bareStations += 1;
     if (km <= LIMITS_KM) {
       leastCm = Math.min(leastCm, point.depthCm);
       mostCm = Math.max(mostCm, point.depthCm);
@@ -197,7 +201,7 @@ function fitLine(at: LatLon, points: FieldPoint[]): Line | null {
     // Without a station that near there is no value anyway, but the number must stay finite.
     floor: Math.min(leastCm, mostCm) * FLOOR_SHARE,
     ceiling: mostCm * FIELD_CEILING_SHARE,
-    bare: clamp(1 - lowestCm / BARE_CM),
+    bare: bareStations < BARE_STATIONS ? 0 : clamp(1 - lowestCm / BARE_CM),
   };
 }
 
@@ -325,7 +329,8 @@ export function sampleDepth(sample: Float64Array, heightM: number): number {
 
 /**
  * 1 between the heights of the stations, 0 from 300 m outside of them. One case has no lower
- * limit: when the lowest station measured bare ground, the valley below it is bare too.
+ * limit: when the lowest station measured bare ground and a second one confirms it, the valley below
+ * is bare too.
  */
 export function sampleHeight(sample: Float64Array, heightM: number): number {
   const low = sample[LOW] as number;
