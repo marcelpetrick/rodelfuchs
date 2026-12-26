@@ -113,18 +113,18 @@ CI runs the same `./localPipeline.sh` in three parallel jobs: `PIPELINE_PART=che
 GitHub Pages deploys only from a release. To release and deploy:
 
 1. Set `VERSION` to the next minor version (for example `0.3.0`) and commit it as `chore(release): ...`.
-2. In the same commit, add the entry of the version to [src/ui/releases.ts](src/ui/releases.ts): 1 to 5 bullets for players, no time. After the release, write its time there ([how](docs/workflow.md#release-and-deploy)).
+2. In the same commit, add the entry of the version to [src/ui/releases.ts](src/ui/releases.ts): 1 to 5 bullets for visitors, no time. After the release, write its time there ([how](docs/workflow.md#release-and-deploy)).
 3. Run `./localPipeline.sh` and push `main`.
 4. Tag the commit `v<version>` and push the tag.
-5. The release workflow builds once and runs the three parts on that build. When all are green, it publishes the GitHub release with its assets and deploys the same build to Pages. Expect about 5 minutes. If a job is red, use "Re-run failed jobs"; you need no new tag ([how](docs/workflow.md#when-a-release-job-fails)).
+5. The release workflow builds the page once. The browser tests run on that build, `checks` runs beside it. When all are green, it publishes the GitHub release with its assets and deploys the same build to Pages. Expect about 5 minutes. If a job is red, use "Re-run failed jobs"; you need no new tag ([how](docs/workflow.md#when-a-release-job-fails)).
 
-The release is complete when the release page lists the zip, `SHA256SUMS`, the SBOM and the changelog, and the Pages URL shows the new version in the HUD.
+The release is complete when the release page lists the zip, `SHA256SUMS`, the SBOM and the changelog, and the Pages URL shows the new version under "About".
 
 ## Progress timeline (this project)
 
 After every GitHub Pages deploy or visible step, add an entry to [docs/timeline.md](docs/timeline.md):
 
-1. Take a screenshot of the deployed game and save it as `docs/img/timeline/v<version>.png`.
+1. Take a screenshot of the deployed page and save it as `docs/img/timeline/v<version>.png`.
 2. Add a section with the version, the UTC timestamp and the screenshot.
 3. Commit it with `docs(timeline): ...`.
 

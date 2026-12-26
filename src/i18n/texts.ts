@@ -325,20 +325,20 @@ export const TEXTS = {
     'Rain expected: the snow can become wet and heavy.',
   ],
   'detail.strongGusts.today': [
-    'Starke Böen 9–16 Uhr: {kmh} km/h (Modell)',
-    'Strong gusts 9 am–4 pm: {kmh} km/h (model)',
+    'Starke Böen bis 16 Uhr: {kmh} km/h (Modell)',
+    'Strong gusts until 4 pm: {kmh} km/h (model)',
   ],
   'detail.strongGusts.tomorrow': [
     'Starke Böen morgen 9–16 Uhr: {kmh} km/h (Modell)',
     'Strong gusts tomorrow 9 am–4 pm: {kmh} km/h (model)',
   ],
   'detail.thaw.today': [
-    'Tauwetter 9–16 Uhr (Modell): Der Schnee wird nass.',
-    'Thaw 9 am–4 pm (model): the snow gets wet.',
+    'Tauwetter 9–16 Uhr (Modell): Der Schnee kann nass werden.',
+    'Thaw 9 am–4 pm (model): the snow can get wet.',
   ],
   'detail.thaw.tomorrow': [
-    'Tauwetter morgen 9–16 Uhr (Modell): Der Schnee wird nass.',
-    'Thaw tomorrow 9 am–4 pm (model): the snow gets wet.',
+    'Tauwetter morgen 9–16 Uhr (Modell): Der Schnee kann nass werden.',
+    'Thaw tomorrow 9 am–4 pm (model): the snow can get wet.',
   ],
   'warnings.title': ['Amtliche Warnungen', 'Official warnings'],
   'warnings.avalanche': ['Lawinen: {name}', 'Avalanches: {name}'],

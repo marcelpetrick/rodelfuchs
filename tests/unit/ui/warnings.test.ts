@@ -44,8 +44,10 @@ beforeAll(() => Promise.all(LANGS.map(loadLanguage)));
 describe('gusts and thaw in the detail', () => {
   it('are pointed out as weather of a model, with the hours', () => {
     const page = detail({ weather: windy(62.4, 4) });
-    expect(textOf(page, 'gust-note')).toBe('Starke Böen 9–16 Uhr: 62 km/h (Modell)');
-    expect(textOf(page, 'thaw-note')).toBe('Tauwetter 9–16 Uhr (Modell): Der Schnee wird nass.');
+    expect(textOf(page, 'gust-note')).toBe('Starke Böen bis 16 Uhr: 62 km/h (Modell)');
+    expect(textOf(page, 'thaw-note')).toBe(
+      'Tauwetter 9–16 Uhr (Modell): Der Schnee kann nass werden.',
+    );
   });
 
   it('name tomorrow in the evening', () => {

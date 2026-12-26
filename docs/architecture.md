@@ -1,7 +1,7 @@
 # Architecture
 
 This page shows the parts of RodelFuchs and how they work together. There is no server of our own:
-everything runs in the browser of the visitor. The diagrams follow the C4 model and match the code of v0.7.0.
+everything runs in the browser of the visitor. The diagrams follow the C4 model and match the code of v0.9.0.
 Check them after each larger change.
 
 ## System context (C4 level 1)
@@ -16,6 +16,7 @@ flowchart TB
   tiles["Map tile server<br/>(external)"]
   heights["Terrain Tiles on Amazon S3<br/>(external)<br/>height of the ground"]
   operators["Operator websites<br/>(external)<br/>status and prices of today"]
+  authorities["Warning services<br/>(external)<br/>official avalanche and weather warnings"]
   google["Google Maps<br/>(external)<br/>directions and ratings"]
   github["GitHub<br/>(external)<br/>code, releases, Pages, feedback"]
 
@@ -24,12 +25,13 @@ flowchart TB
   rodel -->|"loads map pictures (HTTPS)"| tiles
   rodel -->|"loads heights, only while the snow map is on (HTTPS, CORS)"| heights
   family -->|"checks the status by following a link"| operators
+  family -->|"checks official warnings by following a link"| authorities
   family -->|"plans the route or reads ratings by following a link"| google
   family -->|"reports a missing place or wrong data"| github
   github -->|"serves the files of the page"| rodel
 ```
 
-The page only links to Google Maps. It loads nothing from there and copies no rating.
+The page only links to Google Maps. It loads nothing from there and copies no rating. It also only links to the warning services and does not read them.
 
 ## Containers (C4 level 2)
 

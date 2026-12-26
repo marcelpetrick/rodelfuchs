@@ -82,6 +82,13 @@ describe('thaw', () => {
     expect(thaw([null, null, null])).toBe(false);
   });
 
+  it('counts warm hours that are over, because wet snow stays wet', () => {
+    const morning = hours(
+      ['09', '10', '11'].map((hour) => [`2026-12-25T${hour}:00:00Z`, { temperatureC: 4 }]),
+    );
+    expect(dayWarnings(morning, SNOW, new Date('2026-12-25T14:00:00Z')).thaw).toBe(true);
+  });
+
   it('needs known snow on the ground', () => {
     expect(thaw([5, 5, 5], { depthCm: 1 })).toBe(true);
     expect(thaw([5, 5, 5], { depthCm: 0.4 })).toBe(false);
@@ -201,7 +208,9 @@ describe('official warnings', () => {
       'Landkreis München',
       'Landkreis Starnberg',
       'Landkreis Unterallgäu',
+      'Landkreis Weilheim-Schongau',
       'München',
+      'Pfaffenwinkel',
       'Rosenheim',
     ]);
   });

@@ -1352,12 +1352,9 @@ test('the controls of the map work with the mouse and the keyboard (REQ-009)', a
   assert.deepEqual(browser.errors, []);
 });
 
-test('the controls of the map work by touch on a phone (REQ-009)', async (context) => {
+test('the controls of the map work by touch on a phone (REQ-009)', async () => {
   await browser.resize(390, 844);
-  if (!(await fingerClicks())) {
-    context.skip(`The driver of ${name} makes no click of a touch, so nobody checked this here`);
-    return;
-  }
+  assert.ok(await fingerClicks(), `The driver of ${name} makes no click of a touch`);
   await open();
   await useControls(withFinger);
   assert.deepEqual(browser.errors, []);

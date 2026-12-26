@@ -589,6 +589,31 @@ describe('forecast of a point', () => {
     expect(sheet()).toBe('half');
   });
 
+  it('leaves the list small when somebody dragged it up and down again', async () => {
+    run();
+    await switchOn();
+    await tap();
+    const handle = byId('sheet-handle');
+    // A finger that drags makes no click at its end.
+    const drag = (from: number, to: number): void => {
+      for (const [type, clientY] of [
+        ['pointerdown', from],
+        ['pointermove', to],
+        ['pointerup', to],
+      ] as const) {
+        const event = new MouseEvent(type, { bubbles: true, clientY });
+        handle.dispatchEvent(Object.assign(event, { pointerId: 1 }));
+      }
+    };
+    drag(500, 100);
+    expect(document.body.dataset['sheet']).toBe('half');
+    drag(100, 150);
+    expect(document.body.dataset['sheet']).toBe('peek');
+    page?.app.map.closePopup();
+    await later();
+    expect(document.body.dataset['sheet']).toBe('peek');
+  });
+
   it('leaves the list small when somebody made it small while a window was open', async () => {
     run();
     await switchOn();
