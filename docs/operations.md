@@ -31,7 +31,7 @@ Use this when a release is bad, or to deploy a public release once more.
 3. Wait for both jobs. "Get the earlier release" checks the zip against its SHA-256. "Deploy the earlier release"
    puts it online and waits until `version.json` shows the version.
 
-It is done when both jobs are green. The workflow builds nothing and changes no release. So it also works when a new
+It is done when both jobs are green. We tried it on 26 December 2026, from v0.8.1 to v0.8.0 and back: about half a minute each way. The workflow builds nothing and changes no release. So it also works when a new
 security notice would stop a build.
 
 **When it fails:** use "Re-run failed jobs", not "Re-run all jobs". It repeats only the failed job, for 7 days.
