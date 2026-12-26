@@ -21,6 +21,7 @@ import {
   kmText,
   mapsSearchUrl,
   nextDay,
+  nextDays,
   priceText,
   weatherView,
 } from './format';
@@ -236,6 +237,47 @@ function priceSection(tr: Translator, trip: Trip, settings: Settings, now: Date)
 const weatherNote = (testId: string, text: string): HTMLElement =>
   h('p', { class: 'warning', attrs: { 'data-testid': testId } }, icon('warn', 16), text);
 
+/** "−3°", or "?" when nobody knows. */
+const degrees = (tr: Translator, celsius: number | null): string =>
+  celsius === null ? '?' : tr.temperature(celsius).replace(' °C', '°');
+
+function weatherIcon(tr: Translator, code: number | null): HTMLElement {
+  const look = weatherView(code);
+  return h('span', { attrs: { role: 'img', 'aria-label': tr.t(look.key) } }, icon(look.icon, 20));
+}
+
+/** One row for each day from tomorrow on. */
+function daysList(tr: Translator, weather: Weather, now: Date): Child[] {
+  const days = nextDays(weather, now);
+  if (days.length === 0) return [];
+  return [
+    h('h4', { class: 'days-title' }, tr.t('detail.days')),
+    h(
+      'ul',
+      { class: 'days', attrs: { 'data-testid': 'weather-days' } },
+      ...days.map(({ date, minC, maxC, snowfallCm, weatherCode }) =>
+        h(
+          'li',
+          {},
+          // At noon it is the same day in Munich, also when the clock changes.
+          h('b', {}, tr.weekday(`${date}T12:00:00Z`)),
+          weatherIcon(tr, weatherCode),
+          h(
+            'span',
+            {},
+            tr.t('detail.dayRange', { min: degrees(tr, minC), max: degrees(tr, maxC) }),
+          ),
+          h(
+            'span',
+            { class: 'days-snow' },
+            tr.t('detail.daySnow', { cm: snowfallCm === null ? '?' : tr.number(snowfallCm, 1) }),
+          ),
+        ),
+      ),
+    ),
+  ];
+}
+
 export function weatherSection(
   tr: Translator,
   weather: Weather,
@@ -284,24 +326,13 @@ export function weatherSection(
       h(
         'ol',
         { class: 'strip', attrs: { 'data-testid': 'weather-strip' } },
-        ...slots.map((slot) => {
-          const look = weatherView(slot.weatherCode);
-          return h(
+        ...slots.map((slot) =>
+          h(
             'li',
             {},
             h('span', { class: 'strip-hour' }, slot.hour),
-            h(
-              'span',
-              { attrs: { role: 'img', 'aria-label': tr.t(look.key) } },
-              icon(look.icon, 20),
-            ),
-            h(
-              'b',
-              {},
-              slot.temperatureC === null
-                ? '?'
-                : `${tr.temperature(slot.temperatureC).replace(' °C', '°')}`,
-            ),
+            weatherIcon(tr, slot.weatherCode),
+            h('b', {}, degrees(tr, slot.temperatureC)),
             h(
               'span',
               { class: 'strip-water' },
@@ -311,9 +342,10 @@ export function weatherSection(
                   ? `${tr.number(slot.rainMm ?? 0, 1)} mm`
                   : '·',
             ),
-          );
-        }),
+          ),
+        ),
       ),
+    ...daysList(tr, weather, now),
     h(
       'p',
       { class: 'muted' },

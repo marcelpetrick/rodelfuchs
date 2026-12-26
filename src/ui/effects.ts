@@ -117,16 +117,39 @@ export function createSnowfall(random: () => number = Math.random): Snowfall {
   };
 }
 
-/** One shared tooltip for every element with data-tip: on mouse hover and on keyboard focus. */
-export function installTooltips(): void {
+const LONG_PRESS_MS = 500;
+/** A finger that moves further swipes or drags. */
+const FINGER_SLOP_PX = 10;
+const TOUCH_TIP_MS = 5000;
+/** The browser sends the click of a release, if any, well within this time. */
+const RELEASE_MS = 400;
+
+/**
+ * One shared tooltip for every element with data-tip: on mouse hover, on keyboard focus and after
+ * a long press of a finger. Returns the function that ends it.
+ */
+export function installTooltips(): () => void {
+  const end = new AbortController();
+  const { signal } = end;
   const tip = h('div', {
     class: 'tooltip',
     attrs: { id: 'tooltip', role: 'tooltip', popover: 'manual' },
   });
   document.body.append(tip);
   let owner: HTMLElement | null = null;
+  /** The finger that may become a long press, or is one. */
+  let press: { target: HTMLElement; x: number; y: number } | null = null;
+  let pressTimer = 0;
+  /** True while a finger has opened the tooltip. */
+  let byTouch = false;
+  let touchTimer = 0;
+  /** The long press has shown the tooltip, so its release must not use the control as well. */
+  let used = false;
+  let usedTimer = 0;
 
   const hide = (): void => {
+    byTouch = false;
+    window.clearTimeout(touchTimer);
     owner?.removeAttribute('aria-describedby');
     owner = null;
     tip.classList.remove('is-open');
@@ -154,22 +177,118 @@ export function installTooltips(): void {
     tip.style.top = `${below ? box.bottom + 8 : box.top - own.height - 8}px`;
   };
 
-  document.addEventListener('pointerover', (event) => {
-    if (event.pointerType !== 'touch' && event.target !== tip) show(event.target);
-  });
-  document.addEventListener('focusin', (event) => {
-    if (event.target instanceof Element && event.target.matches(':focus-visible'))
-      show(event.target);
-  });
-  document.addEventListener('focusout', hide);
-  document.addEventListener('pointerdown', hide);
+  const endPress = (): void => {
+    press = null;
+    window.clearTimeout(pressTimer);
+  };
+  const longPress = (target: HTMLElement): void => {
+    window.clearTimeout(pressTimer);
+    // New data may have replaced the element under the finger.
+    if (!target.isConnected) return;
+    show(target);
+    byTouch = true;
+    used = true;
+    touchTimer = window.setTimeout(hide, TOUCH_TIP_MS);
+  };
+  const release = (): void => {
+    endPress();
+    window.clearTimeout(usedTimer);
+    usedTimer = window.setTimeout(() => (used = false), RELEASE_MS);
+  };
+
+  document.addEventListener(
+    'pointerover',
+    (event) => {
+      if (event.pointerType !== 'touch' && event.target !== tip) show(event.target);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      if (event.target instanceof Element && event.target.matches(':focus-visible'))
+        show(event.target);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'focusout',
+    () => {
+      // The release of a long press can move the focus. The tooltip stays readable.
+      if (!byTouch) hide();
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      endPress();
+      hide();
+      used = false;
+      window.clearTimeout(usedTimer);
+      const target =
+        event.pointerType === 'touch' && event.isPrimary && event.target instanceof Element
+          ? event.target.closest<HTMLElement>('[data-tip]')
+          : null;
+      if (!target) return;
+      press = { target, x: event.clientX, y: event.clientY };
+      pressTimer = window.setTimeout(() => longPress(target), LONG_PRESS_MS);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > FINGER_SLOP_PX)
+        endPress();
+    },
+    { signal },
+  );
+  document.addEventListener('pointerup', release, { signal });
+  document.addEventListener('pointercancel', release, { signal });
+  // Scrolling does not bubble.
+  document.addEventListener(
+    'scroll',
+    () => {
+      endPress();
+      if (byTouch) hide();
+    },
+    { signal, capture: true },
+  );
+  document.addEventListener(
+    'contextmenu',
+    (event) => {
+      // Android asks while the finger is down, Windows after it. A mouse keeps its menu.
+      if (!press && !used) return;
+      event.preventDefault();
+      if (press && !used) longPress(press.target);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (!used) return;
+      used = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    { signal, capture: true },
+  );
   document.addEventListener(
     'keydown',
     (event) => {
       if (event.key === 'Escape') hide();
     },
-    true,
+    { signal, capture: true },
   );
+  return () => {
+    end.abort();
+    endPress();
+    hide();
+    window.clearTimeout(usedTimer);
+    tip.remove();
+  };
 }
 
 export type SheetState = 'peek' | 'half' | 'full';

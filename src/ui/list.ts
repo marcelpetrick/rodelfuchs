@@ -2,6 +2,7 @@
 import type { Filters, ReasonCode, Trip } from '../contract/types';
 import { isExcluded, isTariffFresh, MIN_RECOMMENDATIONS } from '../domain';
 import { dayRain, ENOUGH_SNOW_CM, RAINY_DAY_MM, sortTrips } from '../domain/sort';
+import { matchesSearch } from '../domain/text';
 import type { Translator } from '../i18n';
 import { externalLink, h, hiddenText, icon, type Child } from './dom';
 import {
@@ -23,8 +24,15 @@ export interface Paging {
   keep?: string | undefined;
 }
 
+/** What somebody has typed. Without words the list is as if there were no search. */
+export interface Search {
+  text: string;
+  words: string[];
+}
+
 export interface ListModel {
   paging: Paging;
+  search?: Search;
   /** When the data arrived. Only paper shows it here; the page has it in the toolbar. */
   updated: string;
   tr: Translator;
@@ -403,13 +411,116 @@ function moreButton(
   return button;
 }
 
+export interface SearchField {
+  /** It stays the same element for the whole visit, so a drawing never disturbs the typing. */
+  box: HTMLElement;
+  text(): string;
+  /** Tells a screen reader the result. */
+  say(text: string): void;
+  /** Empties the field without a call of "type". */
+  empty(): void;
+  /** Shows the words of this language. */
+  label(tr: Translator): void;
+}
+
+/** The search field. "type" gets now = true when somebody clears it: nobody types on then. */
+export function createSearch(actions: { type(now: boolean): void; focus(): void }): SearchField {
+  const name = h('label', { class: 'sr-only', attrs: { for: 'search-field' } });
+  const status = h('span', {
+    class: 'sr-only',
+    attrs: { role: 'status', 'data-testid': 'search-status' },
+  });
+  const input = h('input', {
+    attrs: {
+      id: 'search-field',
+      type: 'search',
+      autocomplete: 'off',
+      autocapitalize: 'none',
+      spellcheck: 'false',
+      'data-testid': 'search',
+      'data-focus': 'search',
+    },
+    on: {
+      input: () => typed(),
+      // A browser may end a composition without a last "input".
+      compositionend: () => typed(),
+      focus: () => actions.focus(),
+      keydown: (event) => {
+        // During a composition, Escape belongs to the input method.
+        if (event.key !== 'Escape' || event.isComposing || input.value === '') return;
+        event.preventDefault();
+        clear();
+      },
+    },
+  });
+  const clearName = hiddenText('');
+  const button = h(
+    'button',
+    {
+      class: 'icon-button',
+      attrs: { type: 'button', hidden: true, 'data-testid': 'search-clear' },
+      on: {
+        click: () => {
+          clear();
+          input.focus();
+        },
+      },
+    },
+    icon('close', 18),
+    clearName,
+  );
+  const update = (): void => {
+    button.hidden = input.value === '';
+    status.textContent = '';
+  };
+  const typed = (): void => {
+    update();
+    actions.type(false);
+  };
+  const empty = (): void => {
+    input.value = '';
+    update();
+  };
+  const clear = (): void => {
+    empty();
+    actions.type(true);
+  };
+  return {
+    box: h('div', { class: 'search', attrs: { role: 'search' } }, name, input, button, status),
+    text: () => input.value.trim(),
+    say: (text) => (status.textContent = text),
+    empty,
+    label(tr) {
+      name.textContent = input.placeholder = tr.t('search.label');
+      clearName.textContent = tr.t('search.clear');
+    },
+  };
+}
+
+export const isFound = ({ destination }: Trip, words: string[]): boolean =>
+  words.length === 0 || matchesSearch(words, destination.name, destination.region);
+
+/** The places of the list, and how many the choice of the visitor hides. */
+export function chooseTrips(
+  all: Trip[],
+  { onlyFavourites, favourites }: Settings,
+  words: string[],
+): { trips: Trip[]; hidden: number } {
+  const found = all.filter((trip) => isFound(trip, words));
+  const chosen = onlyFavourites
+    ? found.filter((trip) => favourites.includes(trip.destination.id))
+    : found;
+  const trips = chosen.filter((trip) => !isExcluded(trip));
+  // Who searches a name also wants to know that it is there, but no favourite.
+  return { trips, hidden: (words.length > 0 ? found : chosen).length - trips.length };
+}
+
+/** The first element is the head. The search field belongs directly after it. */
 export function renderList(model: ListModel, actions: ListActions): HTMLElement[] {
   const { tr, settings } = model;
-  const chosen = settings.onlyFavourites
-    ? model.trips.filter((trip) => settings.favourites.includes(trip.destination.id))
-    : model.trips;
-  const trips = chosen.filter((trip) => !isExcluded(trip));
-  const hidden = chosen.length - trips.length;
+  const { text: searched = '', words = [] } = model.search ?? {};
+  const isSearch = words.length > 0;
+  const { trips, hidden } = chooseTrips(model.trips, settings, words);
   const pass = trips.filter((trip) => trip.reasons.length === 0);
   const check = trips.filter((trip) => trip.reasons.length > 0);
 
@@ -466,11 +577,18 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
         h('strong', { attrs: { 'data-testid': 'missing-data' } }, model.missing),
     ),
     h('p', { class: 'print-only' }, model.updated),
+    isSearch && h('p', { class: 'print-only' }, tr.t('search.paper', { text: searched })),
     pass.length > 0 && tools,
     renderQuickFilters(tr, settings.filters, model.trips, (change) => actions.filters(change)),
     renderChoice(tr, settings.filters, hidden, (change) => actions.filters(change)),
   );
 
+  // An empty registry has its own words below.
+  if (trips.length === 0 && hidden === 0 && isSearch && model.trips.length > 0) {
+    const nothing = tr.t('search.nothing', { text: searched });
+    // Places from live sources may still come.
+    return [head, tools, mascot(model.loading ? `${nothing} ${tr.t('welcome.loading')}` : nothing)];
+  }
   if (trips.length === 0) {
     const text =
       hidden > 0
