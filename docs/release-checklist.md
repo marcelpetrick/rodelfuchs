@@ -22,6 +22,22 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.8.1 (2026-12-26)
+
+| Check                                  | Result                                                                                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                           | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51953269173)                                                                                           |
+| Release workflow                       | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51953676908), all seven jobs                                                                           |
+| `version.json`                         | 0.8.1, commit 5e751b3                                                                                                                                                   |
+| Release page                           | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.8.1); all checksums are right; the page has the same two SBOM files |
+| Live check, Chrome 159 and Firefox 162 | all good, 693 records                                                                                                                                                   |
+| Coverage                               | lines 100 %, branches 99.08 %                                                                                                                                           |
+| Mutation tests                         | deferred by the owner                                                                                                                                                   |
+| Dependencies                           | all current except TypeScript (D-008); `npm audit`: 0 findings. Dependabot alerts are switched off, so not checked                                                      |
+| Documents                              | 150 relative and 212 external links read; one broken link in AGENTS.md waits for the owner. All five diagrams and all README pictures show on GitHub                    |
+| Rollback workflow                      | not tried on GitHub yet                                                                                                                                                 |
+| Real phone                             | not checked, needs the owner                                                                                                                                            |
+
 ### v0.8.0 (2026-12-26)
 
 | Check                                   | Result                                                                                                                                                                                                                                                                         |

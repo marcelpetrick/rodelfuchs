@@ -4,7 +4,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-26, 14:10 CET. **v0.8.0 is public** ([proof](release-checklist.md#v080-2026-12-26)): the weather on the map (P11, issue 4). v0.7.1 before it made the check of the snow stations better. The maintenance pass (P12) is the next release.
+Status: 2026-12-26, 14:35 CET. **v0.8.1 is public** ([proof](release-checklist.md#v081-2026-12-26)): the maintenance pass (P12). v0.8.0 before it brought the weather on the map (P11, issue 4).
 
 ## Next
 
