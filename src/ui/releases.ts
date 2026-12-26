@@ -10,6 +10,25 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.9.0',
+    notes: {
+      de: [
+        'Neu: Die Details eines Rodelplatzes nennen starke Böen und Tauwetter für die Zeit von 9 bis 16 Uhr',
+        'Neu: Links zu den amtlichen Lawinen- und Wetterwarnungen der Region',
+        'Handy: Wetterknöpfe und Zoom liegen nicht mehr übereinander, auch im Querformat bleibt der Zeitregler sichtbar',
+        'Die Quellen der Karte bleiben sichtbar, wenn man ein Tablet dreht',
+        'Schneekarte: Ein Tal gilt erst als schneefrei, wenn zwei Stationen das bestätigen',
+      ],
+      en: [
+        'New: the details of a place point out strong gusts and thaw between 9 am and 4 pm',
+        'New: links to the official avalanche and weather warnings of the region',
+        'Phone: the weather buttons and the zoom no longer cover each other, and the time slider stays in view when the phone is held sideways',
+        'The sources of the map stay in view when somebody turns a tablet',
+        'Snow map: a valley counts as bare only when two stations confirm it',
+      ],
+    },
+  },
+  {
     version: '0.8.1',
     notes: {
       de: ['Wartung: aktuelle Werkzeuge und genauere Dokumente. An der Karte ändert sich nichts'],
