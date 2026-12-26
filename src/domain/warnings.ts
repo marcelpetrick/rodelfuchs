@@ -38,7 +38,9 @@ export function dayWarnings(
     // The gust at 10:00 is the highest one of the hour before.
     return at > start && at <= end;
   });
-  const highest = Math.max(...hours.flatMap(({ gustKmh }) => gustKmh ?? []));
+  // Wet snow stays wet, but a gust that is over is no reason to stay at home.
+  const ahead = hours.filter(({ time }) => Date.parse(time) > now.getTime());
+  const highest = Math.max(...ahead.flatMap(({ gustKmh }) => gustKmh ?? []));
   const warm = hours.filter(({ temperatureC }) => temperatureC !== null && temperatureC >= THAW_C);
   const hasSnow = !snow.stale && snow.depthCm !== null && snow.depthCm >= SNOW_ON_GROUND_CM;
   return {
