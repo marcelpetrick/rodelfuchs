@@ -45,5 +45,6 @@ This page shows which document answers your question.
 - [Operations](operations.md): find and fix a problem.
 - [Release checklist](release-checklist.md): what we saw at each release.
 - [Security review](security-review.md): what we checked, and the limits.
+- [Design review](design-review.md): what we found in design and usability, and the answers.
 - [Timeline](timeline.md): a picture of each version.
 - [Changelog](CHANGELOG.md): where to find the changes of each version.
