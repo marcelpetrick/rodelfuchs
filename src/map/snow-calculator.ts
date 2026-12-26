@@ -94,6 +94,11 @@ export interface Calculator {
 
 /** A worker that owes an answer and says nothing for this long counts as broken. */
 export const SILENCE_MS = 10_000;
+/**
+ * The last part of this time has its own timer. After sleep a timer can run before the answer that
+ * already waits, and then the page still reads the answer.
+ */
+const LAST_CHANCE_MS = 2_000;
 
 /**
  * The page side. When the worker breaks or falls silent, the page calculates itself. The field and the heights are
@@ -138,7 +143,11 @@ export function createCalculator(createWorker: () => Worker, restart: () => void
     };
     listen = () => {
       clearTimeout(silence);
-      if (open.size > 0) silence = setTimeout(goOnInPage, SILENCE_MS);
+      if (open.size > 0) {
+        silence = setTimeout(() => {
+          silence = setTimeout(goOnInPage, LAST_CHANCE_MS);
+        }, SILENCE_MS - LAST_CHANCE_MS);
+      }
     };
     // A worker file that cannot load gives an event, not an exception.
     started.addEventListener('error', goOnInPage);

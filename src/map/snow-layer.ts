@@ -223,8 +223,11 @@ export class SnowLayer extends L.GridLayer {
       if (state === 'failed') this.heights.delete(name);
     }
     const check = (calculator as Calculator).ask({ type: 'field', points: this.points });
-    // The page asks again after a broken worker, so this error is no news.
-    this.check = check.catch(() => NOT_CHECKED);
+    // After a broken worker the page has asked again by now, so its newer check counts.
+    const checked: Promise<FieldCheck> = check.catch(() =>
+      this.check === checked ? NOT_CHECKED : this.check,
+    );
+    this.check = checked;
     void check.then(
       () => {
         if (calculator !== this.calculator || key !== this.pointsKey || key === '') return;

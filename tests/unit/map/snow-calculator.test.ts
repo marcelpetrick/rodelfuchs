@@ -163,6 +163,23 @@ describe('snow calculator', () => {
     calculator.dispose();
   });
 
+  it('reads the answer that waited while the computer slept', async () => {
+    vi.useFakeTimers();
+    const worker = new FakeWorker();
+    const restart = vi.fn();
+    const calculator = createCalculator(() => worker as unknown as Worker, restart);
+    const asked = calculator.ask(paint);
+    // The timer runs first, only then the page gets the message.
+    vi.advanceTimersToNextTimer();
+    expect(restart).not.toHaveBeenCalled();
+    worker.answer({ id: 1, result: true });
+    await expect(asked).resolves.toBe(true);
+    vi.advanceTimersByTime(2 * SILENCE_MS);
+    expect(restart).not.toHaveBeenCalled();
+    expect(worker.terminated).toBe(false);
+    calculator.dispose();
+  });
+
   it('works without web workers', async () => {
     const restart = vi.fn();
     const calculator = createCalculator(() => {

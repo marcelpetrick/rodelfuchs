@@ -8,12 +8,7 @@ Status: 2026-12-25, 22:20 CET. **v0.7.0 is public** ([proof](release-checklist.m
 
 ## Next
 
-1. Small findings of the last review of the snow map (P10), all without effect on the stations of 25 December:
-   - A correct high station can fall out when all others are 33 to 40 km away.
-   - A wrong station just over 40 km from all others is not tested.
-   - With only two or three stations around, the check can leave out the right one.
-   - The legend misses the error and the number of stations left out after the web worker breaks.
-   - After the computer slept, a healthy worker can count as broken. The values stay right.
+1. The five small findings of the last review of the snow map (P10) are fixed. The [check of the stations](data-quality.md#snow-map) has one known gap: with fewer than three other stations around, it does not find a station that wrongly reports bare ground.
 2. Try the [rollback workflow](operations.md#go-back-to-an-older-version) once on GitHub. It has never run there.
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 

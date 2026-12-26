@@ -210,11 +210,95 @@ describe('check of the stations', () => {
     expect(depthOf([...four, lonely], 1200, lonely)).toBe('few');
   });
 
+  it('finds a lone wrong station as long as it changes the map', () => {
+    const at = { lat: 47.3, lon: 11 };
+    for (const km of [44, 47.5, 50, 53, 55]) {
+      const east = at.lon + km / (111.2 * Math.cos((at.lat * Math.PI) / 180));
+      const others = [0, 1, 2].map((i) => ({
+        lat: at.lat + i / 100,
+        lon: east + i / 200,
+        heightM: 1000,
+        depthCm: 40,
+      }));
+      const points = [{ ...at, heightM: 1000, depthCm: 900 }, ...others];
+      expect(checkPoints(points).leftOut, `${km} km`).toEqual([0]);
+    }
+  });
+
   it('keeps strong but possible differences', () => {
     const points = [...four, { ...wrong, depthCm: 150 }];
     expect(checkPoints(points).leftOut).toEqual([]);
     const cleared = [...around(HEIGHTS, () => 200), { ...wrong, depthCm: 0 }];
     expect(checkPoints(cleared).leftOut).toEqual([]);
+  });
+
+  /** A place this many km from HERE, in the direction of the clock. */
+  const away = (km: number, hour: number): LatLon => ({
+    lat: HERE.lat + (km / 111.2) * Math.cos((hour * Math.PI) / 6),
+    lon: HERE.lon + ((km / 111.2) * Math.sin((hour * Math.PI) / 6)) / Math.cos(0.8255),
+  });
+
+  it('keeps a high station when all others are 33 to 40 km away', () => {
+    const others = [0, 3, 6, 9].map((hour) => ({ ...away(37, hour), heightM: 2200, depthCm: 240 }));
+    const high = { ...HERE, heightM: 2400, depthCm: 260 };
+    expect(checkPoints([high, ...others]).leftOut).toEqual([]);
+    // A little lower than the others it is as possible as a little higher.
+    expect(checkPoints([{ ...high, heightM: 2100 }, ...others]).leftOut).toEqual([]);
+    expect(checkPoints([{ ...high, depthCm: 1000 }, ...others]).leftOut).toEqual([0]);
+  });
+
+  it('does not take the snow of far mountains as a sign that a valley is right', () => {
+    const others = [1000, 1400, 1800, 2200].map((heightM, index) => ({
+      ...away(37, index * 3),
+      heightM,
+      depthCm: (heightM - 1000) / 6,
+    }));
+    const valley = { ...HERE, heightM: 700, depthCm: 300 };
+    expect(checkPoints([valley, ...others]).leftOut).toEqual([0]);
+  });
+
+  it('tests a station just over 40 km away from all others', () => {
+    const points = [
+      [46.9491, 11.2399, 780, 900],
+      [47.3773, 10.9851, 730, 21],
+      [47.5204, 11.7432, 738, 22],
+      [47.1573, 11.86, 1233, 41],
+      [47.1381, 11.7063, 1127, 37],
+      [47.0861, 11.7456, 1691, 60],
+    ].map(([lat = 0, lon = 0, heightM = 0, depthCm = 0]) => ({ lat, lon, heightM, depthCm }));
+    expect(checkPoints(points).leftOut).toEqual([0]);
+  });
+
+  it.each([
+    { cm: [40, 50, 900], leftOut: [2] },
+    { cm: [900, 50, 40], leftOut: [0] },
+    { cm: [40, 900], leftOut: [1] },
+    // Two others cannot prove that the ground is not bare here.
+    { cm: [0, 380, 400], leftOut: [] },
+  ])('leaves out the deeper one of a few stations: $cm cm', ({ cm, leftOut }) => {
+    const points = cm.map((depthCm, i) => ({ ...away(3.5, i * 4), heightM: 1000, depthCm }));
+    expect(checkPoints(points).leftOut).toEqual(leftOut);
+  });
+
+  it('gives the same result when it tests only the stations near the one that went', () => {
+    // Three groups, 60 km apart: near enough to share stations, and each with wrong ones.
+    const points = [0, 60, 120].flatMap((km, group) =>
+      HEIGHTS.map((heightM, i) => {
+        const { lat, lon } = away(4 + 3 * i, i * 2.7);
+        const isWrong = i === 2 || i === 5 + group;
+        return {
+          lat: lat + km / 111.2,
+          lon,
+          heightM,
+          depthCm: isWrong ? 500 + 40 * i + group : heightM / 25,
+        };
+      }),
+    );
+    const { kept, leftOut, quality } = checkPoints(points);
+    // Number 6 is right, but it falls out too: two of its few neighbours are wrong.
+    expect(leftOut).toEqual([2, 5, 6, 10, 14, 18, 23]);
+    // A new start with the rest calculates everything again.
+    expect(checkPoints(kept)).toEqual({ kept, leftOut: [], quality });
   });
 });
 

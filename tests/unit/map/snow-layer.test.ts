@@ -352,6 +352,31 @@ describe('snow layer', () => {
     expect(problem).not.toHaveBeenCalled();
   });
 
+  it('gives the check of the page when the worker breaks during the first one', async () => {
+    const worker = Object.assign(new EventTarget(), { postMessage: vi.fn(), terminate: vi.fn() });
+    layer = new SnowLayer({ createWorker: () => worker as unknown as Worker, onProblem: problem });
+    layer.addTo(map);
+    const wrong = { ...HERE, heightM: 1400, depthCm: 900 };
+    const check = layer.update([...POINTS, wrong]);
+    worker.dispatchEvent(new Event('error'));
+    const { quality, leftOut } = await check;
+    expect(leftOut).toEqual([4]);
+    expect(quality?.count).toBeGreaterThan(0);
+  });
+
+  it('has no check when the calculation itself fails', async () => {
+    const worker = Object.assign(new EventTarget(), {
+      postMessage({ id }: SnowRequest): void {
+        const data = { id, error: 'no field' };
+        worker.dispatchEvent(new MessageEvent('message', { data }));
+      },
+      terminate: vi.fn(),
+    });
+    layer = new SnowLayer({ createWorker: () => worker as unknown as Worker, onProblem: problem });
+    layer.addTo(map);
+    expect(await layer.update(POINTS)).toEqual({ quality: null, leftOut: [] });
+  });
+
   it('paints sharp on a sharp screen', async () => {
     for (const [ratio, size] of [
       [0, 256],

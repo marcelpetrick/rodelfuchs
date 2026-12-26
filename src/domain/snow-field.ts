@@ -54,6 +54,17 @@ export const FIELD_CEILING_SHARE = 1.1;
 /** A corner of the grid is up to one diagonal away, so these readings are near the point too. */
 const LIMITS_KM = FIELD_RADIUS_KM - CELL_KM * Math.SQRT2;
 /**
+ * A lone station still gives values together with others that are this far away: a corner of the
+ * grid between them reaches both. In a trial this ended at about 57 km.
+ */
+const LONE_REACH_KM = 58;
+/**
+ * A station further away changes nothing in the estimate of a place: one diagonal to the corner,
+ * NEAR_KM to a station of the correction, FIELD_RADIUS_KM to the end of its line. That makes 72 km;
+ * the rest is reserve, because the fast distance is not exact.
+ */
+const INFLUENCE_KM = 80;
+/**
  * A station is left out when it is this far from the estimate of the others, and one of the two is
  * more than OUTLIER_TIMES the other. Two cases get more room: too little snow, because wind and sun
  * really clear a place, and a place where the others alone give no value, such as a high summit.
@@ -142,15 +153,14 @@ interface Line {
 }
 
 /** The local line through the stations around a point, or null without enough of them. */
-function fitLine(at: LatLon, points: FieldPoint[], skip: number): Line | null {
+function fitLine(at: LatLon, points: FieldPoint[]): Line | null {
   let [weights, height, depth] = [0, 0, 0];
   let [nearestKm, low, high] = [Infinity, Infinity, -Infinity];
   let [lowestCm, leastCm, mostCm] = [0, Infinity, 0];
   const used: [weight: number, point: FieldPoint][] = [];
-  points.forEach((point, index) => {
-    if (index === skip) return;
+  for (const point of points) {
     const km = kmBetween(at, point);
-    if (km > FIELD_RADIUS_KM) return;
+    if (km > FIELD_RADIUS_KM) continue;
     const weight = Math.exp(-((km / REACH_KM) ** 2)) + 1e-6;
     used.push([weight, point]);
     weights += weight;
@@ -166,7 +176,7 @@ function fitLine(at: LatLon, points: FieldPoint[], skip: number): Line | null {
     }
     low = Math.min(low, point.heightM);
     high = Math.max(high, point.heightM);
-  });
+  }
   if (used.length < FIELD_MIN_STATIONS) return null;
   height /= weights;
   depth /= weights;
@@ -197,13 +207,13 @@ type Difference = (index: number) => number;
  * How far each reading lies above its own local line. Calculated once for each station. Low down
  * the line runs below 0. Bare ground fits to that, so it differs only from a line above 0.
  */
-function differences(points: FieldPoint[], skip: number): Difference {
+function differences(points: FieldPoint[]): Difference {
   const known = new Map<number, number>();
   return (index) => {
     const before = known.get(index);
     if (before !== undefined) return before;
     const point = points[index] as FieldPoint;
-    const fitted = fitLine(point, points, skip);
+    const fitted = fitLine(point, points);
     const onLine = fitted ? fitted.a + fitted.b * point.heightM : point.depthCm;
     const value = point.depthCm - (point.depthCm > 0 ? onLine : Math.max(0, onLine));
     known.set(index, value);
@@ -212,10 +222,10 @@ function differences(points: FieldPoint[], skip: number): Difference {
 }
 
 /** The mean difference of the nearest stations. The nearest one counts most. */
-function correction(at: LatLon, points: FieldPoint[], difference: Difference, skip: number) {
+function correction(at: LatLon, points: FieldPoint[], difference: Difference): number {
   const near = points
     .map((point, index) => ({ index, km: kmBetween(at, point) }))
-    .filter(({ index, km }) => index !== skip && km < NEAR_KM)
+    .filter(({ km }) => km < NEAR_KM)
     .sort((x, y) => x.km - y.km)
     .slice(0, NEAR_COUNT);
   // The small start value lets the correction end softly far away from all stations.
@@ -229,12 +239,8 @@ function correction(at: LatLon, points: FieldPoint[], difference: Difference, sk
 }
 
 /** The field for a part of the world-wide grid. */
-function fillField(
-  part: Omit<SnowField, 'values' | 'points'>,
-  points: FieldPoint[],
-  skip: number,
-  difference = differences(points, skip),
-): SnowField {
+function fillField(part: Omit<SnowField, 'values' | 'points'>, points: FieldPoint[]): SnowField {
+  const difference = differences(points);
   const { south, west, rows, columns } = part;
   const values = new Float64Array(rows * columns * SIZE);
   for (let index = 0; index < rows * columns; index += 1) {
@@ -242,10 +248,10 @@ function fillField(
       lat: (south + Math.floor(index / columns)) * LAT_STEP,
       lon: (west + (index % columns)) * LON_STEP,
     };
-    const fitted = fitLine(at, points, skip);
+    const fitted = fitLine(at, points);
     const numbers = fitted
       ? [
-          fitted.a + correction(at, points, difference, skip),
+          fitted.a + correction(at, points, difference),
           fitted.b,
           fitted.nearestKm,
           fitted.low,
@@ -262,7 +268,7 @@ function fillField(
 
 /** The field around the points. Without points it is empty. */
 export function buildField(points: FieldPoint[]): SnowField {
-  if (points.length === 0) return fillField({ south: 0, west: 0, rows: 0, columns: 0 }, [], -1);
+  if (points.length === 0) return fillField({ south: 0, west: 0, rows: 0, columns: 0 }, []);
   const margin = Math.ceil(FIELD_MAX_DISTANCE_KM / CELL_KM) + 1;
   const range = (values: number[], step: number): [first: number, count: number] => {
     const first = Math.floor(Math.min(...values) / step) - margin;
@@ -272,7 +278,7 @@ export function buildField(points: FieldPoint[]): SnowField {
   const lons = points.map(({ lon }) => lon);
   const [south, rows] = range(lats, LAT_STEP);
   const [west, columns] = range(lons, LON_STEP);
-  return fillField({ south, west, rows, columns }, points, -1);
+  return fillField({ south, west, rows, columns }, points);
 }
 
 /** Reads the field between its corners into "out". A corner without a value lowers the share. */
@@ -350,35 +356,52 @@ export function estimateDepth(
 
 interface Comparison {
   point: FieldPoint;
-  /** What the others say about this place. */
+  /**
+   * What the others say about this place. Where they are unsure and the reading is deeper, the most
+   * that is possible.
+   */
   estimateCm: number;
   /** The map would show this value. Otherwise the place is too far, too high or too low for it. */
   isShown: boolean;
 }
 
 /**
- * Estimates each station from the others, through the same grid that the map uses. A station without
- * any other around it is not in the result.
+ * Estimates a station from the others, through the same grid that the map uses. The answer is null
+ * for a station without any other around it. "points" may contain the station itself.
  */
-function compare(points: FieldPoint[], heights: number[]): Comparison[] {
+function compare(point: FieldPoint, points: FieldPoint[], heightM: number): Comparison | null {
+  const others = points
+    .filter((other) => other !== point)
+    .map((other) => ({ other, km: kmBetween(point, other) }))
+    .filter(({ km }) => km <= INFLUENCE_KM);
+  const south = Math.floor(point.lat / LAT_STEP);
+  const west = Math.floor(point.lon / LON_STEP);
+  const field = fillField(
+    { south, west, rows: 2, columns: 2 },
+    others.map(({ other }) => other),
+  );
   const sample = new Float64Array(SAMPLE_SIZE);
-  return points.flatMap((point, skip) => {
-    const south = Math.floor(point.lat / LAT_STEP);
-    const west = Math.floor(point.lon / LON_STEP);
-    const field = fillField({ south, west, rows: 2, columns: 2 }, points, skip);
-    const heightM = heights[skip] as number;
-    sampleField(field, point.lat, point.lon, sample);
-    if (sample[SHARE] === 0) {
-      // Too few others for a line. Their deepest reading still shows whether this one is possible.
-      const near = points.filter(
-        (other, index) => index !== skip && kmBetween(point, other) <= FIELD_RADIUS_KM,
-      );
-      const estimateCm = Math.max(...near.map(({ depthCm }) => depthCm));
-      return near.length > 0 ? [{ point, estimateCm, isShown: false }] : [];
-    }
-    const isShown = typeof estimateDepth(field, point, heightM) === 'object';
-    return [{ point, estimateCm: sampleDepth(sample, heightM), isShown }];
-  });
+  sampleField(field, point.lat, point.lon, sample);
+  const hasLine = sample[SHARE] !== 0;
+  const estimateCm = hasLine ? sampleDepth(sample, heightM) : 0;
+  if (hasLine && typeof estimateDepth(field, point, heightM) === 'object') {
+    return { point, estimateCm, isShown: true };
+  }
+  if (hasLine && estimateCm >= point.depthCm) return { point, estimateCm, isShown: false };
+  const within = (limitKm: number): number[] =>
+    others.filter(({ km }) => km <= limitKm).map(({ other }) => other.depthCm);
+  const near = within(FIELD_RADIUS_KM);
+  const deepestCm = Math.max(...(near.length > 0 ? near : within(LONE_REACH_KM)));
+  if (deepestCm === -Infinity) return null;
+  // Too few others for a line: their deepest reading still shows whether this one is possible. It
+  // says nothing about too little snow, so of two stations only the deeper one can look wrong.
+  let possibleCm = deepestCm;
+  if (hasLine) {
+    // The limit of the map knows only the readings up to LIMITS_KM. Here all of them count.
+    sample[CEILING] = Math.max(sample[CEILING] as number, deepestCm);
+    possibleCm = sampleDepth(sample, heightM);
+  }
+  return { point, estimateCm: Math.min(point.depthCm, possibleCm), isShown: false };
 }
 
 /**
@@ -388,7 +411,11 @@ function compare(points: FieldPoint[], heights: number[]): Comparison[] {
 export const leaveOneOut = (
   points: FieldPoint[],
   heights = points.map(({ heightM }) => heightM),
-): Comparison[] => compare(points, heights).filter(({ isShown }) => isShown);
+): Comparison[] =>
+  points.flatMap((point, index) => {
+    const result = compare(point, points, heights[index] as number);
+    return result?.isShown ? [result] : [];
+  });
 
 export interface CheckedPoints {
   /** The stations that the map may use. */
@@ -404,11 +431,19 @@ export interface CheckedPoints {
  */
 export function checkPoints(points: FieldPoint[]): CheckedPoints {
   let kept = points;
+  /** Only the stations near the one that went need a new comparison. */
+  const known = new Map<FieldPoint, Comparison | null>();
   for (;;) {
     const errors: number[] = [];
     let worst: { point: FieldPoint; error: number } | null = null;
-    const heights = kept.map(({ heightM }) => heightM);
-    for (const { point, estimateCm, isShown } of compare(kept, heights)) {
+    for (const point of kept) {
+      let result = known.get(point);
+      if (result === undefined) {
+        result = compare(point, kept, point.heightM);
+        known.set(point, result);
+      }
+      if (!result) continue;
+      const { estimateCm, isShown } = result;
       const error = Math.abs(estimateCm - point.depthCm);
       // A wrong station spoils the map also where the others alone would give no value.
       if (isShown) errors.push(error);
@@ -422,6 +457,9 @@ export function checkPoints(points: FieldPoint[]): CheckedPoints {
     if (worst) {
       const { point } = worst;
       kept = kept.filter((other) => other !== point);
+      for (const other of kept) {
+        if (kmBetween(point, other) <= INFLUENCE_KM) known.delete(other);
+      }
       continue;
     }
     const leftOut = points.flatMap((point, index) => (kept.includes(point) ? [] : [index]));
