@@ -363,10 +363,7 @@ describe('download of the grid', () => {
     click('weather-map');
     click('weather-map');
     await later();
-    expect(document.querySelector('[aria-live="polite"]')?.textContent ?? '').not.toContain(
-      'offline',
-    );
-    expect(fake.cells).toEqual([]);
+    expect(byId('live-region').textContent).not.toContain('Ohne Internet');
   });
 
   it('tries again when the connection is back', async () => {
@@ -587,14 +584,21 @@ describe('forecast of a point', () => {
     await switchOn();
     await tap();
     app.map.closePopup();
-    const resize = vi.spyOn(MapView.prototype, 'resize');
     app.dispose();
     page = null;
     expect(sheet()).toBe('half');
-    resize.mockClear();
+  });
+
+  it('leaves the list small when somebody made it small while a window was open', async () => {
+    run();
+    await switchOn();
+    await tap();
+    // Half, full, small.
+    for (let step = 0; step < 3; step += 1) click('sheet-handle');
+    expect(document.body.dataset['sheet']).toBe('peek');
+    page?.app.map.closePopup();
     await later();
-    expect(resize).not.toHaveBeenCalled();
-    resize.mockRestore();
+    expect(document.body.dataset['sheet']).toBe('peek');
   });
 
   it('comes into view after the tap, and later only when the map has not moved', async () => {

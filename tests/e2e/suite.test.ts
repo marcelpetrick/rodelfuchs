@@ -1045,8 +1045,27 @@ test('without a forecast every field says "no data"', async () => {
   }
 });
 
+test('the hour of the weather stays in view on a phone held sideways', async () => {
+  await browser.resize(844, 390);
+  await openBetweenStations('w', 'de');
+  await fieldsAppear();
+  assert.deepEqual(await overlaps(), []);
+  // The list is half open. The hour and the slider need no scrolling.
+  const cut = await browser.driver.executeScript<number>(
+    `const box = document.querySelector(arguments[0]).getBoundingClientRect();
+     return Math.max(...arguments[1].map((name) => {
+       const part = document.querySelector(name).getBoundingClientRect();
+       return Math.max(box.top - part.top, part.bottom - box.bottom);
+     }))`,
+    css('weatherKey'),
+    [css('weatherHour'), css('weatherTime')],
+  );
+  assert.ok(cut <= 0, `${cut} px of the hour or the slider are hidden`);
+});
+
 for (const [width, tall] of [
   [320, 640],
+  [360, 640],
   [390, 640],
   [390, 844],
   [900, 900],
