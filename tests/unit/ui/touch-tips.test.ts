@@ -69,6 +69,34 @@ describe('REQ-056: a long press', () => {
     expect(isOpen()).toBe(true);
   });
 
+  it('works with a pen, which may have no hover', () => {
+    send(button, 'pointerdown', { pointerType: 'pen' });
+    wait(500);
+    expect(isOpen()).toBe(true);
+    send(button, 'pointerup', { pointerType: 'pen' });
+    send(button, 'pointerdown', { pointerType: 'mouse' });
+    wait(500);
+    expect(isOpen()).toBe(false);
+  });
+
+  it('works on the words of a switch, and does not flip it', () => {
+    plain.outerHTML =
+      '<label><input id="switch" type="checkbox" data-tip="Schalter"><span id="words">Wort</span></label>' +
+      '<label><input type="checkbox"><span id="bare">Ohne</span></label>';
+    const box = document.querySelector('#switch') as HTMLInputElement;
+    const words = document.querySelector('#words') as HTMLElement;
+    send(words, 'pointerdown');
+    wait(500);
+    expect(document.querySelector('.tooltip')?.textContent).toBe('Schalter');
+    expect(box.getAttribute('aria-describedby')).toBe('tooltip');
+    send(words, 'pointerup');
+    send(words, 'click');
+    expect(box.checked).toBe(false);
+    send(document.querySelector('#bare') as HTMLElement, 'pointerdown');
+    wait(500);
+    expect(isOpen()).toBe(false);
+  });
+
   it('goes with the next tap, which works as always', () => {
     longPress();
     send(button, 'pointerup');

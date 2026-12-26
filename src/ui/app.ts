@@ -470,13 +470,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     renderMap();
     // Somebody may have opened a place since the last letter.
     if (words.length === 0 || !search.box.isConnected) return;
+    search.say(searchResult());
+  }
+
+  function searchResult(): string {
     const { trips: found, hidden } = chooseTrips(trips, settings, words);
-    const count = found.length;
-    search.say(
-      [tr.t('search.found', { count }), hidden > 0 && tr.t('list.hidden', { count: hidden })]
-        .filter(Boolean)
-        .join(' · '),
-    );
+    return [
+      tr.t('search.found', { count: found.length }),
+      hidden > 0 && tr.t('list.hidden', { count: hidden }),
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
 
   /**
@@ -1313,6 +1317,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       );
     } else {
       search.label(tr);
+      // An old number would be wrong for this list. Only drawSearch says the new one.
+      if (search.said() !== searchResult()) search.say('');
       const parts = listParts();
       if (search.box.isConnected) drawAroundSearch(parts);
       else show('list', [...parts.slice(0, 1), search.box, ...parts.slice(1)]);

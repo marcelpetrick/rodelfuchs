@@ -417,6 +417,7 @@ export interface SearchField {
   text(): string;
   /** Tells a screen reader the result. */
   say(text: string): void;
+  said(): string;
   /** Empties the field without a call of "type". */
   empty(): void;
   /** Shows the words of this language. */
@@ -489,6 +490,7 @@ export function createSearch(actions: { type(now: boolean): void; focus(): void 
     box: h('div', { class: 'search', attrs: { role: 'search' } }, name, input, button, status),
     text: () => input.value.trim(),
     say: (text) => (status.textContent = text),
+    said: () => status.textContent,
     empty,
     label(tr) {
       name.textContent = input.placeholder = tr.t('search.label');
