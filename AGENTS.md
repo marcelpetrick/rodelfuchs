@@ -54,7 +54,7 @@ Prefer repeatable automated checks. Start with the projectâ€™s declared list of 
 
 Run a GitHub Actions pipeline (.github/workflows/) on every push and pull request. Build the project and run lint and format checks for every language in the repository, including Markdown, shell scripts, YAML, and the workflow files themselves. Fail the pipeline on any finding.
 
-Do not run mutation tests, and do not add them to the pipeline or CI. The game comes first ([D-030](docs/decisions.md#decisions), owner, 2026-12-24). This rule also wins over a maintenance checklist that asks for a mutation score: report that step as "deferred by the owner" and go on with the release. Only the owner can lift it.
+Do not run mutation tests, and do not add them to the pipeline or CI. Owner, 2026-12-24 ([D-005](docs/decisions.md#decisions)). This rule also wins over a maintenance checklist that asks for a mutation score: report that step as "deferred by the owner" and go on with the release. Only the owner can lift it.
 
 Never write code or tests that can signal a process they did not start. Before a kill, check that the pid is above 1: the pids 0, 1 and -1 can reach every process of the user. In a test with a fake process, replace the kill call itself. On 2026-12-24 a test in another project broke this rule and ended the whole desktop session.
 
@@ -72,7 +72,7 @@ Keep editable Mermaid blocks in version-controlled Markdown. State each diagramâ
 
 ## Subagent workflow (this project)
 
-Run implementation and review tasks as subagents, up to four at a time:
+Run implementation and review tasks as subagents, up to eight at a time:
 
 0. **Plan.** For a group of owner wishes, first write the plan in [docs/plan.md](docs/plan.md): what each task delivers, the order, the decisions the owner must make, and the risks. Check the plan against the code before the work starts, and correct it when a check proves it wrong.
 1. **Prepare.** Create a git worktree on a `wip/<task>` branch from `main`.
@@ -81,10 +81,10 @@ Run implementation and review tasks as subagents, up to four at a time:
 4. **Check.** The coordinator reads the report and the diff, re-runs `./localPipeline.sh`, and has the change reviewed in a fresh context.
 5. **Commit.** The coordinator commits on `main` (Conventional Commit, requirement ID, patch bump), pushes, and removes the worktree.
 6. **Fall back.** If a subagent cannot finish a task, the coordinator does it directly.
-7. **Parallel work.** Use only the subagent accounts the owner currently allows. At most four subagents run at the same time (owner, 2026-12-22), and only when their file scopes do not overlap. Each brief lists the files it may touch.
+7. **Parallel work.** Use only the subagent accounts the owner currently allows. At most eight subagents run at the same time, counted over all projects on the machine (owner, 2026-12-26), and only when their file scopes do not overlap. Each brief lists the files it may touch.
 8. **Clean up.** After each merge, remove the worktree, its installed packages and any downloads and scratch files of the task.
 9. **Owner feedback.** Every new owner wish goes into the feedback log in [docs/plan.md](docs/plan.md) with the step that handles it. The coordinator updates the status table after each merge.
-10. **Git safety.** A subagent works and runs its checks only in its own worktree. It never sets `GIT_DIR` or `GIT_WORK_TREE`, never uses `git stash`, and never copies the repository elsewhere. After each run the coordinator checks that `git config --get core.worktree` prints nothing ([incident](docs/reviews/2026-12-16.md#incident-tests-wrote-into-the-real-repository)).
+10. **Git safety.** A subagent works and runs its checks only in its own worktree. It never sets `GIT_DIR` or `GIT_WORK_TREE`, never uses `git stash`, and never copies the repository elsewhere. After each run the coordinator checks that `git config --get core.worktree` prints nothing.
 11. **Usage limits.** When every allowed subagent account has reached its usage limit, the coordinator finishes and documents the work in progress, starts nothing new, and waits until an account is free again or the owner says to continue.
 
 Project files, commits and release notes describe this only as "subagents" or "reviewed in a fresh context". They never name a specific tool or model. Silence all sound output during runs.
@@ -106,7 +106,7 @@ The work is complete when the plan shows every step as done, CI and the release 
 
 ## Pipeline on GitHub (this project)
 
-CI runs the same `./localPipeline.sh` in six parallel jobs, each with a limit of 45 minutes, 40 of them for the browser tests ([D-026](docs/decisions.md#decisions)): `PIPELINE_PART=checks` (every step except the browser tests), `PIPELINE_PART=e2e` with `PW_SHARD=1/3`, `2/3` and `3/3`, `PIPELINE_PART=touch` (the browser tests on touch devices) and `PIPELINE_PART=scenes` (the scenes with a reference picture and the production check). Locally, run `./localPipeline.sh` without these settings; it runs every step. The CI run is complete when all six jobs are green. A tag does not start CI: the release runs the same six jobs. Change the jobs in [ci.yml](.github/workflows/ci.yml) and [release.yml](.github/workflows/release.yml) together.
+CI runs the same `./localPipeline.sh` in three parallel jobs: `PIPELINE_PART=checks` (every step except the browser tests), `PIPELINE_PART=e2e-chrome` and `PIPELINE_PART=e2e-firefox` (the browser tests in each browser). Locally, run `./localPipeline.sh` without these settings; it runs every step. The CI run is complete when all three jobs are green. A tag does not start CI: the release runs the same three parts. Change the jobs in [ci.yml](.github/workflows/ci.yml) and [release.yml](.github/workflows/release.yml) together.
 
 ## Releases and deploys (this project)
 
@@ -116,7 +116,7 @@ GitHub Pages deploys only from a release. To release and deploy:
 2. In the same commit, add the entry of the version to [src/ui/releases.ts](src/ui/releases.ts): 1 to 5 bullets for players, no time. After the release, write its time there ([how](docs/workflow.md#release-and-deploy)).
 3. Run `./localPipeline.sh` and push `main`.
 4. Tag the commit `v<version>` and push the tag.
-5. The release workflow runs the six jobs and builds once. When all are green, it publishes the GitHub release with its assets and deploys the same build to Pages. Expect about 25 minutes. If a job is red, use "Re-run failed jobs"; you need no new tag ([how](docs/workflow.md#when-a-release-job-fails)).
+5. The release workflow builds once and runs the three parts on that build. When all are green, it publishes the GitHub release with its assets and deploys the same build to Pages. Expect about 5 minutes. If a job is red, use "Re-run failed jobs"; you need no new tag ([how](docs/workflow.md#when-a-release-job-fails)).
 
 The release is complete when the release page lists the zip, `SHA256SUMS`, the SBOM and the changelog, and the Pages URL shows the new version in the HUD.
 
