@@ -26,7 +26,8 @@ _Deutsch: Die Rodelkarte für Familien südlich von München, mit Schneehöhen, 
 - 🌦️ **Weather on the map.** The forecast of rain and snow for the next 48 hours, with the height where rain turns into snow.
 - 🔍 **Honest values.** `~` is an estimate, `?` is unknown, and old values say so.
 - 👨‍👩‍👧 **Made for families.** The price for your family where we know it, and filters for free places and small children.
-- 🌧️ **A plan for today.** Rain moves a place down. If nothing is confirmed, you see who is worth a call.
+- 🌧️ **A plan for today.** Rain moves a place down. If nothing is confirmed, you see which websites are worth a look.
+- 🔎 **Find a place by its name**, also without accents.
 - 🌍 **Five languages**: German, English, French, Spanish and Italian. Light and dark, phone and desktop.
 
 [![The snow map: colours show the calculated depth, hatching means that nothing is known](docs/img/snow-map.png)](https://marcelpetrick.github.io/rodelfuchs/#map=8/47.30/11.50&layers=dn)

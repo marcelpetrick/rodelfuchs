@@ -4,9 +4,9 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-26, 23:05 CET. **v0.9.0 is public**: gusts, thaw, official warnings and the end of issue 4 (P13).
+Status: 2026-12-26, 23:35 CET. **v0.9.0 is public** ([proof](release-checklist.md#v090-2026-12-26)): gusts, thaw, official warnings and the end of issue 4 (P13).
 
-The work goes on since 21:35 CET with step P13. Pull request 5 closed issue 4, as the owner asked. Next is v0.10.0: search, tooltips on touch, the next days, the open findings of the [design review](design-review.md) and the limit of the weather service.
+The work goes on since 21:35 CET with step P13. Pull request 5 closed issue 4, as the owner asked. v0.10.0 is ready for its review: search, tooltips on touch, the next days, the answers to the [design review](design-review.md) and one more try after the limit of the weather service.
 
 What happened on 2026-12-26:
 
@@ -77,12 +77,12 @@ Holes that we looked for, and the answers:
 
 ## Risks
 
-| Risk                                         | Answer                                                                                |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- |
-| No place is confirmed open                   | Name up to three places that are worth a call. Never relax the strict filter silently |
-| Nobody measures snow in Bavaria for browsers | Show the modelled value, marked with `~` ([why](source-audit.md#rejected))            |
-| A source changes or fails                    | Each source is separate. The last good value stays, marked as old                     |
-| Rain and thaw at low altitude                | Rain counts in the order and is named. Since P13 the detail names thaw (D-120)        |
+| Risk                                         | Answer                                                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| No place is confirmed open                   | Name up to three places that are worth a look at the website. Never relax the strict filter silently |
+| Nobody measures snow in Bavaria for browsers | Show the modelled value, marked with `~` ([why](source-audit.md#rejected))                           |
+| A source changes or fails                    | Each source is separate. The last good value stays, marked as old                                    |
+| Rain and thaw at low altitude                | Rain counts in the order and is named. Since P13 the detail names thaw (D-120)                       |
 
 ## Owner feedback log
 
