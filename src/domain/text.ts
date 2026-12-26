@@ -12,6 +12,16 @@ function fold(text: string): string {
   return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ß', 'ss');
 }
 
+const UMLAUTS: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue' };
+
+/** The other spelling of the umlauts: "Kühtai" becomes "kuehtai". */
+function spellOut(text: string): string {
+  return text
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[äöü]/gu, (letter) => UMLAUTS[letter] ?? letter);
+}
+
 const BETWEEN_WORDS = /[^\p{L}\p{N}]+/u;
 
 /** Words that say "sledding" or "hut" and not which place it is. */
@@ -57,7 +67,8 @@ export function searchWords(query: string): string[] {
 
 /** True when every searched word is in one of the texts. Without a word every text matches. */
 export function matchesSearch(words: string[], ...texts: string[]): boolean {
-  const known = searchWords(texts.join(' '));
+  const text = texts.join(' ');
+  const known = searchWords(`${text} ${spellOut(text)}`);
   return words.every((word) => {
     const inside = [...word].length >= MIN_INSIDE;
     return known.some((other) => (inside ? other.includes(word) : other.startsWith(word)));

@@ -223,6 +223,8 @@ describe('REQ-013: the search and the rest of the page', () => {
     expect(status()).toBe('0 Orte gefunden · 1 Ort ausgeblendet');
     click('quick-clear');
     expect(names()).toEqual(['Luitpoldhügel (München)']);
+    // The old number would be wrong now.
+    expect(status()).toBe('');
     click('quick-official');
     click('search-clear');
     expect(byId('list-hidden').textContent).toBe(others);

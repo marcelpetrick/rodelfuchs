@@ -11,6 +11,12 @@ describe('search', () => {
     ['kuhtai', 'Kühtai'],
     ['Ku\u0308htai', 'Kühtai'],
     ['KÜHTAI', 'Ku\u0308htai'],
+    // Many people write ä, ö and ü as two letters.
+    ['Kuehtai', 'Kühtai'],
+    ['kuehtai', 'Ku\u0308htai'],
+    ['OETZTAL', 'Ötztal'],
+    ['ae', 'Älpele'],
+    ['neue', 'Neue Alm'],
     ['grosse', 'Große Alm'],
     ['große', 'Grosse Alm'],
     ['GROẞE', 'Große Alm'],
@@ -31,6 +37,7 @@ describe('search', () => {
 
   it.each([
     ['al', 'Wallberg'],
+    ['nue', 'Neue Alm'],
     ['🇩🇪 all berge', 'Wallberg'],
     ['Валльберг', 'Wallberg'],
     ['wall xyz', 'Wallberg'],

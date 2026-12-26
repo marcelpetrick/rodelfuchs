@@ -124,6 +124,15 @@ const TOUCH_TIP_MS = 5000;
 /** The browser sends the click of a release, if any, well within this time. */
 const RELEASE_MS = 400;
 
+/** The element that explains itself here. The words of a switch stand beside its data-tip. */
+function tipped(target: EventTarget | null): HTMLElement | null {
+  if (!(target instanceof Element)) return null;
+  const own = target.closest<HTMLElement>('[data-tip]');
+  if (own) return own;
+  const control = target.closest('label')?.control;
+  return control?.dataset['tip'] === undefined ? null : control;
+}
+
 /**
  * One shared tooltip for every element with data-tip: on mouse hover, on keyboard focus and after
  * a long press of a finger. Returns the function that ends it.
@@ -156,7 +165,7 @@ export function installTooltips(): () => void {
     tip.hidePopover?.();
   };
   const show = (target: EventTarget | null): void => {
-    const next = target instanceof Element ? target.closest<HTMLElement>('[data-tip]') : null;
+    const next = tipped(target);
     if (next === owner) return;
     hide();
     if (!next) return;
@@ -226,10 +235,8 @@ export function installTooltips(): () => void {
       hide();
       used = false;
       window.clearTimeout(usedTimer);
-      const target =
-        event.pointerType === 'touch' && event.isPrimary && event.target instanceof Element
-          ? event.target.closest<HTMLElement>('[data-tip]')
-          : null;
+      // A pen may have no hover, so it counts as a finger.
+      const target = event.pointerType !== 'mouse' && event.isPrimary ? tipped(event.target) : null;
       if (!target) return;
       press = { target, x: event.clientX, y: event.clientY };
       pressTimer = window.setTimeout(() => longPress(target), LONG_PRESS_MS);
