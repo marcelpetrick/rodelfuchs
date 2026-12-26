@@ -947,7 +947,16 @@ test('a second tap on a phone asks for the point under the finger', async () => 
   await browser.driver.get('about:blank');
   await browser.driver.get(`${site.url}#map=10/47.2000/11.4500&lang=de&layers=sw`);
   await fieldsAppear();
-  await tapAt(330, 430);
+  // The toolbar and the credits depend on the font, so a fixed spot could hit them or a station.
+  const [freeX, freeY] = await until('a spot without a station is free', () =>
+    browser.driver.executeScript<[number, number]>(
+      `for (let y = 340; y < 440; y += 10)
+         for (let x = 310; x < 370; x += 10)
+           if ([-12, 0, 12].every((d) => !document.elementFromPoint(x + d, y + d)
+             ?.closest('.leaflet-marker-icon, .map-overlay, .leaflet-control'))) return [x, y];`,
+    ),
+  );
+  await tapAt(freeX, freeY);
   await atRest();
   const [name, x, y] = await until('a station is free', () =>
     browser.driver.executeScript<[string, number, number]>(
