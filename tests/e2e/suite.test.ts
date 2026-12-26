@@ -808,7 +808,9 @@ const atRest = (): Promise<boolean> =>
   until('all is at rest', () =>
     browser.driver.executeScript<boolean>(
       `return document.getAnimations().every((a) =>
-         a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)`,
+         a.playState !== 'running' || a.effect.getTiming().iterations === Infinity
+         // Firefox never ends an animation inside a closed legend.
+         || !a.effect.target.checkVisibility())`,
     ),
   );
 
@@ -1133,3 +1135,357 @@ for (const [width, tall] of [
     assert.deepEqual(await axeFindings(), [], 'dark');
   });
 }
+
+// Proofs of single requirements
+
+/** All sources have answered, and nothing moves. */
+async function settled(): Promise<void> {
+  await until('all sources have answered', async () => {
+    const look = (await (await visible('sources')).getAttribute('class')) ?? '';
+    return /6\/6/.test(await textOf('progress')) && !look.includes('is-loading');
+  });
+  await atRest();
+}
+
+/** The places on the visible part of the map. A cluster counts with its number and has no name. */
+const placesOnMap = (): Promise<{ count: number; names: string[] }> =>
+  browser.driver.executeScript(
+    `const map = document.querySelector(arguments[0]).getBoundingClientRect();
+     const shown = [...document.querySelectorAll('.place, .cluster-destination')].filter((e) => {
+       const box = e.getBoundingClientRect();
+       const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+       return x > map.left && x < map.right && y > map.top && y < map.bottom;
+     });
+     const places = shown.filter((e) => e.matches('.place'));
+     // For example "×12". The hidden text beside it repeats the number.
+     const inClusters = shown.filter((e) => !e.matches('.place'))
+       .map((e) => Number(e.querySelector('span[aria-hidden]').textContent.slice(1)));
+     return { count: inClusters.reduce((a, b) => a + b, places.length),
+       names: places.map((e) => e.querySelector('.sr-only').textContent) };`,
+    css('map'),
+  );
+
+test('the map shows at least ten different places (REQ-004)', async () => {
+  await open();
+  await settled();
+  const { count } = await placesOnMap();
+  assert.ok(count >= 10, `The first view shows ${count} places`);
+  // Here no place is in a cluster, so each one has its name.
+  await browser.driver.get('about:blank');
+  await browser.driver.get(`${site.url}#map=11/48.1300/11.6000&lang=de`);
+  await until(
+    'ten places with different names are around Munich',
+    async () => new Set((await placesOnMap()).names).size >= 10,
+  );
+  assert.deepEqual(browser.errors, []);
+});
+
+/** True when the middle of this element is in view and nothing covers it. */
+const isFree = (element: WebElement): Promise<boolean> =>
+  browser.driver.executeScript(
+    `const { left, top, width, height } = arguments[0].getBoundingClientRect();
+     return arguments[0].contains(document.elementFromPoint(left + width / 2, top + height / 2));`,
+    element,
+  );
+
+/** One way to use a control. Only the keyboard needs the key. */
+type Hand = (target: WebElement, key: string) => Promise<void>;
+
+const withMouse: Hand = (target) => target.click();
+
+const withKeyboard: Hand = async (target, key) => {
+  const hasFocus = await browser.driver.executeScript<boolean>(
+    'const e = arguments[0]; e.focus(); return e.tabIndex >= 0 && document.activeElement === e',
+    target,
+  );
+  assert.ok(hasFocus, 'The keyboard does not reach this control');
+  await pressKey(key);
+};
+
+const withFinger: Hand = async (target) => {
+  const finger = {
+    toJSON: () => ({ type: 'pointer', id: 'finger', parameters: { pointerType: 'touch' } }),
+  };
+  // The published types do not know insert().
+  const actions = browser.driver.actions() as unknown as {
+    insert(device: object, ...steps: object[]): { perform(): Promise<void> };
+  };
+  await actions
+    .insert(
+      finger,
+      { type: 'pointerMove', origin: target, x: 0, y: 0, duration: 0 },
+      { type: 'pointerDown', button: 0 },
+      { type: 'pointerUp', button: 0 },
+    )
+    .perform();
+};
+
+/** A driver may send touches that never become a click. An empty page shows that, not our page. */
+async function fingerClicks(): Promise<boolean> {
+  await browser.driver.get('about:blank');
+  const button = await browser.driver.executeScript<WebElement>(
+    `const button = document.body.appendChild(document.createElement('button'));
+     button.textContent = 'A button for one finger';
+     button.addEventListener('click', () => { button.dataset.clicked = 'yes'; });
+     return button;`,
+  );
+  await withFinger(button, '');
+  for (let i = 0; i < 20; i += 1) {
+    if ((await button.getAttribute('data-clicked')) === 'yes') return true;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return false;
+}
+
+const mapView = async (): Promise<{ zoom: number; lat: number; lon: number }> => {
+  const [zoom = NaN, lat = NaN, lon = NaN] = await browser.driver.executeScript<number[]>(
+    "return (/map=([^&]+)/.exec(location.hash)?.[1] ?? '').split('/').map(Number)",
+  );
+  return { zoom, lat, lon };
+};
+
+/** The words of the scale, and how far its line is from the length that place and zoom give. */
+const scale = (): Promise<{ text: string; error: number }> =>
+  browser.driver.executeScript(
+    `const line = document.querySelector(arguments[0]);
+     const [zoom, lat] = /map=([^&]+)/.exec(location.hash)[1].split('/').map(Number);
+     const [, number, unit] = /([\\d.]+)\\s*(k?m)/.exec(line.textContent);
+     const metres = number * (unit === 'km' ? 1000 : 1);
+     const perPixel = Math.cos(lat * Math.PI / 180) * 2 * Math.PI * 6371000 / (256 * 2 ** zoom);
+     return { text: line.textContent, error: Math.abs(line.offsetWidth * perPixel / metres - 1) };`,
+    LEAFLET.scale,
+  );
+
+/** The free cluster next to the middle of the map. */
+const middleCluster = (): Promise<WebElement | null> =>
+  browser.driver.executeScript(
+    `const map = document.querySelector(arguments[0]).getBoundingClientRect();
+     return [...document.querySelectorAll('.cluster-destination')].map((e) => {
+       const box = e.getBoundingClientRect();
+       const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+       return { e, isFree: e.contains(document.elementFromPoint(x, y)),
+         far: Math.hypot(x - map.left - map.width / 2, y - map.top - map.height / 2) };
+     }).filter(({ isFree }) => isFree).sort((a, b) => a.far - b.far)[0]?.e ?? null;`,
+    css('map'),
+  );
+
+/** Uses the legend, a cluster, the scale, "fit" and "home", and ends in the view of the start. */
+async function useControls(hand: Hand): Promise<void> {
+  const use = (
+    what: string,
+    find: string | (() => Promise<WebElement | null>),
+    key: string = Key.ENTER,
+  ): Promise<boolean> =>
+    until(`${what} can be used`, async () => {
+      const target = typeof find === 'string' ? (await all(find))[0] : await find();
+      if (!target || !(await isFree(target))) return false;
+      await hand(target, key);
+      return true;
+    });
+  /** On a phone these tools are in the menu. */
+  const useTool = async (id: TestId): Promise<void> => {
+    const isShown = await browser.driver.executeScript<boolean>(
+      'return document.querySelector(arguments[0]).checkVisibility()',
+      css(id),
+    );
+    if (!isShown) await use('the menu', css('menu'));
+    await use(id, css(id));
+  };
+
+  await settled();
+  const start = await mapView();
+  const listed = [...(await textOf('listCount')).matchAll(/(?:Passend|prüfen): ([\d.]+)/g)]
+    .map(([, number = '']) => Number(number.replace('.', '')))
+    .reduce((a, b) => a + b, 0);
+  assert.ok(listed >= 10, `The list has ${listed} places`);
+
+  const legendIsOpen = (): Promise<boolean> =>
+    browser.driver.executeScript('return document.querySelector(arguments[0]).open', css('legend'));
+  const title = `${css('legend')} summary`;
+  const layer = css('layerDestinations');
+  await use('the legend', title);
+  await until('the legend opens', legendIsOpen);
+  await use('the switch of the places', layer, Key.SPACE);
+  await until('the places are gone', async () => (await placesOnMap()).count === 0);
+  await use('the switch of the places', layer, Key.SPACE);
+  await until('the places are back', async () => (await placesOnMap()).count > 0);
+  await use('the legend', title);
+  await until('the legend closes', async () => !(await legendIsOpen()));
+
+  await atRest();
+  await use('a cluster', middleCluster);
+  const closer = await until('the cluster zooms in', async () => {
+    const { zoom } = await mapView();
+    return zoom > start.zoom && zoom;
+  });
+  // Leaflet takes no second zoom while the first one runs.
+  await atRest();
+  const before = await scale();
+  assert.ok(before.error < 0.03, `${before.text}: ${before.error}`);
+  await use('the zoom button', LEAFLET.zoomIn);
+  await until('the zoom button zooms in', async () => (await mapView()).zoom === closer + 1);
+  await atRest();
+  const after = await scale();
+  assert.notEqual(after.text, before.text);
+  assert.ok(after.error < 0.03, `${after.text}: ${after.error}`);
+  const line = await browser.driver.findElement(By.css(LEAFLET.scale));
+  assert.ok(await isFree(line), 'Something covers the scale');
+
+  assert.notEqual((await placesOnMap()).count, listed);
+  await useTool('fit');
+  await until(
+    `the map shows all ${listed} places of the list`,
+    async () => (await placesOnMap()).count === listed,
+  );
+  await atRest();
+  await useTool('home');
+  await until('the map is back at the start', async () => {
+    const { zoom, lat, lon } = await mapView();
+    return zoom === start.zoom && Math.hypot(lat - start.lat, lon - start.lon) < 0.02;
+  });
+}
+
+test('the controls of the map work with the mouse and the keyboard (REQ-009)', async () => {
+  await open();
+  await useControls(withMouse);
+  await useControls(withKeyboard);
+  assert.deepEqual(browser.errors, []);
+});
+
+test('the controls of the map work by touch on a phone (REQ-009)', async (context) => {
+  await browser.resize(390, 844);
+  if (!(await fingerClicks())) {
+    context.skip(`The driver of ${name} makes no click of a touch, so nobody checked this here`);
+    return;
+  }
+  await open();
+  await useControls(withFinger);
+  assert.deepEqual(browser.errors, []);
+});
+
+/** Texts of the credits that are out of the window or under something else. */
+const coveredCredits = (): Promise<string[]> =>
+  browser.driver.executeScript(
+    `const box = document.querySelector(arguments[0]);
+     const texts = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+     const covered = [];
+     while (texts.nextNode()) {
+       const range = document.createRange();
+       range.selectNodeContents(texts.currentNode);
+       // One box for each line. A space at the end of a line has no width.
+       for (const { left, right, top, bottom } of range.getClientRects()) {
+         if (right - left < 3) continue;
+         const isSeen = [left + 1, (left + right) / 2, right - 1]
+           .every((x) => box.contains(document.elementFromPoint(x, (top + bottom) / 2)));
+         if (!isSeen) covered.push(texts.currentNode.textContent);
+       }
+     }
+     return covered;`,
+    LEAFLET.credits,
+  );
+
+test('the sources of the map are in view in light, dark and on a phone (REQ-012)', async () => {
+  await open();
+  await settled();
+  for (const [width, tall] of [
+    [1440, 900],
+    [390, 844],
+  ] as const) {
+    await browser.resize(width, tall);
+    for (const theme of ['light', 'dark']) {
+      await browser.driver.executeScript(
+        'document.documentElement.dataset.theme = arguments[0]',
+        theme,
+      );
+      await atRest();
+      const box = await browser.driver.findElement(By.css(LEAFLET.credits));
+      assert.ok(await box.isDisplayed(), `${theme} at ${width} px`);
+      assert.match(await box.getText(), /Leaflet.*OpenStreetMap.*Open-Meteo/s);
+      assert.deepEqual(await coveredCredits(), [], `${theme} at ${width} px`);
+    }
+  }
+});
+
+test('every fox picture of the built page loads (REQ-054)', async () => {
+  await open();
+  /** The address of a picture on the page, as soon as it has a size. */
+  const shown = (file: string): Promise<string> =>
+    until(`${file} has a size`, () =>
+      browser.driver.executeScript<string | null>(
+        `const picture = document.querySelector('img[src$="' + arguments[0] + '"]');
+         // The scene loads only when somebody scrolls to it.
+         picture?.scrollIntoView({ block: 'nearest' });
+         return picture?.complete && picture.naturalWidth > 0 && picture.naturalHeight > 0
+           ? picture.src : null;`,
+        file,
+      ),
+    );
+  const pictures = [await shown('favicon.svg')];
+  // The mascot stands in the empty list.
+  await press('onlyFavourites');
+  pictures.push(await shown('mascot.svg'));
+  await press('about');
+  pictures.push(await shown('hero.svg'), await shown('scene.svg'));
+  // The preview names its public address. Here the same path belongs to the page of the test.
+  const [icon, preview, size] = await browser.driver.executeScript<[string, string, string]>(
+    `const meta = (name) => document.querySelector('meta[property="og:' + name + '"]').content;
+     return [document.querySelector('link[rel="icon"]').href,
+       meta('image').replace(meta('url'), arguments[0]),
+       meta('image:width') + ' x ' + meta('image:height')];`,
+    site.url,
+  );
+  pictures.push(icon, preview);
+  const sizes = new Map<string, string>();
+  for (const url of new Set(pictures)) {
+    assert.ok(url.startsWith(site.url), `${url} is not a file of the page`);
+    const answer = await fetch(url);
+    await answer.arrayBuffer();
+    assert.equal(answer.status, 200, url);
+    assert.match(answer.headers.get('content-type') ?? '', /^image\//, url);
+    const [width, height] = await browser.driver.executeAsyncScript<[number, number]>(
+      `const done = arguments[arguments.length - 1];
+       const picture = new Image();
+       picture.onload = () => done([picture.naturalWidth, picture.naturalHeight]);
+       picture.onerror = () => done([0, 0]);
+       picture.src = arguments[0];`,
+      url,
+    );
+    assert.ok(width > 0 && height > 0, `${url} is ${width} x ${height}`);
+    sizes.set(url, `${width} x ${height}`);
+  }
+  assert.equal(sizes.size, 5);
+  assert.equal(sizes.get(preview), size);
+  assert.deepEqual(site.missing, []);
+  assert.deepEqual(browser.errors, []);
+});
+
+test('a visit with every layer leaves no cookie, also when the sources offer one (REQ-057)', async () => {
+  upstream.offersCookies = true;
+  await openBetweenStations('dsen');
+  await coloursAppear();
+  // The snow map and the weather exclude each other.
+  await press('weatherMap');
+  await fieldsAppear();
+  await openSources();
+  await press('refresh');
+  const offered = (): string[] => [...new Set(upstream.offered)];
+  // The browser would send a cookie that it has kept with the second request.
+  await until('every source has a second request', () =>
+    Promise.resolve(
+      offered().every(
+        (host) => upstream.requests.filter((url) => new URL(url).host === host).length > 1,
+      ),
+    ),
+  );
+  assert.ok(offered().length >= 6, `Only these offered a cookie: ${offered().join()}`);
+  assert.deepEqual(upstream.cookies, [], 'A cookie came back');
+  assert.equal(await browser.driver.executeScript<string>('return document.cookie'), '');
+  // This list also has the cookies that a script cannot see.
+  assert.deepEqual(await browser.driver.manage().getCookies(), []);
+
+  await press('dialogClose');
+  await press('about');
+  await visible('aboutDialog');
+  assert.match(await textOf('aboutDialog'), /Datenschutz.*Wir sammeln keine Daten/s);
+  assert.deepEqual(browser.errors, []);
+});

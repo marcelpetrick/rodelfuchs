@@ -42,6 +42,9 @@ function stop(server: Server): Promise<void> {
   });
 }
 
+/** One that any browser may keep, and one that also a page of another site could get. */
+const COOKIES = ['e2e-plain=1; Path=/', 'e2e-foreign=1; Path=/; SameSite=None; Secure'];
+
 export type Fault = 'http-500' | 'cut' | 'malformed';
 
 export interface Upstream {
@@ -54,6 +57,12 @@ export interface Upstream {
   online: boolean;
   /** Addresses that the page asked for, with their real host. */
   requests: string[];
+  /** true = the sources try to set cookies. */
+  offersCookies: boolean;
+  /** Hosts whose answer offered a cookie. */
+  offered: string[];
+  /** Cookies that the browser sent to a source, with the host. */
+  cookies: string[];
   close(): Promise<void>;
 }
 
@@ -69,7 +78,13 @@ export async function startUpstream(): Promise<Upstream> {
       return;
     }
     upstream.requests.push(url.href);
+    if (request.headers.cookie !== undefined)
+      upstream.cookies.push(`${host}: ${request.headers.cookie}`);
+    // Only a request of a script names its origin. With a plain picture the browser alone decides.
+    const offers = upstream.offersCookies && request.headers.origin !== undefined;
+    if (offers) upstream.offered.push(host);
     const headers = {
+      ...(offers && { 'set-cookie': COOKIES }),
       'access-control-allow-origin': '*',
       'access-control-allow-headers': '*',
       'cache-control': 'no-store',
@@ -95,6 +110,9 @@ export async function startUpstream(): Promise<Upstream> {
     delays: new Map(),
     online: true,
     requests: [],
+    offersCookies: false,
+    offered: [],
+    cookies: [],
     close: () => stop(server),
   };
   return upstream;

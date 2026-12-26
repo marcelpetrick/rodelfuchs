@@ -4,6 +4,9 @@
 export const TEST_IDS = {
   map: 'map',
   list: 'group-check',
+  /** For example "Passend: 1, zu prüfen: 67". */
+  listCount: 'list-count',
+  onlyFavourites: 'only-favourites',
   /** One entry of the list. */
   card: 'card',
   /** Only the detail view has the way back to the list. */
@@ -39,6 +42,11 @@ export const TEST_IDS = {
   dialogClose: 'dialog-close',
   distanceTool: 'distance-tool',
   about: 'about',
+  aboutDialog: 'about-dialog',
+  /** Shows every place of the list on the map. */
+  fit: 'fit',
+  /** Back to the view of the start. */
+  home: 'home',
   filtersOpen: 'filters-open',
   filterDialog: 'filters',
   layerStations: 'layer-stations',
@@ -80,4 +88,5 @@ export const LEAFLET = {
   zoomProxy: '.leaflet-proxy',
   marker: '.leaflet-marker-icon',
   credits: '.leaflet-control-attribution',
+  scale: '.leaflet-control-scale-line',
 } as const;
