@@ -4,7 +4,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-26, 14:35 CET. **v0.8.1 is public** ([proof](release-checklist.md#v081-2026-12-26)): the maintenance pass (P12). v0.8.0 before it brought the weather on the map (P11, issue 4).
+Status: 2026-12-26, 22:00 CET. **v0.8.1 is public** ([proof](release-checklist.md#v081-2026-12-26)): the maintenance pass (P12). v0.8.0 before it brought the weather on the map (P11, issue 4).
 
 The work goes on since 21:35 CET with step P13. The pull request of P13 closes issue 4, as the owner asked.
 
@@ -12,14 +12,14 @@ What happened on 2026-12-26:
 
 - v0.7.1: better check of the snow stations.
 - v0.8.0: weather on the map. Two reviews and the first CI run found real mistakes; all were fixed before the tag.
-- v0.8.1: Node.js 26, corrected documents, and the wide font of GitHub in the local pipeline (D-118).
+- v0.8.1: Node.js 26, corrected documents, and the wide font of GitHub in the local pipeline (D-115).
 
 ## Next
 
 1. The five small findings of the last review of the snow map (P10) are fixed. The [check of the stations](data-quality.md#snow-map) has one known gap: with fewer than three other stations around, it does not find a station that wrongly reports bare ground.
 2. Done on 2026-12-26: the [rollback workflow](operations.md#go-back-to-an-older-version) ran on GitHub, [to v0.8.0](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52005347657) and [back to v0.8.1](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52005413564).
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
-4. Review the last fixes of v0.8.0 (commit 3f7fbcc and the second-tap fix in 0.8.0) and the changes of v0.8.1 in a fresh context. They passed all tests, but had no review of their own.
+4. Done on 2026-12-26: v0.8.0 and v0.8.1 were reviewed in a fresh context. Three findings of medium severity: covered zoom buttons at 360 to 389 px, a hidden slider on a phone held sideways, and no check that the wide font is in use. All are fixed in P13.
 5. The commits c95d37c and 969e786 name REQ-062, which does not fit. The right reference is D-118 for the first and D-115 for the second.
 
 ## P13: open ends and issue 4

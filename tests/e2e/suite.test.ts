@@ -392,6 +392,24 @@ test('the toolbar fits also with a wide font', async () => {
   }
 });
 
+test(
+  'the pipeline gives the page the wide font',
+  { skip: !process.env['FONTCONFIG_FILE'] },
+  async () => {
+    // A wrong path in FONTCONFIG_FILE is no error for the browser: it only takes a narrower font.
+    const width = await browser.driver.executeScript<number>(
+      `const pen = document.createElement('canvas').getContext('2d');
+     pen.font = '100px system-ui';
+     return pen.measureText('iiiiiiiiii').width`,
+    );
+    assert.ok(
+      Math.abs(width - DEJAVU_WIDTH) < 3,
+      `The font of the system is not "DejaVu Sans" (width ${width}, wanted ${DEJAVU_WIDTH}). ` +
+        'Check config/fonts.conf and docs/workflow.md#browser-tests',
+    );
+  },
+);
+
 for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
   test(`the texts in ${lang} fit on the page`, async () => {
     for (const width of [320, 390, 900, 1024, 1440]) {
