@@ -10,6 +10,13 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.8.1',
+    notes: {
+      de: ['Wartung: aktuelle Werkzeuge und genauere Dokumente. An der Karte ändert sich nichts'],
+      en: ['Maintenance: current tools and more exact documents. Nothing changes on the map'],
+    },
+  },
+  {
     version: '0.8.0',
     notes: {
       de: [
