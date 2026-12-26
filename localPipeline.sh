@@ -73,7 +73,8 @@ run_checks() {
 
 run_browser_tests() {
   step "Browser tests in $1"
-  E2E_BROWSER="$1" npm run test:e2e
+  # The same wide font as on GitHub, so that a text that is too wide fails here too (D-115).
+  FONTCONFIG_FILE="$PWD/config/fonts.conf" E2E_BROWSER="$1" npm run test:e2e
 }
 
 prepare_browser_part() {
