@@ -103,7 +103,7 @@ interface Area {
 
 /**
  * A region that is missing here gets no avalanche link. That is right for the lowland around
- * Munich, where no avalanche service warns. A test looks up every place we have.
+ * Munich, where no avalanche service warns. A district with mountains counts as a whole. A test looks up every place we have.
  */
 const AREAS: Area[] = [
   {
@@ -115,7 +115,6 @@ const AREAS: Area[] = [
       'Chiemgau',
       'Inntal',
       'Isarwinkel',
-      'Pfaffenwinkel',
       'Schliersee',
       'Tegernsee',
       'Tölzer Land',
@@ -128,7 +127,6 @@ const AREAS: Area[] = [
       'Landkreis Ostallgäu',
       'Landkreis Rosenheim',
       'Landkreis Traunstein',
-      'Landkreis Weilheim-Schongau',
     ],
   },
   {
