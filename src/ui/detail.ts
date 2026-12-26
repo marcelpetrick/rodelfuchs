@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { Lang, Observation, Station, Trip, Weather } from '../contract/types';
+import type {
+  Destination,
+  Lang,
+  Observation,
+  SnowEstimate,
+  Station,
+  Trip,
+  Weather,
+} from '../contract/types';
 import { isFresh, isTariffFresh, SNOW_MAX_AGE_HOURS, WEATHER_MAX_AGE_HOURS } from '../domain';
+import { dayWarnings, officialWarnings } from '../domain/warnings';
 import type { Translator } from '../i18n';
 import { externalLink, h, icon, type Child } from './dom';
 import {
@@ -223,12 +232,22 @@ function priceSection(tr: Translator, trip: Trip, settings: Settings, now: Date)
   );
 }
 
-export function weatherSection(tr: Translator, weather: Weather, now: Date): HTMLElement {
+/** One line of weather that matters for a sled run, for example strong gusts. */
+const weatherNote = (testId: string, text: string): HTMLElement =>
+  h('p', { class: 'warning', attrs: { 'data-testid': testId } }, icon('warn', 16), text);
+
+export function weatherSection(
+  tr: Translator,
+  weather: Weather,
+  snow: SnowEstimate,
+  now: Date,
+): HTMLElement {
   const { current } = weather;
   const view = weatherView(current.weatherCode);
   const slots = nextDay(weather, now);
   const cm = (value: number | null): string => (value === null ? '?' : `${tr.number(value, 1)} cm`);
   const rain = slots.some((slot) => (slot.rainMm ?? 0) >= 0.5);
+  const { day, gustKmh, thaw } = dayWarnings(weather, snow, now);
   return section(
     tr.t('detail.weather'),
     !isFresh(weather.fetchedAt, now, WEATHER_MAX_AGE_HOURS) &&
@@ -258,6 +277,9 @@ export function weatherSection(tr: Translator, weather: Weather, now: Date): HTM
       ),
     ),
     rain && h('p', { class: 'warning' }, icon('warn', 16), tr.t('detail.rain')),
+    gustKmh !== null &&
+      weatherNote('gust-note', tr.t(`detail.strongGusts.${day}`, { kmh: tr.number(gustKmh) })),
+    thaw && weatherNote('thaw-note', tr.t(`detail.thaw.${day}`)),
     slots.length > 0 &&
       h(
         'ol',
@@ -308,6 +330,33 @@ export function weatherSection(tr: Translator, weather: Weather, now: Date): HTM
       // The licence of the forecast asks for these words and this link next to the data.
       externalLink('https://open-meteo.com/', {}, 'Weather data by Open-Meteo.com'),
     ),
+  );
+}
+
+/** Links to the authorities. The page does not read their warnings, and it says so. */
+function officialSection(tr: Translator, destination: Destination): HTMLElement | null {
+  const { avalanche, weather } = officialWarnings(destination, tr.lang);
+  const links = [
+    avalanche &&
+      externalLink(
+        avalanche.url,
+        { class: 'chip', attrs: { 'data-focus': 'warning-avalanche' } },
+        tr.t('warnings.avalanche', { name: avalanche.name }),
+        icon('link', 13),
+      ),
+    weather &&
+      externalLink(
+        weather.url,
+        { class: 'chip', attrs: { 'data-focus': 'warning-weather' } },
+        tr.t('warnings.weather', { name: weather.name }),
+        icon('link', 13),
+      ),
+  ].filter((link) => link !== null);
+  if (links.length === 0) return null;
+  return section(
+    tr.t('warnings.title'),
+    h('div', { class: 'chips', attrs: { 'data-testid': 'official-warnings' } }, ...links),
+    h('p', { class: 'muted' }, tr.t('warnings.hint')),
   );
 }
 
@@ -408,8 +457,9 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
     snowSection(tr, trip),
     priceSection(tr, trip, settings, model.now),
     trip.weather
-      ? weatherSection(tr, trip.weather, model.now)
+      ? weatherSection(tr, trip.weather, trip.snow, model.now)
       : section(tr.t('detail.weather'), h('p', {}, tr.t('card.noWeather'))),
+    officialSection(tr, d),
     section(
       tr.t('detail.facts'),
       h(

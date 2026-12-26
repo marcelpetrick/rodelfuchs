@@ -145,6 +145,8 @@ export interface Weather {
     rainMm: number | null;
     snowDepthCm: number | null;
     weatherCode: number | null;
+    /** The highest gust of the hour before. Missing in records cached by an older version. */
+    gustKmh?: number | null;
   }[];
   daily: {
     date: string;
