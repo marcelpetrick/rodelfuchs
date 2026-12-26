@@ -10,6 +10,23 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.8.0',
+    notes: {
+      de: [
+        'Neu: Knopf „Wetter“ auf der Karte zeigt vorhergesagten Regen und Schnee, bis zu 48 Stunden voraus',
+        'Der Zeitregler wählt die Stunde, mit Abkürzungen für heute und morgen',
+        'Ein Tipp auf die Karte zeigt Regen, Neuschnee, Temperatur und Schneefallgrenze für genau diesen Punkt',
+        'Auch jede Schneestation zeigt jetzt eine kurze Vorhersage',
+      ],
+      en: [
+        'New: the button "Weather" on the map shows the forecast of rain and snow, up to 48 hours ahead',
+        'The time slider chooses the hour, with short cuts for today and tomorrow',
+        'A tap on the map shows rain, new snow, temperature and snow line for exactly this point',
+        'Each snow station now shows a short forecast too',
+      ],
+    },
+  },
+  {
     version: '0.7.1',
     notes: {
       de: [
