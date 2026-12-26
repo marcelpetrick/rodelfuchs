@@ -191,6 +191,24 @@ test('a card opens the detail with the official link', async () => {
   assert.match(href, /^https?:\/\//);
 });
 
+test('the handle and the links to a source have room for a finger (REQ-058)', async () => {
+  await browser.resize(390, 844);
+  await open();
+  const small = (selector: string): Promise<string[] | null> =>
+    browser.driver.executeScript(
+      `const all = [...document.querySelectorAll(arguments[0])]
+         .map((e) => e.getBoundingClientRect()).filter((box) => box.width > 0);
+       return all.length === 0 ? null
+         : all.filter((box) => box.height < 44).map((box) => box.width + ' x ' + box.height);`,
+      selector,
+    );
+  assert.deepEqual(await small('.sheet-handle'), []);
+  await press('card');
+  await visible('detail');
+  // The first card needs a link to a source. Without one the test would prove nothing.
+  assert.deepEqual(await until('a link to a source', () => small('.source')), []);
+});
+
 const look = (): Promise<string> =>
   browser.driver.executeScript('return document.documentElement.dataset.theme');
 const language = (): Promise<string> =>

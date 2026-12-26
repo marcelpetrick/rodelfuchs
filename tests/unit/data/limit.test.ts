@@ -122,7 +122,8 @@ describe('the limit of the weather service', () => {
 
   it('drops the try when a refresh comes first', async () => {
     await start();
-    refuse = () => null;
+    // The place stays missing, and this failure plans no new try: an old one would show.
+    refuse = (latitudes) => (second(latitudes) ? 404 : null);
     await vi.advanceTimersByTimeAsync(MINUTE / 2);
     await client.refresh();
     expect(asked).toHaveLength(3);

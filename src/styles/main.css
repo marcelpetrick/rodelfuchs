@@ -2533,7 +2533,8 @@ legend {
 
 /* A long press shows the tooltip, so it must not select the words. */
 @media (pointer: coarse) {
-  [data-tip] {
+  [data-tip],
+  label:has([data-tip]) {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
