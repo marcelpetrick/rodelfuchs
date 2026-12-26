@@ -17,7 +17,7 @@ What happened on 2026-12-26:
 ## Next
 
 1. The five small findings of the last review of the snow map (P10) are fixed. The [check of the stations](data-quality.md#snow-map) has one known gap: with fewer than three other stations around, it does not find a station that wrongly reports bare ground.
-2. Try the [rollback workflow](operations.md#go-back-to-an-older-version) once on GitHub. It has never run there.
+2. Done on 2026-12-26: the [rollback workflow](operations.md#go-back-to-an-older-version) ran on GitHub, [to v0.8.0](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52005347657) and [back to v0.8.1](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52005413564).
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 4. Review the last fixes of v0.8.0 (commit 3f7fbcc and the second-tap fix in 0.8.0) and the changes of v0.8.1 in a fresh context. They passed all tests, but had no review of their own.
 5. The commits c95d37c and 969e786 name REQ-062, which does not fit. The right reference is D-118 for the first and D-115 for the second.
