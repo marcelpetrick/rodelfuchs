@@ -14,7 +14,7 @@ export const OPEN_METEO_URL = 'https://api.open-meteo.com/v1/forecast';
 const PAGE = 'https://open-meteo.com/en/docs';
 const CURRENT =
   'temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code,snow_depth,snowfall';
-const HOURLY = 'temperature_2m,snowfall,rain,showers,snow_depth,weather_code';
+const HOURLY = 'temperature_2m,snowfall,rain,showers,snow_depth,weather_code,wind_gusts_10m';
 const DAILY = 'temperature_2m_min,temperature_2m_max,snowfall_sum,weather_code';
 
 const HOUR_S = 3_600;
@@ -160,6 +160,7 @@ export function parseWeather(answer: unknown, now: number): Weather {
               rainMm: rainOf(hours, i),
               snowDepthCm: hours('snow_depth', i),
               weatherCode: hours('weather_code', i),
+              gustKmh: hours('wind_gusts_10m', i),
             },
           ],
     ),

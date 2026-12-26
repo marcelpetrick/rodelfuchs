@@ -324,6 +324,29 @@ export const TEXTS = {
     'Regen erwartet: Der Schnee kann nass und schwer werden.',
     'Rain expected: the snow can become wet and heavy.',
   ],
+  'detail.strongGusts.today': [
+    'Starke Böen 9–16 Uhr: {kmh} km/h (Modell)',
+    'Strong gusts 9 am–4 pm: {kmh} km/h (model)',
+  ],
+  'detail.strongGusts.tomorrow': [
+    'Starke Böen morgen 9–16 Uhr: {kmh} km/h (Modell)',
+    'Strong gusts tomorrow 9 am–4 pm: {kmh} km/h (model)',
+  ],
+  'detail.thaw.today': [
+    'Tauwetter 9–16 Uhr (Modell): Der Schnee wird nass.',
+    'Thaw 9 am–4 pm (model): the snow gets wet.',
+  ],
+  'detail.thaw.tomorrow': [
+    'Tauwetter morgen 9–16 Uhr (Modell): Der Schnee wird nass.',
+    'Thaw tomorrow 9 am–4 pm (model): the snow gets wet.',
+  ],
+  'warnings.title': ['Amtliche Warnungen', 'Official warnings'],
+  'warnings.avalanche': ['Lawinen: {name}', 'Avalanches: {name}'],
+  'warnings.weather': ['Wetter: {name}', 'Weather: {name}'],
+  'warnings.hint': [
+    'RodelFuchs liest diese Warnungen nicht. Bitte sieh vor der Fahrt selbst nach.',
+    'RodelFuchs does not read these warnings. Please check them yourself before you go.',
+  ],
   'detail.snowSum': [
     'Schnee der letzten 24 h: {a}, 48 h: {b}, 72 h: {c} (Modell)',
     'Snow of the last 24 h: {a}, 48 h: {b}, 72 h: {c} (model)',

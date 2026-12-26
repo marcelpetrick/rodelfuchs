@@ -38,7 +38,7 @@ const HOUR_MS = 3_600_000;
 let lastWindow: DayWindow | null = null;
 
 /** Time zones are slow to compute and the list asks for hundreds of places, so one answer is kept. */
-function dayWindow(now: Date): DayWindow {
+export function dayWindow(now: Date): DayWindow {
   const madeFor = Math.floor(now.getTime() / HOUR_MS);
   if (lastWindow?.madeFor === madeFor) return lastWindow;
   const local = munichHour(now);
