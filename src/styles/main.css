@@ -217,7 +217,7 @@ main {
   background: var(--snow);
   text-align: left;
 
-  span {
+  > span {
     display: grid;
     line-height: 1.2;
   }
@@ -358,7 +358,9 @@ main {
     background: var(--ice);
   }
 
+  /* The rule for tabindex="-1" takes the ring away. */
   &:focus-visible {
+    outline: 3px solid var(--fox);
     outline-offset: -3px;
   }
 }
@@ -386,9 +388,27 @@ main {
 
 /* The words are longer in some languages, and wider in the fonts of some systems. */
 @media (min-width: 56.25em) and (max-width: 92.5em) {
-  .progress small,
   .brand .tagline {
     display: none;
+  }
+
+  /* A screen reader still reads it. */
+  .progress small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* The word above the time: together they are about as wide as the number of sources. */
+  .progress b:has(.time) {
+    width: min-content;
+    white-space: normal;
+  }
+
+  .progress .time {
+    white-space: nowrap;
   }
 }
 
@@ -943,6 +963,24 @@ select {
   margin-top: 4px;
 }
 
+/* In the corner of the button, so the toolbar does not get wider. */
+.tool:has(> .filter-count) {
+  position: relative;
+}
+
+.filter-count {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.6875rem;
+  line-height: 16px;
+}
+
 @media (min-width: 56.25em) {
   .quick {
     flex-wrap: wrap;
@@ -1060,7 +1098,9 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding-block: 4px;
+  /* Room for a finger. The line around it stays as high as before. */
+  min-height: 44px;
+  margin-block: -8px;
   white-space: nowrap;
 }
 
@@ -1472,7 +1512,7 @@ select {
 
   input {
     width: 100%;
-    height: 28px;
+    height: 44px;
     margin: 0;
     accent-color: var(--blue);
   }
@@ -1516,6 +1556,20 @@ select {
 
 .weather-signs .sign-short {
   display: none;
+}
+
+.weather-samples {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 }
 
 .weather-swatch {
@@ -1700,6 +1754,10 @@ select {
   color: var(--fox);
 }
 
+.sample-mapped {
+  border-style: dashed;
+}
+
 .sample-station,
 .sample-cluster {
   width: 28px;
@@ -1729,8 +1787,9 @@ select {
   }
 }
 
+/* Quieter in the dark, where white would be the brightest point of the map. */
 .depth-0 {
-  background: #ffffff;
+  background: light-dark(#ffffff, #c3cedb);
   color: #33475e;
 }
 
@@ -1961,7 +2020,29 @@ select {
   }
 }
 
+/* Square, because the round sign is the status. */
+.match-sign {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+
+  .icon {
+    stroke-width: 3;
+  }
+
+  :is(.place-sign, .cluster > span) > & {
+    position: absolute;
+    top: -9px;
+    left: -9px;
+  }
+}
+
 .cluster > span {
+  position: relative;
   display: flex;
   width: 38px;
   height: 38px;
@@ -2415,6 +2496,7 @@ legend {
   width: max-content;
   max-width: calc(100vw - 32px);
   padding: 10px 18px;
+  border: 1px solid light-dark(transparent, var(--control));
   border-radius: 14px;
   background: #17263a;
   box-shadow: var(--shadow);
@@ -2437,7 +2519,7 @@ legend {
   max-width: 260px;
   margin: 0;
   padding: 7px 12px;
-  border: 0;
+  border: 1px solid light-dark(transparent, var(--control));
   border-radius: 10px;
   background: #17263a;
   color: #ffffff;
@@ -2460,8 +2542,8 @@ legend {
 
 .snowfall {
   position: fixed;
-  /* Above the map, below the texts: a flake must not look like a dot in a sentence. */
-  z-index: 950;
+  /* Inside the map, above its markers and below its buttons, which have 800. */
+  z-index: 750;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -2509,11 +2591,16 @@ legend {
     }
   }
 
+  /* 44 px for a finger. The lower part lies over the title, so the list loses no room. */
   .sheet-handle {
+    position: relative;
+    z-index: 1;
     display: grid;
     flex: none;
-    height: 28px;
-    place-items: center;
+    height: 44px;
+    margin-bottom: -16px;
+    padding: 11px 0 0;
+    place-items: start center;
     border: 0;
     background: none;
     touch-action: none;
@@ -2529,6 +2616,17 @@ legend {
   .panel-body {
     padding-top: 2px;
     padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+
+  /* Here buttons come first, and the handle must not cover them. */
+  .panel-body:has(.detail-head) {
+    padding-top: 18px;
+  }
+
+  /* The row fades out where more filters follow. At its end the last one is free. */
+  .quick {
+    padding-right: 40px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
   }
 
   /* The map ends just below the rounded edge of the sheet, so its centre stays in view. */
@@ -2600,7 +2698,11 @@ legend {
     padding: 4px 10px;
 
     small {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 
@@ -2810,6 +2912,10 @@ legend {
     p > span {
       display: none;
     }
+
+    input {
+      height: 28px;
+    }
   }
 }
 
@@ -2823,6 +2929,10 @@ legend {
     > :is(.weather-quick, .weather-status, .weather-signs),
     p > span {
       display: none;
+    }
+
+    input {
+      height: 28px;
     }
   }
 }
@@ -2838,9 +2948,18 @@ legend {
   }
 }
 
-/* On a short phone the slider has to do. */
+/* On a short phone the shortcuts stay and the signs go. The legend explains the signs. */
 @media (max-width: 480px) and (max-height: 740px) {
-  .weather-quick {
+  .weather-signs:not([hidden]) {
+    display: none;
+  }
+
+  .weather-key input {
+    height: 28px;
+  }
+
+  /* After a failure there is no hour to choose, and the button needs the room. */
+  .weather-key:has([data-testid='weather-retry']:not([hidden])) .weather-quick {
     display: none;
   }
 }

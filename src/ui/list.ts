@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Filters, ReasonCode, Trip } from '../contract/types';
-import { isExcluded, isTariffFresh, MIN_RECOMMENDATIONS } from '../domain';
+import { DEFAULT_FILTERS, isExcluded, isTariffFresh, MIN_RECOMMENDATIONS } from '../domain';
 import { dayRain, ENOUGH_SNOW_CM, RAINY_DAY_MM, sortTrips } from '../domain/sort';
 import { matchesSearch } from '../domain/text';
 import type { Translator } from '../i18n';
@@ -41,6 +41,8 @@ export interface ListModel {
   originName: string;
   selectedId: string | null;
   loading: boolean;
+  /** True until the first forecast, the first status or the end of the first load. */
+  firstLoad?: boolean;
   now: Date;
   /** Says which live data is missing; null = nothing. */
   missing: string | null;
@@ -49,7 +51,7 @@ export interface ListModel {
 /** An older forecast shows the time when it was loaded. */
 const FORECAST_NEW_MS = 3_600_000;
 const MAX_ANSWERS = 3;
-/** Reasons that a call or a look at the website can settle. */
+/** Reasons that a look at the website can settle. */
 const TO_CONFIRM: ReadonlySet<ReasonCode> = new Set<ReasonCode>([
   'snow-not-confirmed',
   'status-unknown',
@@ -162,7 +164,7 @@ const isEstimated = ({ snow }: Trip): boolean =>
   snow.evidence !== 'direct' && snow.evidence !== 'trail-report';
 
 /** Confirmed sled and family, enough snow by an estimate, and nothing that speaks against it. */
-function worthACall(trip: Trip): boolean {
+function worthALook(trip: Trip): boolean {
   const { destination, snow, status, reasons } = trip;
   return (
     destination.category !== 'mapped' &&
@@ -202,7 +204,7 @@ function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElem
       'p',
       {},
       h('strong', {}, depthText(tr, snow.depthCm, snow.evidence)),
-      ` · ${tr.t('card.beeline', { km: kmText(tr, trip.distanceKm), origin: model.originName })}`,
+      ` · ${tr.t('distance.result', { km: kmText(tr, trip.distanceKm) })}`,
     ),
     h(
       'p',
@@ -227,7 +229,8 @@ function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElem
 /** Nothing passes the strict filter: names a few places to ask, clearly as not confirmed. */
 function quickAnswer(model: ListModel, answers: Trip[], actions: ListActions): HTMLElement {
   const { tr } = model;
-  const title = (key: 'answer.title' | 'list.emptyTitle'): HTMLElement => h('h3', {}, tr.t(key));
+  const title = (key: 'answer.title' | 'list.emptyTitle' | 'progress.loading'): HTMLElement =>
+    h('h3', {}, tr.t(key));
   const change = h(
     'button',
     {
@@ -240,7 +243,8 @@ function quickAnswer(model: ListModel, answers: Trip[], actions: ListActions): H
   const attrs = { 'data-testid': 'empty-pass' };
   // Without a suggestion this is one short row, so that the first card is on the first screen.
   if (answers.length === 0) {
-    return h('section', { class: 'group no-answer', attrs }, title('list.emptyTitle'), change);
+    const key = model.firstLoad ? 'progress.loading' : 'list.emptyTitle';
+    return h('section', { class: 'group no-answer', attrs }, title(key), change);
   }
   return h(
     'section',
@@ -308,10 +312,7 @@ function card(
         h(
           'p',
           { class: 'muted' },
-          `${destination.region} · ${tr.t('card.beeline', {
-            km: kmText(tr, trip.distanceKm),
-            origin: model.originName,
-          })}`,
+          `${destination.region} · ${tr.t('distance.result', { km: kmText(tr, trip.distanceKm) })}`,
         ),
       ),
       starButton(tr, trip, model.settings, () => actions.favourite(destination.id)),
@@ -577,12 +578,28 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
       model.missing !== null && ' · ',
       model.missing !== null &&
         h('strong', { attrs: { 'data-testid': 'missing-data' } }, model.missing),
+      ' · ',
+      h(
+        'span',
+        { attrs: { 'data-testid': 'list-start' } },
+        tr.t('list.start', { origin: model.originName }),
+      ),
     ),
     h('p', { class: 'print-only' }, model.updated),
     isSearch && h('p', { class: 'print-only' }, tr.t('search.paper', { text: searched })),
     pass.length > 0 && tools,
     renderQuickFilters(tr, settings.filters, model.trips, (change) => actions.filters(change)),
-    renderChoice(tr, settings.filters, hidden, (change) => actions.filters(change)),
+    renderChoice(
+      tr,
+      settings,
+      hidden,
+      (change) => actions.filters(change),
+      // The search stays.
+      () => {
+        actions.filters(structuredClone(DEFAULT_FILTERS));
+        if (settings.onlyFavourites) actions.onlyFavourites(false);
+      },
+    ),
   );
 
   // An empty registry has its own words below.
@@ -674,7 +691,7 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
   const answers =
     pass.length > 0
       ? []
-      : sortTrips(trips.filter(worthACall), 'recommended', model.now).slice(0, MAX_ANSWERS);
+      : sortTrips(trips.filter(worthALook), 'recommended', model.now).slice(0, MAX_ANSWERS);
   const explain = pass.length > 0 || answers.length > 0;
   const hint = h(
     'p',

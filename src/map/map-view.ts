@@ -96,6 +96,8 @@ export class MapView {
     destination: new Map(),
     station: new Map(),
   };
+  /** The markers of the places that pass all filters. */
+  private readonly matches = new WeakSet<L.Marker>();
   private readonly munich: L.Marker;
   private readonly origin: L.Marker;
   private readonly line = L.layerGroup();
@@ -175,6 +177,7 @@ export class MapView {
           favourite: data.favourites.includes(trip.destination.id),
         }),
       (id) => this.events.onDestination(id),
+      (trip) => trip.reasons.length === 0,
     );
     const stations = data.stations.filter(
       (station) => station.depthCm !== null || data.layers.empty,
@@ -321,8 +324,15 @@ export class MapView {
   }
 
   private cluster(kind: Kind): L.Layer & MarkerClusterGroup {
-    const label = (count: number): string =>
-      this.data?.tr.t(`marker.cluster.${kind}`, { count }) ?? String(count);
+    const hasMatch = (cluster: MarkerCluster): boolean =>
+      cluster.getAllChildMarkers().some((marker) => this.matches.has(marker));
+    const label = (cluster: MarkerCluster): string => {
+      const count = cluster.getChildCount();
+      const text = this.data?.tr.t(`marker.cluster.${kind}`, { count }) ?? String(count);
+      return hasMatch(cluster)
+        ? (this.data as MapData).tr.t('marker.matchGroup', { label: text })
+        : text;
+    };
     const group = new MarkerClusterGroup({
       clusterPane: kind,
       maxClusterRadius: kind === 'destination' ? 56 : 44,
@@ -330,11 +340,9 @@ export class MapView {
       spiderfyOnMaxZoom: false,
       showCoverageOnHover: false,
       animate: !this.reducedMotion(),
-      clusterLabel: (cluster: MarkerCluster) => label(cluster.getChildCount()),
-      iconCreateFunction: (cluster: MarkerCluster) => {
-        const count = cluster.getChildCount();
-        return clusterIcon(kind, count, label(count));
-      },
+      clusterLabel: (cluster: MarkerCluster) => label(cluster),
+      iconCreateFunction: (cluster: MarkerCluster) =>
+        clusterIcon(kind, cluster.getChildCount(), label(cluster), hasMatch(cluster)),
     });
     // The plugin brings its own types, which do not name the Leaflet base class.
     return group as unknown as L.Layer & MarkerClusterGroup;
@@ -348,7 +356,12 @@ export class MapView {
     look: (item: T) => string,
     draw: (item: T) => L.DivIcon,
     click: (id: string) => void,
+    isMatch: (item: T) => boolean = () => false,
   ): void {
+    const mark = (marker: L.Marker, item: T): void => {
+      if (isMatch(item)) this.matches.add(marker);
+      else this.matches.delete(marker);
+    };
     const known = this.entries[kind];
     const group = this.groups[kind];
     const removed: L.Marker[] = [];
@@ -366,6 +379,7 @@ export class MapView {
         if (entry.look === text) continue;
         entry.look = text;
         entry.marker.setIcon(draw(item));
+        mark(entry.marker, item);
         changed = true;
         continue;
       }
@@ -382,6 +396,7 @@ export class MapView {
         originalEvent.preventDefault();
         click(id);
       });
+      mark(marker, item);
       known.set(id, { marker, look: text });
       added.push(marker);
     }

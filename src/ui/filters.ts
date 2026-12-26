@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Family, Filters } from '../contract/types';
+import { DEFAULT_FILTERS } from '../domain';
 import type { Translator } from '../i18n';
 import { h, hiddenText, icon, type Child } from './dom';
 import { COUNTRIES, MAX_ADULTS, MAX_AGE, MAX_CHILDREN, type Settings } from './settings';
@@ -11,6 +12,15 @@ export interface FilterActions {
 
 const PRICES = [0, 1000, 2000, 4000, 6000, 10000];
 const DISTANCES = [40, 60, 80, 100, 150];
+
+/** How many filters differ from the start. The family is no filter. */
+export function countFilters(filters: Filters): number {
+  // The order of the countries does not matter.
+  const plain = (value: unknown): string => String([value].flat().sort());
+  return (Object.keys(DEFAULT_FILTERS) as (keyof Filters)[]).filter(
+    (key) => plain(filters[key]) !== plain(DEFAULT_FILTERS[key]),
+  ).length;
+}
 
 function radios<T extends string>(
   name: string,
@@ -193,8 +203,16 @@ function familyFields(
   );
 }
 
-/** The form writes each change at once, so the list and the map follow live. */
-export function renderFilters(tr: Translator, settings: Settings, actions: FilterActions): Child[] {
+/**
+ * The form writes each change at once, so the list and the map follow live.
+ * start = the field for the start point. It stands beside the distance.
+ */
+export function renderFilters(
+  tr: Translator,
+  settings: Settings,
+  actions: FilterActions,
+  start: Child = null,
+): Child[] {
   const { filters } = settings;
   const snowText = (cm: number): string => tr.t('filters.minSnow', { cm });
   const snowLabel = h('span', { attrs: { id: 'min-snow-label' } }, snowText(filters.minSnowCm));
@@ -277,6 +295,7 @@ export function renderFilters(tr: Translator, settings: Settings, actions: Filte
       (value) => `${tr.number(value)} km`,
       (maxDistanceKm) => actions.filters({ maxDistanceKm }),
     ),
+    start,
     h(
       'fieldset',
       { class: 'toggles', attrs: { 'data-testid': 'filter-countries' } },

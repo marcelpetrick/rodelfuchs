@@ -1101,6 +1101,8 @@ for (const [width, tall] of [
         const { width: wide, height } = await (await visible(id)).getRect();
         assert.ok(height >= 44 && wide >= 44, `${lang} ${id}: ${wide} x ${height} px`);
       }
+      const shortcuts = await browser.driver.findElement(By.css('.weather-quick'));
+      assert.ok(await shortcuts.isDisplayed(), `${lang}: the shortcuts are hidden`);
       assert.deepEqual(await overlaps(), [], lang);
       const scroll = await browser.driver.executeScript<number>(
         'return Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)',

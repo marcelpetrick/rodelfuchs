@@ -77,7 +77,8 @@ describe('language menu', () => {
     for (const element of [button(), ...entries]) {
       expect(element.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     }
-    expect(document.querySelector('.more')?.firstElementChild?.contains(button())).toBe(true);
+    // Only the help stands before it.
+    expect(document.querySelector('.more')?.children[1]?.contains(button())).toBe(true);
   });
 
   it('switches, closes and gives the focus back to the button', () => {

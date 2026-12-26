@@ -31,7 +31,7 @@ import {
   type SheetState,
 } from './effects';
 import { DEPTH_STEPS, kmText } from './format';
-import { renderFilters, toggle } from './filters';
+import { countFilters, renderFilters, toggle } from './filters';
 import type { IconName } from './icons';
 import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
 import { closeLanguageMenuOutside, isLanguageMenuOpen, renderLanguageMenu } from './language-menu';
@@ -149,6 +149,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let stationId: string | null = null;
   let problem: TextKey | null = null;
   let broken = false;
+  /** True until something answers. A later refresh does not count as the first load. */
+  let firstLoad = true;
   let origin: OriginChoice = settings.origin;
   let position: LatLon | null = null;
   /** Counts the choices of the start point. A late position belongs to an older one. */
@@ -166,8 +168,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let compared: string[] = [];
   let awaitingRefresh = false;
   let refreshSources: (() => void) | null = null;
-  /** The line for messages in the open sources window, which covers the toast. */
+  /** The line for messages in the open window of the sources or filters, which covers the toast. */
   let sourceStatus: HTMLElement | null = null;
+  /** The start point in the open filter window. */
+  let startBox: HTMLElement | null = null;
   const requested = new Set<string>();
   const paging: Paging = { shown: CARDS_PER_STEP };
   let client: DataClient | null = null;
@@ -187,12 +191,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   const theme = createTheme(settings.theme);
-  const snowfall = createSnowfall();
   const snowing = (): boolean => settings.snowfall ?? !prefersReducedMotion();
 
   // The fixed frame of the page. Its content is drawn again when the language changes.
   const header = h('header', { class: 'toolbar' });
   const mapBox = h('div', { class: 'map', attrs: { 'data-testid': 'map', role: 'region' } });
+  // Inside the map, the flakes fall below its buttons.
+  const snowfall = createSnowfall(Math.random, mapBox);
   const distanceBox = h('div', {
     class: 'distance-panel',
     attrs: { 'data-testid': 'distance-panel', hidden: true },
@@ -669,6 +674,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   function changed(change: SettingsChange): void {
     save(change);
     recompute();
+    renderHeader();
     renderPanel();
     renderMap();
   }
@@ -686,10 +692,25 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         changed({ family });
       },
     };
-    const form = h('div', { class: 'form' }, ...renderFilters(tr, settings, actions));
+    startBox = h('div', {});
+    drawStart();
+    const status = h('p', {
+      class: 'muted',
+      attrs: { role: 'status', 'data-testid': 'origin-status' },
+    });
+    const start = h('div', {}, startBox, status);
+    const form = h('div', { class: 'form' }, ...renderFilters(tr, settings, actions, start));
     const dialog = openDialog(
       tr,
-      { title: tr.t('filters.title'), testid: 'filters', shape: 'side' },
+      {
+        title: tr.t('filters.title'),
+        testid: 'filters',
+        shape: 'side',
+        onClose: () => {
+          startBox = null;
+          sourceStatus = null;
+        },
+      },
       [form],
       [
         h(
@@ -703,7 +724,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                 settings.family = structuredClone(DEFAULT_FAMILY);
                 changed({ filters: settings.filters, family: settings.family });
                 form.replaceChildren(
-                  ...renderFilters(tr, settings, actions).filter((part) => part instanceof Node),
+                  ...renderFilters(tr, settings, actions, start).filter(
+                    (part) => part instanceof Node,
+                  ),
                 );
               },
             },
@@ -721,6 +744,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         ),
       ],
     );
+    sourceStatus = status;
   }
 
   function openSources(): void {
@@ -821,6 +845,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   function chooseOrigin(choice: OriginChoice): void {
     originChoice += 1;
     const asked = originChoice;
+    // The line in a window does not fade like the toast.
+    const clear = (): void => sourceStatus?.replaceChildren();
+    clear();
     if (choice !== 'me') {
       origin = choice;
       settings.origin = choice;
@@ -843,6 +870,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         if (asked !== originChoice) return;
         position = { lat: coords.latitude, lon: coords.longitude };
         origin = 'me';
+        clear();
         // The position is never stored and never part of the address.
         changed({});
         renderDistance();
@@ -852,7 +880,40 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     );
   }
 
+  function originField(testid: string): HTMLElement {
+    return h(
+      'label',
+      { class: 'field' },
+      h('span', {}, tr.t('distance.origin')),
+      h(
+        'select',
+        {
+          attrs: { 'data-testid': testid, 'data-focus': testid },
+          on: {
+            change: (event) =>
+              chooseOrigin((event.target as HTMLSelectElement).value as OriginChoice),
+          },
+        },
+        ...(['munich', 'trudering', 'me'] as const).map((choice) =>
+          h(
+            'option',
+            { attrs: { value: choice, selected: choice === origin } },
+            tr.t(`origin.${choice}`),
+          ),
+        ),
+      ),
+    );
+  }
+
+  const originPrivacy = (): Child =>
+    origin === 'me' && h('p', { class: 'muted' }, tr.t('distance.privacy'));
+
+  function drawStart(): void {
+    if (startBox) replaceContent(startBox, originField('filter-origin'), originPrivacy());
+  }
+
   function renderDistance(): void {
+    drawStart();
     distanceBox.hidden = !measuring;
     mapBox.classList.toggle('is-measuring', measuring);
     if (!measuring) {
@@ -884,28 +945,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           hiddenText(tr.t('app.close')),
         ),
       ),
-      h(
-        'label',
-        { class: 'field' },
-        h('span', {}, tr.t('distance.origin')),
-        h(
-          'select',
-          {
-            attrs: { 'data-testid': 'origin', 'data-focus': 'origin' },
-            on: {
-              change: (event) =>
-                chooseOrigin((event.target as HTMLSelectElement).value as OriginChoice),
-            },
-          },
-          ...(['munich', 'trudering', 'me'] as const).map((choice) =>
-            h(
-              'option',
-              { attrs: { value: choice, selected: choice === origin } },
-              tr.t(`origin.${choice}`),
-            ),
-          ),
-        ),
-      ),
+      originField('origin'),
       h(
         'div',
         { attrs: { 'aria-live': 'polite', 'data-testid': 'distance-result' } },
@@ -926,7 +966,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           : h('p', {}, tr.t('distance.hint')),
       ),
       h('p', { class: 'muted' }, tr.t('distance.notDriving')),
-      origin === 'me' && h('p', { class: 'muted' }, tr.t('distance.privacy')),
+      originPrivacy(),
     );
   }
 
@@ -962,12 +1002,30 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const total = snapshot.sources.length;
     const progress =
       total > 0 ? tr.t('progress.sources', { ok, total, count: total }) : tr.t('progress.loading');
-    const updated = updatedText();
+    // Everything is there: now the age of the data says more than the number of sources.
+    const loadedAt = total > 0 && ok === total && !snapshot.loading && snapshot.lastSuccessAt;
+    const count = { attrs: { 'data-testid': 'progress' } };
+    const chip = loadedAt
+      ? [
+          h(
+            'b',
+            {},
+            tr.t('progress.loaded'),
+            ' ',
+            h('span', { class: 'time' }, tr.dateTime(loadedAt)),
+          ),
+          h('small', count, progress),
+        ]
+      : [h('b', count, progress), h('small', {}, updatedText())];
+    const active = countFilters(settings.filters);
     const look = THEMES[settings.theme];
     const wasOpen = isMenuOpen(header.querySelector<HTMLElement>('.more'));
     const more = h(
       'div',
       { class: 'more', attrs: { id: 'more', popover: 'auto', 'data-testid': 'more' } },
+      tool('help', tr.t('tool.help'), 'tool.help.tip', 'help', () =>
+        openDialog(tr, { title: tr.t('help.title'), testid: 'help-dialog' }, renderHelp(tr)),
+      ),
       renderLanguageMenu(tr, isLanguageMenuOpen(header), (lang) => {
         void setLanguage(lang, () => {
           picked = lang;
@@ -994,9 +1052,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       tool('home', tr.t('tool.home'), 'tool.home.tip', 'home', () => map.home(startView())),
       tool('share', tr.t('tool.share'), 'tool.share.tip', 'share', () => void share()),
       tool('print', tr.t('tool.print'), 'tool.print.tip', 'print', () => window.print()),
-      tool('help', tr.t('tool.help'), 'tool.help.tip', 'help', () =>
-        openDialog(tr, { title: tr.t('help.title'), testid: 'help-dialog' }, renderHelp(tr)),
-      ),
       tool('info', tr.t('tool.about'), 'tool.about.tip', 'about', () =>
         openDialog(
           tr,
@@ -1005,6 +1060,22 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         ),
       ),
     );
+    const filterTool = tool(
+      'filter',
+      tr.t('tool.filters'),
+      'tool.filters.tip',
+      'filters-open',
+      openFilters,
+      {},
+      'is-main',
+    );
+    if (active > 0) {
+      filterTool.append(h('b', { class: 'filter-count' }, String(active)));
+      filterTool.setAttribute(
+        'aria-label',
+        `${tr.t('tool.filters')}, ${tr.t('filters.active', { count: active })}`,
+      );
+    }
     const children = [
       h(
         'div',
@@ -1030,25 +1101,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           on: { click: openSources },
         },
         icon('database', 16),
-        h(
-          'span',
-          {},
-          h('b', { attrs: { 'data-testid': 'progress' } }, progress),
-          h('small', {}, updated),
-        ),
+        h('span', {}, ...chip),
       ),
       h(
         'nav',
         { class: 'tools', attrs: { 'aria-label': tr.t('tool.menu') } },
-        tool(
-          'filter',
-          tr.t('tool.filters'),
-          'tool.filters.tip',
-          'filters-open',
-          openFilters,
-          {},
-          'is-main',
-        ),
+        filterTool,
         tool(
           'ruler',
           tr.t('tool.distance'),
@@ -1108,7 +1166,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       h(
         'summary',
         { attrs: { 'data-tip': tr.t('legend.tip') } },
-        icon('pin', 18),
+        icon('legend', 18),
         tr.t('legend.title'),
       ),
       h(
@@ -1136,6 +1194,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         weatherMap.legend,
         h('h3', {}, tr.t('legend.title')),
         h('p', {}, sample('sample-place', icon('sled', 14), '35'), tr.t('legend.destination')),
+        h(
+          'p',
+          {},
+          sample('', h('span', { class: 'match-sign' }, icon('filter', 14))),
+          tr.t('legend.match'),
+        ),
+        h(
+          'p',
+          {},
+          sample('sample-place sample-mapped', icon('pin', 14), '?'),
+          tr.t('legend.mapped'),
+        ),
         h('p', {}, sample('sample-station depth-3', '80'), tr.t('legend.station')),
         h('p', {}, sample('sample-cluster', '×12'), tr.t('legend.cluster')),
         h('p', {}, sample('sample-station sample-old', '80'), tr.t('legend.old')),
@@ -1242,6 +1312,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         originName: originName(),
         selectedId,
         loading: snapshot.loading,
+        firstLoad: firstLoad && problem === null,
         now: deps.now(),
         missing: missingData(),
         paging,
@@ -1377,6 +1448,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const { failure } = next.worker;
     if (failure && failure !== snapshot.worker.failure) report(failure.message, 'worker');
     snapshot = next;
+    firstLoad &&=
+      next.loading && Object.keys(next.weather).length + next.liveDestinations.length === 0;
     recompute();
     // Live destinations arrive after the start and need their own weather.
     const fresh = next.liveDestinations.filter(({ id }) => !requested.has(id));

@@ -434,7 +434,7 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
       backButton(tr, () => actions.back()),
       starButton(tr, trip, settings, () => actions.favourite(d.id)),
     ),
-    h('h2', { attrs: { tabindex: -1, 'data-focus': 'detail-title' } }, d.name),
+    h('h2', { attrs: { id: 'list-title', tabindex: -1, 'data-focus': 'detail-title' } }, d.name),
     h('p', { class: 'muted' }, `${d.region} · ${tr.t(`country.${d.country}`)}`),
     h(
       'p',
@@ -456,6 +456,7 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
         h('strong', {}, icon('warn', 16), tr.t('detail.reasons')),
         reasonChips(tr, trip.reasons),
       ),
+    snowSection(tr, trip),
     h(
       'div',
       { class: 'links' },
@@ -486,7 +487,6 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
     ),
     tipSection(tr, trip),
     mappedSection(tr, trip),
-    snowSection(tr, trip),
     priceSection(tr, trip, settings, model.now),
     trip.weather
       ? weatherSection(tr, trip.weather, trip.snow, model.now)
@@ -555,7 +555,11 @@ export function renderStation(
   return [
     h('div', { class: 'detail-head' }, backButton(tr, back)),
     h('p', { class: 'muted' }, `${tr.t('station.title')} · ${tr.t(`station.${station.kind}`)}`),
-    h('h2', { attrs: { tabindex: -1, 'data-focus': 'detail-title' } }, station.name),
+    h(
+      'h2',
+      { attrs: { id: 'list-title', tabindex: -1, 'data-focus': 'detail-title' } },
+      station.name,
+    ),
     h(
       'div',
       { class: 'block' },

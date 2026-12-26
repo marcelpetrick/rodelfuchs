@@ -489,7 +489,7 @@ export const TEXTS = {
   'weathermap.span': ['{day} {from}–{to} Uhr', '{day} {from}:00–{to}:00'],
   'weathermap.today': ['Heute', 'Today'],
   'weathermap.morning': ['Morgen früh', 'Tomorrow morning'],
-  'weathermap.afternoon': ['Morgen mittags', 'Tomorrow afternoon'],
+  'weathermap.afternoon': ['Morgen Nachmittag', 'Tomorrow afternoon'],
   'weathermap.rain': ['Regen', 'rain'],
   'weathermap.both': ['unten Regen, oben Schnee', 'rain below, snow above'],
   'weathermap.bothShort': ['beides', 'both'],
@@ -743,8 +743,8 @@ export const TEXTS = {
 
   // Quick answer
   'answer.title': [
-    'Noch passt kein Ziel sicher. Hier lohnt sich ein Anruf oder Klick:',
-    'No place is a sure match yet. These are worth a call or a click:',
+    'Noch passt kein Ziel sicher. Hier lohnt sich ein Blick auf die Webseite:',
+    'No place is a sure match yet. A look at the website is worth it here:',
   ],
   'answer.missing': ['Es fehlt: {facts}', 'Missing: {facts}'],
   'answer.status': ['Betrieb heute', 'open today'],
@@ -833,6 +833,26 @@ export const TEXTS = {
     'Quelle nimmt gerade keine weiteren Anfragen an, weil es zu viele waren',
     'the source takes no more requests right now, because there were too many',
   ],
+
+  // Toolbar, map and theme
+  'progress.loaded': ['Geladen:', 'Loaded:'],
+  'marker.match': ['{label}, passt zu allen Filtern', '{label}, passes all filters'],
+  'marker.matchGroup': [
+    '{label}, mit einem Ort, der zu allen Filtern passt',
+    '{label}, with a place that passes all filters',
+  ],
+  'legend.match': [
+    'Passt zu allen Filtern, auch in einer Gruppe',
+    'Passes all filters, also in a group',
+  ],
+  'legend.mapped': [
+    'Gestrichelt: aus OpenStreetMap, nicht geprüft',
+    'Dashed: from OpenStreetMap, not checked',
+  ],
+
+  // List and filters
+  'filters.active': ['{count} aktiv', '{count} active'],
+  'list.start': ['Luftlinie ab {origin}', 'Straight line from {origin}'],
 } as const satisfies Record<string, readonly [de: string, en: string]>;
 
 export type TextKey = keyof typeof TEXTS;

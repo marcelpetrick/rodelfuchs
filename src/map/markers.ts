@@ -66,9 +66,13 @@ export function destinationLabel(tr: Translator, trip: Trip): string {
   });
 }
 
+/** The place, or one place of the group, passes all filters. It says nothing about the run today. */
+const matchSign = (): HTMLElement => h('span', { class: 'match-sign' }, icon('filter', 14));
+
 /** Signpost marker: sled, snow depth and a status symbol. */
 export function destinationIcon(tr: Translator, trip: Trip, look: DestinationLook): L.DivIcon {
   const status = statusView(tr, trip);
+  const label = destinationLabel(tr, trip);
   const classes = [
     'place',
     `tone-${status.tone}`,
@@ -92,7 +96,8 @@ export function destinationIcon(tr: Translator, trip: Trip, look: DestinationLoo
         depthText(tr, trip.snow.depthCm, trip.snow.evidence),
       ),
       h('span', { class: 'badge' }, icon(status.icon, 12)),
-      hiddenText(destinationLabel(tr, trip)),
+      look.passes && matchSign(),
+      hiddenText(look.passes ? tr.t('marker.match', { label }) : label),
     ),
   });
 }
@@ -101,6 +106,7 @@ export function clusterIcon(
   kind: 'destination' | 'station',
   count: number,
   label: string,
+  hasMatch = false,
 ): L.DivIcon {
   return L.divIcon({
     className: `cluster cluster-${kind}`,
@@ -111,6 +117,7 @@ export function clusterIcon(
       kind === 'destination' && icon('sled', 16),
       // The "×" separates a number of points from a snow depth.
       h('span', { attrs: { 'aria-hidden': 'true' } }, `×${count}`),
+      hasMatch && matchSign(),
       hiddenText(label),
     ),
   });

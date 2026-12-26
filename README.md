@@ -29,11 +29,11 @@ _Deutsch: Die Rodelkarte für Familien südlich von München, mit Schneehöhen, 
 - 🌧️ **A plan for today.** Rain moves a place down. If nothing is confirmed, you see who is worth a call.
 - 🌍 **Five languages**: German, English, French, Spanish and Italian. Light and dark, phone and desktop.
 
-[![The snow map: colours show the calculated depth, hatching means that nothing is known](docs/img/snow-map.png)](https://marcelpetrick.github.io/rodelfuchs/#layers=n)
+[![The snow map: colours show the calculated depth, hatching means that nothing is known](docs/img/snow-map.png)](https://marcelpetrick.github.io/rodelfuchs/#map=8/47.30/11.50&layers=dn)
 
 _The snow map. White valleys are bare, hatched areas have no data._
 
-[![The weather map: green is rain, blue is snow, ochre is rain below and snow above the named height](docs/img/weather.png)](https://marcelpetrick.github.io/rodelfuchs/#layers=w)
+[![The weather map: green is rain, blue is snow, ochre is rain below and snow above the named height](docs/img/weather.png)](https://marcelpetrick.github.io/rodelfuchs/#map=8/47.30/11.50&layers=dw)
 
 _The weather map. Choose the hour, or tap a point for its own forecast._
 
