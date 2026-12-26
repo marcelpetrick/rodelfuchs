@@ -6,7 +6,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 Status: 2026-12-26, 14:35 CET. **v0.8.1 is public** ([proof](release-checklist.md#v081-2026-12-26)): the maintenance pass (P12). v0.8.0 before it brought the weather on the map (P11, issue 4).
 
-The work is paused since 19:55 CET. Nothing runs, and no worktree is open. Issue 4 stays open until the owner has tried the weather map on a phone.
+The work goes on since 21:35 CET with step P13. The pull request of P13 closes issue 4, as the owner asked.
 
 What happened on 2026-12-26:
 
@@ -21,6 +21,23 @@ What happened on 2026-12-26:
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 4. Review the last fixes of v0.8.0 (commit 3f7fbcc and the second-tap fix in 0.8.0) and the changes of v0.8.1 in a fresh context. They passed all tests, but had no review of their own.
 5. The commits c95d37c and 969e786 name REQ-062, which does not fit. The right reference is D-118 for the first and D-115 for the second.
+
+## P13: open ends and issue 4
+
+Goal: every open point of "Next" is closed or has a written reason. Then release v0.9.0.
+
+| Part                                                                | Requirement         | Done when                                                      |
+| ------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------- |
+| Review the last fixes of v0.8.0 and all of v0.8.1                   | REQ-089, D-118      | No finding of high or medium severity is open                  |
+| Links to official warnings; gusts and thaw next to the rain warning | REQ-035, REQ-033    | Tests in five languages; each address was opened once          |
+| A station that wrongly reports bare ground, with few neighbours     | REQ-088             | A measured rule, or numbers that show why there is none        |
+| Missing proofs, as unit tests and browser tests                     | see the word "open" | Each new test fails when its behaviour breaks                  |
+| Review of design and usability, written down                        | REQ-058             | `docs/design-review.md` has the findings and answers           |
+| Correct AGENTS.md: jobs, decisions and links of another project     | D-119               | Every link and number fits this project                        |
+| Search, and tooltips on touch                                       | REQ-013, REQ-056    | After the first parts, because they change the same files      |
+| Try the rollback workflow once on GitHub                            | operations          | The public page shows the older version, then the newest again |
+
+Not in this step: snow history (REQ-036, "could"). It needs a store of old values, and the page has no server.
 
 ## P11: weather on the map
 
@@ -57,7 +74,6 @@ Holes that we looked for, and the answers:
 | Open the page on a real phone                                                                   | All checks so far used a small window on a computer | REQ-072                                                                  |
 | Find native speakers for French, Spanish and Italian                                            | Nobody has read these texts yet                     | [Translations](translations.md#sentences-to-check-with-a-native-speaker) |
 | Print every card or stop at 60? A full list is about 45 pages                                   | Today every card is printed, as REQ-086 says        | [Requirements](requirements.md)                                          |
-| Correct AGENTS.md: it names D-026, D-030, six CI jobs and `docs/reviews`                        | These parts belong to another project               | [AGENTS.md](../AGENTS.md)                                                |
 
 ## Risks
 
@@ -108,6 +124,9 @@ Every wish of the owner, with the step that handles it.
 | 2026-12-25 | A snow map: the calculated snow depth between the stations                                                       | P10        |
 | 2026-12-26 | Run the maintenance pass: dependencies, documents, badges, pipeline                                              | P12        |
 | 2026-12-26 | Weather on the map: rain is a problem, snow is fun; as a layer with a time slider and for each station (issue 4) | P11        |
+| 2026-12-26 | Up to eight subagents at once                                                                                    | P13        |
+| 2026-12-26 | Fix all open points; finish issue 4, comment on it and close it with a pull request                              | P13        |
+| 2026-12-26 | Review each branch before the merge; run the maintenance pass from time to time, without mutation tests          | P13        |
 
 ## Steps
 
@@ -129,6 +148,7 @@ Every wish of the owner, with the step that handles it.
 | P10  | Layer with the calculated snow depth between the stations                            | `src`, `docs`                             | done    |
 | P11  | Layer with the forecast of rain and snow, and the forecast of a point                | `src`, `docs`                             | done    |
 | P12  | Maintenance: Node.js 26, documents, the same font in the local pipeline as on GitHub | `docs`, `config`, pipeline                | done    |
+| P13  | Open ends, official warnings, gusts and thaw, search                                 | all                                       | running |
 
 ## Decisions
 
