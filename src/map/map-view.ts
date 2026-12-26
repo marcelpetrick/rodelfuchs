@@ -50,6 +50,22 @@ type Kind = 'destination' | 'station';
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
 
+type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
+const GAP = 8;
+
+/** So far must start and end move to lie between "from" and "to". The start counts most. */
+function way(start: number, end: number, from: number, to: number): number {
+  return start < from ? from - start : Math.max(Math.min(0, to - end), from - start);
+}
+
+/** So far must the map move that nothing hides a window: not its edge, the lid above, the credits. */
+export function wayInto(box: Box, map: Box, lid: Box, credits: Box): { x: number; y: number } {
+  const x = way(box.left, box.right, map.left + GAP, map.right - GAP);
+  const isBelow = box.left + x < lid.right && lid.left < box.right + x;
+  const top = isBelow ? Math.max(map.top, lid.bottom) : map.top;
+  return { x, y: way(box.top, box.bottom, top + GAP, credits.top - GAP) };
+}
+
 /** A window whose content can change. It gives the focus back only when it has the focus. */
 export class PointPopup extends L.Popup {
   override onRemove(map: L.Map): this {
@@ -228,10 +244,16 @@ export class MapView {
   }
 
   /** A small window at a point of the map. "focus" moves the keyboard into it, and back later. */
-  popup(at: LatLon, content: HTMLElement, closeLabel: string, focus: boolean): PointPopup {
+  popup(
+    at: LatLon,
+    content: HTMLElement,
+    closeLabel: string,
+    focus: boolean,
+    autoPan = !focus,
+  ): PointPopup {
     const popup = new PointPopup({
       maxWidth: 240,
-      autoPan: !focus,
+      autoPan,
       autoPanPadding: [12, 12],
       className: 'point-popup',
     })
@@ -251,6 +273,22 @@ export class MapView {
 
   closePopup(): void {
     this.map.closePopup();
+  }
+
+  /** Moves the map until all of the window is free. "lid" lies on the map, above the windows. */
+  reveal(popup: PointPopup, lid: HTMLElement): void {
+    const container = this.map.getContainer();
+    const [box, credits] = [
+      popup.getElement(),
+      container.querySelector('.leaflet-control-attribution'),
+    ] as [Element, Element];
+    const { x, y } = wayInto(
+      box.getBoundingClientRect(),
+      container.getBoundingClientRect(),
+      lid.getBoundingClientRect(),
+      credits.getBoundingClientRect(),
+    );
+    if (x !== 0 || y !== 0) this.map.stop().panBy([-x, -y], { animate: false });
   }
 
   resize(): void {

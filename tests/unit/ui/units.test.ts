@@ -277,7 +277,7 @@ describe('settings', () => {
     const settings = sanitize({
       lang,
       sort: 'price',
-      layers: { destinations: false, stations: true, empty: true, snow: true },
+      layers: { destinations: false, stations: true, empty: true, snow: false, weather: true },
       filters: {
         minSnowCm: 35,
         snowMode: 'estimated',
@@ -305,10 +305,13 @@ describe('settings', () => {
     const on = { ...defaultSettings(), layers: { ...defaultSettings().layers, snow: true } };
     const layersOf = (layers: string): unknown =>
       decodeUrl(`#map=8/47.5/11.5${layers}`, on).settings.layers;
-    const all = { destinations: true, stations: true, empty: true, snow: false };
+    const all = { destinations: true, stations: true, empty: true, snow: false, weather: false };
     expect(layersOf('&layers=dse')).toEqual(all);
     expect(layersOf('')).toEqual({ ...all, empty: false });
     expect(layersOf('&layers=dsen')).toEqual({ ...all, snow: true });
+    expect(layersOf('&layers=dsew')).toEqual({ ...all, weather: true });
+    // Two coloured layers would hide each other: the snow map wins.
+    expect(layersOf('&layers=dsenw')).toEqual({ ...all, snow: true });
     expect(sanitize({ layers: { stations: false } }).layers).toEqual({
       ...all,
       stations: false,

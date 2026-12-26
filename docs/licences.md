@@ -54,6 +54,8 @@ Related: decision [D-013](decisions.md), [source audit](source-audit.md), [desti
 | Open Data Hub, sled runs         | CC0, named in all 96 [records](https://tourism.opendatahub.com/v1/ODHActivityPoi?pagesize=100&tagfilter=sledging&active=true&language=de&fields=Id,LicenseInfo,Source)  | yes, yes, yes                                                                | none. The holder is LTS for 95 records and IDM for one                                                                                     | as above. Pictures can have other licences; we take none                                                                                                              | ok                                           |
 | Open-Meteo, forecast and heights | [CC BY 4.0](https://open-meteo.com/en/licence), [terms](https://open-meteo.com/en/terms), [heights](https://open-meteo.com/en/docs/elevation-api)                       | yes, but free of charge only without advertising and subscriptions; yes; yes | A link next to each place that shows the data, for example `Weather data by Open-Meteo.com`; a link to the licence; Copernicus for heights | Fewer than 10,000 calls a day, 5,000 an hour, 600 a minute, counted per IP address. Donations are allowed                                                             | ok with condition, open: problems 5, 6 and 8 |
 
+The weather on the map (REQ-089) uses the same data of Open-Meteo. The credit is always on the map. The window at a point and the forecast of a station also have the link `Weather data by Open-Meteo.com`. We change the data: the page sorts the amounts into steps and adds hours.
+
 **If the page ever shows advertising or sells anything**, the free use of Open-Meteo ends.
 
 ## Map
@@ -77,6 +79,8 @@ The page loads [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (ma
 | DGM Österreich            | [CC BY 3.0 AT](https://creativecommons.org/licenses/by/3.0/at/deed.de) | `Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich`                      | zoom 11                         |
 | SRTM and GMTED2010 (USGS) | public domain; the credit is a wish                                    | `SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey`                                          | zoom 7 and 8                    |
 | ETOPO1 (NOAA)             | public domain; the credit is a wish                                    | `Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration`                                 | zoom 7, near the Adriatic Sea   |
+
+The weather on the map uses a small table with the low and the high ground of 120 fields ([block-heights.ts](../src/domain/block-heights.ts)). We calculated it on 26 December 2026 from 12 tiles at zoom 8. Their headers name only SRTM and GMTED2010 (USGS, public domain). "About" always shows this credit, also without the snow map.
 
 Each tile names its sources in the header `x-amz-meta-x-imagery-sources`. We read this header of a few tiles on 25 December 2026, not of all. We change the data: the page calculates snow depths from the heights and says "calculated".
 

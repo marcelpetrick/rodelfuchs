@@ -58,7 +58,7 @@ export function defaultSettings(): Settings {
     filters: structuredClone(DEFAULT_FILTERS),
     sort: 'recommended',
     origin: 'munich',
-    layers: { destinations: true, stations: true, empty: false, snow: false },
+    layers: { destinations: true, stations: true, empty: false, snow: false, weather: false },
     favourites: [],
     onlyFavourites: false,
   };
@@ -142,6 +142,8 @@ export function sanitize(input: unknown): Settings {
       stations: bool(layers['stations'], base.layers.stations),
       empty: bool(layers['empty'], base.layers.empty),
       snow: bool(layers['snow'], base.layers.snow),
+      // Only one of the two coloured layers can show. When both are named, the snow map wins.
+      weather: bool(layers['weather'], base.layers.weather) && layers['snow'] !== true,
     },
     favourites: Array.isArray(favourites)
       ? favourites.filter((id): id is string => typeof id === 'string')
@@ -197,6 +199,7 @@ export function encodeUrl(settings: Settings, view: MapViewState, place: string 
     settings.layers.empty && 'e',
     // "s" is taken by the stations.
     settings.layers.snow && 'n',
+    settings.layers.weather && 'w',
   ]
     .filter(Boolean)
     .join('');
@@ -261,6 +264,7 @@ export function decodeUrl(hash: string, stored: Settings): UrlState {
       stations: layers.includes('s'),
       empty: layers.includes('e'),
       snow: layers.includes('n'),
+      weather: layers.includes('w'),
     },
   });
   const valid =

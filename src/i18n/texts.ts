@@ -454,6 +454,82 @@ export const TEXTS = {
     'Nearest station: {name}, {cm} cm at {m} m, {km} km away',
   ],
 
+  'layers.weather': ['Wetter (Vorhersage)', 'Weather (forecast)'],
+  'weathermap.button': ['Wetter', 'Weather'],
+  'weathermap.tip': [
+    'Zeigt, wo es in den nächsten 48 Stunden regnet oder schneit. Vorhersage aus einem Modell',
+    'Shows where rain or snow falls in the next 48 hours. Forecast from a model',
+  ],
+  'weathermap.model': ['Vorhersage, Modell', 'Forecast, model'],
+  'weathermap.slider': ['Stunde der Vorhersage', 'Hour of the forecast'],
+  'weathermap.hour': ['{day} {hour} Uhr', '{day} {hour}:00'],
+  'weathermap.span': ['{day} {from}–{to} Uhr', '{day} {from}:00–{to}:00'],
+  'weathermap.today': ['Heute', 'Today'],
+  'weathermap.morning': ['Morgen früh', 'Tomorrow morning'],
+  'weathermap.afternoon': ['Morgen mittags', 'Tomorrow afternoon'],
+  'weathermap.rain': ['Regen', 'rain'],
+  'weathermap.both': ['unten Regen, oben Schnee', 'rain below, snow above'],
+  'weathermap.bothShort': ['beides', 'both'],
+  'weathermap.snow': ['Schnee', 'snow'],
+  'weathermap.dry': ['trocken', 'dry'],
+  'weathermap.from': ['ab {m} m', 'from {m} m'],
+  'weathermap.line': ['Schnee ab etwa {from}–{to} m Höhe.', 'Snow from about {from}–{to} m up.'],
+  'weathermap.oneLine': ['Schnee ab etwa {m} m Höhe.', 'Snow from about {m} m up.'],
+  'weathermap.allDry': [
+    'Für diese Stunde sind weder Regen noch Schnee vorhergesagt.',
+    'No rain or snow is forecast for this hour.',
+  ],
+  'weathermap.allRain': ['Regen in allen Höhen.', 'Rain at all heights.'],
+  'weathermap.allSnow': ['Schnee bis in die Täler.', 'Snow down to the valleys.'],
+  'weathermap.mixed': ['Je nach Feld Regen oder Schnee.', 'Rain or snow, depending on the field.'],
+  'weathermap.allNone': [
+    'Für diese Stunde gibt es keine Angabe.',
+    'There is no data for this hour.',
+  ],
+  'weathermap.partDry': ['Trocken, wo es Angaben gibt.', 'Dry where there is data.'],
+  'weathermap.pointValley': ['Schneefallgrenze: bis ins Tal', 'Snow line: down to the valley'],
+  'weathermap.loading': ['Die Vorhersage lädt noch.', 'The forecast is still loading.'],
+  'weathermap.limit': [
+    'Der Wetterdienst nimmt gerade keine Anfragen mehr an, weil es zu viele waren. Versuche es in ein paar Minuten wieder.',
+    'The weather service takes no more requests right now, because there were too many. Try again in a few minutes.',
+  ],
+  'weathermap.offline': [
+    'Ohne Internet lädt keine Vorhersage.',
+    'No forecast loads without the internet.',
+  ],
+  'weathermap.failed': [
+    'Die Vorhersage lädt gerade nicht.',
+    'The forecast does not load right now.',
+  ],
+  'weathermap.retry': ['Noch einmal', 'Try again'],
+  'weathermap.amounts': [
+    'Je kräftiger die Farbe, desto mehr in einer Stunde. Stufen: {list} mm. Im Modell gibt 1 mm Wasser etwa {cm} cm Neuschnee.',
+    'The stronger the colour, the more in one hour. Steps: {list} mm. In the model, 1 mm of water gives about {cm} cm of new snow.',
+  ],
+  'weathermap.height': [
+    'Die Zahl in einem Feld ist die Schneefallgrenze: darüber Schnee, darunter Regen. Sie kann etwa {m} m danebenliegen.',
+    'The number in a field is the snow line: snow above it, rain below it. It can be wrong by about {m} m.',
+  ],
+  'weathermap.limits': [
+    '„Regen“ heißt: Die Schneefallgrenze liegt über fast allen Höhen im Feld. „Schnee“ heißt: Sie liegt mindestens {m} m unter fast allen Tälern.',
+    '“Rain” means: the snow line is above nearly all heights in the field. “Snow” means: it is at least {m} m below nearly all valleys.',
+  ],
+  'weathermap.fields': [
+    'Ein Feld ist etwa 28 km breit und zeigt die Vorhersage für seine Mitte. Tippe auf die Karte, um einen genauen Punkt zu sehen.',
+    'A field is about 28 km wide and shows the forecast for its centre. Tap the map to see an exact point.',
+  ],
+  'weathermap.loaded': ['Geladen: {time}', 'Loaded: {time}'],
+  'weathermap.amount': ['Regen {mm} mm, Neuschnee {cm} cm', 'rain {mm} mm, new snow {cm} cm'],
+  'weathermap.pointLine': ['Schneefallgrenze: etwa {m} m', 'Snow line: about {m} m'],
+  'weathermap.pointHeight': [
+    'Höhe des Ortes im Modell: {m} m',
+    'Height of the place in the model: {m} m',
+  ],
+  'weathermap.near': [
+    'Der Ort liegt nah an der Schneefallgrenze: Regen und Schnee sind möglich.',
+    'The place is close to the snow line: rain and snow are possible.',
+  ],
+
   'distance.title': ['Luftlinie messen', 'Measure a straight line'],
   'distance.origin': ['Startpunkt', 'Start'],
   'origin.munich': ['München, Zentrum', 'Munich centre'],
@@ -580,8 +656,8 @@ export const TEXTS = {
   'about.components': ['Verwendete Software', 'Software we use'],
   'about.privacy': ['Datenschutz', 'Privacy'],
   'about.privacyText': [
-    'Wir sammeln keine Daten. Einstellungen und Messwerte bleiben in deinem Browser. Der Anbieter der Seite, die Karte und die Datenquellen sehen deine IP-Adresse, wie bei jeder Webseite. Schaltest du die Schneekarte ein, sieht auch Amazon Web Services deine IP-Adresse: Von dort kommen die Höhen des Geländes. Deinen Standort fragen wir nur, wenn du es willst.',
-    'We collect no data. Settings and readings stay in your browser. The host of the page, the map and the data sources see your IP address, as with every website. When you switch on the snow map, Amazon Web Services sees your IP address too: the heights of the ground come from there. We ask for your position only when you want it.',
+    'Wir sammeln keine Daten. Einstellungen und Messwerte bleiben in deinem Browser. Der Anbieter der Seite, die Karte und die Datenquellen sehen deine IP-Adresse, wie bei jeder Webseite. Schaltest du die Schneekarte ein, sieht auch Amazon Web Services deine IP-Adresse: Von dort kommen die Höhen des Geländes. Tippst du bei eingeschaltetem Wetter auf die Karte oder öffnest du eine Schneestation, geht dieser Punkt an Open-Meteo. Deinen Standort fragen wir nur, wenn du es willst.',
+    'We collect no data. Settings and readings stay in your browser. The host of the page, the map and the data sources see your IP address, as with every website. When you switch on the snow map, Amazon Web Services sees your IP address too: the heights of the ground come from there. When you tap the map while the weather is on, or open a snow station, this point goes to Open-Meteo. We ask for your position only when you want it.',
   ],
   'about.limits': ['Grenzen der Daten', 'Limits of the data'],
   'about.limitsText': [
@@ -619,8 +695,8 @@ export const TEXTS = {
   'help.controls': ['Die Knöpfe', 'The buttons'],
   'help.keyboard': ['Mit der Tastatur', 'With the keyboard'],
   'help.keyboardText': [
-    'Tab springt weiter. Pfeiltasten bewegen die Karte, + und − zoomen. Eingabe öffnet einen Ort, Escape schließt ein Fenster. Ist die Schneekarte an, zeigt Eingabe auf der Karte den Wert in ihrer Mitte.',
-    'Tab goes to the next item. Arrow keys move the map, + and − zoom. Enter opens a place, Escape closes a window. While the snow map is on, Enter on the map shows the value at its centre.',
+    'Tab springt weiter. Pfeiltasten bewegen die Karte, + und − zoomen. Eingabe öffnet einen Ort, Escape schließt ein Fenster. Ist die Schneekarte oder das Wetter an, zeigt Eingabe auf der Karte den Wert in ihrer Mitte.',
+    'Tab goes to the next item. Arrow keys move the map, + and − zoom. Enter opens a place, Escape closes a window. While the snow map or the weather is on, Enter on the map shows the value at its centre.',
   ],
 
   'compare.title': ['Vergleich', 'Compare'],

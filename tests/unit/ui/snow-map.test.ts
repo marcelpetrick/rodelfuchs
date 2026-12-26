@@ -100,14 +100,14 @@ describe('switch of the snow map', () => {
     expect(layer.on).toBe(true);
     expect(pressed()).toBe('true');
     expect(byId<HTMLInputElement>('layer-snow').checked).toBe(true);
-    expect(stored()['layers']).toEqual({ snow: true });
+    expect(stored()['layers']).toEqual({ snow: true, weather: false });
     expect(location.hash).toMatch(/layers=\w*n/);
     expect(byId('snow-key').hidden).toBe(false);
     expect(byId('snow-key').querySelectorAll('.snow-step')).toHaveLength(SNOW_STEPS.length);
     byId('layer-snow').click();
     expect(layer.on).toBe(false);
     expect(pressed()).toBe('false');
-    expect(stored()['layers']).toEqual({ snow: false });
+    expect(stored()['layers']).toEqual({ snow: false, weather: false });
     expect(location.hash).not.toMatch(/layers=\w*n/);
   });
 

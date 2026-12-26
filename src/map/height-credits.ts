@@ -20,7 +20,10 @@ export const HEIGHT_CREDITS: readonly Credit[] = [
   { text: 'CC BY 3.0 AT', url: 'https://creativecommons.org/licenses/by/3.0/at/deed.de' },
 ];
 
-/** "About" always shows all. The last two are in the public domain and take no room on the map. */
+/**
+ * "About" always shows all. The last two are in the public domain and take no room on the map. The
+ * weather uses heights from SRTM and GMTED2010 too (src/domain/block-heights.ts).
+ */
 export const ALL_HEIGHT_CREDITS: readonly Credit[] = [
   ...HEIGHT_CREDITS,
   { text: 'SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey' },

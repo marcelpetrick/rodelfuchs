@@ -12,6 +12,32 @@ Status: 2026-12-25, 22:20 CET. **v0.7.0 is public** ([proof](release-checklist.m
 2. Try the [rollback workflow](operations.md#go-back-to-an-older-version) once on GitHub. It has never run there.
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 
+## P11: weather on the map
+
+Wish: [issue 4](https://github.com/marcelpetrick/rodelfuchs/issues/4). Requirement: REQ-089. Decision: [D-117](decisions.md#decisions).
+
+Order of the work, each step with its test first:
+
+1. `src/domain/weather-map.ts`: the grid of 120 points, reading the answer, rain or snow, sums of a day.
+2. `src/map/weather-source.ts`: downloads, one hour in memory, the limit of the service.
+3. `src/map/weather-layer.ts`: 120 fields with patterns, the snow line in metres, hatching for "no data".
+4. `src/ui/weather-map.ts`: switch, time slider, legend, window at a point, forecast of a station.
+5. Settings, link, one coloured layer at a time, five languages, styles, browser tests, documents.
+
+Holes that we looked for, and the answers:
+
+| Risk                                                                   | Answer                                                                                                                                     |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Rain in the valley and snow above lie in one field of about 28 km      | The low and the high ground of each field decide. Between them the field has its own look and names the line                               |
+| The snow line looks sharper than it is                                 | The page says "about" and names 200 m. This is our assumption. "Snow" needs a line 200 m below the valley                                  |
+| 120 points and about 400 of the start are close to 600 a minute        | One download an hour. After "limit reached" the page asks nothing for a minute and says so                                                 |
+| A field shows the model at its centre, not its average                 | The legend says so. A tap asks for the exact point                                                                                         |
+| An hour in the forecast is the hour before the named time              | The window writes "13–14 h"                                                                                                                |
+| The first picture, a failure and an old forecast look like dry weather | Everything without a value is hatched. An old forecast says so, after 12 hours it is gone                                                  |
+| Two coloured layers on each other                                      | Switching one on switches the other off. When a link names both, the snow map wins                                                         |
+| The data client in `src/data` is outside the files of this task        | The page downloads the forecast itself, like the heights. So the security policy covers it. The fields stay in sessionStorage for the hour |
+| In hard frost the service gives a snow line that is far too high       | The page corrects it with the temperature. It never says "rain" where it snows at the centre                                               |
+
 ## Open for the owner
 
 | What                                                                                            | Why                                                 | More                                                                     |
@@ -70,6 +96,7 @@ Every wish of the owner, with the step that handles it.
 | 2026-12-25 | Second review of the whole code; fix all findings                                                                | P7         |
 | 2026-12-25 | Look for new facts about the places and new weather data                                                         | P4         |
 | 2026-12-25 | A snow map: the calculated snow depth between the stations                                                       | P10        |
+| 2026-12-26 | Weather on the map: rain is a problem, snow is fun; as a layer with a time slider and for each station (issue 4) | P11        |
 
 ## Steps
 
@@ -89,6 +116,7 @@ Every wish of the owner, with the step that handles it.
 | P8   | Five languages with a flag menu                                          | `src/i18n`, `src/ui`                      | done    |
 | P9   | Documents that are crisp and correct, fixes in the pipeline              | `docs`, `README.md`, `.github`            | done    |
 | P10  | Layer with the calculated snow depth between the stations                | `src`, `docs`                             | done    |
+| P11  | Layer with the forecast of rain and snow, and the forecast of a point    | `src`, `docs`                             | running |
 
 ## Decisions
 

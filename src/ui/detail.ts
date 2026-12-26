@@ -464,7 +464,9 @@ export function renderStation(
   station: Station,
   back: () => void,
   now = new Date(),
-): HTMLElement[] {
+  /** The forecast for the station, which loads by itself. */
+  forecast: Child = null,
+): Child[] {
   const change = [station.change24hCm, station.change48hCm, station.change72hCm];
   const signed = (value: number | null): string =>
     value === null ? '?' : `${value > 0 ? '+' : ''}${tr.number(value)}`.replace('-', '−');
@@ -520,5 +522,6 @@ export function renderStation(
         icon('link', 14),
       ),
     ),
+    forecast,
   ];
 }

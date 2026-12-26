@@ -52,6 +52,18 @@ export const TEST_IDS = {
   snowLegend: 'snow-legend',
   /** The calculated value at a point. */
   snowPopup: 'snow-popup',
+  /** The switch of the weather beside the one of the snow map. */
+  weatherMap: 'weather-map',
+  /** The hour, the slider and the signs, in view while the weather is on. */
+  weatherKey: 'weather-key',
+  /** For example "Sa 14 Uhr". */
+  weatherHour: 'weather-hour',
+  weatherTime: 'weather-time',
+  weatherAfternoon: 'weather-afternoon',
+  /** Rain, snow, temperature and snow line at a point. */
+  weatherPopup: 'weather-popup',
+  /** The same inside the details of a snow station. */
+  stationWeather: 'station-weather',
 } as const;
 
 export type TestId = keyof typeof TEST_IDS;

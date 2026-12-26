@@ -227,9 +227,54 @@ const METEO_RULES: [pattern: RegExp, unit: string, value: number][] = [
   [/rain|precipitation|showers/, 'mm', 0],
 ];
 
+/** Rain in the north, both in the middle, snow in the south, and a dry strip in the west. */
+function rainAndSnow(url: URL): Answer {
+  const query = url.searchParams;
+  const list = (name: string): number[] => (query.get(name) ?? '').split(',').map(Number);
+  const longitudes = list('longitude');
+  const start = Math.floor(Date.now() / HOUR) * HOUR;
+  const wholeDays = query.has('forecast_days');
+  const localHour = Number(berlin(new Date(start)).slice(11, 13));
+  const first = wholeDays ? start - localHour * HOUR : start;
+  const times = Array.from({ length: wholeDays ? 72 : 48 }, (_, i) => (first + i * HOUR) / 1000);
+  const points = list('latitude').map((latitude, index) => {
+    const longitude = longitudes[index] ?? 0;
+    const middle = longitude < 12.5 ? 1240 : 1660;
+    const snowLine = latitude > 47.8 ? 2300 : latitude > 46.9 ? middle : -50;
+    const amount = longitude < 10.1 ? 0 : 1.2;
+    const every = (value: number): number[] => times.map(() => value);
+    return {
+      latitude,
+      longitude,
+      elevation: 1144,
+      hourly_units: {
+        time: 'unixtime',
+        precipitation: 'mm',
+        rain: 'mm',
+        showers: 'mm',
+        snowfall: 'cm',
+        temperature_2m: '°C',
+        snowfall_height: 'm',
+      },
+      hourly: {
+        time: times,
+        precipitation: every(amount),
+        rain: every(snowLine > 1144 ? amount : 0),
+        showers: every(0),
+        snowfall: every(snowLine > 1144 ? 0 : amount * 0.7),
+        temperature_2m: every(1.6),
+        snowfall_height: every(snowLine),
+      },
+    };
+  });
+  return json(points.length === 1 ? points[0] : points);
+}
+
 /** Gives every variable that the page asks for, so a new one needs no change here. */
 function openMeteo(url: URL): Answer {
   const query = url.searchParams;
+  // Only the weather on the map asks for the snow line.
+  if (query.get('hourly')?.includes('snowfall_height')) return rainAndSnow(url);
   const list = (name: string): string[] =>
     (query.get(name) ?? '').split(',').filter((part) => part !== '');
   const rule = (name: string): [RegExp, string, number] =>

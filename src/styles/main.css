@@ -1205,7 +1205,7 @@ select {
   top: 12px;
   right: 70px;
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto auto auto;
   justify-content: end;
   justify-items: end;
   gap: 10px;
@@ -1217,10 +1217,11 @@ select {
   }
 }
 
-/* The button and the closed legend share a row. Everything else takes a row of its own. */
+/* The buttons and the closed legend share a row. Everything else takes a row of its own. */
 .distance-panel,
 .legend[open],
-.snow-key {
+.snow-key,
+.weather-key {
   grid-column: 1 / -1;
 }
 
@@ -1306,7 +1307,8 @@ select {
   }
 }
 
-.snow-key {
+.snow-key,
+.weather-key {
   display: grid;
   gap: 4px;
   /* The zoom buttons stay free. */
@@ -1388,8 +1390,164 @@ select {
   }
 }
 
+/* The weather */
+
+.weather-key {
+  strong {
+    font-size: 0.9375rem;
+  }
+
+  input {
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    accent-color: var(--blue);
+  }
+}
+
+.weather-status:empty {
+  display: none;
+}
+
+.weather-quick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+
+  .chip {
+    min-width: 0;
+    justify-content: center;
+    padding: 2px 4px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+.weather-signs:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
+
+.weather-signs .sign-short {
+  display: none;
+}
+
+.weather-swatch {
+  flex: none;
+  width: 30px;
+  height: 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+/* Green is rain, blue is snow, ochre is both. The signs say the same without any colour. */
+.weather-patterns {
+  position: absolute;
+}
+
+:is(.weather-patterns, .weather-swatch) {
+  .weather-rain {
+    --tint: light-dark(#0b8a6a, #1c9f7c);
+    --sign: light-dark(#06402f, #d2f7e9);
+  }
+
+  .weather-both {
+    --tint: light-dark(#b87503, #c08420);
+    --sign: light-dark(#4a2c00, #ffecc8);
+  }
+
+  .weather-snow {
+    --tint: light-dark(#2a62d0, #5a86ee);
+    --sign: light-dark(#0c2358, #e4ecff);
+  }
+
+  rect {
+    fill: var(--tint);
+    fill-opacity: 0.18;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--sign);
+    stroke-linecap: round;
+    stroke-width: 1.4;
+  }
+
+  .weather-step-1 rect {
+    fill-opacity: 0.3;
+  }
+
+  .weather-step-2 rect {
+    fill-opacity: 0.44;
+  }
+
+  .weather-step-3 rect {
+    fill-opacity: 0.6;
+  }
+
+  .weather-step-2 path,
+  .weather-step-3 path {
+    stroke-width: 2;
+  }
+
+  /* The hatching of the snow map. */
+  .weather-none {
+    rect {
+      fill: light-dark(#5f6f82, #9fb0c6);
+      fill-opacity: 0.14;
+    }
+
+    path {
+      stroke: light-dark(#5f6f82, #9fb0c6);
+      stroke-opacity: 0.4;
+      stroke-width: 1;
+    }
+  }
+}
+
+.weather-line {
+  span {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 0 4px;
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .is-far & {
+    display: none;
+  }
+}
+
+.weather-point {
+  b {
+    display: block;
+    font-weight: 700;
+  }
+
+  p {
+    margin-top: 4px;
+  }
+}
+
 /* A quiet base map: its green woods would change the colours of the snow. */
-.map:has(.leaflet-snow-pane canvas) .leaflet-tile-pane {
+.map:has(.leaflet-snow-pane canvas, .leaflet-weather-pane path[fill]) .leaflet-tile-pane {
   filter: grayscale(0.85) contrast(1.05) brightness(1.04);
 
   [data-theme='dark'] & {
@@ -1413,6 +1571,11 @@ select {
 
   .leaflet-popup-content p {
     margin: 4px 0 0;
+  }
+
+  /* The map library has a blue of its own, which is dim in the dark. */
+  .leaflet-popup-content a {
+    color: var(--blue);
   }
 
   .leaflet-popup-close-button {
@@ -2326,7 +2489,8 @@ legend {
   }
 
   /* On a phone there is room for one of them. */
-  .map-overlay:has(.distance-panel:not([hidden])) :is(.legend, .snow-button, .snow-key) {
+  .map-overlay:has(.distance-panel:not([hidden]))
+    :is(.legend, .snow-button, .snow-key, .weather-key) {
     display: none;
   }
 
@@ -2478,6 +2642,71 @@ legend {
     svg {
       display: none;
     }
+  }
+}
+
+/* Three controls share the row. The sign and the hidden word name the legend. */
+@media (max-width: 480px) {
+  .legend:not([open]) summary {
+    min-width: 44px;
+    justify-content: center;
+    font-size: 0;
+
+    svg {
+      display: block;
+    }
+  }
+
+  .weather-signs {
+    .sign-both {
+      display: none;
+    }
+
+    .sign-short {
+      display: inline;
+    }
+  }
+}
+
+/* A long message scrolls inside its box: the sources of the map stay in view. */
+@media (max-width: 56.24em) {
+  .weather-key {
+    overflow: hidden auto;
+    max-height: calc(100dvh - var(--toolbar) - var(--sheet) - 112px);
+  }
+}
+
+/* An open window of a point needs the room: only the hour and its slider stay, in one line. */
+@media (max-width: 56.24em) {
+  body:has(.leaflet-popup .weather-point) .weather-key {
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: center;
+
+    > :is(.weather-quick, .weather-status, .weather-signs),
+    p > span {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 480px) and (max-height: 740px) {
+  .point-popup .leaflet-popup-content .weather-point p {
+    margin-top: 1px;
+  }
+}
+
+/* On a short phone the slider has to do. */
+@media (max-width: 480px) and (max-height: 740px) {
+  .weather-quick {
+    display: none;
+  }
+}
+
+/* No room for the scale beside the slider and the sources. */
+@media (max-width: 56.24em) {
+  .map:has(.leaflet-weather-pane path[fill]) .leaflet-control-scale {
+    display: none;
   }
 }
 

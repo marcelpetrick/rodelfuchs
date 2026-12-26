@@ -243,6 +243,7 @@ const HELP: [Parameters<typeof icon>[0], TextKey, TextKey][] = [
   ['flake', 'tool.snowfall', 'tool.snowfall.tip'],
   ['pin', 'legend.title', 'legend.tip'],
   ['layers', 'snowmap.button', 'snowmap.tip'],
+  ['rain', 'weathermap.button', 'weathermap.tip'],
   ['fit', 'tool.fit', 'tool.fit.tip'],
   ['home', 'tool.home', 'tool.home.tip'],
   ['refresh', 'tool.refresh', 'tool.refresh.tip'],

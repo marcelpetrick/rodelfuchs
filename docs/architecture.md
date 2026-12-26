@@ -44,6 +44,7 @@ flowchart TB
     painter["Snow map worker<br/>(TypeScript)<br/>calculates depths and paints tiles, no network"]
     cache[("IndexedDB<br/>last good observations")]
     settings[("localStorage<br/>language, theme, settings")]
+    session[("sessionStorage<br/>forecast of the 120 fields, one hour")]
   end
   pages["GitHub Pages<br/>(static files)<br/>page, place registry, SBOM, version.json"]
   sources["Snow and weather services (external)"]
@@ -57,9 +58,11 @@ flowchart TB
   worker -->|"asks (HTTPS, CORS)"| sources
   page -->|"loads pictures (HTTPS)"| tiles
   page -->|"loads heights while the snow map is on (HTTPS, CORS)"| heights
+  page -->|"asks Open-Meteo for the weather on the map and at a point (HTTPS, CORS)"| sources
   page -->|"sends station values and height files (messages)"| painter
   painter -->|"answers with painted tiles and values (messages)"| page
   page -->|"keeps the choices"| settings
+  page -->|"keeps the forecast of the fields"| session
   worker -->|"keeps the last good data"| cache
 ```
 
@@ -72,6 +75,14 @@ loads the height files itself, so the security policy covers them. Until they ar
 tiles as "no data". The worker leaves out stations that cannot be right, unpacks the heights, calculates and
 paints. Without a worker the page does this work itself (`src/map/snow-calculator.ts`). Nothing of the
 result goes back into the places ([D-116](decisions.md#decisions)).
+
+The weather on the map has no worker. When somebody switches it on, the page asks Open-Meteo itself for 120
+points (`src/map/weather-source.ts`), so the security policy covers this request. A tap or an open station asks
+for one more point. The answers stay in memory for one hour. The answer for the 120 points is also in
+sessionStorage, so a reload does not ask again. `src/domain/weather-map.ts` turns the numbers into fields. It
+compares the snow line with the ground of each field in `src/domain/block-heights.ts`, a fixed table made by
+`scripts/block-heights.ts`. `src/map/weather-layer.ts` draws the fields as SVG
+([D-117](decisions.md#decisions)).
 
 Errors stay in the browser. `report` in `src/ui/report.ts` logs an error to the console and keeps its text
 for the technical part of the sources panel. Nothing is sent.
@@ -98,15 +109,15 @@ flowchart TB
 
 ## Parts of the code
 
-| Folder                            | Task                                                                                   |
-| --------------------------------- | -------------------------------------------------------------------------------------- |
-| `src/contract`                    | Types shared by all parts                                                              |
-| `src/data`                        | Sources, web worker, cache                                                             |
-| `src/domain`                      | Registry, distance, prices, filters, snow between the stations; no network and no page |
-| `src/ui`, `src/map`, `src/i18n`   | Page, map, texts                                                                       |
-| `tests/unit`, `tests/integration` | Tests of single parts and of parts together                                            |
-| `tests/e2e`                       | Tests of the built page in Chrome and Firefox ([how](workflow.md#browser-tests))       |
-| `scripts`                         | Checks, SBOM, release files, smoke checks                                              |
+| Folder                            | Task                                                                                                           |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `src/contract`                    | Types shared by all parts                                                                                      |
+| `src/data`                        | Sources, web worker, cache                                                                                     |
+| `src/domain`                      | Registry, distance, prices, filters, snow between the stations, fields of the forecast; no network and no page |
+| `src/ui`, `src/map`, `src/i18n`   | Page, map, texts                                                                                               |
+| `tests/unit`, `tests/integration` | Tests of single parts and of parts together                                                                    |
+| `tests/e2e`                       | Tests of the built page in Chrome and Firefox ([how](workflow.md#browser-tests))                               |
+| `scripts`                         | Checks, SBOM, release files, smoke checks                                                                      |
 
 ## Allowed imports
 

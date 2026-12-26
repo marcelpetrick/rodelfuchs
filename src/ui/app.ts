@@ -49,6 +49,7 @@ import {
 } from './settings';
 import { settingsStore, type SettingsChange } from './settings-store';
 import { createSnowMap } from './snow-map';
+import { createWeatherMap } from './weather-map';
 
 export interface AppDeps {
   createClient(): DataClient;
@@ -239,10 +240,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     },
     onPoint: (point) => {
       if (measuring) setTarget(point, null);
-      else snowMap.tap(point);
+      else tapLayer(point);
     },
     onEnter: (point) => {
-      if (!measuring) snowMap.tap(point, true);
+      if (!measuring) tapLayer(point, true);
     },
     onMove: (view) => {
       // Somebody moved the map away from the place: this view stays.
@@ -255,9 +256,30 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     },
   });
   const sheet = new Sheet(panel, handle, () => map.resize());
-  const snowMap = createSnowMap(map, { toggle: showSnow, announce });
-  legendBox.before(snowMap.button);
-  overlay.append(snowMap.key);
+  const snowMap = createSnowMap(map, { toggle: (on) => showLayer('snow', on), announce });
+  /** True while the list is small only for the window of a point. */
+  let madeRoom = false;
+  const weatherMap = createWeatherMap(map, {
+    toggle: (on) => showLayer('weather', on),
+    announce,
+    room: (needed) => {
+      if (needed && !wide() && sheet.state === 'half') {
+        madeRoom = true;
+        sheet.set('peek');
+      } else if (!needed && madeRoom) {
+        madeRoom = false;
+        if (sheet.state === 'peek') sheet.set('half');
+      }
+    },
+  });
+  legendBox.before(snowMap.button, weatherMap.button);
+  overlay.append(snowMap.key, weatherMap.key);
+
+  /** At most one of the two is on, and only that one answers. */
+  function tapLayer(point: LatLon, byKeyboard = false): void {
+    snowMap.tap(point, byKeyboard);
+    weatherMap.tap(point, byKeyboard);
+  }
 
   function isNear(a: LatLon, b: LatLon): boolean {
     return Math.abs(a.lat - b.lat) < SAME_VIEW_DEG && Math.abs(a.lon - b.lon) < SAME_VIEW_DEG;
@@ -377,15 +399,20 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     writeUrl();
   }
 
-  function showSnow(on: boolean): void {
-    settings.layers = { ...settings.layers, snow: on };
-    save({ layers: { snow: on } });
-    const inLegend = legendBox.querySelector<HTMLInputElement>('[data-testid="layer-snow"]');
-    if (inLegend) inLegend.checked = on;
+  /** The two coloured layers would hide each other, so switching one on switches the other off. */
+  function showLayer(layer: 'snow' | 'weather', on: boolean): void {
+    const change = on ? { snow: false, weather: false, [layer]: true } : { [layer]: false };
+    settings.layers = { ...settings.layers, ...change };
+    save({ layers: change });
+    for (const name of ['snow', 'weather'] as const) {
+      const inLegend = legendBox.querySelector<HTMLInputElement>(`[data-testid="layer-${name}"]`);
+      if (inLegend) inLegend.checked = settings.layers[name];
+    }
     // Further out there is no value, so the first look would show nothing. A link or the saved
     // setting does not come through here: they leave the map where it is.
-    if (on && map.view().zoom < MIN_SNOW_ZOOM) map.focus(map.view(), MIN_SNOW_ZOOM);
-    renderSnow();
+    if (layer === 'snow' && on && map.view().zoom < MIN_SNOW_ZOOM)
+      map.focus(map.view(), MIN_SNOW_ZOOM);
+    renderLayers();
   }
 
   function setTarget(point: LatLon, name: string | null): void {
@@ -400,6 +427,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function setMeasuring(on: boolean): void {
+    // They first give back the room that they took.
+    snowMap.closePopup();
+    weatherMap.closePopup();
     // The line needs the map, so the list makes room for it on a phone.
     if (on && !wide()) {
       if (!measuring) sheetBefore = sheet.state;
@@ -407,7 +437,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     }
     const inBox = distanceBox.contains(document.activeElement);
     measuring = on;
-    snowMap.closePopup();
     if (!on) {
       target = null;
       if (sheetBefore && sheet.state === 'peek') sheet.set(sheetBefore);
@@ -686,6 +715,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   async function clearCache(): Promise<void> {
+    weatherMap.forget();
     try {
       await client?.clearCache();
       announce(tr.t('sources.cleared'));
@@ -1008,10 +1038,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           tr.t('layers.snow'),
           settings.layers.snow,
           'layer-snow',
-          showSnow,
+          (on) => showLayer('snow', on),
           tr.t('snowmap.tip'),
         ),
         snowMap.legend,
+        toggle(
+          tr.t('layers.weather'),
+          settings.layers.weather,
+          'layer-weather',
+          (on) => showLayer('weather', on),
+          tr.t('weathermap.tip'),
+        ),
+        weatherMap.legend,
         h('h3', {}, tr.t('legend.title')),
         h('p', {}, sample('sample-place', icon('sled', 14), '35'), tr.t('legend.destination')),
         h('p', {}, sample('sample-station depth-3', '80'), tr.t('legend.station')),
@@ -1151,7 +1189,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
               },
             )
           : station
-            ? renderStation(tr, station, closePlace, deps.now())
+            ? renderStation(tr, station, closePlace, deps.now(), stationForecast(station))
             : renderList(
                 {
                   tr,
@@ -1192,7 +1230,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (quick) quick.scrollLeft = quickScroll;
   }
 
-  function renderSnow(): void {
+  function stationForecast({ id, location: place }: Station): HTMLElement {
+    return weatherMap.station(id, place, { tr, now: deps.now(), on: settings.layers.weather });
+  }
+
+  function renderLayers(): void {
+    weatherMap.update({ tr, now: deps.now(), on: settings.layers.weather });
     snowMap.update({
       tr,
       now: deps.now(),
@@ -1203,7 +1246,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function renderMap(): void {
-    renderSnow();
+    renderLayers();
     map.update({
       tr,
       now: deps.now(),
@@ -1334,6 +1377,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       client?.dispose();
       snowfall.set(false);
       snowMap.dispose();
+      weatherMap.dispose();
       map.map.remove();
     },
   };

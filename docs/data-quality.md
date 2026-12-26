@@ -91,6 +91,48 @@ The page repeats the first test with the stations of the moment. The legend show
 
 **Limits:** wind, sun, forest and slope are not in the calculation. A single place can be off by half a metre. The map says nothing about avalanches.
 
+## Weather on the map
+
+The weather layer (REQ-089, [D-117](decisions.md#decisions)) shows a **forecast of a model** (Open-Meteo). It never changes the order, the filters or the snow value of a place. The code is in [src/domain/weather-map.ts](../src/domain/weather-map.ts).
+
+**Fields.** The region has 12 × 10 = 120 fields. Each is about 28 km wide and 24 km high. A field shows the model at its centre, not an average. A shower between two centres can be missing. A tap asks for the exact point.
+
+**Look of a field.** The snow line is the height above which it snows. Each field has a low and a high ground: 5 % of its ground lie below the low one, 5 % above the high one. They are in [src/domain/block-heights.ts](../src/domain/block-heights.ts).
+
+| Forecast for the hour                                               | Look                                                       |
+| ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Less than 0.1 mm                                                    | dry: the map stays clear                                   |
+| Snow line at the high ground or above it, and no snow at the centre | rain: green with drops                                     |
+| Snow line 200 m or more below the low ground                        | snow: blue with stars                                      |
+| All between them                                                    | rain below, snow above: ochre, with the line, "ab 1.200 m" |
+| No amount, or wet without snow line                                 | hatched: "no data"                                         |
+
+So the named height can lie up to 200 m below the low ground. Then it probably snows everywhere, but rain in the valley is possible.
+
+**The table of the ground.** `node scripts/block-heights.ts` makes it from 12 height tiles at zoom 8. The page never does this. With tiles of zoom 9 no value changes by more than 20 m. Run the script again only when the grid changes. It is done when it prints "120 fields from 12 tiles".
+
+**Snow line in frost.** When it snows at the ground of the model, the service puts the line only about 70 m below this ground for each degree of frost. On a mountain with −8 °C it said 2,150 m, and the old rule made "rain" of it. So the page corrects the line:
+
+1. It snows at the centre: the line is not higher than the centre.
+2. The centre is below 0 °C: the line is not higher than centre + temperature / 0.0065. The air gets 0.65 °C warmer with each 100 m down.
+3. Exception to 2: the line is above the cold centre and it does not snow there. Then warm air lies above a cold valley, and the line stays.
+
+The labels, the sentence and the window at a point use the same corrected line. When it is 200 m or more below the valley of the field, the window says "bis ins Tal".
+
+The colour has four strengths. They start at 0.1, 0.5, 1 and 2.5 mm of water in one hour. The height in a field is rounded to 100 m. It shows from zoom 8, because the fields are too small before.
+
+**Hours.** The forecast for 14 h is the amount from 13 to 14 h. The window at a point writes "13–14 Uhr".
+
+**The day from 9 to 16 h** is the sum of seven hours in Munich time. When they are over, the next day shows. When one hour is missing, the sum is unknown: a sum that is too small would mislead.
+
+**How exact is the snow line?** We do not know. The 200 m are our assumption. We did not compare the forecast with real weather. We only compared the model with itself, in one answer of 26 December with 120 points and 48 hours: the line of the service was up to 255 m away from the rain or snow at the same point. This says nothing about the error of the forecast.
+
+**Check of the rule** with the same answer: of 1,332 wet fields the old rule called 93 "rain" while it snowed at the centre, and 83 "snow" while it rained there. The new rule does neither. `tests/unit/domain/weather-map.test.ts` repeats this for three hours.
+
+**Age.** The page loads the fields again after one hour. When that fails, it shows the old ones and says so. After 12 hours it drops them.
+
+**Limits:** a narrow valley can stay cold and get snow below the line. The layer says nothing about safe roads or runs.
+
 ## How long a value is fresh
 
 | Value      | Limit                     |

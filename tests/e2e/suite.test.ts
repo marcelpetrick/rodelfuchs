@@ -728,6 +728,8 @@ const overlaps = (): Promise<string[]> =>
       css('snowMap'),
       css('legend'),
       css('snowKey'),
+      css('weatherMap'),
+      css('weatherKey'),
       '.leaflet-control-zoom',
       '.leaflet-control-scale',
       LEAFLET.credits,
@@ -755,5 +757,333 @@ for (const width of [320, 390, 900, 1440]) {
     await popupText();
     await openLegend();
     assert.deepEqual(await axeFindings(), []);
+  });
+}
+
+// The weather on the map (REQ-089)
+
+const FORECAST_HOST = 'api.open-meteo.com';
+/** Only the requests of the weather on the map ask for the snow line. */
+const forecasts = (): URL[] =>
+  upstream.requests
+    .filter((url) => url.includes(FORECAST_HOST) && url.includes('snowfall_height'))
+    .map((url) => new URL(url));
+const weatherIsOn = async (): Promise<boolean> =>
+  (await (await visible('weatherMap')).getAttribute('aria-pressed')) === 'true';
+/** The looks of all fields, for example ["weather-none", "weather-rain-2", "none"]. */
+const fields = (): Promise<string[]> =>
+  browser.driver.executeScript(
+    `return [...new Set([...document.querySelectorAll('.leaflet-weather-pane svg.leaflet-zoom-animated path')]
+       .map((e) => (e.getAttribute('fill') ?? '').replace(/^url\\("?#|"?\\)$/g, '')))].sort()`,
+  );
+const WET = ['none', 'weather-both-2', 'weather-none', 'weather-rain-2', 'weather-snow-2'];
+const fieldsAppear = (): Promise<boolean> =>
+  until('the fields have their values', async () => (await fields()).join() === WET.join());
+const weatherPopup = (): Promise<string> =>
+  until('the forecast of the point is there', async () => {
+    const text = await textOf('weatherPopup');
+    return /mm/.test(text) && text;
+  });
+
+/** The list has moved and the window has faded in. */
+const atRest = (): Promise<boolean> =>
+  until('all is at rest', () =>
+    browser.driver.executeScript<boolean>(
+      `return document.getAnimations().every((a) =>
+         a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)`,
+    ),
+  );
+
+test('the weather shows rain and snow, answers a tap and survives a reload', async () => {
+  await openBetweenStations('-');
+  assert.equal(await weatherIsOn(), false);
+  assert.equal(forecasts().length, 0, 'The page asked for the forecast without the weather');
+
+  await press('weatherMap');
+  await fieldsAppear();
+  assert.equal(forecasts().length, 1);
+  const points = forecasts()[0]?.searchParams.get('latitude')?.split(',').length ?? 0;
+  assert.ok(points > 0 && points <= 120, `${points} points in one download`);
+  assert.match(await textOf('weatherKey'), /Schnee ab etwa 1\.200–1\.700 m/);
+
+  // The height stands in the middle of its own field and above the signs.
+  const misplaced = await browser.driver.executeScript<number>(
+    `return [...document.querySelectorAll('.weather-line')].filter((line) => {
+       const box = line.firstElementChild.getBoundingClientRect();
+       const at = line.getBoundingClientRect();
+       return Math.abs(box.left + box.width / 2 - at.left) > 1
+         || Math.abs(box.top + box.height / 2 - at.top) > 1
+         || Number(getComputedStyle(line).zIndex) <= 200;
+     }).length`,
+  );
+  assert.equal(misplaced, 0);
+
+  await press('weatherAfternoon');
+  assert.match(await textOf('weatherHour'), /^(Mo|Di|Mi|Do|Fr|Sa|So) 14 Uhr$/);
+  await (await visible('map')).click();
+  const text = await weatherPopup();
+  assert.match(text, /Vorhersage, Modell.*13–14 Uhr.*Regen 1,2 mm.*9–16 Uhr.*Regen 8,4 mm/s);
+  assert.match(text, /Schneefallgrenze: etwa 1\.200 m/);
+  assert.equal(forecasts().length, 2);
+  assert.equal(heightRequests(), 0, 'The weather needs no heights');
+
+  await until('the link names the layer', async () =>
+    /layers=[a-z-]*w/.test(await browser.driver.getCurrentUrl()),
+  );
+  // Without a link, so the stored setting alone counts.
+  await browser.driver.get('about:blank');
+  await browser.driver.get(site.url);
+  await until('the weather is still on', weatherIsOn);
+  await press('weatherMap');
+  assert.equal(await weatherIsOn(), false);
+  assert.deepEqual(browser.errors, []);
+});
+
+for (const [width, tall] of [
+  [320, 640],
+  [390, 844],
+] as const) {
+  test(`nothing covers the forecast of a point at ${width} x ${tall} px`, async () => {
+    await browser.resize(width, tall);
+    for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
+      await openBetweenStations('w', lang);
+      await until(`the page is ${lang}`, async () => (await language()) === lang);
+      await fieldsAppear();
+      // Near the zoom buttons, near the list and on the left edge.
+      for (const [x, y] of [
+        [0.6, 0.62],
+        [0.95, 0.8],
+        [0.04, 0.72],
+      ] as const) {
+        await browser.driver.executeScript(
+          `const map = document.querySelector(arguments[0]);
+           const box = map.getBoundingClientRect();
+           const at = { bubbles: true, clientX: box.left + box.width * arguments[1],
+             clientY: box.top + box.height * arguments[2] };
+           const target = map.querySelector('.leaflet-container') ?? map;
+           for (const type of ['mousedown', 'mouseup', 'click']) target.dispatchEvent(new MouseEvent(type, at));`,
+          css('map'),
+          x,
+          y,
+        );
+        await weatherPopup();
+        // The list slides down and the window fades in.
+        await atRest();
+        writeFileSync(
+          `${reports}/weather-window-${width}-${lang}.png`,
+          await browser.driver.takeScreenshot(),
+          'base64',
+        );
+        // Each line of the window and its four corners are on top, and nothing scrolls.
+        const covered = await browser.driver.executeScript<string[]>(
+          `const box = document.querySelector('.point-popup .leaflet-popup-content-wrapper');
+           const { left, right, top, bottom } = box.getBoundingClientRect();
+           const spots = [[left + 9, top + 9], [right - 9, top + 9], [left + 9, bottom - 9], [right - 9, bottom - 9]];
+           for (const line of box.querySelectorAll('strong, p, a')) {
+             const at = line.getBoundingClientRect();
+             spots.push([at.left + 1, at.top + at.height / 2], [at.right - 1, at.top + at.height / 2]);
+           }
+           const popup = box.closest('.leaflet-popup');
+           return spots.map(([x, y]) => document.elementFromPoint(x, y))
+             .filter((top) => !popup.contains(top)).map((top) => top?.className ?? 'outside');`,
+        );
+        assert.deepEqual(covered, [], `${lang} at ${x}/${y}`);
+        assert.ok(await (await visible('weatherTime')).isDisplayed());
+        await browser.driver.executeScript(
+          "document.querySelector('.leaflet-popup-close-button').click()",
+        );
+        await until('the list is back', async () =>
+          browser.driver.executeScript<boolean>('return document.body.dataset.sheet === "half"'),
+        );
+      }
+    }
+    assert.deepEqual(browser.errors, []);
+  });
+}
+
+test('a second tap on a phone asks for the point under the finger', async () => {
+  await browser.resize(390, 844);
+  await browser.driver.get('about:blank');
+  await browser.driver.get(`${site.url}#map=8/47.3000/11.5500&lang=de&layers=w-`);
+  await fieldsAppear();
+  /** The place on the map at these pixels, from the middle of the map in the address. */
+  const under = (x: number, y: number): Promise<{ lat: number; lon: number }> =>
+    browser.driver.executeScript(
+      `const [zoom, lat, lon] = /map=([^&]+)/.exec(location.hash)[1].split('/').map(Number);
+       const size = 256 * 2 ** zoom;
+       const box = document.querySelector('.leaflet-container').getBoundingClientRect();
+       const middle = Math.asinh(Math.tan(lat * Math.PI / 180));
+       const dx = arguments[0] - (box.left + box.width / 2);
+       const dy = arguments[1] - (box.top + box.height / 2);
+       return { lon: lon + dx / size * 360,
+         lat: Math.atan(Math.sinh(middle - dy / size * 2 * Math.PI)) * 180 / Math.PI };`,
+      x,
+      y,
+    );
+  const tapAt = async (x: number, y: number): Promise<void> => {
+    await atRest();
+    const place = await under(x, y);
+    const before = forecasts().length;
+    await browser.driver.actions().move({ x, y }).click().perform();
+    await until('the page asks for the point', () =>
+      Promise.resolve(forecasts().length === before + 1),
+    );
+    const asked = forecasts().at(-1)?.searchParams;
+    const [lat, lon] = [Number(asked?.get('latitude')), Number(asked?.get('longitude'))];
+    const off = Math.hypot(lat - place.lat, lon - place.lon);
+    assert.ok(off < 0.02, `asked for ${lat}/${lon} and not for ${place.lat}/${place.lon}`);
+    await weatherPopup();
+  };
+  const sheet = (): Promise<string> =>
+    browser.driver.executeScript('return document.body.dataset.sheet');
+  await tapAt(60, 400);
+  assert.equal(await sheet(), 'peek');
+  // No close between them: Leaflet closes the first window itself.
+  await tapAt(200, 640);
+  await tapAt(60, 690);
+  assert.equal(await sheet(), 'peek');
+
+  // A tap on a station also closes the window. It opens this station, and the map keeps its middle.
+  await browser.driver.get('about:blank');
+  await browser.driver.get(`${site.url}#map=10/47.2000/11.4500&lang=de&layers=sw`);
+  await fieldsAppear();
+  await tapAt(330, 430);
+  await atRest();
+  const [name, x, y] = await until('a station is free', () =>
+    browser.driver.executeScript<[string, number, number]>(
+      `return [...document.querySelectorAll('.leaflet-marker-icon.station')].map((e) => {
+         const box = e.getBoundingClientRect();
+         return [e, Math.round(box.left + box.width / 2), Math.round(box.top + box.height / 2)];
+       }).filter(([e, x, y]) => e.contains(document.elementFromPoint(x, y)))
+         .map(([e, x, y]) => [e.getAttribute('aria-label') ?? e.title, x, y])[0]`,
+    ),
+  );
+  const middle = await browser.driver.executeScript<string>('return location.hash');
+  await browser.driver.actions().move({ x, y }).click().perform();
+  await until(
+    `the station ${name} is open`,
+    async () => (await all('[data-testid="station-detail"]')).length > 0,
+  );
+  await atRest();
+  assert.equal(await sheet(), 'half');
+  const view = (hash: string): number[] =>
+    (/map=([^&]+)/.exec(hash)?.[1] ?? '').split('/').map(Number);
+  const now = view(await browser.driver.executeScript<string>('return location.hash'));
+  view(middle).forEach((value, i) => assert.ok(Math.abs(value - (now[i] ?? 0)) < 0.02, middle));
+  assert.deepEqual(browser.errors, []);
+});
+
+test('only one of the snow map and the weather is on', async () => {
+  await openBetweenStations('n');
+  await coloursAppear();
+  await press('weatherMap');
+  await fieldsAppear();
+  assert.equal(await snowIsOn(), false);
+  assert.equal(await colouredTiles(), 0);
+  await press('snowMap');
+  assert.equal(await weatherIsOn(), false);
+  assert.deepEqual(await fields(), []);
+  await coloursAppear();
+});
+
+test('the keyboard moves the hour of the weather and reads the forecast', async () => {
+  await openBetweenStations('w', 'en');
+  await fieldsAppear();
+  const before = await textOf('weatherHour');
+  await browser.driver.executeScript('arguments[0].focus()', await visible('weatherTime'));
+  await pressKey(Key.ARROW_RIGHT);
+  await until('another hour shows', async () => (await textOf('weatherHour')) !== before);
+  const spoken = await (await visible('weatherTime')).getAttribute('aria-valuetext');
+  assert.match(spoken ?? '', /^\w{3} \d+:00\. Snow from about 1,200–1,700 m/);
+  await browser.driver.executeScript('arguments[0].focus()', await visible('map'));
+  await pressKey(Key.ENTER);
+  assert.match(await weatherPopup(), /rain 1\.2 mm/);
+  assert.equal(await focused(), TEST_IDS.weatherPopup);
+  await pressKey(Key.ESCAPE);
+  await until('the focus is on the map again', async () => (await focused()) === TEST_IDS.map);
+  assert.deepEqual(browser.errors, []);
+});
+
+test('a snow station loads its forecast when somebody opens it', async () => {
+  await openBetweenStations('s');
+  assert.equal(forecasts().length, 0);
+  await until('a station opens', async () => {
+    const [marker] = await all('.leaflet-marker-icon.station');
+    if (!marker) return null;
+    await browser.driver.executeScript('arguments[0].click()', marker);
+    return (await all(css('stationWeather'))).length > 0;
+  });
+  await until('its forecast is there', async () => /mm/.test(await textOf('stationWeather')));
+  assert.equal(forecasts().length, 1);
+  assert.deepEqual(await axeFindings(), []);
+});
+
+test('without a forecast every field says "no data"', async () => {
+  await openBetweenStations('-');
+  upstream.faults.set(FORECAST_HOST, 'http-500');
+  await press('weatherMap');
+  await until('the page says so', async () => /lädt gerade nicht/.test(await textOf('weatherKey')));
+  assert.deepEqual(await fields(), ['weather-none']);
+  await browser.resize(320, 640);
+  for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
+    await openBetweenStations('w', lang);
+    await until(`the page is ${lang}`, async () => (await language()) === lang);
+    await until('the next try is offered', async () => {
+      const [retry] = await all('[data-testid="weather-retry"]');
+      return (await retry?.isDisplayed()) === true;
+    });
+    assert.deepEqual(await overlaps(), [], lang);
+  }
+});
+
+for (const [width, tall] of [
+  [320, 640],
+  [390, 640],
+  [390, 844],
+  [900, 900],
+  [1440, 900],
+] as const) {
+  test(`the weather fits at ${width} x ${tall} px and passes axe-core`, async () => {
+    await browser.resize(width, tall);
+    for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
+      await openBetweenStations('w', lang);
+      await until(`the page is ${lang}`, async () => (await language()) === lang);
+      await fieldsAppear();
+      for (const id of ['weatherMap', 'snowMap', 'legend'] as const) {
+        const { width: wide, height } = await (await visible(id)).getRect();
+        assert.ok(height >= 44 && wide >= 44, `${lang} ${id}: ${wide} x ${height} px`);
+      }
+      assert.deepEqual(await overlaps(), [], lang);
+      const scroll = await browser.driver.executeScript<number>(
+        'return Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)',
+      );
+      assert.ok(scroll <= width, `${lang}: the page is ${scroll} px wide`);
+      assert.deepEqual(await cutWords(), [], lang);
+      // All of the key is in view: nothing of it is behind the panel, cut off or needs scrolling.
+      const hidden = await browser.driver.executeScript<number>(
+        `const box = document.querySelector(arguments[0]).getBoundingClientRect();
+         const map = document.querySelector(arguments[1]).getBoundingClientRect();
+         const { scrollHeight, clientHeight } = document.querySelector(arguments[0]);
+         return Math.max(0, box.bottom - map.bottom, scrollHeight - clientHeight)`,
+        css('weatherKey'),
+        css('map'),
+      );
+      assert.equal(hidden, 0, `${lang}: ${hidden} px of the key are hidden`);
+    }
+    writeFileSync(
+      `${reports}/weather-closed-${width}-${tall}.png`,
+      await browser.driver.takeScreenshot(),
+      'base64',
+    );
+    await browser.driver.executeScript('arguments[0].focus()', await visible('map'));
+    await pressKey(Key.ENTER);
+    await weatherPopup();
+    await openLegend();
+    assert.deepEqual(await axeFindings(), []);
+    await browser.driver.executeScript(
+      'document.querySelector(arguments[0]).open = false; document.documentElement.dataset.theme = "dark"',
+      css('legend'),
+    );
+    assert.deepEqual(await axeFindings(), [], 'dark');
   });
 }

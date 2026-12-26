@@ -114,6 +114,18 @@ Requests are plain GETs without own headers. Each try has 15 seconds. After a ti
 - **Quota:** fewer than 10,000 calls per day, 5,000 per hour and 600 per minute, per IP address ([terms](https://open-meteo.com/en/terms)). One place costs 1.6 calls (header `X-RateLimit-Cost`: 3.2 for two places). The page asks for up to 40 places at once and keeps each forecast for one hour.
 - **Licence:** CC BY 4.0, free of charge only for non-commercial use. The [licence page](https://open-meteo.com/en/licence) asks for a link next to every place that shows the data.
 
+### Weather on the map
+
+Checked on 2026-12-26 with three requests: two for the fields, one for a point.
+
+- **Fields:** 120 points, 7 values for each hour, 48 hours. Answer: HTTP 200 after 0.3 s, 355 kB before compression, `Access-Control-Allow-Origin: *`.
+- **Cost:** 120 calls (`X-RateLimit-Cost: 120.0`). Each point counts. The limit was 600 a minute, and 480 were left.
+- **The page asks for less:** `precipitation`, `snowfall`, `temperature_2m` and `snowfall_height`. Sent as the page builds it: HTTP 200, 240 kB, 28 kB compressed, cost 120 calls, no gap.
+- **Frost:** when it snows at the ground of the model, `snowfall_height` is only about 70 m per °C below this ground. The page corrects it ([how](data-quality.md#weather-on-the-map)).
+- **One point:** 6 values for each hour, 3 days, sent as the page builds it. Answer: HTTP 200, 3.6 kB, cost 1 call, 72 hours without a gap.
+- **Snow line:** `snowfall_height` in m was there for all 5,760 hours of the sample.
+- **Limit reached:** HTTP 429. The page says so and asks nothing for 60 seconds. We did not see a real answer with 429. If it comes without the CORS header, the page can only say that the forecast does not load.
+
 ## Terrain Tiles: heights for the snow map
 
 Checked on 2026-12-25. These are heights of the ground, not snow. The page asks for them only while the snow map is on.
@@ -138,6 +150,8 @@ Checked on 2026-12-25. These are heights of the ground, not snow. The page asks 
 | DWD open data files                                      | No CORS header.                                                                                                                                |
 | Bavarian flood service (HND) and hydrology service (GKD) | HTML pages without CORS header.                                                                                                                |
 | Bright Sky                                               | CORS works, but the answer has no snow depth.                                                                                                  |
+| GeoSphere Austria, grid `nwp-v1-1h-2500m`                | Forecast with fields of 2.5 km. On 2026-12-26 the newest run was from 4 November 2026, so it is not usable.                                    |
+| DWD radar                                                | Checked on 2026-12-26: it covers only Germany. Many of our places are in Austria and South Tyrol.                                              |
 
 A public proxy could reach some of these. The project does not use one: it would see the visitors, could change the values, and would work around the choice of the data owner.
 

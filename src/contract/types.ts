@@ -317,6 +317,8 @@ export interface Layers {
   empty: boolean;
   /** The snow depth calculated between the stations. */
   snow: boolean;
+  /** The forecast of rain and snow. Never together with "snow". */
+  weather: boolean;
 }
 
 /** The centre and the zoom of the map. */

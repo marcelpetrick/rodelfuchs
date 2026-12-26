@@ -23,6 +23,7 @@ _Deutsch: Die Rodelkarte für Familien südlich von München, mit Schneehöhen, 
 - ❄️ **Live snow.** Your browser reads open data from Austria and South Tyrol.
 - 🛷 **68 places with sources**, 18 of them local tips. Plus about 190 runs from OpenStreetMap, marked "not checked".
 - 🗺️ **Snow map.** One tap colours the mountains by depth, calculated between the stations and marked as calculated.
+- 🌦️ **Weather on the map.** The forecast of rain and snow for the next 48 hours, with the height where rain turns into snow.
 - 🔍 **Honest values.** `~` is an estimate, `?` is unknown, and old values say so.
 - 👨‍👩‍👧 **Made for families.** The price for your family where we know it, and filters for free places and small children.
 - 🌧️ **A plan for today.** Rain moves a place down. If nothing is confirmed, you see who is worth a call.

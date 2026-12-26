@@ -303,6 +303,51 @@ const texts = {
   'snowmap.nearest':
     'Station la plus proche : {name}, {cm} cm à {m} m d’altitude, distance {km} km',
 
+  'layers.weather': 'Météo (prévision)',
+  'weathermap.button': 'Météo',
+  'weathermap.tip':
+    'Montre où il pleut ou neige dans les prochaines 48 heures. Prévision d’un modèle',
+  'weathermap.model': 'Prévision, modèle',
+  'weathermap.slider': 'Heure de la prévision',
+  'weathermap.hour': '{day} {hour} h',
+  'weathermap.span': '{day} {from}–{to} h',
+  'weathermap.today': 'Aujourd’hui',
+  'weathermap.morning': 'Demain matin',
+  'weathermap.afternoon': 'Demain après-midi',
+  'weathermap.rain': 'pluie',
+  'weathermap.both': 'pluie en bas, neige en haut',
+  'weathermap.bothShort': 'les deux',
+  'weathermap.snow': 'neige',
+  'weathermap.dry': 'sec',
+  'weathermap.from': 'dès {m} m',
+  'weathermap.line': 'Neige dès environ {from}–{to} m.',
+  'weathermap.oneLine': 'Neige dès environ {m} m.',
+  'weathermap.allDry': 'Ni pluie ni neige prévues pour cette heure.',
+  'weathermap.allRain': 'Pluie à toutes les altitudes.',
+  'weathermap.allSnow': 'Neige jusque dans les vallées.',
+  'weathermap.mixed': 'Pluie ou neige selon la case.',
+  'weathermap.allNone': 'Pas de données pour cette heure.',
+  'weathermap.partDry': 'Sec là où il y a des données.',
+  'weathermap.pointValley': 'Limite pluie-neige : jusque dans la vallée',
+  'weathermap.loading': 'La prévision se charge encore.',
+  'weathermap.limit':
+    'Le service météo n’accepte plus de demandes en ce moment, car il y en a eu trop. Réessaie dans quelques minutes.',
+  'weathermap.offline': 'Sans internet, aucune prévision ne se charge.',
+  'weathermap.failed': 'La prévision ne se charge pas en ce moment.',
+  'weathermap.retry': 'Réessayer',
+  'weathermap.amounts':
+    'Plus la couleur est forte, plus il en tombe en une heure. Paliers : {list} mm. Dans le modèle, 1 mm d’eau donne environ {cm} cm de neige fraîche.',
+  'weathermap.height':
+    'Le nombre dans une case est la limite pluie-neige : neige au-dessus, pluie en dessous. Il peut se tromper d’environ {m} m.',
+  'weathermap.limits':
+    '« Pluie » veut dire : la limite pluie-neige est au-dessus de presque toutes les hauteurs de la case. « Neige » veut dire : elle est au moins {m} m sous presque toutes les vallées.',
+  'weathermap.fields':
+    'Une case fait environ 28 km de large et montre la prévision pour son centre. Touche la carte pour voir un point précis.',
+  'weathermap.loaded': 'Chargé : {time}',
+  'weathermap.amount': 'pluie {mm} mm, neige fraîche {cm} cm',
+  'weathermap.pointLine': 'Limite pluie-neige : environ {m} m',
+  'weathermap.pointHeight': 'Altitude du lieu dans le modèle : {m} m',
+  'weathermap.near': 'Le lieu est proche de la limite pluie-neige : pluie et neige sont possibles.',
   'distance.title': 'Mesurer à vol d’oiseau',
   'distance.origin': 'Départ',
   'origin.munich': 'Munich, centre',
@@ -402,7 +447,7 @@ const texts = {
   'about.components': 'Logiciels utilisés',
   'about.privacy': 'Vie privée',
   'about.privacyText':
-    'Nous ne collectons aucune donnée. Les réglages et les mesures restent dans ton navigateur. L’hébergeur de la page, la carte et les sources voient ton adresse IP, comme sur tout site web. Si tu actives la carte de neige, Amazon Web Services voit aussi ton adresse IP : les altitudes du terrain viennent de là. Nous demandons ta position seulement si tu le veux.',
+    'Nous ne collectons aucune donnée. Les réglages et les mesures restent dans ton navigateur. L’hébergeur de la page, la carte et les sources voient ton adresse IP, comme sur tout site web. Si tu actives la carte de neige, Amazon Web Services voit aussi ton adresse IP : les altitudes du terrain viennent de là. Si tu touches la carte quand la météo est active, ou si tu ouvres une station de neige, ce point est envoyé à Open-Meteo. Nous demandons ta position seulement si tu le veux.',
   'about.limits': 'Limites des données',
   'about.limitsText':
     'Les stations de neige sont souvent plus haut que la pente de luge. Les valeurs avec ~ sont estimées. Nous ne connaissons pas tous les sites de luge. Seul l’exploitant sait avec certitude si un site est ouvert. Cette page n’avertit pas des avalanches.',
@@ -423,7 +468,7 @@ const texts = {
   'help.controls': 'Les boutons',
   'help.keyboard': 'Avec le clavier',
   'help.keyboardText':
-    'Tab passe à l’élément suivant. Les flèches déplacent la carte, + et − changent le zoom. Entrée ouvre un site, Échap ferme une fenêtre. Quand la carte de neige est active, Entrée sur la carte montre la valeur en son centre.',
+    'Tab passe à l’élément suivant. Les flèches déplacent la carte, + et − changent le zoom. Entrée ouvre un site, Échap ferme une fenêtre. Quand la carte de neige ou la météo est active, Entrée sur la carte montre la valeur en son centre.',
 
   'compare.title': 'Comparaison',
   'compare.link': 'En savoir plus',

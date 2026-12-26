@@ -30,6 +30,8 @@ export interface Translator {
   /** Day and time in Munich, for example "24.12., 21:40". */
   dateTime(iso: string): string;
   day(iso: string): string;
+  /** The short name of the day in Munich, for example "Sa". */
+  weekday(iso: string): string;
 }
 
 /** Creating an Intl formatter is slow, and one drawing of the list needs hundreds of numbers. */
@@ -71,6 +73,8 @@ export function createTranslator(lang: UiLang): Translator {
         minimumFractionDigits: digits,
       }),
   );
+  /** Only the forecast on the map needs it, so it is made at its first use. */
+  let weekday: ((iso: string) => string) | undefined;
   const number = (value: number, digits = 0): string => numbers(digits).format(value);
   return {
     lang,
@@ -91,5 +95,6 @@ export function createTranslator(lang: UiLang): Translator {
     temperature: (celsius) => `${number(Math.round(celsius) + 0).replace('-', '−')} °C`,
     dateTime: times({ day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
     day: times({ day: '2-digit', month: '2-digit', year: 'numeric' }),
+    weekday: (iso) => (weekday ??= times({ weekday: 'short' }))(iso),
   };
 }

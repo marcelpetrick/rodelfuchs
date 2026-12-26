@@ -300,6 +300,51 @@ const texts = {
   'snowmap.ground': 'Altitud del terreno: {m} m',
   'snowmap.nearest': 'Estación más cercana: {name}, {cm} cm a {m} m de altitud, distancia {km} km',
 
+  'layers.weather': 'Tiempo (pronóstico)',
+  'weathermap.button': 'Tiempo',
+  'weathermap.tip':
+    'Muestra dónde llueve o nieva en las próximas 48 horas. Pronóstico de un modelo',
+  'weathermap.model': 'Pronóstico, modelo',
+  'weathermap.slider': 'Hora del pronóstico',
+  'weathermap.hour': '{day} {hour}:00',
+  'weathermap.span': '{day} {from}:00–{to}:00',
+  'weathermap.today': 'Hoy',
+  'weathermap.morning': 'Mañana por la mañana',
+  'weathermap.afternoon': 'Mañana por la tarde',
+  'weathermap.rain': 'lluvia',
+  'weathermap.both': 'abajo lluvia, arriba nieve',
+  'weathermap.bothShort': 'ambas',
+  'weathermap.snow': 'nieve',
+  'weathermap.dry': 'seco',
+  'weathermap.from': 'desde {m} m',
+  'weathermap.line': 'Nieve desde unos {from}–{to} m.',
+  'weathermap.oneLine': 'Nieve desde unos {m} m.',
+  'weathermap.allDry': 'No se pronostica lluvia ni nieve para esta hora.',
+  'weathermap.allRain': 'Lluvia a todas las alturas.',
+  'weathermap.allSnow': 'Nieve hasta en los valles.',
+  'weathermap.mixed': 'Lluvia o nieve según la casilla.',
+  'weathermap.allNone': 'No hay datos para esta hora.',
+  'weathermap.partDry': 'Seco donde hay datos.',
+  'weathermap.pointValley': 'Cota de nieve: hasta el valle',
+  'weathermap.loading': 'El pronóstico todavía se está cargando.',
+  'weathermap.limit':
+    'El servicio meteorológico no acepta más consultas ahora, porque ha habido demasiadas. Inténtalo de nuevo en unos minutos.',
+  'weathermap.offline': 'Sin internet no se carga ningún pronóstico.',
+  'weathermap.failed': 'El pronóstico no se carga ahora.',
+  'weathermap.retry': 'Reintentar',
+  'weathermap.amounts':
+    'Cuanto más fuerte es el color, más cae en una hora. Niveles: {list} mm. En el modelo, 1 mm de agua da unos {cm} cm de nieve nueva.',
+  'weathermap.height':
+    'El número de una casilla es la cota de nieve: nieve por encima, lluvia por debajo. Puede fallar en unos {m} m.',
+  'weathermap.limits':
+    '«Lluvia» significa: la cota de nieve está por encima de casi todas las alturas de la casilla. «Nieve» significa: está al menos {m} m por debajo de casi todos los valles.',
+  'weathermap.fields':
+    'Una casilla mide unos 28 km de ancho y muestra el pronóstico para su centro. Toca el mapa para ver un punto exacto.',
+  'weathermap.loaded': 'Cargado: {time}',
+  'weathermap.amount': 'lluvia {mm} mm, nieve nueva {cm} cm',
+  'weathermap.pointLine': 'Cota de nieve: unos {m} m',
+  'weathermap.pointHeight': 'Altitud del lugar en el modelo: {m} m',
+  'weathermap.near': 'El lugar está cerca de la cota de nieve: son posibles lluvia y nieve.',
   'distance.title': 'Medir en línea recta',
   'distance.origin': 'Salida',
   'origin.munich': 'Múnich, centro',
@@ -399,7 +444,7 @@ const texts = {
   'about.components': 'Software utilizado',
   'about.privacy': 'Privacidad',
   'about.privacyText':
-    'No recogemos datos. Los ajustes y las mediciones se quedan en tu navegador. El proveedor de la página, el mapa y las fuentes de datos ven tu dirección IP, como en cualquier web. Si activas el mapa de nieve, Amazon Web Services también ve tu dirección IP: de ahí vienen las altitudes del terreno. Solo pedimos tu ubicación si tú quieres.',
+    'No recogemos datos. Los ajustes y las mediciones se quedan en tu navegador. El proveedor de la página, el mapa y las fuentes de datos ven tu dirección IP, como en cualquier web. Si activas el mapa de nieve, Amazon Web Services también ve tu dirección IP: de ahí vienen las altitudes del terreno. Si tocas el mapa con el tiempo activado o abres una estación de nieve, ese punto se envía a Open-Meteo. Solo pedimos tu ubicación si tú quieres.',
   'about.limits': 'Límites de los datos',
   'about.limitsText':
     'Las estaciones de nieve suelen estar más altas que la ladera para trineos. Los valores con ~ son estimados. No conocemos todos los lugares para trineos. Solo el responsable sabe con seguridad si un lugar está abierto. Esta página no avisa de aludes.',
@@ -420,7 +465,7 @@ const texts = {
   'help.controls': 'Los botones',
   'help.keyboard': 'Con el teclado',
   'help.keyboardText':
-    'Tab pasa al siguiente elemento. Las flechas mueven el mapa, + y − cambian el zoom. Intro abre un lugar, Escape cierra una ventana. Con el mapa de nieve activo, Intro sobre el mapa muestra el valor en su centro.',
+    'Tab pasa al siguiente elemento. Las flechas mueven el mapa, + y − cambian el zoom. Intro abre un lugar, Escape cierra una ventana. Con el mapa de nieve o el tiempo activo, Intro sobre el mapa muestra el valor en su centro.',
 
   'compare.title': 'Comparación',
   'compare.link': 'Más información',
