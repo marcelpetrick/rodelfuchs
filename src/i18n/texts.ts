@@ -827,6 +827,12 @@ export const TEXTS = {
   'detail.days': ['Die nächsten Tage (Modell)', 'The next days (model)'],
   'detail.dayRange': ['{min} bis {max}', '{min} to {max}'],
   'detail.daySnow': ['{cm} cm Neuschnee', '{cm} cm of new snow'],
+
+  // The limit of a source
+  'sources.error.limit': [
+    'Quelle nimmt gerade keine weiteren Anfragen an, weil es zu viele waren',
+    'the source takes no more requests right now, because there were too many',
+  ],
 } as const satisfies Record<string, readonly [de: string, en: string]>;
 
 export type TextKey = keyof typeof TEXTS;

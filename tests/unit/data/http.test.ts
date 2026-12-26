@@ -64,9 +64,12 @@ describe('getJson', () => {
     expect(fetch).toHaveBeenCalledTimes(3);
   });
 
-  it.each([404, 429])('does not repeat a request that the server refused (%i)', async (status) => {
+  it.each([
+    [404, 'http'],
+    [429, 'limit'],
+  ])('does not repeat a request that the server refused (%i)', async (status, code) => {
     const fetch = vi.fn<FetchFn>(() => Promise.resolve(new Response('', { status })));
-    await expect(ask(fetch)).rejects.toMatchObject({ code: 'http' });
+    await expect(ask(fetch)).rejects.toMatchObject({ code });
     expect(fetch).toHaveBeenCalledOnce();
   });
 

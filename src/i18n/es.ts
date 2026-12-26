@@ -543,6 +543,7 @@ const texts = {
   'detail.days': 'Los próximos días (modelo)',
   'detail.dayRange': 'de {min} a {max}',
   'detail.daySnow': '{cm} cm de nieve nueva',
+  'sources.error.limit': 'la fuente no acepta más consultas ahora, porque ha habido demasiadas',
 } as const satisfies Record<TextKey, string>;
 
 export default { texts, places };

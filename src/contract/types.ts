@@ -143,7 +143,8 @@ export interface Weather {
     temperatureC: number | null;
     snowfallCm: number | null;
     rainMm: number | null;
-    snowDepthCm: number | null;
+    /** Not loaded any more. Only records cached by an older version have it. */
+    snowDepthCm?: number | null;
     weatherCode: number | null;
     /** The highest gust of the hour before. Missing in records cached by an older version. */
     gustKmh?: number | null;
@@ -172,7 +173,8 @@ export interface SourceState {
   recordCount: number;
   lastSuccessAt: string | null;
   lastAttemptAt: string | null;
-  error: 'offline' | 'timeout' | 'http' | 'malformed' | 'network' | null;
+  /** 'limit' = the server refuses more requests for now (HTTP 429). */
+  error: 'offline' | 'timeout' | 'limit' | 'http' | 'malformed' | 'network' | null;
   /** True when the shown records came from the local cache. */
   fromCache: boolean;
 }
