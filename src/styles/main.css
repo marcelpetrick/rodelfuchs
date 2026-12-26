@@ -2634,8 +2634,10 @@ legend {
     max-width: 62px;
     font-size: 0.6875rem;
   }
+}
 
-  /* The words alone fit beside the zoom buttons, also with a wide font. */
+/* The words alone fit beside the zoom buttons, also with a wide font. */
+@media (max-width: 389px) {
   .map-overlay {
     column-gap: 6px;
   }
@@ -2700,6 +2702,25 @@ legend {
 
   .weather-swatch {
     width: 24px;
+  }
+}
+
+/* A phone held sideways: the hour and its slider share the first line, the rest scrolls. */
+@media (max-width: 56.24em) and (max-height: 480px) {
+  .weather-key {
+    grid-template-columns: auto 1fr;
+    gap: 3px 12px;
+    align-items: center;
+    max-height: max(36px, calc(100dvh - var(--toolbar) - var(--sheet) - 112px));
+    padding-block: 3px;
+
+    > :is(.weather-quick, .weather-status, .weather-signs, .chip) {
+      grid-column: 1 / -1;
+    }
+
+    p > span {
+      display: none;
+    }
   }
 }
 

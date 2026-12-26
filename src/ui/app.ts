@@ -272,6 +272,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       }
     },
   });
+  // Somebody has chosen a size now, so closing the window must not change it.
+  handle.addEventListener('click', () => (madeRoom = false));
   legendBox.before(snowMap.button, weatherMap.button);
   overlay.append(snowMap.key, weatherMap.key);
 
