@@ -4,9 +4,9 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-26, 22:00 CET. **v0.8.1 is public** ([proof](release-checklist.md#v081-2026-12-26)): the maintenance pass (P12). v0.8.0 before it brought the weather on the map (P11, issue 4).
+Status: 2026-12-26, 23:05 CET. **v0.9.0 is public**: gusts, thaw, official warnings and the end of issue 4 (P13).
 
-The work goes on since 21:35 CET with step P13. The pull request of P13 closes issue 4, as the owner asked.
+The work goes on since 21:35 CET with step P13. Pull request 5 closed issue 4, as the owner asked. Next is v0.10.0: search, tooltips on touch, the next days, the open findings of the [design review](design-review.md) and the limit of the weather service.
 
 What happened on 2026-12-26:
 
@@ -124,7 +124,7 @@ Every wish of the owner, with the step that handles it.
 | 2026-12-25 | A snow map: the calculated snow depth between the stations                                                       | P10        |
 | 2026-12-26 | Run the maintenance pass: dependencies, documents, badges, pipeline                                              | P12        |
 | 2026-12-26 | Weather on the map: rain is a problem, snow is fun; as a layer with a time slider and for each station (issue 4) | P11        |
-| 2026-12-26 | Up to eight subagents at once                                                                                    | P13        |
+| 2026-12-26 | Up to eight subagents at once; later the same day: at most four                                                  | P13        |
 | 2026-12-26 | Fix all open points; finish issue 4, comment on it and close it with a pull request                              | P13        |
 | 2026-12-26 | Review each branch before the merge; run the maintenance pass from time to time, without mutation tests          | P13        |
 
