@@ -57,7 +57,7 @@ Holes that we looked for, and the answers:
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Rain in the valley and snow above lie in one field of about 28 km      | The low and the high ground of each field decide. Between them the field has its own look and names the line                               |
 | The snow line looks sharper than it is                                 | The page says "about" and names 200 m. This is our assumption. "Snow" needs a line 200 m below the valley                                  |
-| 120 points and up to 314 calls of the start come near 600 a minute     | One download an hour. After "limit reached" the page asks nothing for a minute and says so                                                 |
+| 120 points and up to 296 calls of the start come near 600 a minute     | One download an hour. After "limit reached" the page asks nothing for a minute and says so                                                 |
 | A field shows the model at its centre, not its average                 | The legend says so. A tap asks for the exact point                                                                                         |
 | An hour in the forecast is the hour before the named time              | The window writes "13–14 h"                                                                                                                |
 | The first picture, a failure and an old forecast look like dry weather | Everything without a value is hatched. An old forecast says so, after 12 hours it is gone                                                  |

@@ -5,7 +5,7 @@ import { LIMITS } from './config';
 import type { EngineEvent } from './engine';
 import { browserDeps, createHost, type Request, type Response } from './protocol';
 import type { WeatherPlace } from './providers/openmeteo';
-import { initialSources } from './sources';
+import { initialSources, WEATHER_SOURCE } from './sources';
 
 type NewRequest =
   { type: 'load' } | { type: 'weather'; places: WeatherPlace[] } | { type: 'clear' };
@@ -42,6 +42,11 @@ export function createClient(createWorker: () => Worker): DataClient {
   let readyTimer: ReturnType<typeof setTimeout> | undefined;
   let refreshTimer: ReturnType<typeof setTimeout> | undefined;
   let weatherTimer: ReturnType<typeof setTimeout> | undefined;
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  /** When to ask again for the weather after "limit reached". null = no try is planned. */
+  let retryAt: number | null = null;
+  /** One try for each refresh. */
+  let hasRetried = false;
   let nextId = 1;
   let running: Promise<void> | null = null;
   let lastRun = 0;
@@ -90,6 +95,7 @@ export function createClient(createWorker: () => Worker): DataClient {
     limits.delete(response.id);
     pending.delete(response.id);
     publish({ worker: info, loading: pending.size > 0 });
+    if (done?.request.type === 'weather') planRetry();
     done?.resolve();
   }
 
@@ -168,10 +174,35 @@ export function createClient(createWorker: () => Worker): DataClient {
     refreshTimer = setTimeout(() => void run(), wait);
   }
 
+  /** The service counts by the minute: after "limit reached" one more try is worth it. */
+  function planRetry(): void {
+    const weather = snapshot.sources.find(({ id }) => id === WEATHER_SOURCE);
+    if (weather?.error !== 'limit' || hasRetried) return;
+    hasRetried = true;
+    retryAt = Date.now() + LIMITS.limitPauseMs + Math.random() * LIMITS.limitSpreadMs;
+    scheduleRetry();
+  }
+
+  function scheduleRetry(): void {
+    clearTimeout(retryTimer);
+    if (retryAt === null || document.hidden) return;
+    retryTimer = setTimeout(
+      () => {
+        retryAt = null;
+        // The engine asks only for the places without a fresh forecast.
+        void ask({ type: 'weather', places: [...places.values()] });
+      },
+      Math.max(0, retryAt - Date.now()),
+    );
+  }
+
   function run(): Promise<void> {
     // Two wishes at the same time share one run.
     if (running) return running;
     clearTimeout(refreshTimer);
+    clearTimeout(retryTimer);
+    retryAt = null;
+    hasRetried = false;
     lastRun = Date.now();
     running = Promise.all([
       ask({ type: 'load' }),
@@ -185,7 +216,15 @@ export function createClient(createWorker: () => Worker): DataClient {
 
   function listen(): void {
     const options = { signal: events.signal };
-    document.addEventListener('visibilitychange', schedule, options);
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        // In this order: a refresh that is due starts first and drops the try.
+        schedule();
+        scheduleRetry();
+      },
+      options,
+    );
     window.addEventListener(
       'online',
       () => {
@@ -252,6 +291,7 @@ export function createClient(createWorker: () => Worker): DataClient {
       events.abort();
       clearTimeout(refreshTimer);
       clearTimeout(weatherTimer);
+      clearTimeout(retryTimer);
       for (const id of pending.keys()) send?.({ id: 0, type: 'cancel', target: id });
       stopLimits();
       worker?.terminate();

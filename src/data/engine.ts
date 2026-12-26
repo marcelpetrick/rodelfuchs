@@ -241,9 +241,11 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
         batches(wanted).map((batch) => runWeather(batch, signal)),
       );
       for (const { id } of wanted) asked.delete(id);
-      const failed = results.find((result) => result.status === 'rejected');
+      const failures = results.filter((result) => result.status === 'rejected');
+      // The page asks again after "limit", so this reason counts before the others.
+      const failed = failures.find(({ reason }) => errorCode(reason) === 'limit') ?? failures.at(0);
       update(WEATHER_SOURCE, { recordCount: forecasts.size });
-      if (failed && results.every((result) => result.status === 'rejected')) {
+      if (failed && failures.length === results.length) {
         fail(WEATHER_SOURCE, failed.reason);
         return;
       }

@@ -12,6 +12,10 @@ export const LIMITS = {
   maxParallel: 4,
   refreshMs: 15 * MINUTE,
   cooldownMs: 60_000,
+  /** The weather service counts by the minute. After "limit reached" the page waits this long. */
+  limitPauseMs: MINUTE,
+  /** Up to this much more, by chance: two phones in one home must not ask together. */
+  limitSpreadMs: 15_000,
   /** The worker must report "ready" in this time, or the main thread takes over. */
   workerReadyMs: 5_000,
   /**

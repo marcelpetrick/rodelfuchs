@@ -38,6 +38,8 @@ async function once(url: string, deps: HttpDeps, signal: AbortSignal): Promise<u
   signal.addEventListener('abort', cancel);
   try {
     const response = await deps.fetch(url, { signal: controller.signal });
+    // More requests make it worse, so there is no quick retry.
+    if (response.status === 429) throw new SourceError('limit');
     if (!response.ok) throw new SourceError('http', response.status >= 500);
     const body = await response.text();
     try {

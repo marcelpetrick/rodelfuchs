@@ -210,7 +210,7 @@ describe('weather', () => {
       snowingNow: null,
       fetchedAt: '2026-12-24T22:00:00.000Z',
     });
-    expect(second.state('open-meteo')).toMatchObject({ status: 'stale', error: 'http' });
+    expect(second.state('open-meteo')).toMatchObject({ status: 'stale', error: 'limit' });
   });
 
   it('keeps the forecasts that arrived when another part fails', async () => {
@@ -226,7 +226,7 @@ describe('weather', () => {
     await first.engine.weather(many, signal);
     expect(first.state('open-meteo')).toMatchObject({
       status: 'stale',
-      error: 'http',
+      error: 'limit',
       recordCount: 40,
       lastSuccessAt: '2026-12-24T22:00:00.000Z',
     });
