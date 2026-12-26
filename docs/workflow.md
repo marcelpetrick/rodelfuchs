@@ -6,7 +6,7 @@ This page shows how to check, test and release RodelFuchs.
 
 - Linux, Git, Node.js 26 with npm (exact version: [.nvmrc](../.nvmrc)), curl and ShellCheck.
 - Google Chrome with a matching chromedriver, and Mozilla Firefox.
-- The font DejaVu Sans, for one [browser test](#browser-tests).
+- The font DejaVu Sans, for the [browser tests](#browser-tests).
 - Python 3, only to pack the files of a release by hand ([release-files.ts](../scripts/release-files.ts)).
 
 The pipeline installs the rest: the npm packages, actionlint and geckodriver, each in a fixed version.
@@ -42,8 +42,8 @@ local port. `dist/` stays unchanged.
 - Pictures of each case: `artifacts/e2e-chrome/` and `artifacts/e2e-firefox/`.
 - Other programs: set `E2E_CHROME`, `E2E_CHROMEDRIVER` or `E2E_FIREFOX` to a full path.
 
-**The font DejaVu Sans.** The case "the toolbar fits also with a wide font" needs it and fails with a clear message
-without it. The Ubuntu package is `fonts-dejavu-core`.
+**The font DejaVu Sans.** The cases "the toolbar fits also with a wide font" and "the pipeline gives the page the wide
+font" need it and fail with a clear message without it. The Ubuntu package is `fonts-dejavu-core`.
 Check it with `fc-list "DejaVu Sans"`: the list must not be empty. On GitHub the workflows install a fixed version
 with [install-tool.sh](../scripts/install-tool.sh) (D-115). The pipeline runs all browser tests with this font as the
 font of the system ([fonts.conf](../config/fonts.conf)), as on GitHub. So a text that is too wide there fails here too.
