@@ -10,6 +10,19 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.7.1',
+    notes: {
+      de: [
+        'Schneekarte: Falsche Messwerte einzelner Stationen werden öfter erkannt, richtige seltener weggelassen',
+        'Schneekarte: Die Prüfung der Stationen braucht nur noch etwa halb so lang',
+      ],
+      en: [
+        'Snow map: wrong readings of single stations are found more often, right ones are left out less often',
+        'Snow map: the check of the stations takes only about half the time',
+      ],
+    },
+  },
+  {
     version: '0.7.0',
     notes: {
       de: [
