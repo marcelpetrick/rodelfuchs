@@ -33,6 +33,10 @@ _Deutsch: Die Rodelkarte für Familien südlich von München, mit Schneehöhen, 
 
 _The snow map. White valleys are bare, hatched areas have no data._
 
+[![The weather map: green is rain, blue is snow, ochre is rain below and snow above the named height](docs/img/weather.png)](https://marcelpetrick.github.io/rodelfuchs/#layers=w)
+
+_The weather map. Choose the hour, or tap a point for its own forecast._
+
 | On a phone                                                           | In the dark                                                     |
 | -------------------------------------------------------------------- | --------------------------------------------------------------- |
 | <img src="docs/img/phone.png" alt="The map on a phone" width="240"/> | <img src="docs/img/dark.png" alt="The dark theme" width="520"/> |
@@ -51,7 +55,7 @@ Something wrong or missing?
 
 ## Run it yourself
 
-You need Linux, Git and Node.js 24.
+You need Linux, Git and Node.js 26.
 
 ```bash
 git clone https://github.com/marcelpetrick/rodelfuchs.git

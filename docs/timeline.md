@@ -3,6 +3,19 @@
 This page shows how RodelFuchs grew. Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.8.0
+
+2026-12-26 13:03 UTC. The weather on the map: the forecast of rain and snow for 48 hours, with a time slider. Where both are
+possible, the map names the height from which it snows. A tap gives the forecast of this point.
+
+![The weather map of v0.8.0 on a wide screen](img/timeline/v0.8.0.png)
+
+## v0.7.1
+
+2026-12-26 11:03 UTC. The snow map finds wrong stations better and keeps the right ones.
+
+![The snow map of v0.7.1 on a wide screen](img/timeline/v0.7.1.png)
+
 ## v0.7.0
 
 2026-12-25 21:14 UTC. The snow map: colours show the calculated depth between the stations. White valleys are bare, and

@@ -22,6 +22,38 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.8.0 (2026-12-26)
+
+| Check                                   | Result                                                                                                                                                                                                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CI on `main`                            | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51950829664). The [run before](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51947612426) was red: with the wide font of the runners the weather did not fit on small phones. Fixed before the tag |
+| Release workflow                        | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51951188640), all seven jobs                                                                                                                                                                                  |
+| `version.json`                          | 0.8.0, commit 3f7fbcc                                                                                                                                                                                                                                                          |
+| Release page                            | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.8.0); all checksums are right; the page has the same two SBOM files                                                                                                        |
+| Live check, Chrome 159 and Firefox 162  | all good, 693 records                                                                                                                                                                                                                                                          |
+| Weather on the public page, Chrome      | fields, slider, and the forecast of a point with the real forecast; no message in the console                                                                                                                                                                                  |
+| Pictures of the public page             | 320, 390 and 1440 px in light, 1440 px in dark                                                                                                                                                                                                                                 |
+| Reviews in a fresh context              | two rounds. All findings of high and medium severity are fixed, the low ones too. The last fixes had no third review; they have tests                                                                                                                                          |
+| Forecast compared with the real weather | not checked                                                                                                                                                                                                                                                                    |
+| Rollback workflow                       | not tried on GitHub yet                                                                                                                                                                                                                                                        |
+| Snow values, family prices, links       | not checked again                                                                                                                                                                                                                                                              |
+| Real phone                              | not checked, needs the owner                                                                                                                                                                                                                                                   |
+
+### v0.7.1 (2026-12-26)
+
+| Check                                  | Result                                                                                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                           | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51937898841)                                                                                           |
+| Release workflow                       | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/51938140354), all seven jobs                                                                           |
+| `version.json`                         | 0.7.1, commit 1c053c7                                                                                                                                                   |
+| Release page                           | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.7.1); all checksums are right; the page has the same two SBOM files |
+| Live check, Chrome 159 and Firefox 162 | all good, 693 records                                                                                                                                                   |
+| Snow map on the public page, Chrome    | 0 cm in Innsbruck, Mayrhofen, Kufstein, Lienz and Landeck, 8 cm in Garmisch, "no data" in Munich; the same at zoom 8 and 11                                             |
+| Review in a fresh context              | one round, no high finding; one medium and three low ones fixed                                                                                                         |
+| Real phone                             | not checked, needs the owner                                                                                                                                            |
+
+## Earlier releases
+
 ### v0.7.0 (2026-12-25)
 
 | Check                                  | Result                                                                                                                                                                                                       |
@@ -38,8 +70,6 @@ did not check something. Never write a result that you did not see.
 | Rollback workflow                      | not tried on GitHub yet                                                                                                                                                                                      |
 | Snow values, family prices, links      | not checked again                                                                                                                                                                                            |
 | Real phone                             | not checked, needs the owner                                                                                                                                                                                 |
-
-## Earlier releases
 
 ### v0.6.1 (2026-12-25)
 

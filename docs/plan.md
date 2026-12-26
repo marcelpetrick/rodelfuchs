@@ -4,7 +4,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-25, 22:20 CET. **v0.7.0 is public** ([proof](release-checklist.md#v070-2026-12-25)): the snow map (P10) and the shorter documents (P9).
+Status: 2026-12-26, 14:10 CET. **v0.8.0 is public** ([proof](release-checklist.md#v080-2026-12-26)): the weather on the map (P11, issue 4). v0.7.1 before it made the check of the snow stations better. The maintenance pass (P12) is the next release.
 
 ## Next
 
@@ -96,27 +96,29 @@ Every wish of the owner, with the step that handles it.
 | 2026-12-25 | Second review of the whole code; fix all findings                                                                | P7         |
 | 2026-12-25 | Look for new facts about the places and new weather data                                                         | P4         |
 | 2026-12-25 | A snow map: the calculated snow depth between the stations                                                       | P10        |
+| 2026-12-26 | Run the maintenance pass: dependencies, documents, badges, pipeline                                              | P12        |
 | 2026-12-26 | Weather on the map: rain is a problem, snow is fun; as a layer with a time slider and for each station (issue 4) | P11        |
 
 ## Steps
 
-| Step | Delivers                                                                 | Files                                     | Status  |
-| ---- | ------------------------------------------------------------------------ | ----------------------------------------- | ------- |
-| P0   | Scaffold, shared contract, plan                                          | root, `src/contract`                      | done    |
-| P1-A | Live data: providers, web worker, cache                                  | `src/data`                                | done    |
-| P1-B | Page: map, list, details, themes, languages, snowfall, foxes             | `src/ui`, `src/map`, `src/i18n`, `public` | done    |
-| P1-C | Destination registry, prices, filters, distance                          | `registry`, `src/domain`                  | done    |
-| P1-D | Pipeline, release, browser tests, SBOM, project documents                | `.github`, `scripts`, `tests/e2e`, `docs` | done    |
-| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox | all                                       | done    |
-| P3   | Reviews in a fresh context: code, design and usability, facts, security  | all                                       | done    |
-| P4   | Fixes and features in small releases                                     | all                                       | running |
-| P5   | GitHub description and topics, maintenance pass, release checklist       | docs                                      | done    |
-| P6   | SBOM in both formats (v0.5.0)                                            | `scripts`, release                        | done    |
-| P7   | Profiling, whole-code review, fixes                                      | all                                       | done    |
-| P8   | Five languages with a flag menu                                          | `src/i18n`, `src/ui`                      | done    |
-| P9   | Documents that are crisp and correct, fixes in the pipeline              | `docs`, `README.md`, `.github`            | done    |
-| P10  | Layer with the calculated snow depth between the stations                | `src`, `docs`                             | done    |
-| P11  | Layer with the forecast of rain and snow, and the forecast of a point    | `src`, `docs`                             | running |
+| Step | Delivers                                                                             | Files                                     | Status  |
+| ---- | ------------------------------------------------------------------------------------ | ----------------------------------------- | ------- |
+| P0   | Scaffold, shared contract, plan                                                      | root, `src/contract`                      | done    |
+| P1-A | Live data: providers, web worker, cache                                              | `src/data`                                | done    |
+| P1-B | Page: map, list, details, themes, languages, snowfall, foxes                         | `src/ui`, `src/map`, `src/i18n`, `public` | done    |
+| P1-C | Destination registry, prices, filters, distance                                      | `registry`, `src/domain`                  | done    |
+| P1-D | Pipeline, release, browser tests, SBOM, project documents                            | `.github`, `scripts`, `tests/e2e`, `docs` | done    |
+| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox             | all                                       | done    |
+| P3   | Reviews in a fresh context: code, design and usability, facts, security              | all                                       | done    |
+| P4   | Fixes and features in small releases                                                 | all                                       | running |
+| P5   | GitHub description and topics, maintenance pass, release checklist                   | docs                                      | done    |
+| P6   | SBOM in both formats (v0.5.0)                                                        | `scripts`, release                        | done    |
+| P7   | Profiling, whole-code review, fixes                                                  | all                                       | done    |
+| P8   | Five languages with a flag menu                                                      | `src/i18n`, `src/ui`                      | done    |
+| P9   | Documents that are crisp and correct, fixes in the pipeline                          | `docs`, `README.md`, `.github`            | done    |
+| P10  | Layer with the calculated snow depth between the stations                            | `src`, `docs`                             | done    |
+| P11  | Layer with the forecast of rain and snow, and the forecast of a point                | `src`, `docs`                             | done    |
+| P12  | Maintenance: Node.js 26, documents, the same font in the local pipeline as on GitHub | `docs`, `config`, pipeline                | done    |
 
 ## Decisions
 
