@@ -61,14 +61,14 @@ The coloured picture uses heights one zoom step coarser than the map. The value 
 
 It shows a hatching and no value in these cases:
 
-| Case                                                               | Reason                                                                                                                                                                    |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fewer than 3 stations up to 40 km away                             | Too little for a line                                                                                                                                                     |
-| No station up to about 19 km away                                  | The colour gets weaker before this limit                                                                                                                                  |
-| More than about 250 m above the highest of these stations          | Nobody measures there. Up to this limit the depth does not grow above the value at the highest station                                                                    |
-| More than about 250 m below the lowest one, when that one has snow | The snow may end somewhere between them. Only when the lowest station measured less than 5 cm, the valley below it can count as bare                                      |
-| The map is further out than zoom 8                                 | The heights are too coarse there: a valley would get the snow of its mountains. The page asks to zoom in                                                                  |
-| The heights of the ground are not there yet, or did not load       | A download may take 15 seconds. After that the hatching stays, and the page says so once. When the web worker says nothing for 10 seconds, the page calculates without it |
+| Case                                                                                       | Reason                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fewer than 3 stations up to 40 km away                                                     | Too little for a line                                                                                                                                                                                |
+| No station up to about 19 km away                                                          | The colour gets weaker before this limit                                                                                                                                                             |
+| More than about 250 m above the highest of these stations                                  | Nobody measures there. Up to this limit the depth does not grow above the value at the highest station                                                                                               |
+| More than about 250 m below the lowest one, when that one has snow or is the only bare one | The snow may end somewhere between them, or the one reading may be wrong. Only when the lowest station and a second one up to 40 km away measured less than 5 cm, the valley below can count as bare |
+| The map is further out than zoom 8                                                         | The heights are too coarse there: a valley would get the snow of its mountains. The page asks to zoom in                                                                                             |
+| The heights of the ground are not there yet, or did not load                               | A download may take 15 seconds. After that the hatching stays, and the page says so once. When the web worker says nothing for 10 seconds, the page calculates without it                            |
 
 **How good it is.** The test leaves out one station, calculates its depth from the others and compares. Snapshot of 25 December 2026, 17:34 UTC, 215 stations, 202 of them with enough others around:
 
@@ -88,6 +88,14 @@ The snow map takes the height of the ground from its tiles, not from the station
 | 12 and closer   |    18.0 cm |                          28.7 cm |
 
 The page repeats the first test with the stations of the moment. The legend shows its mean error plus 10 %, so the number also holds at zoom 8: about 20 cm on 25 December. `tests/unit/domain/snow-field.test.ts` does all of this with the snapshot. The heights at the stations are in `tests/fixtures/map/heights-2026-12-25.json`.
+
+**A station that wrongly reports bare ground.** The test in step 2 cannot find it at the depths of this snapshot. The deepest reading is 196 cm, and "too little" starts at 250 cm. We set each of the 164 stations with 5 cm or more to 0, one at a time: the test found none, also with many others around.
+
+- **No sharper test.** We tried this rule: two others that lie no higher both have much more snow. To keep every right station, also with three times the snow, it must start at about 150 cm. Of the values 50, 75, 100, 150 and 250 cm, that is the first without a false alarm. There fewer than 1 in 1,000 pairs of neighbours find a wrong zero, and only 19 of 127 stations with 50 cm or more have such a pair up to 40 km away. The snapshot is one day, and only two of its stations have fewer than three others up to 40 km away. Both are in low valleys, and the others around them are bare too. So it cannot prove such a rule.
+- **Less trust instead.** The worst effect was in the valley: one reading of 0 cm made all ground below it bare, at full strength. Now a second station must confirm it. The second one is never lower, so its bare ground is a strong sign.
+- **Effect.** We looked at a grid of places and heights around each of the 164 stations. The wrong zeros made 804 values out of "no data". Now 28 of them are left.
+- **Price.** On a grid over the whole region with the real readings, 233 of 42,769 values become "no data". No other value changes, no station is left out, and the test above keeps its 202 stations and its error.
+- **What is left.** Between the heights of the stations, and up to about 250 m below them, a wrong 0 cm still pulls the values down.
 
 **Limits:** wind, sun, forest and slope are not in the calculation. A single place can be off by half a metre. The map says nothing about avalanches.
 
