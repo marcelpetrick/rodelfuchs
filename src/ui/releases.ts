@@ -10,6 +10,25 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.10.0',
+    notes: {
+      de: [
+        'Neu: Orte mit einem Teil ihres Namens suchen',
+        'Neu: Die Details zeigen das Wetter der nächsten Tage, und langes Drücken erklärt jeden Knopf',
+        'Verborgene Orte mit einem Tipp zurückholen; der Startpunkt steht jetzt auch im Filter',
+        'Die Karte zeigt, welche Orte zu allen Filtern passen, auch in Gruppen',
+        'Nimmt der Wetterdienst keine Anfragen mehr an, sagt die Seite das und fragt nach etwa einer Minute noch einmal',
+      ],
+      en: [
+        'New: find a place by typing part of its name',
+        'New: the details show the weather of the next days, and a long press explains each button',
+        'Bring back hidden places with one tap; the start point is now in the filters too',
+        'The map shows which places pass all filters, also in groups',
+        'When the weather service takes no more requests, the page says so and asks once more after about a minute',
+      ],
+    },
+  },
+  {
     version: '0.9.0',
     notes: {
       de: [
