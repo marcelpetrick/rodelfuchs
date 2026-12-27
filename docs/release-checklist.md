@@ -22,6 +22,26 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.10.0 (2026-12-27)
+
+| Check                                   | Result                                                                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                            | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52110034475)                                                                           |
+| Release workflow                        | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52110511342), all seven jobs                                                           |
+| `version.json`                          | 0.10.0, commit ebab5d6                                                                                                                                  |
+| Release page                            | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.10.0); all checksums are right                      |
+| Live check, Chrome 159 and Firefox 162  | all good, 693 records                                                                                                                                   |
+| Pictures of the public page             | 1440 px in light and dark, the snow map, the weather, and 390 px in light look right; 390 px in dark not checked                                        |
+| Coverage                                | lines 100 %, branches 99.06 %                                                                                                                           |
+| Reviews in a fresh context              | two; nine findings of low severity, all fixed                                                                                                           |
+| Mutation tests                          | deferred by the owner                                                                                                                                   |
+| Snow values                             | eight stations of all four networks compared with the raw answer of their server: the same value, or 1 cm apart when the readings were 10 minutes apart |
+| Family prices                           | twelve price pages read: every price that the pages show is the same here. Not seen: the price of a single ride at Rosskopf, and some age limits        |
+| Links                                   | 274 addresses opened: one was gone (a mapped run near Großvolderberg). Fixed for v0.11.0                                                                |
+| Opening reports                         | five were out of date. Fixed for v0.11.0                                                                                                                |
+| Forecast compared with the real weather | not checked                                                                                                                                             |
+| Real phone                              | not checked, needs the owner                                                                                                                            |
+
 ### v0.9.0 (2026-12-26)
 
 | Check                                   | Result                                                                                                                                                                                                                                                                                |

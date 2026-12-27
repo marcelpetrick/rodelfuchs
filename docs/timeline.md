@@ -3,6 +3,13 @@
 This page shows how RodelFuchs grew. Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.10.0
+
+2026-12-27 12:49 UTC. Search for a place by name, the weather of the next days, hidden places back with one tap, and a sign
+on the map for the places that pass all filters.
+
+![The map of v0.10.0 on a wide screen](img/timeline/v0.10.0.png)
+
 ## v0.9.0
 
 2026-12-26 22:00 UTC. The details of a place point out strong gusts and thaw, and link to the official avalanche and weather
