@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { readLimited, TooLargeError } from '../contract/download';
 import { LIMITS } from './config';
 import { CancelledError, SourceError } from './errors';
 
@@ -41,9 +42,9 @@ async function once(url: string, deps: HttpDeps, signal: AbortSignal): Promise<u
     // More requests make it worse, so there is no quick retry.
     if (response.status === 429) throw new SourceError('limit');
     if (!response.ok) throw new SourceError('http', response.status >= 500);
-    const body = await response.text();
+    const body = await readLimited(response, LIMITS.maxAnswerBytes);
     try {
-      return JSON.parse(body) as unknown;
+      return JSON.parse(new TextDecoder().decode(body)) as unknown;
     } catch {
       throw new SourceError('malformed');
     }
@@ -51,6 +52,7 @@ async function once(url: string, deps: HttpDeps, signal: AbortSignal): Promise<u
     if (signal.aborted) throw new CancelledError();
     if (timedOut) throw new SourceError('timeout', true);
     if (error instanceof SourceError) throw error;
+    if (error instanceof TooLargeError) throw new SourceError('malformed');
     // The browser can be wrong about "offline", so the request is always tried.
     if (!deps.online()) throw new SourceError('offline');
     // A refused cross-origin answer looks the same as a broken connection.

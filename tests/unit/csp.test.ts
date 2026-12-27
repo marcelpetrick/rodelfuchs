@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { contentSecurityPolicy, DATA_HOSTS, HEIGHT_TILES, TILE_HOST } from '../../config/csp';
+import {
+  contentSecurityPolicy,
+  cspPlugin,
+  DATA_HOSTS,
+  HEIGHT_TILES,
+  TILE_HOST,
+} from '../../config/csp';
 
 describe('Content-Security-Policy', () => {
   const policy = contentSecurityPolicy(readFileSync('index.html', 'utf8'));
@@ -10,6 +16,14 @@ describe('Content-Security-Policy', () => {
     expect(policy).toMatch(/script-src 'self' 'sha256-[\w+/]+=*';/);
     expect(policy).not.toContain('unsafe');
     expect(contentSecurityPolicy('<p></p>')).toContain("script-src 'self';");
+  });
+
+  it('goes into the built page, and a build without a place for it fails', () => {
+    const { handler } = cspPlugin().transformIndexHtml as { handler: (html: string) => string };
+    const page = readFileSync('index.html', 'utf8');
+    expect(handler(page)).toContain('http-equiv="Content-Security-Policy"');
+    const other = page.replace('<meta charset="utf-8" />', '<meta charset="UTF-8">');
+    expect(() => handler(other)).toThrow('charset');
   });
 
   it('allows every active source, so that no source is blocked', () => {

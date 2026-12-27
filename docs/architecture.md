@@ -116,7 +116,7 @@ flowchart TB
 
 | Folder                            | Task                                                                                                                                   |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/contract`                    | Types shared by all parts                                                                                                              |
+| `src/contract`                    | Types shared by all parts, and the reader of a download with a size limit                                                              |
 | `src/data`                        | Sources, web worker, cache                                                                                                             |
 | `src/domain`                      | Registry, distance, prices, filters, search, gusts and thaw, snow between the stations, fields of the forecast; no network and no page |
 | `src/ui`, `src/map`, `src/i18n`   | Page, map, texts                                                                                                                       |

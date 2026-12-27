@@ -36,6 +36,8 @@ export function contentSecurityPolicy(html: string): string {
   ].join('; ');
 }
 
+const CHARSET = '<meta charset="utf-8" />';
+
 /** Writes the policy into the built page. GitHub Pages cannot send it as a header. */
 export function cspPlugin(): Plugin {
   return {
@@ -43,12 +45,15 @@ export function cspPlugin(): Plugin {
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
-      handler: (html) =>
-        html.replace(
-          '<meta charset="utf-8" />',
+      handler: (html) => {
+        // Without this check, a page without the policy would go online and nobody would see it.
+        if (!html.includes(CHARSET)) throw new Error(`index.html needs ${CHARSET} for the policy`);
+        return html.replace(
+          CHARSET,
           (charset) =>
             `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(html)}" />\n    <meta name="referrer" content="strict-origin-when-cross-origin" />`,
-        ),
+        );
+      },
     },
   };
 }

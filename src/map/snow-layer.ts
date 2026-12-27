@@ -3,6 +3,7 @@
 // lets the calculator paint the tiles.
 import * as L from 'leaflet';
 import type { LatLon } from '../contract/types';
+import { readLimited } from '../contract/download';
 import { fieldReaches, type FieldPoint } from '../domain/snow-field';
 import {
   createCalculator,
@@ -34,6 +35,8 @@ const DOWNLOADS = 4;
 const PAINTINGS = 2;
 /** A download that takes longer counts as failed: the same limit as for the data sources. */
 const TIMEOUT_MS = 15_000;
+/** A tile has 256 x 256 points with 3 bytes each: even without packing, 200 kB. */
+const MAX_TILE_BYTES = 1_000_000;
 /** Height tiles in memory, 256 kB each. A large screen shows about 12. */
 const KEEP = 40;
 
@@ -411,7 +414,7 @@ async function fetchFile(url: string, abort: AbortController): Promise<ArrayBuff
   try {
     const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
     if (!response.ok) throw new Error('No height tile');
-    return await response.arrayBuffer();
+    return (await readLimited(response, MAX_TILE_BYTES)).buffer;
   } finally {
     clearTimeout(limit);
   }
