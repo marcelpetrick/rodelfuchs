@@ -126,6 +126,7 @@ Chrome may treat `content-visibility` in another way. Nobody measured it.
 
 ### Not measured
 
+- The versions after 0.6.0, so also the snow map, the weather on the map and the search.
 - A real phone, and Safari.
 - Zoom, pan, language and theme, each on its own.
 - Growth of memory after many visits of a place and many refreshes.

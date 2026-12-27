@@ -4,12 +4,13 @@ This page shows how to check, test and release RodelFuchs.
 
 ## What you need
 
-- Linux, Git, Node.js 26 with npm (exact version: [.nvmrc](../.nvmrc)), curl and ShellCheck.
+- Linux on x86-64, Git, Node.js 26 with npm (exact version: [.nvmrc](../.nvmrc)), curl and ShellCheck.
 - Google Chrome with a matching chromedriver, and Mozilla Firefox.
 - The font DejaVu Sans, for the [browser tests](#browser-tests).
 - Python 3, only to pack the files of a release by hand ([release-files.ts](../scripts/release-files.ts)).
 
 The pipeline installs the rest: the npm packages, actionlint and geckodriver, each in a fixed version.
+When `/usr/bin/geckodriver` exists, the browser tests use that one.
 
 ## Check your work
 

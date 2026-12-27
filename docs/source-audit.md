@@ -39,7 +39,7 @@ What "checked" means here:
 | Answer without any record                           | Counts as broken. It never replaces the last good records.                                                                                                                                                                    |
 | Same station in two networks                        | Merged only for the same kind, up to 150 m apart, 30 m in height and 10 cm in depth, or one of them without a depth. On 2026-12-24 this was one pair: Hochfilzen of HD Tirol (no depth) and of GeoSphere (55 cm), 55 m apart. |
 
-Requests are plain GETs without own headers. Each try has 15 seconds. After a timeout, a broken connection or an HTTP 5xx answer there are two more tries with growing, random pauses. HTTP 4xx, also 429, is not repeated. At most four requests run at the same time.
+Requests are plain GETs without own headers. Each try has 15 seconds. After a timeout, a broken connection or an HTTP 5xx answer there are two more tries with growing, random pauses. HTTP 4xx, also 429, is not repeated at once. Only [Open-Meteo](#open-meteo) gets one later try after 429. At most four requests run at the same time.
 
 ## Land Tirol: weather stations
 
@@ -111,7 +111,7 @@ Requests are plain GETs without own headers. Each try has 15 seconds. After a ti
 - **Meaning:** a model for a grid cell, not a measurement. The elevation of the place corrects the temperature. It does not correct the snow depth.
 - **Time:** the answer does not name the time of the model run. `issuedAt` in the contract therefore holds the time of the request.
 - **Fresh snow:** the sum of the hourly snowfall of the last 24, 48 or 72 hours. One missing hour makes the sum unknown.
-- **Quota:** fewer than 10,000 calls per day, 5,000 per hour and 600 per minute, per IP address ([terms](https://open-meteo.com/en/terms)). One place costs 1.7 calls (header `X-RateLimit-Cost`, 26 December 2026: 68 for 40 places with 17 values). At the start that is up to 296 calls: 68 checked places, 81 of South Tyrol and up to 25 mapped runs in view. With the 120 of the weather layer it is 416. After HTTP 429 the page says that the source takes no more requests, and asks once more after 60 to 75 seconds, only for the missing places. When somebody moves the map to other mapped runs, it can ask earlier. The page asks for up to 40 places at once and keeps each forecast for one hour.
+- **Quota:** fewer than 10,000 calls per day, 5,000 per hour and 600 per minute, per IP address ([terms](https://open-meteo.com/en/terms)). One place costs 1.7 calls (header `X-RateLimit-Cost`, 26 December 2026: 68 for 40 places with 17 values). At the start that is up to 296 calls: 68 checked places, 81 of South Tyrol and up to 25 mapped runs in view. With the 120 of the weather layer it is 416. After HTTP 429 the page says that the source takes no more requests, and asks once more after 60 to 75 seconds, only for the missing places. When somebody moves the map to other mapped runs, it can ask earlier. The page asks for up to 40 places at once, and for a place again only when its forecast is older than 45 minutes.
 - **Licence:** CC BY 4.0, free of charge only for non-commercial use. The [licence page](https://open-meteo.com/en/licence) asks for a link next to every place that shows the data.
 
 ### Weather on the map

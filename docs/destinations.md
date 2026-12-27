@@ -172,8 +172,8 @@ Positions: © OpenStreetMap contributors, ODbL. Heights: Open-Meteo elevation AP
 1. Open the source page. Change only values that you see there.
 2. Set `fetchedAt` to the time you read the page. Set `observedAt` only to a time that the page itself gives, else `null`.
 3. Write `null` for a value that you cannot find. Never write `0` or a guess.
-4. Change the tables on this page.
-5. Run `npx vitest run tests/unit/domain`. The entry is valid when all tests pass.
+4. Change the tables on this page. For a new or changed text, also change the [translations](translations.md#change-or-add-a-text-of-a-place).
+5. Run `npx vitest run --config config/vite.config.ts tests/unit/domain tests/unit/i18n.test.ts tests/integration/destinations-doc.test.ts`. The entry is valid when all tests pass.
 
 The format is in [schemas/destinations.schema.json](../schemas/destinations.schema.json).
 

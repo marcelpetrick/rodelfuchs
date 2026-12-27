@@ -150,6 +150,10 @@ They come from the weather model (Open-Meteo) for 9 to 16 h, like the rain. From
 
 No line means: nothing to point out, or unknown. It never means calm or cold. The page does not read the official warnings. It only links to them.
 
+## The next days
+
+The details of a place show up to six days from tomorrow on: the weather, the lowest and highest temperature and the new snow. They come from the same weather model and are marked as a model. A missing number is `?`.
+
 ## How long a value is fresh
 
 | Value      | Limit                     |
@@ -187,6 +191,10 @@ A value is also old when its `validUntil` has passed. A status or snow value wit
 ## Unknown facts and filters
 
 A filter hides a place only when a known fact rules it out. A place with an unknown fact stays, and the page says what is unknown: the way up, the weather, the price. Runs from OpenStreetMap have an unknown way up, so they stay too.
+
+The square filter sign on the map means: this place, or one in this group, passes all filters. It does not mean "open" or "safe" ([D-123](decisions.md#decisions)).
+
+The search looks only at the name and the region of the places. Accents do not matter, and "ue" finds "ü". One or two letters count only at the start of a word. When a filter hides a place that was found, the page says how many are hidden.
 
 A place can be free on foot while its lift costs money. The filters "free" and "costs money" both keep it and say that extras cost money.
 

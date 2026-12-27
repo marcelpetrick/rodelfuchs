@@ -20,6 +20,9 @@ This page says what to do when something is wrong. There is no server to look af
 4. If its format changed, save a small sample, write a failing test, then change the adapter.
 5. Write the change into [source-audit.md](source-audit.md).
 
+**Open-Meteo takes no more requests:** its limit counts by the minute for each internet address. The page says so and asks
+once more after 60 to 75 seconds. You need to do nothing.
+
 Never replace a missing value by a guess. "Unknown" is a correct answer.
 
 ## Go back to an older version
@@ -45,6 +48,8 @@ Check out the older tag before you use it.
 Run `npm run live-smoke`. It opens the page in Chrome and Firefox, reads the real sources and saves
 pictures and `report.json` in `artifacts/live-smoke/`. It ends with an error when a browser finds a problem.
 For one browser only, add its name: `npm run live-smoke -- firefox`.
+The check waits at most 45 seconds for the sources. So it also fails when Open-Meteo has reached its limit. Then wait two
+minutes and check one browser after the other.
 This check is not part of CI, because CI must not depend on other people's servers.
 
 ## Regular work

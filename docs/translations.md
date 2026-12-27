@@ -80,7 +80,7 @@ speaker has read the French, Spanish and Italian texts yet. These are the least 
 | All texts of the places        | The German speaks to several people ("ihr"), the translations to one person ("tu", "tú"). |
 | `detail.origin.curated`        | "Vérifié à la main", "Comprobado a mano", "Controllato a mano" are literal.               |
 | `quick.local-tip`              | "Conseil local" and the others lose the friendly tone of "Tipp von Locals".               |
-| `card.beeline`                 | The start stands in brackets, because "de Ma position" is wrong in every language.        |
+| `card.beeline`, `list.start`   | The start stands in brackets, because "de Ma position" is wrong in every language.        |
 | "Tubes sind verboten"          | "bouées gonflables", "tubos hinchables", "ciambelle gonfiabili".                          |
 | "Pistenpflege"                 | "entretien", "preparar la pista", "preparazione". The groomer is not named.               |
 | "nur bedingt" (small children) | "sous réserve", "con reservas", "solo con riserva" must stay a clear warning.             |
