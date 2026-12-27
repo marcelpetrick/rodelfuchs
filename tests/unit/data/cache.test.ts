@@ -10,6 +10,11 @@ import {
 
 const DB = databaseName(SCHEMA_VERSION);
 const spot = { lat: 47, lon: 11, elevationM: null };
+const named = { id: 'a', name: 'A' };
+const forecast = (change: object): object => ({
+  place: 'x',
+  weather: { fetchedAt: '2026-12-24T22:00:00Z', current: {}, hourly: [], daily: [], ...change },
+});
 const record = { lastSuccessAt: '2026-12-24T22:00:00.000Z', stations: [] };
 
 function openDatabase(
@@ -67,11 +72,29 @@ describe('cache', () => {
     ['forecasts that are no object', { weather: 'rain' }],
     ['an empty forecast', { weather: { a: null } }],
     ['a forecast without data', { weather: { a: { place: 'x', weather: { fetchedAt: '' } } } }],
+    ['a station without a name', { stations: [{ id: 'a', location: spot }] }],
+    ['a station without coordinates', { stations: [{ ...named, location: {} }] }],
+    ['a forecast without the hour of now', { weather: { a: forecast({ current: null }) } }],
+    ['a forecast without hours', { weather: { a: forecast({ hourly: {} }) } }],
+    ['a forecast without days', { weather: { a: forecast({ daily: undefined }) } }],
   ])('ignores a record with %s', async (_name, change) => {
     const factory = new IDBFactory();
     const cache = createCache(() => factory);
     await cache.write('siag', { ...record, ...change } as unknown as CacheRecord);
     expect(await cache.read('siag')).toBeNull();
+  });
+
+  it('keeps complete records, also without the fields that came later', async () => {
+    const factory = new IDBFactory();
+    const kept = createCache(() => factory);
+    const good = {
+      ...record,
+      stations: [{ ...named, location: spot }],
+      destinations: [{ ...named, location: spot, status: {} }],
+      weather: { a: forecast({}) },
+    } as unknown as CacheRecord;
+    await kept.write('siag', good);
+    expect(await kept.read('siag')).toEqual(good);
   });
 
   it('works without storage and with denied storage', async () => {
