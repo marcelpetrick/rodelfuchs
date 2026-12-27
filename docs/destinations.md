@@ -10,7 +10,7 @@ This page lists every checked place and local tip in [registry/destinations.json
 | ---------------------------------------- | ---------------------------------------------------------- |
 | All places                               | 68 (44 Germany, 21 Austria, 3 Italy); 18 are local tips    |
 | Status found                             | 26: 14 open, 11 closed, 1 partly open                      |
-| Status with a time from the source       | 8                                                          |
+| Status with a time from the source       | 7                                                          |
 | Prices found, or sledding confirmed free | 22                                                         |
 | Of these, with a known parking price     | 9                                                          |
 | Statement on own sleds found             | 28                                                         |
@@ -42,7 +42,7 @@ No operator page gave a snow depth measured on a sled run.
 | [Luitpoldhügel (München)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                            | `luitpoldhuegel`         | München, DE           | walk   | ?       | 537    | unknown | –                | yes      | yes    | free, parking ? |
 | [Monopteros (Englischer Garten)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                     | `monopteros`             | München, DE           | walk   | ?       | 515    | unknown | –                | yes      | yes    | free, parking ? |
 | [Olympiaberg (München)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                              | `olympiaberg`            | München, DE           | walk   | ?       | 543    | unknown | –                | yes      | yes    | free, parking ? |
-| [Obere Firstalm (Spitzingsee)](https://mondscheinrodeln.de/)                                                                  | `obere-firstalm`         | Schliersee, DE        | walk   | 2.5 km  | 1122   | open    | 2026-12-27       | yes      | yes    | yes             |
+| [Obere Firstalm (Spitzingsee)](https://mondscheinrodeln.de/)                                                                  | `obere-firstalm`         | Schliersee, DE        | walk   | 2.5 km  | 1122   | open    | –                | yes      | yes    | yes             |
 | [Am Sibli (Sutten, Rottach-Egern)](https://www.tegernsee.com/touren/rodelbahn-am-sibli)                                       | `siblialm-sutten`        | Tegernsee, DE         | walk   | 1.1 km  | 959    | unknown | –                | ?        | yes    | ?               |
 | [Aueralm (Bad Wiessee)](https://www.tegernsee.com/touren/rodelbahn-aueralm)                                                   | `aueralm`                | Tegernsee, DE         | walk   | 4.3 km  | 871    | unknown | –                | ?        | ?      | ?               |
 | [Buchsteinhütte (Kreuth)](https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn)                           | `buchsteinhuette`        | Tegernsee, DE         | walk   | 5.8 km  | 850    | unknown | –                | ?        | yes    | ?               |
