@@ -197,7 +197,7 @@ Text for "About" on the page:
 
 ## Credits in the running page
 
-We built commit `098c9be`, opened it in Firefox 162 without a window, and gave it live data.
+We built commit `098c9be`, opened it in Firefox 162 without a window, and gave it live data. The missing credits of the weather are fixed since then ([state](#state-on-25-december-2026-0200-cet), no. 5).
 
 | Check                                                                    | Result                                                           |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------------- |

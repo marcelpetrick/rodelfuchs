@@ -34,6 +34,15 @@ Checked on 25 December 2026 for v0.3.0. How to report a problem: [SECURITY.md](.
 | Load on the service | One request for 120 points an hour. After a failure the page waits 15 minutes, or until the connection is back, or until somebody presses "Noch einmal" or switches the layer on. After the limit it asks nothing for 60 seconds                                                                                                                                 |
 | Storage             | The page uses the answer for the 120 fields for one hour. It stays in sessionStorage until the tab is closed, a new download replaces it, or somebody presses "clear cache". It is the same for every visitor. Single points are not stored, because they tell where somebody has looked. Stored content goes through the same check as an answer of the service |
 
+## Change for the search and the retry (v0.10.0)
+
+| Point    | State                                                                                                                                                                        |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Policy   | Not changed. No new server                                                                                                                                                   |
+| Search   | It runs in the page. The text is not sent, not stored and not in the address. A pasted link clears it. It shows as plain text                                                |
+| Position | The start point is now also in the window "Filter". The browser asks for the position only after somebody chooses "Mein Standort". It is not stored and not in a shared link |
+| Retry    | After the limit of Open-Meteo, one more request after 60 to 75 seconds, only for places without a fresh forecast. While the tab is hidden, it waits                          |
+
 ## Open, needs the owner
 
 | Setting on GitHub                         | State | Why                                          |

@@ -1,7 +1,7 @@
 # Architecture
 
 This page shows the parts of RodelFuchs and how they work together. There is no server of our own:
-everything runs in the browser of the visitor. The diagrams follow the C4 model and match the code of v0.9.0.
+everything runs in the browser of the visitor. The diagrams follow the C4 model and match the code of v0.10.0.
 Check them after each larger change.
 
 ## System context (C4 level 1)
@@ -72,6 +72,9 @@ The worker has a fallback. When it cannot start, does not answer in time or brea
 code in its main thread (`createHost` in `src/data/protocol.ts`). Then the page itself asks the sources and
 writes the cache. The sources panel shows which of the two is active.
 
+The page plans when to ask again (`src/data/client.ts`): every 15 minutes while it is visible. When the weather service
+reports its limit, the page asks once more after 60 to 75 seconds, only for the missing places.
+
 The snow map worker starts when somebody switches the snow map on, and ends when it goes off. The page
 loads the height files itself, so the security policy covers them. Until they are there, the page hatches the
 tiles as "no data". The worker leaves out stations that cannot be right, unpacks the heights, calculates and
@@ -111,15 +114,15 @@ flowchart TB
 
 ## Parts of the code
 
-| Folder                            | Task                                                                                                           |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `src/contract`                    | Types shared by all parts                                                                                      |
-| `src/data`                        | Sources, web worker, cache                                                                                     |
-| `src/domain`                      | Registry, distance, prices, filters, snow between the stations, fields of the forecast; no network and no page |
-| `src/ui`, `src/map`, `src/i18n`   | Page, map, texts                                                                                               |
-| `tests/unit`, `tests/integration` | Tests of single parts and of parts together                                                                    |
-| `tests/e2e`                       | Tests of the built page in Chrome and Firefox ([how](workflow.md#browser-tests))                               |
-| `scripts`                         | Checks, SBOM, release files, smoke checks                                                                      |
+| Folder                            | Task                                                                                                                                   |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/contract`                    | Types shared by all parts                                                                                                              |
+| `src/data`                        | Sources, web worker, cache                                                                                                             |
+| `src/domain`                      | Registry, distance, prices, filters, search, gusts and thaw, snow between the stations, fields of the forecast; no network and no page |
+| `src/ui`, `src/map`, `src/i18n`   | Page, map, texts                                                                                                                       |
+| `tests/unit`, `tests/integration` | Tests of single parts and of parts together                                                                                            |
+| `tests/e2e`                       | Tests of the built page in Chrome and Firefox ([how](workflow.md#browser-tests))                                                       |
+| `scripts`                         | Checks, SBOM, release files, smoke checks                                                                                              |
 
 ## Allowed imports
 

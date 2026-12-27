@@ -28,6 +28,7 @@ _Deutsch: Die Rodelkarte für Familien südlich von München, mit Schneehöhen, 
 - 👨‍👩‍👧 **Made for families.** The price for your family where we know it, and filters for free places and small children.
 - 🌧️ **A plan for today.** Rain moves a place down. If nothing is confirmed, you see which websites are worth a look.
 - 🔎 **Find a place by its name**, also without accents.
+- 📅 **The next days.** The details of a place show the forecast for up to six days.
 - 🌍 **Five languages**: German, English, French, Spanish and Italian. Light and dark, phone and desktop.
 
 [![The snow map: colours show the calculated depth, hatching means that nothing is known](docs/img/snow-map.png)](https://marcelpetrick.github.io/rodelfuchs/#map=8/47.30/11.50&layers=dn)
