@@ -3,6 +3,13 @@
 This page shows how RodelFuchs grew. Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.11.0
+
+2026-12-27 14:59 UTC. The button of the filter window says how many places are left. Notes about five runs are up to date,
+and downloads and stored data are checked more strictly.
+
+![The map of v0.11.0 on a wide screen](img/timeline/v0.11.0.png)
+
 ## v0.10.0
 
 2026-12-27 12:49 UTC. Search for a place by name, the weather of the next days, hidden places back with one tap, and a sign

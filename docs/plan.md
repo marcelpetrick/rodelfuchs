@@ -4,9 +4,9 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-27, 14:05 CET. **v0.10.0 is public** ([proof](release-checklist.md#v0100-2026-12-27)): search, tooltips on touch, the next days, the answers to the [design review](design-review.md) and one more try after the limit of the weather service (P13).
+Status: 2026-12-27, 16:05 CET. **v0.11.0 is public** ([proof](release-checklist.md#v0110-2026-12-27)): the check of the whole project after v0.10.0 (P14).
 
-Now step P14 runs: a check of the whole project after the release. Its result is v0.11.0.
+Still running in P14: the walk through the page with the keyboard only. Its findings go into the next version.
 
 What happened on 2026-12-26:
 
@@ -26,15 +26,15 @@ What happened on 2026-12-26:
 
 Goal: what the page and the documents say is true today. Then release v0.11.0.
 
-| Part                                                                      | Requirement      | State                                                                         |
-| ------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------- |
-| The button of the filter window says how many places are left             | REQ-058          | done                                                                          |
-| Compare opening reports, prices, snow values and links with their sources | REQ-024, REQ-045 | done: prices and snow values are right; five reports and one link corrected   |
-| Security check in a fresh context                                         | REQ-057          | done: eight findings, five fixed; three are settings of the owner             |
-| Documents compared with the code                                          | REQ-013          | done: twelve corrected                                                        |
-| Check of the pictures on the public page                                  | REQ-054          | done                                                                          |
-| Packages: no install scripts, katex 0.19.4                                | REQ-058          | done; all others are current, except TypeScript (D-008)                       |
-| Walk through the page with the keyboard only                              | REQ-055          | waits for a free place on the machine; its findings go into the version after |
+| Part                                                                      | Requirement      | State                                                                       |
+| ------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------- |
+| The button of the filter window says how many places are left             | REQ-058          | done                                                                        |
+| Compare opening reports, prices, snow values and links with their sources | REQ-024, REQ-045 | done: prices and snow values are right; five reports and one link corrected |
+| Security check in a fresh context                                         | REQ-057          | done: eight findings, five fixed; three are settings of the owner           |
+| Documents compared with the code                                          | REQ-013          | done: twelve corrected                                                      |
+| Check of the pictures on the public page                                  | REQ-054          | done                                                                        |
+| Packages: no install scripts, katex 0.19.4                                | REQ-058          | done; all others are current, except TypeScript (D-008)                     |
+| Walk through the page with the keyboard only                              | REQ-055          | running; its findings go into the version after                             |
 
 ## P13: open ends and issue 4
 
