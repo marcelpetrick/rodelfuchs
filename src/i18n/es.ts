@@ -14,6 +14,7 @@ const texts = {
   'app.title': 'RodelFuchs',
   'app.tagline': 'Nieve y trineos al sur de Múnich',
   'app.skip': 'Ir a la lista',
+  'app.skipMap': 'Ir al mapa',
   'app.mapLabel': 'Mapa con lugares para trineos y estaciones de nieve',
   'app.registryError': 'No se ha podido cargar la lista de lugares para trineos.',
   'app.dataError':
@@ -358,7 +359,8 @@ const texts = {
   'origin.munich': 'Múnich, centro',
   'origin.trudering': 'Trudering',
   'origin.me': 'Mi ubicación',
-  'distance.hint': 'Toca el mapa, un lugar para trineos o una estación.',
+  'distance.hint':
+    'Toca el mapa, un lugar para trineos o una estación. Teclado: Intro sobre el mapa mide hasta su centro.',
   'distance.result': '{km} km en línea recta',
   'distance.fromTo': '{origin} → {target}',
   'distance.point': 'punto en el mapa',
@@ -473,7 +475,7 @@ const texts = {
   'help.controls': 'Los botones',
   'help.keyboard': 'Con el teclado',
   'help.keyboardText':
-    'Tab pasa al siguiente elemento. Las flechas mueven el mapa, + y − cambian el zoom. Intro abre un lugar, Escape cierra una ventana. Con el mapa de nieve o el tiempo activo, Intro sobre el mapa muestra el valor en su centro.',
+    'Tab pasa al siguiente elemento. Las flechas mueven el mapa, + y − cambian el zoom. Intro abre un lugar, Escape cierra una ventana. Con el mapa de nieve o el tiempo activo, Intro sobre el mapa muestra el valor en su centro. Con la línea recta activa, Intro mide hasta ese centro.',
 
   'compare.title': 'Comparación',
   'compare.link': 'Más información',

@@ -169,6 +169,17 @@ main {
   background: var(--ice);
 }
 
+/* A ring around the box would lie outside the window. A click on the map needs none. */
+[data-input='keyboard'] .map:focus-visible::after {
+  position: absolute;
+  z-index: 1000;
+  inset: 0;
+  outline: 3px solid var(--fox);
+  outline-offset: -3px;
+  content: '';
+  pointer-events: none;
+}
+
 /* Toolbar */
 
 .toolbar {
@@ -466,6 +477,8 @@ main {
   overflow: hidden auto;
   overscroll-behavior: contain;
   overflow-wrap: break-word;
+  /* The focus stays clear of the edges, and on a phone of the handle. */
+  scroll-padding-block: 24px 8px;
 }
 
 .banner {
@@ -910,9 +923,11 @@ select {
 .quick {
   display: flex;
   gap: 8px;
-  margin: 12px -16px 0;
-  padding: 2px 16px 6px;
+  margin: 9px -16px 0;
+  /* The row cuts off what is outside. The ring of the focus needs 5 px. */
+  padding: 5px 16px 6px;
   overflow-x: auto;
+  scroll-padding-inline: 21px 45px;
   scrollbar-width: none;
 
   .chip {
@@ -985,8 +1000,8 @@ select {
   .quick {
     flex-wrap: wrap;
     gap: 6px;
-    margin-inline: 0;
-    padding-inline: 0;
+    margin-inline: -5px;
+    padding-inline: 5px;
   }
 
   /* A mouse needs less room than a finger. */
@@ -1327,6 +1342,22 @@ select {
 
   > * {
     pointer-events: auto;
+  }
+}
+
+/* The open legend takes the room that is left, and scrolls. It never gets lower than its title. */
+.map-overlay:has(.legend[open]) {
+  grid-template-rows: auto minmax(46px, 1fr);
+}
+
+.map-overlay:has(.legend[open]):has(.distance-panel:not([hidden])) {
+  grid-template-rows: auto auto minmax(46px, 1fr);
+}
+
+/* The snow map has up to six lines of sources, and they stay in view below its colours. */
+@media (min-width: 56.25em) {
+  .map-overlay:has(.legend[open]):has(.snow-key:not([hidden])) {
+    max-height: calc(100% - 120px);
   }
 }
 
@@ -1878,6 +1909,11 @@ select {
     background: var(--ice);
     color: var(--ink);
   }
+}
+
+/* The box around the buttons cuts off what is outside. */
+.leaflet-bar a:focus-visible {
+  outline-offset: -3px;
 }
 
 .leaflet-touch .leaflet-bar {
@@ -2653,6 +2689,11 @@ legend {
     height: auto;
   }
 
+  /* The list covers the lower edge. */
+  [data-input='keyboard'] .map:focus-visible::after {
+    bottom: 20px;
+  }
+
   .leaflet-bottom {
     bottom: 20px;
   }
@@ -2692,8 +2733,18 @@ legend {
     display: none;
   }
 
+  .map-overlay:has(.distance-panel:not([hidden])),
+  .map-overlay:has(.legend[open]):has(.distance-panel:not([hidden])) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
   .distance-panel {
     overflow: hidden auto;
+  }
+
+  /* The open legend needs all of the room below the buttons. It lists the colours too. */
+  .map-overlay:has(.legend[open]) :is(.snow-key, .weather-key) {
+    display: none;
   }
 
   .toolbar {
@@ -2910,6 +2961,13 @@ legend {
 
   .weather-swatch {
     width: 24px;
+  }
+}
+
+/* A phone held sideways has room at the side, not below. */
+@media (max-width: 56.24em) and (max-height: 480px) {
+  .distance-panel {
+    width: 420px;
   }
 }
 

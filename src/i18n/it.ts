@@ -14,6 +14,7 @@ const texts = {
   'app.title': 'RodelFuchs',
   'app.tagline': 'Neve e slittino a sud di Monaco di Baviera',
   'app.skip': 'Vai alla lista',
+  'app.skipMap': 'Vai alla mappa',
   'app.mapLabel': 'Mappa con i posti per slittini e le stazioni neve',
   'app.registryError': 'Non è stato possibile caricare la lista dei posti per slittini.',
   'app.dataError':
@@ -358,7 +359,8 @@ const texts = {
   'origin.munich': 'Monaco di Baviera, centro',
   'origin.trudering': 'Trudering',
   'origin.me': 'La mia posizione',
-  'distance.hint': 'Tocca la mappa, un posto per slittini o una stazione.',
+  'distance.hint':
+    'Tocca la mappa, un posto per slittini o una stazione. Tastiera: Invio sulla mappa misura fino al suo centro.',
   'distance.result': '{km} km in linea d’aria',
   'distance.fromTo': '{origin} → {target}',
   'distance.point': 'punto sulla mappa',
@@ -472,7 +474,7 @@ const texts = {
   'help.controls': 'I pulsanti',
   'help.keyboard': 'Con la tastiera',
   'help.keyboardText':
-    'Tab passa all’elemento successivo. Le frecce spostano la mappa, + e − cambiano lo zoom. Invio apre un posto, Esc chiude una finestra. Con la mappa della neve o il meteo attivo, Invio sulla mappa mostra il valore al centro.',
+    'Tab passa all’elemento successivo. Le frecce spostano la mappa, + e − cambiano lo zoom. Invio apre un posto, Esc chiude una finestra. Con la mappa della neve o il meteo attivo, Invio sulla mappa mostra il valore al centro. Con la linea d’aria attiva, Invio misura fino a questo centro.',
 
   'compare.title': 'Confronto',
   'compare.link': 'Altre informazioni',

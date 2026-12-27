@@ -158,25 +158,25 @@ export function installTooltips(): () => void {
   /** The long press has shown the tooltip, so its release must not use the control as well. */
   let used = false;
   let usedTimer = 0;
+  let retryTimer = 0;
 
   const hide = (): void => {
     byTouch = false;
     window.clearTimeout(touchTimer);
+    window.clearTimeout(retryTimer);
     owner?.removeAttribute('aria-describedby');
     owner = null;
     tip.classList.remove('is-open');
     tip.hidePopover?.();
   };
-  const show = (target: EventTarget | null): void => {
-    const next = tipped(target);
-    if (next === owner) return;
-    hide();
-    if (!next) return;
-    owner = next;
-    tip.textContent = next.dataset['tip'] ?? '';
-    next.setAttribute('aria-describedby', 'tooltip');
-    // The popover layer lies above open dialogs. Old browsers use the plain fixed box.
-    tip.showPopover?.();
+  /** False when the browser refuses. */
+  const place = (next: HTMLElement): boolean => {
+    try {
+      // The popover layer lies above open dialogs. Old browsers use the plain fixed box.
+      tip.showPopover?.();
+    } catch {
+      return false;
+    }
     tip.classList.add('is-open');
     const box = next.getBoundingClientRect();
     const own = tip.getBoundingClientRect();
@@ -187,6 +187,22 @@ export function installTooltips(): () => void {
     );
     tip.style.left = `${left}px`;
     tip.style.top = `${below ? box.bottom + 8 : box.top - own.height - 8}px`;
+    return true;
+  };
+  const show = (target: EventTarget | null): void => {
+    const next = tipped(target);
+    if (next === owner) return;
+    hide();
+    if (!next) return;
+    owner = next;
+    tip.textContent = next.dataset['tip'] ?? '';
+    next.setAttribute('aria-describedby', 'tooltip');
+    if (place(next)) return;
+    // A menu that closes gives the focus back before it is closed, and until then the browser
+    // opens nothing else. "hide" ends this wait, so the owner is still the same one here.
+    retryTimer = window.setTimeout(() => {
+      if (!next.isConnected || !place(next)) hide();
+    }, 0);
   };
 
   const endPress = (): void => {

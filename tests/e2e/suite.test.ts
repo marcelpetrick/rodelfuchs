@@ -527,7 +527,8 @@ test('the keyboard focus survives the phone menu and the windows', async () => {
   await enter('about');
   await visible('dialogClose');
   await browser.driver.actions().sendKeys(Key.ESCAPE).perform();
-  await until('the focus is on the title', async () => (await focused()) === 'H2');
+  // The menu has closed, and the control that opened the window is in it.
+  await until('the focus is on the menu', async () => (await focused()) === TEST_IDS.menu);
   // The list draws this button again while the window is open.
   await enter('filtersOpen');
   await browser.driver.executeScript(
@@ -1629,4 +1630,247 @@ test('the search works with the keyboard alone (REQ-013)', async () => {
   assert.equal(await searched(), 'wallb');
   await onlyCardsWith(/Wallb/i);
   assert.deepEqual(browser.errors, []);
+});
+
+// The page with the keyboard only (REQ-055)
+
+const LANGUAGES_OF_PAGE = ['de', 'en', 'fr', 'es', 'it'];
+const focusOn = async (id: TestId): Promise<void> => {
+  await until(`${id} takes the focus`, async () => {
+    await browser.driver.executeScript('arguments[0].focus()', await visible(id));
+    return (await focused()) === TEST_IDS[id];
+  });
+};
+const pressShiftTab = (): Promise<void> =>
+  browser.driver.actions().keyDown(Key.SHIFT).sendKeys(Key.TAB).keyUp(Key.SHIFT).perform();
+/** True when the middle of the element with the focus is in view and nothing covers it. */
+const focusIsFree = (): Promise<boolean> =>
+  browser.driver.executeScript(
+    `const e = document.activeElement;
+     const { left, top, width, height } = e.getBoundingClientRect();
+     return e.contains(document.elementFromPoint(left + width / 2, top + height / 2));`,
+  );
+const sheetState = (): Promise<string> =>
+  browser.driver.executeScript('return document.body.dataset.sheet');
+
+test('Escape in the phone menu leads back to its button without an error (REQ-055)', async () => {
+  await browser.resize(390, 844);
+  await open();
+  await settled();
+  await focusOn('menu');
+  await pressKey(Key.ENTER);
+  await pressKey(Key.TAB);
+  assert.equal(await focused(), 'help');
+  await pressKey(Key.ESCAPE);
+  await until('the tooltip of the button shows', () =>
+    browser.driver.executeScript<boolean>(
+      `const tips = [...document.querySelectorAll('.tooltip')].filter((e) => e.checkVisibility());
+       return tips.length === 1 && tips[0].textContent === document.activeElement.dataset.tip;`,
+    ),
+  );
+  assert.equal(await focused(), TEST_IDS.menu);
+  // The theme draws the toolbar again while the menu is open. The old button is gone then.
+  await pressKey(Key.ENTER);
+  await focusOn('themeSwitch');
+  await pressKey(Key.ENTER);
+  await pressKey(Key.ESCAPE);
+  await until('the button has the focus', async () => (await focused()) === TEST_IDS.menu);
+  assert.equal(await textOf('banner'), '');
+  assert.deepEqual(browser.errors, []);
+});
+
+for (const [width, tall] of [
+  [320, 640],
+  [390, 844],
+  [720, 450],
+  [1440, 900],
+] as const) {
+  test(`all of the open legend can be read at ${width} x ${tall} px (REQ-055)`, async () => {
+    await browser.resize(width, tall);
+    // The legend is longest with the weather, so this layer is there in every language.
+    for (const layers of ['d', 'dn', 'dw'])
+      for (const lang of layers === 'dw' ? LANGUAGES_OF_PAGE : ['de']) {
+        const where = `${lang}, layers ${layers}`;
+        await openBetweenStations(layers, lang);
+        await until(`the page is ${lang}`, async () => (await language()) === lang);
+        const summary = await browser.driver.findElement(By.css(`${css('legend')} summary`));
+        await browser.driver.executeScript('arguments[0].focus()', summary);
+        await pressKey(Key.ENTER);
+        // Five switches, one Tab each.
+        for (let i = 0; i < 5; i += 1) {
+          await pressKey(Key.TAB);
+          assert.match(await focused(), /^layer-/, where);
+          assert.ok(await focusIsFree(), `${where}: ${await focused()} is covered`);
+        }
+        const covered = await browser.driver.executeScript<string[]>(
+          `const legend = document.querySelector(arguments[0]);
+           const rows = [...legend.querySelectorAll('.legend-body > *')];
+           return rows.filter((row) => row.offsetHeight > 0).filter((row) => {
+             row.scrollIntoView({ block: 'end' });
+             const { left, bottom, width } = row.getBoundingClientRect();
+             return !legend.contains(document.elementFromPoint(left + width / 2, bottom - 2));
+           }).map((row) => row.textContent);`,
+          css('legend'),
+        );
+        assert.deepEqual(covered, [], where);
+        // The page itself has not moved, and what stands beside the legend is complete.
+        const [moved, cut] = await browser.driver.executeScript<[number, string[]]>(
+          `const map = document.querySelector(arguments[0]).getBoundingClientRect();
+           const parts = [...document.querySelectorAll('.map-overlay > *')]
+             .filter((e) => e.checkVisibility() && !e.matches('.legend'));
+           return [document.querySelector('#app').scrollTop, parts.filter((e) =>
+             e.scrollHeight > e.clientHeight + 1 || e.getBoundingClientRect().bottom > map.bottom)
+             .map((e) => e.className)];`,
+          css('map'),
+        );
+        assert.equal(moved, 0, where);
+        assert.deepEqual(cut, [], where);
+        // On a phone the open legend lies on the sources until somebody closes it.
+        if (width > 900) assert.deepEqual(await overlaps(), [], where);
+      }
+    assert.deepEqual(browser.errors, []);
+  });
+}
+
+test('the open legend does not scroll where all of it fits (REQ-055)', async () => {
+  await browser.resize(1440, 1700);
+  await openBetweenStations('ds');
+  await openLegend();
+  const hidden = await browser.driver.executeScript<number>(
+    'const e = document.querySelector(arguments[0]); return e.scrollHeight - e.clientHeight',
+    css('legend'),
+  );
+  assert.equal(hidden, 0);
+});
+
+test('Tab from the search to the map brings the map into view on a phone (REQ-055)', async () => {
+  await browser.resize(390, 844);
+  await open();
+  await settled();
+  await focusOn('search');
+  assert.equal(await sheetState(), 'full');
+  // Backwards from the first control after the map is one step instead of hundreds.
+  await browser.driver.executeScript(
+    'arguments[0].focus()',
+    await browser.driver.findElement(By.css(LEAFLET.zoomIn)),
+  );
+  await pressShiftTab();
+  await until('the list makes room', async () => (await sheetState()) === 'half');
+  await atRest();
+  assert.ok(await focusIsFree());
+});
+
+test('the keyboard measures to the middle of the map, and the words fit (REQ-055)', async () => {
+  for (const [width, tall] of [
+    [320, 640],
+    [720, 450],
+    [1440, 900],
+  ] as const) {
+    await browser.resize(width, tall);
+    for (const lang of LANGUAGES_OF_PAGE) {
+      await openBetweenStations('d', lang);
+      await until(`the page is ${lang}`, async () => (await language()) === lang);
+      await focusOn('distanceTool');
+      await pressKey(Key.ENTER);
+      await atRest();
+      const hidden = await browser.driver.executeScript<number>(
+        `const box = document.querySelector(arguments[0]);
+         const list = document.querySelector('.panel').getBoundingClientRect();
+         return Math.max(box.scrollHeight - box.clientHeight,
+           list.left === 0 && list.right === innerWidth
+             ? box.getBoundingClientRect().bottom - list.top : 0);`,
+        css('distancePanel'),
+      );
+      assert.ok(hidden <= 0, `${lang} at ${width} px: ${hidden} px of the box are hidden`);
+      assert.deepEqual(await cutWords(), [], `${lang} at ${width} px`);
+      await focusOn('map');
+      await pressKey(Key.ENTER);
+      await until('the distance shows', async () => /\d km/.test(await textOf('distanceResult')));
+      assert.equal(await focused(), TEST_IDS.map);
+    }
+  }
+  assert.deepEqual(browser.errors, []);
+});
+
+test('the map shows the focus of the keyboard, and none after a click (REQ-055)', async () => {
+  /** The look of the ring. "" = there is none. */
+  const ring = (): Promise<string> =>
+    browser.driver.executeScript(
+      `const look = getComputedStyle(document.querySelector(arguments[0]), '::after');
+       return look.content === 'none' ? '' : look.outlineStyle + ' ' + look.outlineOffset;`,
+      css('map'),
+    );
+  for (const [width, tall] of [
+    [1440, 900],
+    [390, 844],
+  ] as const) {
+    await browser.resize(width, tall);
+    await open();
+    assert.equal(await ring(), '');
+    await focusOn('search');
+    await pressKey(Key.TAB);
+    await focusOn('map');
+    assert.equal(await ring(), 'solid -3px');
+    await (await visible('map')).click();
+    assert.equal(await ring(), '');
+  }
+});
+
+test('two links at the start of the page skip to the list and to the map (REQ-055)', async () => {
+  await browser.resize(320, 640);
+  const names = new Set<string>();
+  for (const lang of LANGUAGES_OF_PAGE) {
+    await openBetweenStations('d', lang);
+    await until(`the page is ${lang}`, async () => (await language()) === lang);
+    await pressKey(Key.TAB);
+    await pressKey(Key.TAB);
+    await atRest();
+    const [text, left, right] = await browser.driver.executeScript<[string, number, number]>(
+      `const e = document.activeElement;
+       const box = e.getBoundingClientRect();
+       return [e.matches('.skip') ? e.textContent : '', box.left, box.right];`,
+    );
+    names.add(text);
+    assert.ok(left >= 0 && right <= 320 && (await focusIsFree()), `${lang}: ${text}`);
+    await pressKey(Key.ENTER);
+    assert.equal(await focused(), TEST_IDS.map, lang);
+    assert.ok(await focusIsFree(), lang);
+  }
+  assert.ok(!names.has('') && names.size === LANGUAGES_OF_PAGE.length, [...names].join());
+});
+
+test('"show more places" keeps the focus in view, and still adds places (REQ-055)', async () => {
+  const cards = async (): Promise<number> => (await all(css('card'))).length;
+  for (const [width, tall] of [
+    [1440, 900],
+    [390, 844],
+  ] as const) {
+    await browser.resize(width, tall);
+    await open();
+    await settled();
+    const first = await cards();
+    await focusOn('map');
+    await pressShiftTab();
+    // On a phone and on a computer the button is the last control before the map.
+    assert.equal(await focused(), TEST_IDS.listMore);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    assert.ok(await focusIsFree(), `The button is out of view at ${width} px`);
+    assert.equal(await cards(), first);
+    await pressKey(Key.ENTER);
+    await until('the next places are there', async () => (await cards()) > first);
+    const isNew = await browser.driver.executeScript<boolean>(
+      'const e = document.activeElement; return [...document.querySelectorAll(arguments[0])].indexOf(e.closest(arguments[0])) === arguments[1]',
+      css('card'),
+      first,
+    );
+    assert.ok(isNew, 'The focus is not on the first new place');
+    assert.ok(await focusIsFree());
+    // Who scrolls needs no button.
+    const second = await cards();
+    await browser.driver.executeScript(
+      'document.querySelector(arguments[0]).scrollIntoView()',
+      css('listMore'),
+    );
+    await until('scrolling adds places', async () => (await cards()) > second);
+  }
 });

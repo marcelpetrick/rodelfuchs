@@ -66,6 +66,39 @@ export function wayInto(box: Box, map: Box, lid: Box, credits: Box): { x: number
   return { x, y: way(box.top, box.bottom, top + GAP, credits.top - GAP) };
 }
 
+/**
+ * The shortest way for the map that frees a marker from the lids and brings it into the frame. null
+ * = there is no free place. The best place touches an edge, so only the edges are tried.
+ */
+export function wayOut(box: Box, frame: Box, lids: Box[]): { x: number; y: number } | null {
+  const isFree = (x: number, y: number, gap: number): boolean => {
+    const [left, right] = [box.left + x - gap, box.right + x + gap];
+    const [top, bottom] = [box.top + y - gap, box.bottom + y + gap];
+    return (
+      left >= frame.left &&
+      right <= frame.right &&
+      top >= frame.top &&
+      bottom <= frame.bottom &&
+      lids.every(
+        (lid) => right <= lid.left || left >= lid.right || bottom <= lid.top || top >= lid.bottom,
+      )
+    );
+  };
+  if (isFree(0, 0, 0)) return { x: 0, y: 0 };
+  const xs = [0, frame.left + GAP - box.left, frame.right - GAP - box.right];
+  const ys = [0, frame.top + GAP - box.top, frame.bottom - GAP - box.bottom];
+  for (const lid of lids) {
+    xs.push(lid.left - GAP - box.right, lid.right + GAP - box.left);
+    ys.push(lid.top - GAP - box.bottom, lid.bottom + GAP - box.top);
+  }
+  const [best] = xs
+    .flatMap((x) => ys.map((y) => ({ x, y })))
+    // Half a pixel less than the gap, because the sums are not exact.
+    .filter(({ x, y }) => isFree(x, y, GAP - 0.5))
+    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+  return best ?? null;
+}
+
 /** A window whose content can change. It gives the focus back only when it has the focus. */
 export class PointPopup extends L.Popup {
   override onRemove(map: L.Map): this {
@@ -292,6 +325,32 @@ export class MapView {
       credits.getBoundingClientRect(),
     );
     if (x !== 0 || y !== 0) this.map.stop().panBy([-x, -y], { animate: false });
+  }
+
+  /** Moves the map until nothing covers this marker. "lids" lie on the map beside its own buttons. */
+  free(element: Element, lids: Element[]): void {
+    if (!element.matches('.leaflet-marker-icon')) return;
+    const container = this.map.getContainer();
+    // The browser scrolls the box of the map to a marker outside. Leaflet undoes that only later.
+    container.scrollTop = container.scrollLeft = 0;
+    const controls = [...container.querySelectorAll('.leaflet-control')];
+    const { left, right, top } = container.getBoundingClientRect();
+    // On a phone the list covers the lower edge of the map. The credits stand above it.
+    const { bottom } = this.map.attributionControl
+      .getContainer()
+      ?.getBoundingClientRect() as DOMRect;
+    const way = wayOut(
+      element.getBoundingClientRect(),
+      { left, right, top, bottom },
+      [...lids, ...controls].map((lid) => lid.getBoundingClientRect()),
+    );
+    if (way && (way.x !== 0 || way.y !== 0))
+      this.map.stop().panBy([-way.x, -way.y], { animate: false });
+  }
+
+  /** Gives the focus to a marker, when the map shows it. */
+  focusMarker(kind: Kind, id: string): void {
+    this.entries[kind].get(id)?.marker.getElement()?.focus({ preventScroll: true });
   }
 
   resize(): void {

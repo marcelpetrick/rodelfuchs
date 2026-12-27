@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Translator } from '../i18n';
 import { h, hiddenText, icon, restoreFocus, type Child } from './dom';
+import { isByKeyboard } from './input';
 
 export interface DialogOptions {
   title: string;
@@ -49,7 +50,7 @@ export function openDialog(
   dialog.addEventListener('close', () => {
     dialog.remove();
     options.onClose?.();
-    if (document.activeElement === document.body) restoreFocus(document, key);
+    if (document.activeElement === document.body) restoreFocus(document, key, isByKeyboard());
   });
   // A press on the dimmed area hits the dialog element itself, not its content.
   dialog.addEventListener('click', (event) => {

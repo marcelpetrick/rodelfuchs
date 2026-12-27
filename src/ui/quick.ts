@@ -2,9 +2,10 @@
 import type { Filters, Trip } from '../contract/types';
 import { MIN_RECOMMENDATIONS } from '../domain';
 import type { Translator } from '../i18n';
-import { h, icon } from './dom';
+import { h, icon, isSeen } from './dom';
 import { countFilters } from './filters';
 import type { IconName } from './icons';
+import { isByKeyboard } from './input';
 import type { Settings } from './settings';
 
 interface QuickFilter {
@@ -142,6 +143,13 @@ export function renderQuickFilters(
     {
       class: 'quick',
       attrs: { role: 'group', 'aria-label': tr.t('quick.title'), 'data-testid': 'quick' },
+      on: {
+        // A browser is content with half a button at the edge of the row.
+        focusin: ({ target }) => {
+          const chip = target as HTMLElement;
+          if (isByKeyboard() && isSeen(chip)) chip.scrollIntoView({ block: 'nearest' });
+        },
+      },
     },
     ...QUICK_FILTERS.map((filter) => {
       const pressed = isOn(filters, filter);

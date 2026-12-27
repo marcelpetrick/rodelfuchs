@@ -11,6 +11,10 @@ export const TEST_IDS = {
   search: 'search',
   /** Empties the field. In view only while there is a text. */
   searchClear: 'search-clear',
+  /** Adds the next cards. In view only while there are more. */
+  listMore: 'list-more',
+  /** Says that something is wrong. Hidden while all is well. */
+  banner: 'banner',
   /** One entry of the list. */
   card: 'card',
   /** Only the detail view has the way back to the list. */
@@ -45,6 +49,9 @@ export const TEST_IDS = {
   filterSnow: 'filter-snow',
   dialogClose: 'dialog-close',
   distanceTool: 'distance-tool',
+  distancePanel: 'distance-panel',
+  /** The distance, or how to choose a point. */
+  distanceResult: 'distance-result',
   about: 'about',
   aboutDialog: 'about-dialog',
   /** Shows every place of the list on the map. */

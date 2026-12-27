@@ -14,6 +14,7 @@ const texts = {
   'app.title': 'RodelFuchs',
   'app.tagline': 'Neige et luge au sud de Munich',
   'app.skip': 'Aller à la liste',
+  'app.skipMap': 'Aller à la carte',
   'app.mapLabel': 'Carte des sites de luge et des stations de neige',
   'app.registryError': 'La liste des sites de luge n’a pas pu être chargée.',
   'app.dataError':
@@ -361,7 +362,8 @@ const texts = {
   'origin.munich': 'Munich, centre',
   'origin.trudering': 'Trudering',
   'origin.me': 'Ma position',
-  'distance.hint': 'Touche la carte, un site de luge ou une station.',
+  'distance.hint':
+    'Touche la carte, un site de luge ou une station. Clavier : Entrée sur la carte mesure jusqu’à son centre.',
   'distance.result': '{km} km à vol d’oiseau',
   'distance.fromTo': '{origin} → {target}',
   'distance.point': 'point sur la carte',
@@ -476,7 +478,7 @@ const texts = {
   'help.controls': 'Les boutons',
   'help.keyboard': 'Avec le clavier',
   'help.keyboardText':
-    'Tab passe à l’élément suivant. Les flèches déplacent la carte, + et − changent le zoom. Entrée ouvre un site, Échap ferme une fenêtre. Quand la carte de neige ou la météo est active, Entrée sur la carte montre la valeur en son centre.',
+    'Tab passe à l’élément suivant. Les flèches déplacent la carte, + et − changent le zoom. Entrée ouvre un site, Échap ferme une fenêtre. Quand la carte de neige ou la météo est active, Entrée sur la carte montre la valeur en son centre. Quand la mesure à vol d’oiseau est active, Entrée mesure jusqu’à ce centre.',
 
   'compare.title': 'Comparaison',
   'compare.link': 'En savoir plus',

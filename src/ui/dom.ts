@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { ICONS, type IconName } from './icons';
+import { isByKeyboard } from './input';
 
 export type Child = Node | string | null | undefined | false;
 
@@ -75,23 +76,45 @@ export function hiddenText(text: string): HTMLElement {
   return h('span', { class: 'sr-only' }, text);
 }
 
+/** True when the visitor sees at least a part of the element inside its scrolling list. */
+export function isSeen(element: Element): boolean {
+  const list = element.closest('.panel-body, .dialog-body') ?? document.documentElement;
+  const frame = list.getBoundingClientRect();
+  const box = element.getBoundingClientRect();
+  return box.bottom > frame.top && box.top < frame.bottom;
+}
+
+/**
+ * True when the list must scroll to the focus after a redraw: only for the keyboard, and only when
+ * the focus was in view before. Who has scrolled away reads something else.
+ */
+export const mustFollow = (focused: Element): boolean => isByKeyboard() && isSeen(focused);
+
 /**
  * Moves the focus to the element with this data-focus key. When there is none, or when it takes no
- * focus (closed menu, inactive button), the title of the window or of the panel gets the focus.
+ * focus (inactive button), the title of the window or of the panel gets the focus. For a control in
+ * a closed menu it is the button of the menu. "follow" also scrolls to it.
  */
-export function restoreFocus(container: ParentNode, key: string | undefined): void {
+export function restoreFocus(container: ParentNode, key: string | undefined, follow = false): void {
+  const take = (element: HTMLElement | null | undefined): boolean => {
+    element?.focus({ preventScroll: true });
+    if (!element || document.activeElement !== element) return false;
+    if (follow) element.scrollIntoView({ block: 'nearest' });
+    return true;
+  };
   const next = [...container.querySelectorAll<HTMLElement>('[data-focus]')].find(
     (element) => element.dataset['focus'] === key,
   );
-  next?.focus({ preventScroll: true });
-  if (next && document.activeElement === next) return;
+  const menu = next?.closest('[popover]');
+  if (take(next) || take(document.querySelector<HTMLElement>(`[popovertarget="${menu?.id}"]`)))
+    return;
   const area =
     (container instanceof Element && container.closest('dialog')) ||
     document.querySelector('.panel-body');
   const title = area?.querySelector<HTMLElement>('h2');
   if (!title) return;
   title.tabIndex = -1;
-  title.focus({ preventScroll: true });
+  take(title);
 }
 
 /** Replaces the content and keeps keyboard focus (by data-focus) and the scroll position. */
@@ -103,9 +126,10 @@ export function replaceContent(container: HTMLElement, ...children: Child[]): vo
 export function redraw(container: HTMLElement, children: Child[], ready?: () => void): void {
   const active = document.activeElement;
   const focused = active instanceof HTMLElement && container.contains(active) ? active : null;
+  const follow = focused !== null && mustFollow(focused);
   const scroll = container.scrollTop;
   container.replaceChildren(...children.filter((child): child is Node | string => Boolean(child)));
   container.scrollTop = scroll;
   ready?.();
-  if (focused) restoreFocus(container, focused.dataset['focus']);
+  if (focused) restoreFocus(container, focused.dataset['focus'], follow);
 }

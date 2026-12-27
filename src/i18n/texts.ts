@@ -22,6 +22,7 @@ export const TEXTS = {
   'app.title': ['RodelFuchs', 'RodelFuchs'],
   'app.tagline': ['Schnee und Rodeln südlich von München', 'Snow and sledding south of Munich'],
   'app.skip': ['Zur Liste springen', 'Skip to the list'],
+  'app.skipMap': ['Zur Karte springen', 'Skip to the map'],
   'app.mapLabel': [
     'Karte mit Rodelplätzen und Schneestationen',
     'Map with sledding places and snow stations',
@@ -559,8 +560,8 @@ export const TEXTS = {
   'origin.trudering': ['Trudering', 'Trudering'],
   'origin.me': ['Mein Standort', 'My position'],
   'distance.hint': [
-    'Tippe auf die Karte, einen Rodelplatz oder eine Station.',
-    'Tap the map, a sledding place or a station.',
+    'Tippe auf die Karte, einen Rodelplatz oder eine Station. Tastatur: Eingabe auf der Karte misst bis zu ihrer Mitte.',
+    'Tap the map, a sledding place or a station. Keyboard: Enter on the map measures to its centre.',
   ],
   'distance.result': ['{km} km Luftlinie', '{km} km straight line'],
   'distance.fromTo': ['{origin} → {target}', '{origin} → {target}'],
@@ -718,8 +719,8 @@ export const TEXTS = {
   'help.controls': ['Die Knöpfe', 'The buttons'],
   'help.keyboard': ['Mit der Tastatur', 'With the keyboard'],
   'help.keyboardText': [
-    'Tab springt weiter. Pfeiltasten bewegen die Karte, + und − zoomen. Eingabe öffnet einen Ort, Escape schließt ein Fenster. Ist die Schneekarte oder das Wetter an, zeigt Eingabe auf der Karte den Wert in ihrer Mitte.',
-    'Tab goes to the next item. Arrow keys move the map, + and − zoom. Enter opens a place, Escape closes a window. While the snow map or the weather is on, Enter on the map shows the value at its centre.',
+    'Tab springt weiter. Pfeiltasten bewegen die Karte, + und − zoomen. Eingabe öffnet einen Ort, Escape schließt ein Fenster. Ist die Schneekarte oder das Wetter an, zeigt Eingabe auf der Karte den Wert in ihrer Mitte. Ist die Luftlinie an, misst Eingabe bis zu dieser Mitte.',
+    'Tab goes to the next item. Arrow keys move the map, + and − zoom. Enter opens a place, Escape closes a window. While the snow map or the weather is on, Enter on the map shows the value at its centre. While the distance tool is on, Enter measures to this centre.',
   ],
 
   'compare.title': ['Vergleich', 'Compare'],
