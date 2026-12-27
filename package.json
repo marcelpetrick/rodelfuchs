@@ -62,6 +62,6 @@
     "printWidth": 100
   },
   "overrides": {
-    "katex": "0.19.1"
+    "katex": "0.19.4"
   }
 }
