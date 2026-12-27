@@ -327,6 +327,17 @@ export class MapView {
     if (x !== 0 || y !== 0) this.map.stop().panBy([-x, -y], { animate: false });
   }
 
+  /**
+   * For the keyboard. Markers far out normally leave the page and come back at the end of the Tab
+   * order. The map follows the focus, so the Tab key would go round for ever. Keeping them makes
+   * each zoom slower, so this waits until a key brings the focus to the map.
+   */
+  keepMarkers(): void {
+    for (const group of Object.values(this.groups)) {
+      Object.assign(group.options, { removeOutsideVisibleBounds: false });
+    }
+  }
+
   /** Moves the map until nothing covers this marker. "lids" lie on the map beside its own buttons. */
   free(element: Element, lids: Element[]): void {
     if (!element.matches('.leaflet-marker-icon')) return;

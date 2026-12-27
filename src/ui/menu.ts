@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The menu of the narrow layout. It is a popover. Browsers without popovers throw on
 // ":popover-open" and get the class "is-open" instead, so only this file asks for the state.
+import { isByKeyboard } from './input';
 
 const hasPopover = (menu: HTMLElement): boolean => typeof menu.showPopover === 'function';
 
@@ -42,6 +43,8 @@ export function installMenu(header: HTMLElement): () => void {
   document.addEventListener(
     'focusin',
     ({ target }) => {
+      // New data can give the focus back to the list while a finger uses the menu.
+      if (!isByKeyboard()) return;
       const menu = header.querySelector<HTMLElement>('.more');
       if (menu && isMenuOpen(menu) && !isInside(target)) setMenu(menu, false);
     },

@@ -1817,6 +1817,35 @@ test('the map shows the focus of the keyboard, and none after a click (REQ-055)'
   }
 });
 
+test('Tab leaves the map behind, also between single markers (REQ-055)', async () => {
+  await browser.driver.get('about:blank');
+  await browser.driver.get(`${site.url}#map=11/47.6000/11.7000`);
+  await settled();
+  await focusOn('map');
+  /** The markers in the order of the focus. */
+  await browser.driver.executeScript(
+    `window.__walk = [];
+     document.addEventListener('focusin', ({ target }) => {
+       if (target.matches('.leaflet-marker-icon')) window.__walk.push(target);
+     });`,
+  );
+  const inMap = (): Promise<boolean> =>
+    browser.driver.executeScript(
+      'return document.querySelector(arguments[0]).contains(document.activeElement)',
+      css('map'),
+    );
+  const markers = await markerCount();
+  for (let tabs = 0; (await inMap()) && tabs < markers + 100; tabs += 25) {
+    await pressKey(...Array<string>(25).fill(Key.TAB));
+  }
+  assert.equal(await inMap(), false, `the focus is still on the map with ${markers} markers`);
+  const [walked, different] = await browser.driver.executeScript<[number, number]>(
+    'return [window.__walk.length, new Set(window.__walk).size]',
+  );
+  assert.ok(walked > 10, `${walked} markers`);
+  assert.equal(different, walked, 'no marker gets the focus twice');
+});
+
 test('two links at the start of the page skip to the list and to the map (REQ-055)', async () => {
   await browser.resize(320, 640);
   const names = new Set<string>();

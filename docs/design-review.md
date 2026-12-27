@@ -43,7 +43,7 @@ The most useful one for a visitor comes first.
 ## Found with the keyboard only in v0.11.0
 
 On 27 December 2026 we walked through the page with the keys alone (REQ-055): Chrome 159, in German, in both themes, at
-390 x 844 and 1440 x 900 px, and a part of it at 720 x 450 and 360 x 225 px. No step was a trap. Nobody has used a real
+390 x 844 and 1440 x 900 px, and a part of it at 720 x 450 and 360 x 225 px. The walk found no trap, but the review of the fixes did: on a wide map with single markers, Tab went round for ever (2.1.2). This is fixed too: from the first key on, the map keeps all markers, so their order stays. Nobody has used a real
 screen reader or a real phone. The numbers in brackets are the success criteria of WCAG 2.2.
 
 | No. | Finding                                                                                                                                        | Severity | Answer                                                                                                                                                                 |
