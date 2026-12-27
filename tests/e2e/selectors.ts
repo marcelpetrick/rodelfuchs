@@ -53,6 +53,8 @@ export const TEST_IDS = {
   home: 'home',
   filtersOpen: 'filters-open',
   filterDialog: 'filters',
+  filterReset: 'filter-reset',
+  filterDone: 'filter-done',
   layerStations: 'layer-stations',
   layerDestinations: 'layer-destinations',
   legend: 'legend',

@@ -1569,6 +1569,25 @@ test('the search fits on a small phone in five languages and finds a place (REQ-
   assert.deepEqual(browser.errors, []);
 });
 
+test('the buttons of the filter window share one row on a small phone (REQ-058)', async () => {
+  await browser.resize(320, 640);
+  for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
+    await browser.driver.get('about:blank');
+    await browser.driver.get(`${site.url}#map=8/47.6000/11.6000&lang=${lang}`);
+    await until(`the page is ${lang}`, async () => (await language()) === lang);
+    await settled();
+    await press('filtersOpen');
+    await atRest();
+    const done = await visible('filterDone');
+    assert.match(await done.getText(), /\d/, `${lang}: the button names the number of places`);
+    const [reset, show] = [await (await visible('filterReset')).getRect(), await done.getRect()];
+    assert.ok(Math.abs(reset.y - show.y) <= 1, `${lang}: ${reset.y} and ${show.y}`);
+    assert.ok(reset.x + reset.width <= show.x, `${lang}: they cover each other`);
+    assert.ok(show.height >= 44 && show.x + show.width <= 320, lang);
+    assert.deepEqual(await cutWords(), [], lang);
+  }
+});
+
 test('the search works with the keyboard alone (REQ-013)', async () => {
   await open();
   await settled();
