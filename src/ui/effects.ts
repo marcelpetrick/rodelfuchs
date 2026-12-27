@@ -317,7 +317,9 @@ export class Sheet {
     let startY = 0;
     let startHeight = 0;
     let moved = false;
+    let movedTimer = 0;
     handle.addEventListener('pointerdown', (event) => {
+      window.clearTimeout(movedTimer);
       startY = event.clientY;
       startHeight = panel.getBoundingClientRect().height;
       moved = false;
@@ -333,7 +335,10 @@ export class Sheet {
       if (!panel.classList.contains('is-dragging')) return;
       panel.classList.remove('is-dragging');
       panel.style.height = '';
-      if (moved) this.set(this.nearest(startHeight + startY - event.clientY));
+      if (!moved) return;
+      this.set(this.nearest(startHeight + startY - event.clientY));
+      // A finger that drags makes no click. The next one, from the keyboard, must count.
+      movedTimer = window.setTimeout(() => (moved = false), RELEASE_MS);
     };
     handle.addEventListener('pointerup', end);
     handle.addEventListener('pointercancel', end);

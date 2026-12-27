@@ -25,5 +25,7 @@ Use `[data-testid="…"]`. These names stay stable.
 | About and help | `about-dialog`, `about-release`, `about-commit`, `about-sbom`, `about-sbom-cyclonedx`, `about-missing`, `help-dialog`, `dialog-close`                                                                                                                                                               |
 | Compare        | `compare-open`, `compare-clear`, `compare-dialog`                                                                                                                                                                                                                                                   |
 
+`filter-done` says how many places the list shows, or "Kein Ort übrig". It says "Fertig" only while no place is loaded.
+
 Below 900 px width, the tools inside `more` are hidden. Click `menu` first.
 On the map, a sledding place has the class `place` and a station has the class `station`.

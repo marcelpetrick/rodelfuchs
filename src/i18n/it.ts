@@ -553,6 +553,9 @@ const texts = {
 
   // List and filters
   'filters.active': 'attivi: {count}',
+  'filters.show': 'Mostra {count} posti',
+  'filters.show.one': 'Mostra {count} posto',
+  'filters.show.none': 'Nessun posto',
   'list.start': 'In linea d’aria (partenza: {origin})',
 } as const satisfies Record<TextKey, string>;
 

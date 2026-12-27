@@ -2185,6 +2185,22 @@ select {
     flex: 1 1 auto;
     padding: 0 12px;
   }
+
+  /* It takes the room that "reset" leaves, and breaks its words before it moves to a second row. */
+  .filter-done {
+    flex: 99 1 0;
+  }
+}
+
+/* At 320 px this leaves room for two lines like "341 Orte / zeigen", also with a wide font. */
+@media (max-width: 389px) {
+  .dialog-foot:has(.filter-done) {
+    padding-inline: 16px;
+
+    .button {
+      padding-inline: 8px;
+    }
+  }
 }
 
 @media (min-width: 56.25em) {
