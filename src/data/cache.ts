@@ -60,7 +60,7 @@ function open(factory: IDBFactory): Promise<IDBDatabase> {
 type Fields = Record<string, unknown>;
 
 const isObject = (value: unknown): value is Fields => typeof value === 'object' && value !== null;
-const isTime = (value: unknown): boolean =>
+const isTime = (value: unknown): value is string =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value));
 
 function isPlace(value: unknown): value is Fields {
@@ -74,10 +74,24 @@ function isPlace(value: unknown): value is Fields {
 const isListOf = (value: unknown, check: (item: unknown) => boolean): boolean =>
   value === undefined || (Array.isArray(value) && value.every(check));
 
+/** A place needs each part that the page reads without asking. */
+const isDestination = (value: unknown): boolean =>
+  isPlace(value) &&
+  ['status', 'tariffs', 'snow', 'ownSledAllowed', 'familySuitable'].every((part) =>
+    isObject(value[part]),
+  ) &&
+  Array.isArray(value['recommendations']);
+
 function isForecast(value: unknown): boolean {
   if (!isObject(value) || !isObject(value['weather'])) return false;
   const { fetchedAt, current, hourly, daily } = value['weather'];
-  return isTime(fetchedAt) && isObject(current) && Array.isArray(hourly) && Array.isArray(daily);
+  return (
+    isTime(fetchedAt) &&
+    // It would never count as old, so the page would never ask for a new one.
+    Date.parse(fetchedAt) <= Date.now() + LIMITS.maxClockSkewMs &&
+    isObject(current) &&
+    [hourly, daily].every((list) => Array.isArray(list) && list.every(isObject))
+  );
 }
 
 /**
@@ -89,7 +103,7 @@ function isRecord(value: unknown): value is CacheRecord {
   const { stations, destinations, weather } = value;
   return (
     isListOf(stations, isPlace) &&
-    isListOf(destinations, (item) => isPlace(item) && isObject(item['status'])) &&
+    isListOf(destinations, isDestination) &&
     (weather === undefined || (isObject(weather) && Object.values(weather).every(isForecast)))
   );
 }

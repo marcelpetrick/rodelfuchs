@@ -24,7 +24,8 @@ export async function readLimited(
     if (done) break;
     size += value.length;
     if (size > maxBytes) {
-      await reader.cancel();
+      // Nobody waits for the end of the connection, and its error would hide the reason.
+      reader.cancel().catch(() => undefined);
       throw new TooLargeError();
     }
     parts.push(value);

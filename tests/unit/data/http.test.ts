@@ -80,6 +80,24 @@ describe('getJson', () => {
     expect(fetch).toHaveBeenCalledOnce();
   });
 
+  it('stops an answer that hangs in the middle', async () => {
+    const fetch = vi.fn<FetchFn>((_url, { signal }) => {
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array([0x5b]));
+          signal.addEventListener('abort', () => {
+            controller.error(new DOMException('aborted', 'AbortError'));
+          });
+        },
+      });
+      return Promise.resolve(new Response(body));
+    });
+    const result = ask(fetch);
+    await vi.runAllTimersAsync();
+    await expect(result).rejects.toMatchObject({ code: 'timeout' });
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
   it('refuses an answer that is far too large, without a second try', async () => {
     const huge = `"${'x'.repeat(LIMITS.maxAnswerBytes)}"`;
     const fetch = vi.fn<FetchFn>(() => Promise.resolve(new Response(huge)));
