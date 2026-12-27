@@ -37,6 +37,15 @@ interface Result {
   problems: string[];
 }
 
+/** The button goes from "system" to "light" to "dark". A click by script leaves no tooltip open. */
+const switchToDark = (browser: Browser): Promise<void> =>
+  browser.driver.executeScript(
+    `const find = () => document.querySelector(arguments[0]);
+     // Each click draws the button again.
+     for (let i = 0; i < 2 && find().dataset.themeChoice !== 'dark'; i += 1) find().click();`,
+    css('themeSwitch'),
+  );
+
 const readPage = (browser: Browser): Promise<PageState> =>
   browser.driver.executeAsyncScript<PageState>(
     `const [row, worker, done] = arguments;
@@ -129,6 +138,17 @@ async function check(name: BrowserName): Promise<Result> {
     await sleep(1000);
     writeFileSync(`${folder}/${name}-390.png`, await browser.driver.takeScreenshot(), 'base64');
     result.cors = await probe(browser);
+
+    // Last, so that the other pictures stay light and a problem here loses no result.
+    await browser.resize(1440, 900);
+    await switchToDark(browser);
+    await sleep(2000);
+    const theme = await browser.driver.executeScript<string>(
+      'return document.documentElement.dataset.theme',
+    );
+    if (theme !== 'dark') result.problems.push(`The page is "${theme}", wanted "dark"`);
+    const dark = await browser.driver.takeScreenshot();
+    writeFileSync(`${folder}/${name}-1440-dark.png`, dark, 'base64');
   } catch (error) {
     result.problems.push(error instanceof Error ? error.message : String(error));
   } finally {
