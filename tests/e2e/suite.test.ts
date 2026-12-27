@@ -1805,7 +1805,8 @@ test('the map shows the focus of the keyboard, and none after a click (REQ-055)'
     [390, 844],
   ] as const) {
     await browser.resize(width, tall);
-    await open();
+    // Without markers, so that none lies under the click.
+    await openBetweenStations('-');
     assert.equal(await ring(), '');
     await focusOn('search');
     await pressKey(Key.TAB);
