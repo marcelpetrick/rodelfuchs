@@ -60,7 +60,7 @@
       "status": {
         "value": "open",
         "sourceUrl": "https://mondscheinrodeln.de/",
-        "observedAt": "2026-12-27T00:00:00+01:00",
+        "observedAt": null,
         "fetchedAt": "2026-12-27T13:44:00+01:00",
         "validUntil": "2026-12-27T23:59:59+01:00",
         "evidence": "trail-report",

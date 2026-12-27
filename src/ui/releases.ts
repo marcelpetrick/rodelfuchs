@@ -14,12 +14,12 @@ export const RELEASES: Release[] = [
     notes: {
       de: [
         'Der Knopf im Fenster „Filter“ sagt, wie viele Orte übrig sind',
-        'Fünf Meldungen über offene und geschlossene Bahnen sind auf dem Stand vom 27. Dezember',
+        'Die Hinweise zu fünf Bahnen sind auf dem Stand vom 27. Dezember',
         'Der Text zum Datenschutz nennt genauer, welche Orte an den Wetterdienst gehen',
       ],
       en: [
         'The button in the filter window says how many places are left',
-        'Five reports about open and closed runs are up to date as of 27 December',
+        'The notes about five runs are up to date as of 27 December',
         'The privacy text says more exactly which places go to the weather service',
       ],
     },
