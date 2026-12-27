@@ -60,13 +60,13 @@
       "status": {
         "value": "open",
         "sourceUrl": "https://mondscheinrodeln.de/",
-        "observedAt": "2026-12-24T11:06:17+01:00",
-        "fetchedAt": "2026-12-24T22:56:51+01:00",
-        "validUntil": "2026-12-24T23:59:59+01:00",
+        "observedAt": "2026-12-27T00:00:00+01:00",
+        "fetchedAt": "2026-12-27T13:44:00+01:00",
+        "validUntil": "2026-12-27T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Am 24.12. bis 14:00 Uhr offen, danach zur Pistenpflege gesperrt. Für den 25.12. gab es noch keine Meldung.",
-          "en": "Open until 14:00 on 24 December, then closed for grooming. No report for 25 December yet."
+          "de": "Am 27.12. offen, durchgängig fahrbar und bis 22:30 Uhr beleuchtet.",
+          "en": "Open on 27 December, the whole run is usable and lit until 22:30."
         }
       },
       "tariffs": {
@@ -1910,15 +1910,15 @@
         }
       },
       "status": {
-        "value": "closed",
+        "value": null,
         "sourceUrl": "https://www.nesselwang.de/rodeln-im-allgaeu.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:12:54+01:00",
-        "validUntil": "2026-12-25T23:59:59+01:00",
-        "evidence": "trail-report",
+        "fetchedAt": "2026-12-27T13:44:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
         "notes": {
-          "de": "Alle Anlagen sind am 24. und 25.12. zu. Ab 26.12. täglich 9 bis 16 Uhr.",
-          "en": "Everything is closed on 24 and 25 December. From 26 December daily 9:00 to 16:00."
+          "de": "Die Schließung endete am 25.12. Ob der Rodelhang offen ist, nennt die Seite nicht. Bitte vor der Fahrt prüfen.",
+          "en": "The closure ended on 25 December. The page does not say whether the sledding hill is open. Please check before you drive."
         }
       },
       "tariffs": {
@@ -2067,15 +2067,15 @@
         }
       },
       "status": {
-        "value": "closed",
+        "value": null,
         "sourceUrl": "https://www.alpsee-bergwelt.de/infos/preise",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:12:54+01:00",
-        "validUntil": "2026-12-25T23:59:59+01:00",
-        "evidence": "trail-report",
+        "fetchedAt": "2026-12-27T13:44:00+01:00",
+        "validUntil": null,
+        "evidence": "unknown",
         "notes": {
-          "de": "Wegen Wartung zu. Ab dem 26. Dezember wieder offen.",
-          "en": "Closed for maintenance. Open again from 26 December."
+          "de": "Die Wartung endete am 25.12. Ob der Rodelhang offen ist, nennt die Seite nicht. Bitte vor der Fahrt prüfen.",
+          "en": "The maintenance ended on 25 December. The page does not say whether the sledding hill is open. Please check before you drive."
         }
       },
       "tariffs": {
@@ -2539,15 +2539,15 @@
         }
       },
       "status": {
-        "value": "closed",
+        "value": "open",
         "sourceUrl": "https://www.stubai.at/skigebiete/serlesbahnen/",
-        "observedAt": "2026-12-25T07:59:00+01:00",
-        "fetchedAt": "2026-12-25T19:21:00+01:00",
+        "observedAt": "2026-12-27T07:38:00+01:00",
+        "fetchedAt": "2026-12-27T13:44:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Am 25.12. wegen der Wetterlage gesperrt.",
-          "en": "Closed on 25 December because of the weather."
+          "de": "Am 27.12. um 7:38 Uhr als offen gemeldet.",
+          "en": "Reported as open on 27 December at 7:38."
         }
       },
       "tariffs": {
@@ -2672,15 +2672,15 @@
         }
       },
       "status": {
-        "value": null,
+        "value": "open",
         "sourceUrl": "https://www.muttereralm.at/winter/rodeln",
         "observedAt": null,
-        "fetchedAt": "2026-12-25T19:21:00+01:00",
+        "fetchedAt": "2026-12-27T13:44:00+01:00",
         "validUntil": null,
-        "evidence": "unknown",
+        "evidence": "trail-report",
         "notes": {
-          "de": "Laut Betreiber öffnet die Familienrodelbahn am 26.12. Bitte vor der Fahrt prüfen.",
-          "en": "The operator says the family run opens on 26 December. Please check before you drive."
+          "de": "Laut Betreiber ist die Familienrodelbahn seit dem 26.12. offen. Die Meldung trägt kein Datum.",
+          "en": "The operator says the family run has been open since 26 December. The report has no date."
         }
       },
       "tariffs": {
