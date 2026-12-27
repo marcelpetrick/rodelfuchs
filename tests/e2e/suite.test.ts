@@ -615,9 +615,12 @@ const heightRequests = (): number =>
   upstream.requests.filter((url) => url.includes(HEIGHT_HOST)).length;
 
 /** Opens a view between four stations with a depth. The markers are off, so none is in the way. */
-async function openBetweenStations(layers: string, lang = 'de'): Promise<void> {
+async function showBetweenStations(layers: string, lang = 'de'): Promise<void> {
   await browser.driver.get('about:blank');
   await browser.driver.get(`${site.url}#map=10/47.3000/11.5500&lang=${lang}&layers=${layers}`);
+}
+async function openBetweenStations(layers: string, lang = 'de'): Promise<void> {
+  await showBetweenStations(layers, lang);
   await until('all sources have answered', async () => /6\/6/.test(await textOf('progress')));
 }
 
@@ -1073,7 +1076,9 @@ test('without a forecast every field says "no data"', async () => {
   assert.deepEqual(await fields(), ['weather-none']);
   await browser.resize(320, 640);
   for (const lang of ['de', 'en', 'fr', 'es', 'it']) {
-    await openBetweenStations('w', lang);
+    // Not "all sources have answered": when the first visit has not stored its forecasts yet, the
+    // places ask the broken server too, and one source is missing.
+    await showBetweenStations('w', lang);
     await until(`the page is ${lang}`, async () => (await language()) === lang);
     await until('the next try is offered', async () => {
       const [retry] = await all('[data-testid="weather-retry"]');
