@@ -4,9 +4,9 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-26, 23:35 CET. **v0.9.0 is public** ([proof](release-checklist.md#v090-2026-12-26)): gusts, thaw, official warnings and the end of issue 4 (P13).
+Status: 2026-12-27, 14:05 CET. **v0.10.0 is public** ([proof](release-checklist.md#v0100-2026-12-27)): search, tooltips on touch, the next days, the answers to the [design review](design-review.md) and one more try after the limit of the weather service (P13).
 
-The work goes on since 21:35 CET with step P13. Pull request 5 closed issue 4, as the owner asked. v0.10.0 is ready for its review: search, tooltips on touch, the next days, the answers to the [design review](design-review.md) and one more try after the limit of the weather service.
+Now step P14 runs: a check of the whole project after the release. Its result is v0.11.0.
 
 What happened on 2026-12-26:
 
@@ -21,6 +21,20 @@ What happened on 2026-12-26:
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 4. Done on 2026-12-26: v0.8.0 and v0.8.1 were reviewed in a fresh context. Three findings of medium severity: covered zoom buttons at 360 to 389 px, a hidden slider on a phone held sideways, and no check that the wide font is in use. All are fixed in P13.
 5. The commits c95d37c and 969e786 name REQ-062, which does not fit. The right reference is D-118 for the first and D-115 for the second.
+
+## P14: check after the release
+
+Goal: what the page and the documents say is true today. Then release v0.11.0.
+
+| Part                                                                      | Requirement      | State                                                                         |
+| ------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------- |
+| The button of the filter window says how many places are left             | REQ-058          | done                                                                          |
+| Compare opening reports, prices, snow values and links with their sources | REQ-024, REQ-045 | done: prices and snow values are right; five reports and one link corrected   |
+| Security check in a fresh context                                         | REQ-057          | done: eight findings, five fixed; three are settings of the owner             |
+| Documents compared with the code                                          | REQ-013          | done: twelve corrected                                                        |
+| Check of the pictures on the public page                                  | REQ-054          | done                                                                          |
+| Packages: no install scripts, katex 0.19.4                                | REQ-058          | done; all others are current, except TypeScript (D-008)                       |
+| Walk through the page with the keyboard only                              | REQ-055          | waits for a free place on the machine; its findings go into the version after |
 
 ## P13: open ends and issue 4
 
@@ -67,13 +81,14 @@ Holes that we looked for, and the answers:
 
 ## Open for the owner
 
-| What                                                                                            | Why                                                 | More                                                                     |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
-| Switch on private vulnerability reporting, Dependabot alerts, and protection of `main` and `v*` | They were off at the last check                     | [Security review](security-review.md#open-needs-the-owner)               |
-| Send two emails: to Land Tirol and to four operators                                            | Their terms ask for it                              | [Licences](licences.md#state-on-25-december-2026-0200-cet), no. 7 and 12 |
-| Open the page on a real phone                                                                   | All checks so far used a small window on a computer | REQ-072                                                                  |
-| Find native speakers for French, Spanish and Italian                                            | Nobody has read these texts yet                     | [Translations](translations.md#sentences-to-check-with-a-native-speaker) |
-| Print every card or stop at 60? A full list is about 45 pages                                   | Today every card is printed, as REQ-086 says        | [Requirements](requirements.md)                                          |
+| What                                                                                            | Why                                                                                | More                                                                     |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Switch on private vulnerability reporting, Dependabot alerts, and protection of `main` and `v*` | They were off at the last check                                                    | [Security review](security-review.md#open-needs-the-owner)               |
+| Send two emails: to Land Tirol and to four operators                                            | Their terms ask for it                                                             | [Licences](licences.md#state-on-25-december-2026-0200-cet), no. 7 and 12 |
+| Open the page on a real phone                                                                   | All checks so far used a small window on a computer                                | REQ-072                                                                  |
+| Find native speakers for French, Spanish and Italian                                            | Nobody has read these texts yet                                                    | [Translations](translations.md#sentences-to-check-with-a-native-speaker) |
+| Print every card or stop at 60? A full list is about 45 pages                                   | Today every card is printed, as REQ-086 says                                       | [Requirements](requirements.md)                                          |
+| When the end date of a "closed" report has passed: show "unknown"? Today: "last known: closed"  | Two places still said closed on 27 December, but the closure had ended on the 25th | REQ-024                                                                  |
 
 ## Risks
 
@@ -127,6 +142,7 @@ Every wish of the owner, with the step that handles it.
 | 2026-12-26 | Up to eight subagents at once; later the same day: at most four                                                  | P13        |
 | 2026-12-26 | Fix all open points; finish issue 4, comment on it and close it with a pull request                              | P13        |
 | 2026-12-26 | Review each branch before the merge; run the maintenance pass from time to time, without mutation tests          | P13        |
+| 2026-12-27 | Up to eight subagents at once again; plan ahead                                                                  | P14        |
 
 ## Steps
 
@@ -148,7 +164,8 @@ Every wish of the owner, with the step that handles it.
 | P10  | Layer with the calculated snow depth between the stations                            | `src`, `docs`                             | done    |
 | P11  | Layer with the forecast of rain and snow, and the forecast of a point                | `src`, `docs`                             | done    |
 | P12  | Maintenance: Node.js 26, documents, the same font in the local pipeline as on GitHub | `docs`, `config`, pipeline                | done    |
-| P13  | Open ends, official warnings, gusts and thaw, search                                 | all                                       | running |
+| P13  | Open ends, official warnings, gusts and thaw, search                                 | all                                       | done    |
+| P14  | Check after the release: facts, links, security, documents, keyboard                 | all                                       | running |
 
 ## Decisions
 
