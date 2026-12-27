@@ -6,7 +6,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 Status: 2026-12-27, 16:05 CET. **v0.11.0 is public** ([proof](release-checklist.md#v0110-2026-12-27)): the check of the whole project after v0.10.0 (P14).
 
-Still running in P14: the walk through the page with the keyboard only. Its findings go into the next version.
+The walk with the keyboard only (P14) found 15 problems. 14 are fixed in v0.12.0, which is in review.
 
 What happened on 2026-12-26:
 
@@ -34,7 +34,7 @@ Goal: what the page and the documents say is true today. Then release v0.11.0.
 | Documents compared with the code                                          | REQ-013          | done: twelve corrected                                                      |
 | Check of the pictures on the public page                                  | REQ-054          | done                                                                        |
 | Packages: no install scripts, katex 0.19.4                                | REQ-058          | done; all others are current, except TypeScript (D-008)                     |
-| Walk through the page with the keyboard only                              | REQ-055          | running; its findings go into the version after                             |
+| Walk through the page with the keyboard only                              | REQ-055          | done: 15 findings, 14 fixed in v0.12.0; one waits for the owner             |
 
 ## P13: open ends and issue 4
 
@@ -81,14 +81,15 @@ Holes that we looked for, and the answers:
 
 ## Open for the owner
 
-| What                                                                                            | Why                                                                                | More                                                                     |
-| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Switch on private vulnerability reporting, Dependabot alerts, and protection of `main` and `v*` | They were off at the last check                                                    | [Security review](security-review.md#open-needs-the-owner)               |
-| Send two emails: to Land Tirol and to four operators                                            | Their terms ask for it                                                             | [Licences](licences.md#state-on-25-december-2026-0200-cet), no. 7 and 12 |
-| Open the page on a real phone                                                                   | All checks so far used a small window on a computer                                | REQ-072                                                                  |
-| Find native speakers for French, Spanish and Italian                                            | Nobody has read these texts yet                                                    | [Translations](translations.md#sentences-to-check-with-a-native-speaker) |
-| Print every card or stop at 60? A full list is about 45 pages                                   | Today every card is printed, as REQ-086 says                                       | [Requirements](requirements.md)                                          |
-| When the end date of a "closed" report has passed: show "unknown"? Today: "last known: closed"  | Two places still said closed on 27 December, but the closure had ended on the 25th | REQ-024                                                                  |
+| What                                                                                                                                                | Why                                                                                | More                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Switch on private vulnerability reporting, Dependabot alerts, and protection of `main` and `v*`                                                     | They were off at the last check                                                    | [Security review](security-review.md#open-needs-the-owner)               |
+| Send two emails: to Land Tirol and to four operators                                                                                                | Their terms ask for it                                                             | [Licences](licences.md#state-on-25-december-2026-0200-cet), no. 7 and 12 |
+| Open the page on a real phone                                                                                                                       | All checks so far used a small window on a computer                                | REQ-072                                                                  |
+| Find native speakers for French, Spanish and Italian                                                                                                | Nobody has read these texts yet                                                    | [Translations](translations.md#sentences-to-check-with-a-native-speaker) |
+| Print every card or stop at 60? A full list is about 45 pages                                                                                       | Today every card is printed, as REQ-086 says                                       | [Requirements](requirements.md)                                          |
+| When the end date of a "closed" report has passed: show "unknown"? Today: "last known: closed"                                                      | Two places still said closed on 27 December, but the closure had ended on the 25th | REQ-024                                                                  |
+| May the whole page scroll in windows lower than about 300 px, for example at 400 % zoom? Today the list hides the zoom buttons and the slider there | It changes the layout                                                              | [Design review](design-review.md), finding 41                            |
 
 ## Risks
 

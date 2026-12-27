@@ -10,6 +10,21 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.12.0',
+    notes: {
+      de: [
+        'Die Legende lässt sich auf jedem Bildschirm ganz lesen',
+        'Handy: Escape im Menü zeigt keine Fehlermeldung mehr',
+        'Mit der Tastatur: Die Karte ist direkt erreichbar, der Fokus bleibt im Bild, und Eingabe misst die Luftlinie',
+      ],
+      en: [
+        'All of the legend can be read on every screen',
+        'Phone: Escape in the menu no longer shows an error message',
+        'With the keyboard: jump straight to the map, keep the focus in view, and measure distances with Enter',
+      ],
+    },
+  },
+  {
     version: '0.11.0',
     notes: {
       de: [

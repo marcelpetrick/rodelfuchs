@@ -1,7 +1,7 @@
 # Architecture
 
 This page shows the parts of RodelFuchs and how they work together. There is no server of our own:
-everything runs in the browser of the visitor. The diagrams follow the C4 model and match the code of v0.11.0.
+everything runs in the browser of the visitor. The diagrams follow the C4 model and match the code of v0.12.0.
 Check them after each larger change.
 
 ## System context (C4 level 1)
