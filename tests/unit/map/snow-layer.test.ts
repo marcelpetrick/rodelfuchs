@@ -408,6 +408,15 @@ describe('snow layer', () => {
     expect(problem).toHaveBeenCalledOnce();
   });
 
+  it('counts a file that is far too large as failed', async () => {
+    const huge = new Uint8Array(1_000_001);
+    huge.set(PNG);
+    vi.mocked(fetch).mockImplementation(() => Promise.resolve(new Response(huge)));
+    layer.addTo(map);
+    await layer.update(POINTS);
+    await vi.waitFor(() => expect(problem).toHaveBeenCalledOnce());
+  });
+
   it('does nothing with answers that come too late', async () => {
     let release = (): void => undefined;
     vi.mocked(fetch).mockImplementation(() =>

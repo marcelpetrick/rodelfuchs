@@ -72,6 +72,12 @@ describe('download of the forecast', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('refuses an answer that is far too large', async () => {
+    const padding = ' '.repeat(8_000_000);
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(point) + padding));
+    expect(await source.point(HERE)).toEqual({ ok: false, error: 'failed' });
+  });
+
   it('keeps no single points: they tell where somebody has looked', async () => {
     fetchMock.mockResolvedValue(answer(point));
     await source.point(HERE);

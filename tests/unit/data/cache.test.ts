@@ -11,6 +11,16 @@ import {
 const DB = databaseName(SCHEMA_VERSION);
 const spot = { lat: 47, lon: 11, elevationM: null };
 const named = { id: 'a', name: 'A' };
+const run = {
+  ...named,
+  location: spot,
+  status: {},
+  tariffs: {},
+  snow: {},
+  ownSledAllowed: {},
+  familySuitable: {},
+  recommendations: [],
+};
 const forecast = (change: object): object => ({
   place: 'x',
   weather: { fetchedAt: '2026-12-24T22:00:00Z', current: {}, hourly: [], daily: [], ...change },
@@ -77,6 +87,14 @@ describe('cache', () => {
     ['a forecast without the hour of now', { weather: { a: forecast({ current: null }) } }],
     ['a forecast without hours', { weather: { a: forecast({ hourly: {} }) } }],
     ['a forecast without days', { weather: { a: forecast({ daily: undefined }) } }],
+    ['a broken hour in a forecast', { weather: { a: forecast({ hourly: [null] }) } }],
+    ['a broken day in a forecast', { weather: { a: forecast({ daily: [null] }) } }],
+    [
+      'a forecast from the future, which would never get old',
+      { weather: { a: forecast({ fetchedAt: '2999-01-01T00:00:00Z' }) } },
+    ],
+    ['a place with a status and nothing else', { destinations: [{ ...run, tariffs: undefined }] }],
+    ['a place without a list of tips', { destinations: [{ ...run, recommendations: null }] }],
   ])('ignores a record with %s', async (_name, change) => {
     const factory = new IDBFactory();
     const cache = createCache(() => factory);
@@ -90,7 +108,7 @@ describe('cache', () => {
     const good = {
       ...record,
       stations: [{ ...named, location: spot }],
-      destinations: [{ ...named, location: spot, status: {} }],
+      destinations: [run],
       weather: { a: forecast({}) },
     } as unknown as CacheRecord;
     await kept.write('siag', good);

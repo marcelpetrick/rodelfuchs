@@ -33,6 +33,14 @@ describe('download with a limit', () => {
     expect(parts).toBeLessThan(6);
   });
 
+  it('names the size as the reason, also when the connection cannot be closed', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start: (controller) => controller.enqueue(new Uint8Array(10)),
+      cancel: () => Promise.reject(new Error('broken')),
+    });
+    await expect(readLimited(new Response(body), 5)).rejects.toBeInstanceOf(TooLargeError);
+  });
+
   it('checks the size also without a stream', async () => {
     const plain = { body: null, arrayBuffer: () => Promise.resolve(new ArrayBuffer(5)) };
     const response = plain as unknown as Response;
