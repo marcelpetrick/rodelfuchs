@@ -57,8 +57,41 @@ function open(factory: IDBFactory): Promise<IDBDatabase> {
   });
 }
 
+type Fields = Record<string, unknown>;
+
+const isObject = (value: unknown): value is Fields => typeof value === 'object' && value !== null;
+const isTime = (value: unknown): boolean =>
+  typeof value === 'string' && !Number.isNaN(Date.parse(value));
+
+function isPlace(value: unknown): value is Fields {
+  if (!isObject(value) || typeof value['id'] !== 'string' || typeof value['name'] !== 'string') {
+    return false;
+  }
+  const place = value['location'];
+  return isObject(place) && Number.isFinite(place['lat']) && Number.isFinite(place['lon']);
+}
+
+const isListOf = (value: unknown, check: (item: unknown) => boolean): boolean =>
+  value === undefined || (Array.isArray(value) && value.every(check));
+
+function isForecast(value: unknown): boolean {
+  if (!isObject(value) || !isObject(value['weather'])) return false;
+  const { fetchedAt, current, hourly, daily } = value['weather'];
+  return isTime(fetchedAt) && isObject(current) && Array.isArray(hourly) && Array.isArray(daily);
+}
+
+/**
+ * All pages under the same github.io address share this storage. A record that the page cannot
+ * read must not stop it. Missing optional fields are fine: an older version did not have them.
+ */
 function isRecord(value: unknown): value is CacheRecord {
-  return typeof value === 'object' && value !== null && 'lastSuccessAt' in value;
+  if (!isObject(value) || !isTime(value['lastSuccessAt'])) return false;
+  const { stations, destinations, weather } = value;
+  return (
+    isListOf(stations, isPlace) &&
+    isListOf(destinations, (item) => isPlace(item) && isObject(item['status'])) &&
+    (weather === undefined || (isObject(weather) && Object.values(weather).every(isForecast)))
+  );
 }
 
 export function createCache(factory: () => IDBFactory | undefined): Cache {

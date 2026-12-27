@@ -2,11 +2,13 @@
 // Downloads the forecast for the map, only when somebody asks for it. The page does this itself,
 // not a worker, so its security policy covers it (config/csp.ts).
 import type { Place } from '../contract/types';
+import { readLimited } from '../contract/download';
 import { gridPoints, parseForecasts, type PointForecast } from '../domain/weather-map';
 
 const URL_START = 'https://api.open-meteo.com/v1/forecast';
 /** The same limits as for the other data sources. */
 const TIMEOUT_MS = 15_000;
+const MAX_ANSWER_BYTES = 8_000_000;
 const KEEP_MS = 60 * 60_000;
 /** The service counts by the minute. So long the page asks for nothing after "limit reached". */
 const PAUSE_MS = 60_000;
@@ -94,7 +96,8 @@ export function createWeatherSource(): WeatherSource {
         return { ok: false, error: 'limit' };
       }
       if (!response.ok) return { ok: false, error: 'failed' };
-      const answer: unknown = await response.json();
+      const file = await readLimited(response, MAX_ANSWER_BYTES);
+      const answer: unknown = JSON.parse(new TextDecoder().decode(file));
       const data = parseForecasts(answer, count);
       const fetchedAt = Date.now();
       // Somebody may have cleared the storage while this was on its way.

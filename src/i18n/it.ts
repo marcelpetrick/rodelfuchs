@@ -452,7 +452,7 @@ const texts = {
   'about.components': 'Software utilizzato',
   'about.privacy': 'Privacy',
   'about.privacyText':
-    'Non raccogliamo dati. Le impostazioni e le misure restano nel tuo browser. Chi ospita la pagina, la mappa e le fonti dei dati vedono il tuo indirizzo IP, come per ogni sito web. Se attivi la mappa della neve, anche Amazon Web Services vede il tuo indirizzo IP: da lì arrivano le altitudini del terreno. Se tocchi la mappa con il meteo attivo o apri una stazione neve, questo punto va a Open-Meteo. Chiediamo la tua posizione solo se lo vuoi tu.',
+    'Non raccogliamo dati. Le impostazioni e le misure restano nel tuo browser. Chi ospita la pagina, la mappa e le fonti dei dati vedono il tuo indirizzo IP, come per ogni sito web. Se attivi la mappa della neve, anche Amazon Web Services vede il tuo indirizzo IP: da lì arrivano le altitudini del terreno. Se tocchi la mappa con il meteo attivo o apri una stazione neve, questo punto va a Open-Meteo. Open-Meteo riceve anche la posizione delle piste non verificate che apri o che vedi abbastanza da vicino sulla mappa. Chiediamo la tua posizione solo se lo vuoi tu.',
   'about.limits': 'Limiti dei dati',
   'about.limitsText':
     'Le stazioni neve sono spesso più in alto del pendio per slittini. I valori con ~ sono stimati. Non conosciamo tutti i posti per slittini. Solo il gestore sa con certezza se un posto è aperto. Questa pagina non avvisa del pericolo di valanghe.',

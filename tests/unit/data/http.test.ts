@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LIMITS } from '../../../src/data/config';
 import { CancelledError } from '../../../src/data/errors';
 import { createLimiter, getJson, type FetchFn, type HttpDeps } from '../../../src/data/http';
 
@@ -75,6 +76,13 @@ describe('getJson', () => {
 
   it('does not repeat a broken answer', async () => {
     const fetch = vi.fn<FetchFn>(() => Promise.resolve(new Response('<html>')));
+    await expect(ask(fetch)).rejects.toMatchObject({ code: 'malformed' });
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('refuses an answer that is far too large, without a second try', async () => {
+    const huge = `"${'x'.repeat(LIMITS.maxAnswerBytes)}"`;
+    const fetch = vi.fn<FetchFn>(() => Promise.resolve(new Response(huge)));
     await expect(ask(fetch)).rejects.toMatchObject({ code: 'malformed' });
     expect(fetch).toHaveBeenCalledOnce();
   });

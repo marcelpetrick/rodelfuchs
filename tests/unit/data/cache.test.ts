@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
-import { createCache, databaseName, SCHEMA_VERSION } from '../../../src/data/cache';
+import {
+  createCache,
+  databaseName,
+  SCHEMA_VERSION,
+  type CacheRecord,
+} from '../../../src/data/cache';
 
 const DB = databaseName(SCHEMA_VERSION);
+const spot = { lat: 47, lon: 11, elevationM: null };
 const record = { lastSuccessAt: '2026-12-24T22:00:00.000Z', stations: [] };
 
 function openDatabase(
@@ -48,6 +54,23 @@ describe('cache', () => {
       };
     });
     db.close();
+    expect(await cache.read('siag')).toBeNull();
+  });
+
+  // Another page of the same address can write into this storage.
+  it.each([
+    ['a time that is no time', { lastSuccessAt: 'yesterday' }],
+    ['stations that are no list', { stations: {} }],
+    ['an empty station', { stations: [null] }],
+    ['a station without a place', { stations: [{ id: 'a', name: 'A', location: null }] }],
+    ['a place without a status', { destinations: [{ id: 'a', name: 'A', location: spot }] }],
+    ['forecasts that are no object', { weather: 'rain' }],
+    ['an empty forecast', { weather: { a: null } }],
+    ['a forecast without data', { weather: { a: { place: 'x', weather: { fetchedAt: '' } } } }],
+  ])('ignores a record with %s', async (_name, change) => {
+    const factory = new IDBFactory();
+    const cache = createCache(() => factory);
+    await cache.write('siag', { ...record, ...change } as unknown as CacheRecord);
     expect(await cache.read('siag')).toBeNull();
   });
 

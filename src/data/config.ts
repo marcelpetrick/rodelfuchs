@@ -7,6 +7,8 @@ const HOUR = 60 * MINUTE;
 
 export const LIMITS = {
   timeoutMs: 15_000,
+  /** The largest real answer (sledding places, 2026-12-27) has 1 MB. */
+  maxAnswerBytes: 8_000_000,
   retries: 2,
   backoffMs: 1_000,
   maxParallel: 4,

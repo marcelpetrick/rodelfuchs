@@ -452,7 +452,7 @@ const texts = {
   'about.components': 'Software utilizado',
   'about.privacy': 'Privacidad',
   'about.privacyText':
-    'No recogemos datos. Los ajustes y las mediciones se quedan en tu navegador. El proveedor de la página, el mapa y las fuentes de datos ven tu dirección IP, como en cualquier web. Si activas el mapa de nieve, Amazon Web Services también ve tu dirección IP: de ahí vienen las altitudes del terreno. Si tocas el mapa con el tiempo activado o abres una estación de nieve, ese punto se envía a Open-Meteo. Solo pedimos tu ubicación si tú quieres.',
+    'No recogemos datos. Los ajustes y las mediciones se quedan en tu navegador. El proveedor de la página, el mapa y las fuentes de datos ven tu dirección IP, como en cualquier web. Si activas el mapa de nieve, Amazon Web Services también ve tu dirección IP: de ahí vienen las altitudes del terreno. Si tocas el mapa con el tiempo activado o abres una estación de nieve, ese punto se envía a Open-Meteo. Open-Meteo también recibe la posición de las pistas sin comprobar que abres o ves lo bastante cerca en el mapa. Solo pedimos tu ubicación si tú quieres.',
   'about.limits': 'Límites de los datos',
   'about.limitsText':
     'Las estaciones de nieve suelen estar más altas que la ladera para trineos. Los valores con ~ son estimados. No conocemos todos los lugares para trineos. Solo el responsable sabe con seguridad si un lugar está abierto. Esta página no avisa de aludes.',

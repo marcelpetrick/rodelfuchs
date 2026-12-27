@@ -455,7 +455,7 @@ const texts = {
   'about.components': 'Logiciels utilisés',
   'about.privacy': 'Vie privée',
   'about.privacyText':
-    'Nous ne collectons aucune donnée. Les réglages et les mesures restent dans ton navigateur. L’hébergeur de la page, la carte et les sources voient ton adresse IP, comme sur tout site web. Si tu actives la carte de neige, Amazon Web Services voit aussi ton adresse IP : les altitudes du terrain viennent de là. Si tu touches la carte quand la météo est active, ou si tu ouvres une station de neige, ce point est envoyé à Open-Meteo. Nous demandons ta position seulement si tu le veux.',
+    'Nous ne collectons aucune donnée. Les réglages et les mesures restent dans ton navigateur. L’hébergeur de la page, la carte et les sources voient ton adresse IP, comme sur tout site web. Si tu actives la carte de neige, Amazon Web Services voit aussi ton adresse IP : les altitudes du terrain viennent de là. Si tu touches la carte quand la météo est active, ou si tu ouvres une station de neige, ce point est envoyé à Open-Meteo. Open-Meteo reçoit aussi la position des pistes non vérifiées que tu ouvres ou que tu vois d’assez près sur la carte. Nous demandons ta position seulement si tu le veux.',
   'about.limits': 'Limites des données',
   'about.limitsText':
     'Les stations de neige sont souvent plus haut que la pente de luge. Les valeurs avec ~ sont estimées. Nous ne connaissons pas tous les sites de luge. Seul l’exploitant sait avec certitude si un site est ouvert. Cette page n’avertit pas des avalanches.',

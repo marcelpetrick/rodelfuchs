@@ -15,7 +15,7 @@ const fetchMock = vi.fn<(url: string, init: { signal: AbortSignal }) => Promise<
 const answer = (value: unknown, status = 200): unknown => ({
   ok: status < 400,
   status,
-  json: () => Promise.resolve(value),
+  arrayBuffer: () => Promise.resolve(new TextEncoder().encode(JSON.stringify(value)).buffer),
 });
 const params = (call = 0): URLSearchParams =>
   new URL(fetchMock.mock.calls[call]?.[0] ?? '').searchParams;
