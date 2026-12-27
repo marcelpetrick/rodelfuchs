@@ -4,13 +4,13 @@ This page says what to do when something is wrong. There is no server to look af
 
 ## See the state
 
-| Question                        | Where to look                                                                                                    |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Which version is public?        | <https://marcelpetrick.github.io/rodelfuchs/version.json>                                                        |
-| Is the public page complete?    | `npm run smoke` in a checkout of the public tag ends with `all good`                                             |
-| Do the live sources work?       | `npm run live-smoke`, then `artifacts/live-smoke/report.json`; or the source panel of the page                   |
-| Was the last pipeline run good? | [Actions](https://github.com/marcelpetrick/rodelfuchs/actions)                                                   |
-| What was deployed, and when?    | [Deployments](https://github.com/marcelpetrick/rodelfuchs/deployments/github-pages) (404 without a GitHub login) |
+| Question                        | Where to look                                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Which version is public?        | <https://marcelpetrick.github.io/rodelfuchs/version.json>                                                         |
+| Is the public page complete?    | `npm run smoke` in a checkout of the public tag ends with `all good`. It also loads the five pictures of the page |
+| Do the live sources work?       | `npm run live-smoke`, then `artifacts/live-smoke/report.json`; or the source panel of the page                    |
+| Was the last pipeline run good? | [Actions](https://github.com/marcelpetrick/rodelfuchs/actions)                                                    |
+| What was deployed, and when?    | [Deployments](https://github.com/marcelpetrick/rodelfuchs/deployments/github-pages) (404 without a GitHub login)  |
 
 ## A source fails
 
