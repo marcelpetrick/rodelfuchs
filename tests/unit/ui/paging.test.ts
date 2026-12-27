@@ -131,7 +131,7 @@ describe('a long list', () => {
     expect(all('card')).toHaveLength(70);
   });
 
-  it('moves the focus to the first new card when the last cards come by scrolling', () => {
+  it('keeps the button while it has the focus, also when the last cards wait (REQ-055)', () => {
     let near = (): void => undefined;
     vi.stubGlobal(
       'IntersectionObserver',
@@ -147,8 +147,12 @@ describe('a long list', () => {
     show(50);
     more()?.focus();
     near();
+    expect(all('card')).toHaveLength(30);
+    expect(focusedKey()).toBe('list-more');
+    more()?.blur();
+    near();
     expect(more()).toBeNull();
-    expect(focusedKey()).toBe('card-p30');
+    expect(all('card')).toHaveLength(50);
   });
 
   it('adds cards when the end of the list comes near', () => {

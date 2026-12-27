@@ -21,7 +21,16 @@ import { MapView } from '../map/map-view';
 import { MIN_SNOW_ZOOM } from '../map/tiles';
 import { renderDetail, renderStation } from './detail';
 import { openDialog } from './dialog';
-import { h, hiddenText, icon, redraw, replaceContent, restoreFocus, type Child } from './dom';
+import {
+  h,
+  hiddenText,
+  icon,
+  mustFollow,
+  redraw,
+  replaceContent,
+  restoreFocus,
+  type Child,
+} from './dom';
 import {
   createSnowfall,
   createTheme,
@@ -34,6 +43,7 @@ import { DEPTH_STEPS, kmText } from './format';
 import { countFilters, renderFilters, toggle } from './filters';
 import type { IconName } from './icons';
 import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
+import { isByKeyboard, watchInput } from './input';
 import { closeLanguageMenuOutside, isLanguageMenuOpen, renderLanguageMenu } from './language-menu';
 import {
   CARDS_PER_STEP,
@@ -43,7 +53,7 @@ import {
   renderList,
   type Paging,
 } from './list';
-import { installMenuFallback, isMenuOpen, setMenu, toggleMenu } from './menu';
+import { installMenu, isMenuOpen, setMenu, toggleMenu } from './menu';
 import { lastError, report } from './report';
 import {
   choseStations,
@@ -160,9 +170,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let sheetBefore: SheetState | null = null;
   /** The control that opened the place gets the focus back. */
   let returnFocus = '';
+  /** The marker that a key opened, when the list has no card for it. */
+  let returnMarker: Parameters<MapView['focusMarker']> | null = null;
   /** The map before the page zoomed to a place; null = nothing to restore. */
   let viewBefore: MapViewState | null = entryOf(history.state)?.view ?? null;
   let zoomedTo: LatLon | null = viewBefore && url.view;
+  /** True while the page itself moves the map to free a marker. */
+  let freeing = false;
   let link = entryOf(history.state)?.link ?? 0;
   let target: { point: LatLon; name: string | null } | null = null;
   let compared: string[] = [];
@@ -193,11 +207,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   const theme = createTheme(settings.theme);
+  const stopInput = watchInput();
   const snowing = (): boolean => settings.snowfall ?? !prefersReducedMotion();
 
   // The fixed frame of the page. Its content is drawn again when the language changes.
   const header = h('header', { class: 'toolbar' });
-  const mapBox = h('div', { class: 'map', attrs: { 'data-testid': 'map', role: 'region' } });
+  const mapBox = h('div', {
+    class: 'map',
+    attrs: { id: 'map', 'data-testid': 'map', role: 'region' },
+  });
   // Inside the map, the flakes fall below its buttons.
   const snowfall = createSnowfall(Math.random, mapBox);
   const distanceBox = h('div', {
@@ -226,12 +244,20 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     class: 'toast',
     attrs: { role: 'status', 'aria-live': 'polite', 'data-testid': 'live-region' },
   });
-  const skip = h('a', { class: 'skip', attrs: { href: '#panel-body' } });
-  skip.addEventListener('click', (event) => {
-    event.preventDefault();
-    body.querySelector<HTMLElement>('h2')?.focus();
-  });
-  root.replaceChildren(skip, header, h('main', {}, panel, mapBox, overlay), live);
+  const skipLink = (href: string, target: () => HTMLElement | null): HTMLElement =>
+    h('a', {
+      class: 'skip',
+      attrs: { href },
+      on: {
+        click: (event) => {
+          event.preventDefault();
+          target()?.focus();
+        },
+      },
+    });
+  const skip = skipLink('#panel-body', () => body.querySelector('h2'));
+  const skipToMap = skipLink('#map', () => mapBox);
+  root.replaceChildren(skip, skipToMap, header, h('main', {}, panel, mapBox, overlay), live);
 
   let toastTimer = 0;
   const announce = (text: string): void => {
@@ -271,11 +297,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       else tapLayer(point);
     },
     onEnter: (point) => {
-      if (!measuring) tapLayer(point, true);
+      if (measuring) setTarget(point, null);
+      else tapLayer(point, true);
     },
     onMove: (view) => {
       // Somebody moved the map away from the place: this view stays.
-      if (zoomedTo && !isNear(view, zoomedTo)) {
+      if (zoomedTo && freeing) zoomedTo = view;
+      else if (zoomedTo && !isNear(view, zoomedTo)) {
         viewBefore = null;
         zoomedTo = null;
       }
@@ -317,6 +345,16 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
   legendBox.before(snowMap.button, weatherMap.button);
   overlay.append(snowMap.key, weatherMap.key);
+  // Who walks with the keyboard must see where the focus is. A finger has seen its target.
+  for (const box of [mapBox, overlay]) {
+    box.addEventListener('focusin', ({ target }) => {
+      if (!isByKeyboard()) return;
+      if (!wide() && sheet.state === 'full') sheet.set('half');
+      freeing = true;
+      map.free(target as Element, [...overlay.children]);
+      freeing = false;
+    });
+  }
 
   /** At most one of the two is on, and only that one answers. */
   function tapLayer(point: LatLon, byKeyboard = false): void {
@@ -363,6 +401,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       zoomedTo = null;
       // The card that was open before the link has nothing to do with this place.
       returnFocus = '';
+      returnMarker = null;
       recompute();
       renderAll();
       void setLanguage((own && picked) ?? next.settings.lang, writeUrl);
@@ -505,12 +544,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const { box } = search;
     const active = document.activeElement;
     const lost = active instanceof HTMLElement && body.contains(active) && !box.contains(active);
+    const follow = lost && mustFollow(active);
     const scroll = body.scrollTop;
     for (const old of body.querySelectorAll('.view > :not(.search)')) old.remove();
     box.before(...parts.slice(0, 1));
     box.after(...parts.slice(1));
     body.scrollTop = scroll;
-    if (lost) restoreFocus(body, active.dataset['focus']);
+    if (lost) restoreFocus(body, active.dataset['focus'], follow);
   }
 
   function setTarget(point: LatLon, name: string | null): void {
@@ -584,6 +624,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       returnFocus = focus ?? `card-${id ?? ''}`;
       // A card behind the drawn ones stays there: drawing the list up to it is slow.
       if (!body.querySelector(`[data-focus="${CSS.escape(returnFocus)}"]`)) returnFocus = '';
+      returnMarker = null;
+      if (returnFocus === '' && isByKeyboard())
+        returnMarker = station === null ? ['destination', String(id)] : ['station', station];
       // A place of a shared link that is not loaded yet gives way to this one.
       selectedId = null;
       writeUrl();
@@ -605,6 +648,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     viewBefore = null;
     zoomedTo = null;
     if (view) map.home(view);
+    if (returnMarker) map.focusMarker(...returnMarker);
+    returnMarker = null;
   }
 
   /** The button "back to the list". The browser goes back only when the list is really there. */
@@ -1257,7 +1302,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function renderCompareBar(): void {
-    compareBar.hidden = compared.length === 0;
     replaceContent(
       compareBar,
       h(
@@ -1297,6 +1341,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         tr.t('compare.clear'),
       ),
     );
+    // Afterwards: a hidden button is nowhere, and the page asks whether the focus was in view.
+    compareBar.hidden = compared.length === 0;
   }
 
   function renderBanner(): void {
@@ -1447,6 +1493,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     document.documentElement.lang = tr.lang;
     document.title = `${tr.t('app.title')} – ${tr.t('app.tagline')}`;
     skip.textContent = tr.t('app.skip');
+    skipToMap.textContent = tr.t('app.skipMap');
     mapBox.setAttribute('aria-label', tr.t('app.mapLabel'));
     handle.replaceChildren(h('span', {}), hiddenText(tr.t('list.toggle')));
     renderHeader();
@@ -1493,7 +1540,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   window.addEventListener('unhandledrejection', onRejection);
 
   const stopTooltips = installTooltips();
-  installMenuFallback(header);
+  const stopMenu = installMenu(header);
   const stopLanguageMenu = closeLanguageMenuOutside(header);
   // In the wide layout the menu is part of the bar and must not stay open as a window.
   window.matchMedia('(min-width: 56.25em)').addEventListener('change', () => {
@@ -1550,6 +1597,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       window.clearTimeout(revealTimer);
       wanted = null;
       stopLanguageMenu();
+      stopMenu();
+      stopInput();
       stopTooltips();
       window.clearTimeout(searchTimer);
       window.removeEventListener('beforeprint', onPrint);

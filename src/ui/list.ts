@@ -394,12 +394,9 @@ function moreButton(
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
-        const focused = document.activeElement === button;
-        const first = add();
-        // The last cards remove the button. The keyboard goes on at the first new card.
-        if (focused && !button.isConnected) {
-          first?.querySelector('button')?.focus({ preventScroll: true });
-        }
+        // New cards would push the button with the focus far out of view.
+        if (document.activeElement === button) return;
+        add();
         // Watching again gives a new answer when the button is still in view.
         observer.unobserve(button);
         if (button.isConnected) observer.observe(button);
@@ -407,6 +404,10 @@ function moreButton(
       { scrollMargin: '600px' } as IntersectionObserverInit,
     );
     observer.observe(button);
+    button.addEventListener('blur', () => {
+      observer.unobserve(button);
+      observer.observe(button);
+    });
     endOfList = observer;
   }
   return button;

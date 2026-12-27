@@ -25,22 +25,50 @@ export function toggleMenu(menu: HTMLElement): void {
   if (!hasPopover(menu)) setMenu(menu, !isMenuOpen(menu));
 }
 
-/** Escape and a press beside the menu close it, as a real popover does on its own. */
-export function installMenuFallback(header: HTMLElement): void {
+/**
+ * Closes the menu when the focus goes on to something else. Without popovers, Escape and a press
+ * beside the menu close it too, as a real popover does on its own. Returns the function that ends
+ * this.
+ */
+export function installMenu(header: HTMLElement): () => void {
+  const end = new AbortController();
+  const { signal } = end;
   const openMenu = (): HTMLElement | null => header.querySelector<HTMLElement>('.more.is-open');
-  document.addEventListener('pointerdown', (event) => {
-    const menu = openMenu();
-    const button = header.querySelector('[popovertarget]');
-    const inside = [menu, button].some((part) => part?.contains(event.target as Node));
-    if (menu && !inside) setMenu(menu, false);
-  });
-  document.addEventListener('keydown', (event) => {
-    // The language list inside the menu has used this Escape already.
-    if (event.defaultPrevented) return;
-    const menu = openMenu();
-    if (event.key !== 'Escape' || !menu || document.querySelector('dialog[open]')) return;
-    const inside = menu.contains(document.activeElement);
-    setMenu(menu, false);
-    if (inside) header.querySelector<HTMLElement>('[popovertarget]')?.focus();
-  });
+  const isInside = (target: EventTarget | null): boolean =>
+    [...header.querySelectorAll('.more, [popovertarget]')].some((part) =>
+      part.contains(target as Node),
+    );
+  // Not "focusout": in some browsers a click takes the focus away and gives it to nothing.
+  document.addEventListener(
+    'focusin',
+    ({ target }) => {
+      const menu = header.querySelector<HTMLElement>('.more');
+      if (menu && isMenuOpen(menu) && !isInside(target)) setMenu(menu, false);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'pointerdown',
+    ({ target }) => {
+      const menu = openMenu();
+      if (menu && !isInside(target)) setMenu(menu, false);
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      // The language list inside the menu has used this Escape already.
+      if (event.defaultPrevented) return;
+      // Also for a real popover: it gives the focus back to a button that a redraw has replaced.
+      const menu = header.querySelector<HTMLElement>('.more');
+      if (event.key !== 'Escape' || !menu || !isMenuOpen(menu)) return;
+      if (document.querySelector('dialog[open]')) return;
+      const inside = menu.contains(document.activeElement);
+      setMenu(menu, false);
+      if (inside) header.querySelector<HTMLElement>('[popovertarget]')?.focus();
+    },
+    { signal },
+  );
+  return () => end.abort();
 }

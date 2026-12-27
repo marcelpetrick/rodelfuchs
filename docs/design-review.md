@@ -10,7 +10,7 @@ phone (REQ-072). An earlier review (step P3 in the [plan](plan.md#steps)) left n
 starts new.
 
 **Severity:** high = can lead to a wrong trip or a dead end. Medium = costs time or hides something important.
-Low = small. **No finding is open.**
+Low = small. **One finding is open:** number 41 needs a decision of the owner.
 
 File names without a folder are in `src/ui`; `main.css` is in `src/styles`, `texts.ts` in `src/i18n`.
 The line numbers belong to commit 5f2d9f8.
@@ -39,6 +39,33 @@ The most useful one for a visitor comes first.
 | 16  | Snowflakes fall over the buttons and the colour key of the map, but not over the list                                                                                                                                                                   | [snow map](img/snow-map.png), `main.css:2382` (950) against `main.css:1204` (900)                                                                                                                      | low      | fixed in v0.10.0: the flakes fall below the buttons                                                                                                                                  |
 | 17  | For a screen reader, the panel loses its name when a place is open                                                                                                                                                                                      | `app.ts:193` points to `list-title`, which exists only in the list (`list.ts:459`, `detail.ts:356`)                                                                                                    | low      | fixed in v0.10.0: the title of the details names the panel                                                                                                                           |
 | 18  | Two texts are not good: "Morgen mittags" stands beside "Tomorrow afternoon" and the same words in the other languages, and the button chooses 14 h; and "km Luftlinie ab München, Zentrum" fills two lines in each suggestion on a computer             | `texts.ts:469`, `src/domain/weather-map.ts:182-184`, `texts.ts:199`, [desktop](img/desktop.png)                                                                                                        | low      | fixed in v0.10.0: "Morgen Nachmittag"; the start stands once above the list                                                                                                          |
+
+## Found with the keyboard only in v0.11.0
+
+On 27 December 2026 we walked through the page with the keys alone (REQ-055): Chrome 159, in German, in both themes, at
+390 x 844 and 1440 x 900 px, and a part of it at 720 x 450 and 360 x 225 px. No step was a trap. Nobody has used a real
+screen reader or a real phone. The numbers in brackets are the success criteria of WCAG 2.2.
+
+| No. | Finding                                                                                                                                        | Severity | Answer                                                                                                                                                                 |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 32  | Escape in the phone menu showed the message "Auf der Seite ist ein Fehler passiert". The browser refuses a tooltip while the menu still closes | high     | fixed: the tooltip tries once more a moment later, and never causes an error                                                                                           |
+| 33  | The lower part of the open legend was out of the window, also for mouse and touch (1.4.4, 2.4.11)                                              | high     | fixed: the legend takes the room that is left and scrolls. On a phone it hides the colour key and the time slider while it is open. Before, they were out of view then |
+| 34  | On a phone, the list stayed on the whole screen after the search, and Tab went through a hidden map (2.4.11, 2.4.7)                            | high     | fixed: the list makes room when a key moves the focus to the map                                                                                                       |
+| 35  | The distance tool measured to a free point only with a pointer (2.1.1)                                                                         | high     | fixed: Enter on the map measures to its middle. The tool and the help say so                                                                                           |
+| 36  | The map had no visible focus (2.4.7)                                                                                                           | medium   | fixed: a ring inside the map, only after a key                                                                                                                         |
+| 37  | From the start of the page, the map was about 550 steps away (2.4.1)                                                                           | medium   | fixed: a second link "Zur Karte springen"                                                                                                                              |
+| 38  | "Mehr Orte zeigen" moved out of view while it had the focus (2.4.7, 2.4.11)                                                                    | medium   | fixed: the list does not grow while the button has the focus                                                                                                           |
+| 39  | The focus was out of view after "Nur Favoriten" on a phone and after "Vergleich leeren" (2.4.11, 2.4.3)                                        | medium   | fixed: the list follows the focus after a key, but not when the visitor has scrolled away                                                                              |
+| 40  | On a phone, markers with the focus were under buttons, the sources or the list (2.4.11)                                                        | medium   | fixed: the map moves the shortest way that frees the marker, only after a key                                                                                          |
+| 41  | With 400 % zoom (360 x 225 px), the list covers the tools of the map (1.4.10, 2.4.11)                                                          | medium   | **open:** a page that scrolls in very low windows is a decision of the owner                                                                                           |
+| 42  | The zoom buttons showed one edge of the ring (2.4.7)                                                                                           | low      | fixed: the ring is inside the button                                                                                                                                   |
+| 43  | After the details of a marker without a card, the focus went to the title (2.4.3)                                                              | low      | fixed: it goes back to the marker that a key has opened                                                                                                                |
+| 44  | After "Hilfe" or "Über" from the phone menu, the focus went to the title (2.4.3)                                                               | low      | fixed: it goes to the button "Menü"                                                                                                                                    |
+| 45  | The ring of the quick filters was cut off, and two filters stayed half in view (2.4.7)                                                         | low      | fixed: there is room for the ring, and the row moves to the whole button                                                                                               |
+| 46  | The phone menu stayed open when Tab left it                                                                                                    | low      | fixed: it closes. A click inside it still works in browsers whose buttons take no focus                                                                                |
+
+The tests are in `tests/unit/ui/keyboard.test.ts`, `tests/unit/map/way-out.test.ts` and, with the mark REQ-055, in
+`tests/e2e/suite.test.ts`.
 
 ## Accepted
 
@@ -72,7 +99,7 @@ The most useful one for a visitor comes first.
   green, because an entry is no proof (`format.ts:49-60`).
 - **Estimates:** `~` and `?` are on the cards, on the markers and in the legend.
 - **Keyboard, in the code:** there is a link to skip to the list, and the focus returns after a window closes. Number 11
-  is the exception for the visible focus. Nobody has tried the keyboard by hand for this review (REQ-055).
+  is the exception for the visible focus. The [walk with the keyboard](#found-with-the-keyboard-only-in-v0110) came later (REQ-055).
 
 ## Not checked
 
