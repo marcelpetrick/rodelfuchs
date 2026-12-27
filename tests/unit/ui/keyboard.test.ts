@@ -143,6 +143,14 @@ describe('the map under a full list on a phone', () => {
     expect(sheet()).toBe('full');
   });
 
+  it('comes into view for the link to the map, also without a key', () => {
+    fullList();
+    finger();
+    document.querySelector<HTMLElement>('.skip[href="#map"]')?.click();
+    expect(sheet()).toBe('half');
+    expect(active()).toBe(byId('map'));
+  });
+
   it('leaves a small list small', () => {
     run();
     click('sheet-handle');
@@ -398,6 +406,15 @@ describe('the menu of a phone', () => {
     style.textContent = rule;
     byId('panel').append(style);
   };
+
+  it('stays open for a finger when new data gives the focus back to the list', () => {
+    run();
+    showMenu();
+    finger();
+    click('menu');
+    byId('sort').focus();
+    expect(isOpen()).toBe(true);
+  });
 
   it('closes when Tab leaves it, not on the way to its button', () => {
     run();

@@ -256,7 +256,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       },
     });
   const skip = skipLink('#panel-body', () => body.querySelector('h2'));
-  const skipToMap = skipLink('#map', () => mapBox);
+  const skipToMap = skipLink('#map', () => {
+    // A screen reader activates the link without a key.
+    if (!wide() && sheet.state === 'full') sheet.set('half');
+    return mapBox;
+  });
   root.replaceChildren(skip, skipToMap, header, h('main', {}, panel, mapBox, overlay), live);
 
   let toastTimer = 0;
@@ -350,6 +354,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     box.addEventListener('focusin', ({ target }) => {
       if (!isByKeyboard()) return;
       if (!wide() && sheet.state === 'full') sheet.set('half');
+      map.keepMarkers();
       freeing = true;
       map.free(target as Element, [...overlay.children]);
       freeing = false;
