@@ -852,6 +852,9 @@ export const TEXTS = {
 
   // List and filters
   'filters.active': ['{count} aktiv', '{count} active'],
+  'filters.show': ['{count} Orte zeigen', 'Show {count} places'],
+  'filters.show.one': ['{count} Ort zeigen', 'Show {count} place'],
+  'filters.show.none': ['Kein Ort übrig', 'No place left'],
   'list.start': ['Luftlinie ab {origin}', 'Straight line from {origin}'],
 } as const satisfies Record<string, readonly [de: string, en: string]>;
 

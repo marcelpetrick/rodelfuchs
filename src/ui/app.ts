@@ -172,6 +172,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let sourceStatus: HTMLElement | null = null;
   /** The start point in the open filter window. */
   let startBox: HTMLElement | null = null;
+  /** The button that closes the open filter window. It says how many places the list shows. */
+  let doneButton: HTMLElement | null = null;
   const requested = new Set<string>();
   const paging: Paging = { shown: CARDS_PER_STEP };
   let client: DataClient | null = null;
@@ -488,6 +490,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       .join(' · ');
   }
 
+  /** Without any place the filters are not the reason, so there is no number. */
+  function doneText(): string {
+    if (trips.length === 0) return tr.t('filters.done');
+    const count = chooseTrips(trips, settings, words).trips.length;
+    return count === 0 ? tr.t('filters.show.none') : tr.t('filters.show', { count });
+  }
+
   /**
    * Draws the list around the search field. Taken out of the page, even for a moment, the field
    * would lose the cursor and what an input method has begun.
@@ -699,6 +708,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       attrs: { role: 'status', 'data-testid': 'origin-status' },
     });
     const start = h('div', {}, startBox, status);
+    doneButton = h(
+      'button',
+      {
+        class: 'button primary filter-done',
+        attrs: { type: 'button', 'data-testid': 'filter-done' },
+        on: { click: () => dialog.close() },
+      },
+      doneText(),
+    );
     const form = h('div', { class: 'form' }, ...renderFilters(tr, settings, actions, start));
     const dialog = openDialog(
       tr,
@@ -708,6 +726,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         shape: 'side',
         onClose: () => {
           startBox = null;
+          doneButton = null;
           sourceStatus = null;
         },
       },
@@ -733,15 +752,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           },
           tr.t('filters.reset'),
         ),
-        h(
-          'button',
-          {
-            class: 'button primary',
-            attrs: { type: 'button', 'data-testid': 'filter-done' },
-            on: { click: () => dialog.close() },
-          },
-          tr.t('filters.done'),
-        ),
+        doneButton,
       ],
     );
     sourceStatus = status;
@@ -1345,6 +1356,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const trip = findTrip(selectedId);
     const station = snapshot.stations.find((entry) => entry.id === stationId);
     renderBanner();
+    // The same element stays: a new one would lose the focus and a tap that has begun.
+    if (doneButton) doneButton.textContent = doneText();
     // The row of quick filters must not jump back when the list is drawn again.
     const quickScroll = body.querySelector('.quick')?.scrollLeft ?? 0;
     paging.keep ??= body.querySelector<HTMLElement>(':focus')?.dataset['focus'];

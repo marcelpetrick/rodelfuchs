@@ -559,6 +559,9 @@ const texts = {
 
   // List and filters
   'filters.active': 'actifs : {count}',
+  'filters.show': 'Voir {count} sites',
+  'filters.show.one': 'Voir {count} site',
+  'filters.show.none': 'Aucun site restant',
   'list.start': 'À vol d’oiseau (départ : {origin})',
 } as const satisfies Record<TextKey, string>;
 

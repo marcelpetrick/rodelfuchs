@@ -554,6 +554,9 @@ const texts = {
 
   // List and filters
   'filters.active': 'activos: {count}',
+  'filters.show': 'Ver {count} lugares',
+  'filters.show.one': 'Ver {count} lugar',
+  'filters.show.none': 'Ningún lugar',
   'list.start': 'En línea recta (salida: {origin})',
 } as const satisfies Record<TextKey, string>;
 
