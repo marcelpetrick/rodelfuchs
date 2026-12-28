@@ -49,6 +49,8 @@ export function createClient(createWorker: () => Worker): DataClient {
   let hasRetried = false;
   let nextId = 1;
   let running: Promise<void> | null = null;
+  /** The connection came back during a run. */
+  let isRepeatDue = false;
   let lastRun = 0;
   let lastManual = -Infinity;
   let started = false;
@@ -209,7 +211,10 @@ export function createClient(createWorker: () => Worker): DataClient {
       places.size > 0 ? ask({ type: 'weather', places: [...places.values()] }) : null,
     ]).then(() => {
       running = null;
-      schedule();
+      const repeat = isRepeatDue && !isDisposed();
+      isRepeatDue = false;
+      if (repeat) void run();
+      else schedule();
     });
     return running;
   }
@@ -229,6 +234,8 @@ export function createClient(createWorker: () => Worker): DataClient {
       'online',
       () => {
         publish({ online: true });
+        // Sources that failed without a connection would wait for the next refresh.
+        if (running) isRepeatDue = true;
         void run();
       },
       options,
@@ -280,9 +287,11 @@ export function createClient(createWorker: () => Worker): DataClient {
     async clearCache() {
       if (!started || disposed) return;
       await ask({ type: 'clear' });
+      // The storage is empty now. The new run reports itself, so nobody has to wait for it here.
       // A run from before the clear has lost records, so it cannot count as the new one.
-      await running;
-      if (!isDisposed()) await run();
+      void Promise.resolve(running).then(() => {
+        if (!isDisposed()) void run();
+      });
     },
 
     dispose() {

@@ -8,7 +8,12 @@ import type {
   Snapshot,
   Trip,
 } from '../contract/types';
-import { effectiveStatus } from './freshness';
+import {
+  effectiveStatus,
+  isFresh,
+  FRESH_SNOW_MAX_AGE_HOURS,
+  WEATHER_MAX_AGE_HOURS,
+} from './freshness';
 import { bearingDeg, distanceKm } from './geo';
 import { mergeDestinations } from './merge';
 import { priceFor } from './price';
@@ -53,7 +58,8 @@ function snowReasons({ snow }: Facts, filters: Filters): ReasonCode[] {
   if (filters.minSnowCm <= 0) return [];
   if (snow.depthCm === null) return ['snow-unknown'];
   const reasons: ReasonCode[] = [];
-  if (snow.depthCm < filters.minSnowCm) reasons.push('snow-too-low');
+  // The page shows whole centimetres, so "20 cm" must pass a limit of 20.
+  if (Math.round(snow.depthCm) < filters.minSnowCm) reasons.push('snow-too-low');
   const confirmed = snow.evidence === 'direct' || snow.evidence === 'trail-report';
   if (filters.snowMode === 'strict' && !confirmed) reasons.push('snow-not-confirmed');
   if (snow.stale) reasons.push('snow-stale');
@@ -108,25 +114,30 @@ function tipReasons(destination: Destination, filters: Filters): ReasonCode[] {
 }
 
 /** "Not snowing" needs a forecast that says so. */
-function weatherReasons({ weather }: Facts, filters: Filters): ReasonCode[] {
+function weatherReasons({ weather }: Facts, filters: Filters, now: Date): ReasonCode[] {
+  /** An old forecast says nothing about now. It can be hours old after a phone wakes up. */
+  const isWithin = (hours: number): boolean => isFresh(weather?.fetchedAt ?? null, now, hours);
   const reasons: ReasonCode[] = [];
-  if (filters.snowingNow && weather?.snowingNow !== true) {
-    reasons.push(weather?.snowingNow === false ? 'not-snowing' : 'weather-unknown');
+  const snowing = isWithin(WEATHER_MAX_AGE_HOURS) ? (weather?.snowingNow ?? null) : null;
+  if (filters.snowingNow && snowing !== true) {
+    reasons.push(snowing === false ? 'not-snowing' : 'weather-unknown');
   }
   if (filters.freshSnow) {
-    const fresh = weather?.freshSnow24hCm ?? null;
+    const fresh = isWithin(FRESH_SNOW_MAX_AGE_HOURS) ? (weather?.freshSnow24hCm ?? null) : null;
     if (fresh === null) reasons.push('weather-unknown');
     else if (fresh < FRESH_SNOW_MIN_CM) reasons.push('no-fresh-snow');
   }
   return reasons;
 }
 
-function accessReasons({ access }: Destination, wanted: Filters['access']): ReasonCode[] {
+function accessReasons({ id, access }: Destination, wanted: Filters['access']): ReasonCode[] {
   if (wanted === 'all' || access === wanted || access === 'both') return [];
-  return [access === 'unknown' ? 'access-unknown' : 'wrong-access'];
+  // Open Data Hub names a way up only when somebody entered it: a missing one is not a "no".
+  const isOpen = access === 'unknown' || id.startsWith('odh:');
+  return [isOpen ? 'access-unknown' : 'wrong-access'];
 }
 
-function reasonsFor(facts: Facts, { filters, family }: TripContext): ReasonCode[] {
+function reasonsFor(facts: Facts, { filters, family, now }: TripContext): ReasonCode[] {
   const { destination } = facts;
   const reasons = snowReasons(facts, filters);
   if (filters.openOnly) reasons.push(...statusReasons(facts));
@@ -140,7 +151,7 @@ function reasonsFor(facts: Facts, { filters, family }: TripContext): ReasonCode[
   if (filters.kind !== 'all' && filters.kind !== destination.kind) reasons.push('wrong-kind');
   reasons.push(
     ...accessReasons(destination, filters.access),
-    ...weatherReasons(facts, filters),
+    ...weatherReasons(facts, filters, now),
     ...costReasons(facts, filters.cost),
     ...tipReasons(destination, filters),
   );

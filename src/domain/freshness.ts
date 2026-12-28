@@ -10,6 +10,8 @@ export const TARIFF_MAX_AGE_DAYS = 30;
 
 /** A forecast says what the weather is now for this many hours after the download. */
 export const WEATHER_MAX_AGE_HOURS = 1;
+/** The sum of the last 24 hours before the download counts as "the last 24 hours" this long. */
+export const FRESH_SNOW_MAX_AGE_HOURS = 3;
 
 const HOUR_MS = 3_600_000;
 /** Clocks differ a little. A time further in the future is an error, not fresh data. */
