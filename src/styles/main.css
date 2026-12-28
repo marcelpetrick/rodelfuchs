@@ -3255,8 +3255,9 @@ legend {
       --low-map: 340px;
     }
 
-    /* The scroll bar takes room too. */
+    /* The scroll bar takes room too, and some systems have a wide font. */
     .toolbar {
+      flex-wrap: wrap;
       gap: 2px;
       padding-inline: 4px;
     }
@@ -3294,6 +3295,13 @@ legend {
   .panel-body:has(.detail-head) {
     padding-top: 12px;
     overflow: visible;
+  }
+
+  /* It stays at the lower edge of the window, not behind the whole list. */
+  .compare-bar {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
   }
 }
 

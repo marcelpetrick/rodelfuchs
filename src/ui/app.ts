@@ -105,6 +105,7 @@ export interface App {
 
 /** In such a window the page scrolls as a whole. The same limits are in main.css. */
 const VERY_LOW = 'screen and (max-width: 56.24em) and (max-height: 300px)';
+const isVeryLow = (): boolean => window.matchMedia(VERY_LOW).matches;
 
 export function startApp(root: HTMLElement, deps: AppDeps): App {
   const url = decodeUrl(location.hash, loadSettings());
@@ -586,7 +587,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     body.scrollTop = 0;
     body.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
     // Here the page scrolls, and the panel lies below the map.
-    if (window.matchMedia(VERY_LOW).matches) panel.scrollIntoView();
+    if (isVeryLow()) panel.scrollIntoView();
+  }
+
+  /** The same for the map, when a button of the list changes something there. */
+  function showMap(block: 'start' | 'center'): void {
+    if (isVeryLow()) mapBox.scrollIntoView({ block });
   }
 
   /** Asks for the weather of mapped runs: the open one, and all on the map when it shows only a few. */
@@ -603,7 +609,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     client.requestWeather(places.map(({ id, location: place }) => ({ id, location: place })));
   }
 
-  const isOpen = (): boolean => findTrip(selectedId) !== undefined || stationId !== null;
+  const openStation = (): Station | undefined =>
+    snapshot.stations.find(({ id }) => id === stationId);
+  const isOpen = (): boolean => (findTrip(selectedId) ?? openStation()) !== undefined;
+
+  /** After a reload a station may load late, or never. Who uses the list by then wants the list. */
+  function forgetLateStation(): void {
+    if (stationId === null || isOpen()) return;
+    stationId = null;
+    writeUrl();
+  }
+  for (const type of ['pointerdown', 'keydown', 'input'])
+    body.addEventListener(type, forgetLateStation);
 
   function display(id: string | null, station: string | null): void {
     selectedId = id;
@@ -624,8 +641,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       returnMarker = null;
       if (returnFocus === '' && isByKeyboard())
         returnMarker = station === null ? ['destination', String(id)] : ['station', station];
-      // A place of a shared link that is not loaded yet gives way to this one.
+      // A place or a station that is not loaded yet gives way to this one.
       selectedId = null;
+      stationId = null;
       writeUrl();
     }
     display(id, station);
@@ -636,6 +654,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   function showList(): void {
     if (!isOpen()) {
       selectedId = null;
+      stationId = null;
       return;
     }
     paging.keep = returnFocus;
@@ -645,7 +664,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     viewBefore = null;
     zoomedTo = null;
     if (view) map.home(view);
-    if (returnMarker) map.focusMarker(...returnMarker);
+    if (returnMarker) {
+      map.focusMarker(...returnMarker);
+      showMap('center');
+    }
     returnMarker = null;
   }
 
@@ -1133,7 +1155,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
 
   function renderPanel(): void {
     const trip = findTrip(selectedId);
-    const station = snapshot.stations.find((entry) => entry.id === stationId);
+    const station = openStation();
     renderBanner();
     // The same element stays: a new one would lose the focus and a tap that has begun.
     if (doneButton) doneButton.textContent = doneText();
@@ -1163,12 +1185,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                 setTarget(measured.destination.location, measured.destination.name);
                 fit([originPoint(), measured.destination.location]);
               }
+              showMap('start');
             },
             showOnMap: (id) => {
               const shown = findTrip(id);
               if (!shown) return;
               if (sheet.state === 'full') sheet.set('half');
               zoomTo(shown.destination.location);
+              showMap('center');
             },
           },
         ),

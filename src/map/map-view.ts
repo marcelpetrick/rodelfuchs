@@ -52,6 +52,8 @@ const REDUCED = '(prefers-reduced-motion: reduce)';
 
 type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
 const GAP = 8;
+/** At least this many pixels stay free for the points of "fit". */
+const LEAST_ROOM = 40;
 
 /** So far must start and end move to lie between "from" and "to". The start counts most. */
 function way(start: number, end: number, from: number, to: number): number {
@@ -249,9 +251,13 @@ export class MapView {
   /** Shows all points beside or below the boxes that lie on the map. */
   fit(points: LatLon[], covered = { top: 0, right: 0 }): void {
     if (points.length === 0) return;
+    // Without any free room Leaflet would zoom in as far as it can.
+    const { x, y } = this.map.getSize();
+    const top = Math.max(0, Math.min(covered.top, y - 90 - LEAST_ROOM));
+    const right = Math.max(0, Math.min(covered.right, x - 100 - LEAST_ROOM));
     this.map.fitBounds(L.latLngBounds(points.map((point) => [point.lat, point.lon])), {
-      paddingTopLeft: [50, 50 + covered.top],
-      paddingBottomRight: [50 + covered.right, 40],
+      paddingTopLeft: [50, 50 + top],
+      paddingBottomRight: [50 + right, 40],
       maxZoom: 12,
     });
   }

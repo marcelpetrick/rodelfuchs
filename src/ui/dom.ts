@@ -76,12 +76,14 @@ export function hiddenText(text: string): HTMLElement {
   return h('span', { class: 'sr-only' }, text);
 }
 
-/** True when the visitor sees at least a part of the element inside its scrolling list. */
+/** True when the visitor sees at least a part of the element inside its list and the window. */
 export function isSeen(element: Element): boolean {
   const list = element.closest('.panel-body, .dialog-body') ?? document.documentElement;
   const frame = list.getBoundingClientRect();
   const box = element.getBoundingClientRect();
-  return box.bottom > frame.top && box.top < frame.bottom;
+  // In a very low window the list is higher than the window, and the page scrolls.
+  const [top, bottom] = [Math.max(frame.top, 0), Math.min(frame.bottom, window.innerHeight)];
+  return box.bottom > top && box.top < bottom;
 }
 
 /**
