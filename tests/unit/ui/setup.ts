@@ -22,6 +22,10 @@ export function polyfill(): void {
       return media.get(query) ?? false;
     },
     addEventListener: (_type: string, listener: () => void) => mediaListeners.push(listener),
+    removeEventListener: (_type: string, listener: () => void) => {
+      const index = mediaListeners.indexOf(listener);
+      if (index >= 0) mediaListeners.splice(index, 1);
+    },
   })) as unknown as typeof window.matchMedia;
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { value: 800, configurable: true });
   Object.defineProperty(HTMLElement.prototype, 'clientHeight', { value: 600, configurable: true });

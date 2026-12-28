@@ -7,13 +7,25 @@ const REDUCED = '(prefers-reduced-motion: reduce)';
 
 export const prefersReducedMotion = (): boolean => window.matchMedia(REDUCED).matches;
 
-/** Keeps <html data-theme> at "light" or "dark", also when the system changes. */
-export function createTheme(initial: ThemeChoice): { set(choice: ThemeChoice): void } {
+/** The bar of the browser. The same two colours stand in index.html. */
+export const BAR_COLOURS = { light: '#f5f9fd', dark: '#101a28' } as const;
+
+export interface Theme {
+  set(choice: ThemeChoice): void;
+  dispose(): void;
+}
+
+/** Keeps the page and the bar of the browser light or dark, also when the system changes. */
+export function createTheme(initial: ThemeChoice): Theme {
   const system = window.matchMedia(DARK);
   let choice = initial;
   const apply = (): void => {
     const dark = choice === 'dark' || (choice === 'system' && system.matches);
-    document.documentElement.dataset['theme'] = dark ? 'dark' : 'light';
+    const look = dark ? 'dark' : 'light';
+    document.documentElement.dataset['theme'] = look;
+    // The tags follow the system. Both get the colour of the choice.
+    for (const bar of document.querySelectorAll('meta[name="theme-color"]'))
+      bar.setAttribute('content', BAR_COLOURS[look]);
   };
   system.addEventListener('change', apply);
   apply();
@@ -25,6 +37,7 @@ export function createTheme(initial: ThemeChoice): { set(choice: ThemeChoice): v
         document.startViewTransition(apply).ready.catch(() => undefined);
       } else apply();
     },
+    dispose: () => system.removeEventListener('change', apply),
   };
 }
 
@@ -38,6 +51,7 @@ interface Flake {
 
 export interface Snowfall {
   set(on: boolean): void;
+  dispose(): void;
 }
 
 /** Decorative flakes inside "home". They never take clicks and stop when the tab is hidden. */
@@ -108,13 +122,24 @@ export function createSnowfall(
     frame = requestAnimationFrame(draw);
   };
 
-  window.addEventListener('resize', () => {
-    if (wanted) resize();
-  });
-  document.addEventListener('visibilitychange', update);
+  const end = new AbortController();
+  const { signal } = end;
+  window.addEventListener(
+    'resize',
+    () => {
+      if (wanted) resize();
+    },
+    { signal },
+  );
+  document.addEventListener('visibilitychange', update, { signal });
   return {
     set(on) {
       wanted = on;
+      update();
+    },
+    dispose() {
+      end.abort();
+      wanted = false;
       update();
     },
   };

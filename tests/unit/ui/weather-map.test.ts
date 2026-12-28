@@ -279,12 +279,84 @@ describe('sentence about the hour', () => {
     ['nothing known', fill(unknown), 'Für diese Stunde gibt es keine Angabe.'],
     ['dry or unknown', fill(dry, unknown), 'Trocken, wo es Angaben gibt.'],
     ['dry', fill(dry), 'weder Regen noch Schnee'],
+    ['rain or unknown', fill(unknown, rain), 'Regen in allen Höhen. Teils keine Angabe.'],
+    ['snow or unknown', fill(unknown, snow), 'Schnee bis in die Täler. Teils keine Angabe.'],
+    ['a snow line or unknown', fill(unknown, forecast()), 'm Höhe. Teils keine Angabe.'],
   ])('%s', async (_name, points, words) => {
     fake.grid = good(points);
     run();
     await switchOn();
     expect(document.querySelector('.weather-status')?.textContent).toContain(words);
     expect(slider().getAttribute('aria-valuetext')).toContain(words);
+  });
+});
+
+describe('clock and age', () => {
+  it('says that no hour is left instead of loading for ever', async () => {
+    now = new Date(NOW.getTime() + 5 * 24 * HOUR);
+    fake.grid = good(gridOf(forecast()), now.getTime());
+    run();
+    await switchOn();
+    expect(key()).toContain('Für diese Stunde gibt es keine Angabe.');
+    expect(key()).not.toContain('lädt noch');
+  });
+
+  it('asks again for an open window when its forecast is older than an hour', async () => {
+    const { emit } = run();
+    await switchOn();
+    await tap();
+    expect(fake.points).toHaveLength(1);
+    now = new Date(NOW.getTime() + 59 * 60_000);
+    emit({});
+    await later();
+    expect(fake.points).toHaveLength(1);
+    now = new Date(NOW.getTime() + 61 * 60_000);
+    emit({});
+    await later();
+    expect(fake.points).toHaveLength(2);
+    emit({});
+    await later();
+    expect(fake.points).toHaveLength(2);
+  });
+
+  it('keeps the old numbers of an open window when the repeat fails, for twelve hours', async () => {
+    const { emit } = run();
+    await switchOn();
+    const numbers = await tap();
+    fake.point = bad('offline');
+    const at = async (minutes: number): Promise<string> => {
+      now = new Date(NOW.getTime() + minutes * 60_000);
+      emit({});
+      await later();
+      return popup();
+    };
+    expect(numbers).toContain('07:30');
+    expect(await at(61)).toContain('07:30');
+    expect(fake.points).toHaveLength(2);
+    // Not with every new reading.
+    await at(70);
+    expect(fake.points).toHaveLength(2);
+    expect(await at(80)).toContain('07:30');
+    expect(fake.points).toHaveLength(3);
+    expect(await at(13 * 60)).toContain('Internet');
+    const failed = fake.points.length;
+    await at(13 * 60 + 30);
+    expect(fake.points).toHaveLength(failed);
+    await at(14 * 60 + 1);
+    expect(fake.points).toHaveLength(failed + 1);
+  });
+
+  it('follows the clock between two refreshes', async () => {
+    run();
+    await switchOn();
+    const before = byId('weather-hour').textContent;
+    now = new Date(NOW.getTime() + HOUR);
+    await tap();
+    const after = byId('weather-hour').textContent;
+    expect(after).not.toBe(before);
+    now = new Date(NOW.getTime() + 2 * HOUR);
+    slide(0);
+    expect(byId('weather-hour').textContent).not.toBe(after);
   });
 });
 

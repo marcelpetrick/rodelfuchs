@@ -122,14 +122,26 @@ export function replaceContent(container: HTMLElement, ...children: Child[]): vo
   redraw(container, children);
 }
 
+/** The links to one address. A link needs no key: the same address at the same turn is the same. */
+const linksTo = (container: ParentNode, href: string): HTMLElement[] =>
+  [...container.querySelectorAll<HTMLElement>('a[href]')].filter(
+    (link) => link.getAttribute('href') === href,
+  );
+
 /** Like replaceContent. "ready" runs before the focus returns, for example to open a menu. */
 export function redraw(container: HTMLElement, children: Child[], ready?: () => void): void {
   const active = document.activeElement;
   const focused = active instanceof HTMLElement && container.contains(active) ? active : null;
   const follow = focused !== null && mustFollow(focused);
+  const href = focused?.dataset['focus'] === undefined ? focused?.getAttribute('href') : null;
+  const turn = focused && href ? linksTo(container, href).indexOf(focused) : -1;
   const scroll = container.scrollTop;
   container.replaceChildren(...children.filter((child): child is Node | string => Boolean(child)));
   container.scrollTop = scroll;
   ready?.();
-  if (focused) restoreFocus(container, focused.dataset['focus'], follow);
+  const again = href ? linksTo(container, href)[turn] : undefined;
+  if (again) {
+    again.focus({ preventScroll: true });
+    if (follow) again.scrollIntoView({ block: 'nearest' });
+  } else if (focused) restoreFocus(container, focused.dataset['focus'], follow);
 }
