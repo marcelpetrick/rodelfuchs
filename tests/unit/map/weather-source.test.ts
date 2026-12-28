@@ -122,6 +122,22 @@ describe('download of the forecast', () => {
     expect(() => source.forget()).not.toThrow();
   });
 
+  it('keeps a newer request when an older one fails after "forget"', async () => {
+    const fail: (() => void)[] = [];
+    fetchMock.mockImplementationOnce(
+      () => new Promise((_resolve, reject) => fail.push(() => reject(new Error('late')))),
+    );
+    fetchMock.mockImplementation(() => Promise.resolve(answer(point)));
+    const old = source.point(HERE);
+    source.forget();
+    const newer = source.point(HERE);
+    fail[0]?.();
+    expect(await old).toMatchObject({ ok: false });
+    expect(await newer).toMatchObject({ ok: true });
+    await source.point(HERE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('works when the storage is full or forbidden', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(answer(Array(COUNT).fill(point))));
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

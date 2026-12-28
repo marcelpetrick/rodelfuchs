@@ -24,6 +24,7 @@ import {
   nextDays,
   priceText,
   weatherView,
+  type WeatherSlot,
 } from './format';
 import { reasonChips, starButton, statusBadge, tipBadges } from './list';
 import type { Settings } from './settings';
@@ -333,15 +334,7 @@ export function weatherSection(
             h('span', { class: 'strip-hour' }, slot.hour),
             weatherIcon(tr, slot.weatherCode),
             h('b', {}, degrees(tr, slot.temperatureC)),
-            h(
-              'span',
-              { class: 'strip-water' },
-              (slot.snowfallCm ?? 0) > 0
-                ? `${tr.number(slot.snowfallCm ?? 0, 1)} cm`
-                : (slot.rainMm ?? 0) > 0
-                  ? `${tr.number(slot.rainMm ?? 0, 1)} mm`
-                  : '·',
-            ),
+            h('span', { class: 'strip-water' }, waterText(tr, slot)),
           ),
         ),
       ),
@@ -540,6 +533,16 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
   ].filter((part) => part instanceof HTMLElement);
 }
 
+/** Snow and rain of one step. "·" is dry for sure, "?" is not known. */
+function waterText(tr: Translator, { snowfallCm, rainMm }: WeatherSlot): string {
+  const amounts = [
+    ...(snowfallCm ? [`${tr.number(snowfallCm, 1)} cm`] : []),
+    ...(rainMm ? [`${tr.number(rainMm, 1)} mm`] : []),
+  ];
+  if (amounts.length > 0) return amounts.join(' + ');
+  return snowfallCm === null || rainMm === null ? '?' : '·';
+}
+
 /** Everything about one snow station. */
 export function renderStation(
   tr: Translator,
@@ -550,8 +553,12 @@ export function renderStation(
   forecast: Child = null,
 ): Child[] {
   const change = [station.change24hCm, station.change48hCm, station.change72hCm];
-  const signed = (value: number | null): string =>
-    value === null ? '?' : `${value > 0 ? '+' : ''}${tr.number(value)}`.replace('-', '−');
+  const signed = (value: number | null): string => {
+    if (value === null) return '?';
+    // "+ 0" turns the "-0" of a small loss into 0.
+    const whole = Math.round(value) + 0;
+    return `${whole > 0 ? '+' : ''}${tr.number(whole)}`.replace('-', '−');
+  };
   return [
     h('div', { class: 'detail-head' }, backButton(tr, back)),
     h('p', { class: 'muted' }, `${tr.t('station.title')} · ${tr.t(`station.${station.kind}`)}`),

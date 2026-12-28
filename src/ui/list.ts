@@ -170,7 +170,7 @@ function worthALook(trip: Trip): boolean {
     destination.category !== 'mapped' &&
     status !== 'closed' &&
     snow.depthCm !== null &&
-    snow.depthCm >= ENOUGH_SNOW_CM &&
+    Math.round(snow.depthCm) >= ENOUGH_SNOW_CM &&
     !snow.stale &&
     destination.ownSledAllowed.value === true &&
     destination.familySuitable.value === true &&
@@ -219,7 +219,7 @@ function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElem
     missing.length > 0 && h('p', {}, tr.t('answer.missing', { facts: missing.join(', ') })),
     externalLink(
       destination.website,
-      { class: 'button' },
+      { class: 'button', attrs: { 'data-focus': `answer-site-${destination.id}` } },
       tr.t(WEBSITE_TEXT[destination.category]),
       hiddenText(`${tr.t('text.colon')}${destination.name}`),
     ),
@@ -712,9 +712,13 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
   room = paging.shown;
   const lowSnow =
     settings.filters.smallChildren &&
-    trips.every(({ snow: { depthCm } }) => depthCm !== null && depthCm < ENOUGH_SNOW_CM) &&
+    trips.every(
+      ({ snow: { depthCm } }) => depthCm !== null && Math.round(depthCm) < ENOUGH_SNOW_CM,
+    ) &&
     // The text promises more snow elsewhere, so it must be there.
-    model.trips.some(({ snow: { depthCm, stale } }) => !stale && (depthCm ?? 0) >= ENOUGH_SNOW_CM);
+    model.trips.some(
+      ({ snow: { depthCm, stale } }) => !stale && Math.round(depthCm ?? 0) >= ENOUGH_SNOW_CM,
+    );
 
   const parts = [
     head,
@@ -730,7 +734,11 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
             'button',
             {
               class: 'button',
-              attrs: { type: 'button', 'data-testid': 'low-snow-clear' },
+              attrs: {
+                type: 'button',
+                'data-testid': 'low-snow-clear',
+                'data-focus': 'low-snow-clear',
+              },
               on: { click: () => actions.filters(clearChoice(settings.filters)) },
             },
             tr.t('list.lowSnowAction'),

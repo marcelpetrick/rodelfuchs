@@ -218,7 +218,11 @@ export function encodeUrl(settings: Settings, view: MapViewState, place: string 
     if (filters[flag] !== DEFAULTS.filters[flag]) params.set(flag, filters[flag] ? '1' : '0');
   }
   if (filters.maxPriceCents !== null) params.set('price', String(filters.maxPriceCents));
-  if (filters.maxDistanceKm !== null) params.set('km', String(filters.maxDistanceKm));
+  if (filters.maxDistanceKm !== null) {
+    params.set('km', String(filters.maxDistanceKm));
+    // Without its start point the distance means another circle.
+    if (settings.origin !== DEFAULTS.origin) params.set('from', settings.origin);
+  }
   if (filters.countries.length !== COUNTRIES.length)
     params.set('countries', filters.countries.join('.') || '-');
   if (filters.kind !== 'all') params.set('kind', filters.kind);
@@ -266,6 +270,7 @@ export function decodeUrl(hash: string, stored: Settings): UrlState {
     lang: params.get('lang') ?? stored.lang,
     filters,
     sort: params.get('sort'),
+    origin: params.has('km') ? params.get('from') : stored.origin,
     layers: {
       destinations: layers.includes('d'),
       stations: layers.includes('s'),

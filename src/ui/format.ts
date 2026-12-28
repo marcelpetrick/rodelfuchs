@@ -121,7 +121,9 @@ export interface WeatherSlot {
 
 const sum = (values: (number | null)[]): number | null => {
   const known = values.filter((value) => value !== null);
-  return known.length === 0 ? null : known.reduce((a, b) => a + b, 0);
+  const total = known.reduce((a, b) => a + b, 0);
+  // Zero with a gap is not "dry": the missing hour may have had some.
+  return total === 0 && known.length < values.length ? null : total;
 };
 
 /** Weakest first. The codes themselves are not in this order: snow is higher than freezing rain. */
@@ -186,5 +188,5 @@ export const DEPTH_STEPS = [1, 20, 50, 100, 200] as const;
 
 /** Colour step 0 (no snow) to 5 (200 cm and more). */
 export function depthStep(depthCm: number): number {
-  return DEPTH_STEPS.filter((step) => depthCm >= step).length;
+  return DEPTH_STEPS.filter((step) => Math.round(depthCm) >= step).length;
 }

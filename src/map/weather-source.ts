@@ -126,7 +126,8 @@ export function createWeatherSource(): WeatherSource {
     const entry = { at: now, result: load(url, count) };
     kept.set(url, entry);
     const result = await entry.result;
-    if (!result.ok) kept.delete(url);
+    // After "forget" a newer request may stand there.
+    if (!result.ok && kept.get(url) === entry) kept.delete(url);
     return result;
   }
 

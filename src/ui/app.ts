@@ -21,16 +21,7 @@ import { MapView } from '../map/map-view';
 import { MIN_SNOW_ZOOM } from '../map/tiles';
 import { renderDetail, renderStation } from './detail';
 import { openDialog } from './dialog';
-import {
-  h,
-  hiddenText,
-  icon,
-  mustFollow,
-  redraw,
-  replaceContent,
-  restoreFocus,
-  type Child,
-} from './dom';
+import { h, hiddenText, icon, mustFollow, replaceContent, restoreFocus, type Child } from './dom';
 import {
   createSnowfall,
   createTheme,
@@ -39,12 +30,14 @@ import {
   Sheet,
   type SheetState,
 } from './effects';
-import { DEPTH_STEPS, kmText } from './format';
-import { countFilters, renderFilters, toggle } from './filters';
-import type { IconName } from './icons';
+import { originField, originPrivacy, renderDistancePanel, type OriginChoice } from './distance';
+import { kmText } from './format';
+import { renderFilters } from './filters';
+import { entryOf, type Entry } from './history-entry';
 import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
 import { isByKeyboard, watchInput } from './input';
-import { closeLanguageMenuOutside, isLanguageMenuOpen, renderLanguageMenu } from './language-menu';
+import { closeLanguageMenuOutside } from './language-menu';
+import { renderLegend } from './legend';
 import {
   CARDS_PER_STEP,
   chooseTrips,
@@ -53,7 +46,7 @@ import {
   renderList,
   type Paging,
 } from './list';
-import { installMenu, isMenuOpen, setMenu, toggleMenu } from './menu';
+import { installMenu, isMenuOpen, setMenu } from './menu';
 import { lastError, report } from './report';
 import {
   choseStations,
@@ -63,10 +56,10 @@ import {
   START_VIEW,
   START_VIEW_PHONE,
   type Settings,
-  type ThemeChoice,
 } from './settings';
 import { settingsStore, type SettingsChange } from './settings-store';
 import { createSnowMap } from './snow-map';
+import { renderToolbar, type ToolbarActions } from './toolbar';
 import { createWeatherMap, type WeatherMapData } from './weather-map';
 
 export interface AppDeps {
@@ -78,8 +71,6 @@ export interface AppDeps {
   now(): Date;
 }
 
-type OriginChoice = 'munich' | 'trudering' | 'me';
-
 const TRUDERING: LatLon = { lat: 48.126, lon: 11.6634 };
 const MAX_COMPARE = 4;
 /** More mapped runs than this on the map: the visitor looks at the region, not at the runs. */
@@ -88,31 +79,6 @@ const MAX_WEATHER_ON_MAP = 25;
 const LANGUAGE_WAIT_MS = 1000;
 /** Who types a word makes shorter pauses than this. */
 const SEARCH_PAUSE_MS = 200;
-const THEMES: Record<ThemeChoice, { next: ThemeChoice; icon: IconName }> = {
-  system: { next: 'light', icon: 'auto' },
-  light: { next: 'dark', icon: 'sun' },
-  dark: { next: 'system', icon: 'moon' },
-};
-
-/** What the page keeps with each entry of the browser history. */
-interface Entry {
-  /** True when the page added this entry for an open place, so "back" leads to the list. */
-  opened: boolean;
-  /** The open station. The address does not name it. */
-  station: string | null;
-  /** The map before the page zoomed to the place, so that "back" finds it also after a reload. */
-  view: MapViewState | null;
-  /** Counts the pasted links. Entries of another link have filters of their own. */
-  link: number;
-}
-
-/** null = the entry is not from this page, for example a shared link that somebody pasted. */
-function entryOf(state: unknown): Entry | null {
-  if (typeof state !== 'object' || state === null || !('opened' in state)) return null;
-  const { opened, station = null, view = null, link = 0 } = state as Partial<Entry>;
-  return { opened: opened === true, station, view, link };
-}
-
 /** About five pixels at zoom 11: a resize shifts the map a little, a finger shifts it more. */
 const SAME_VIEW_DEG = 0.004;
 
@@ -139,6 +105,11 @@ export interface App {
 export function startApp(root: HTMLElement, deps: AppDeps): App {
   const url = decodeUrl(location.hash, loadSettings());
   const settings: Settings = url.settings;
+  /** The entry of the history that a reload finds again; null = a new visit, maybe from a link. */
+  const own = entryOf(history.state);
+  // The sender of a link did not mean the favourites of this visitor. The stored choice stays.
+  let shared = own ? own.shared : url.view !== null;
+  if (shared) settings.onlyFavourites = false;
   const wide = (): boolean => window.matchMedia('(min-width: 56.25em)').matches;
   // On a phone the station circles cover the places. A saved choice or a shared link wins.
   if (!wide() && url.view === null && !choseStations()) {
@@ -156,7 +127,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let trips: Trip[] = [];
   let registry: Destination[] = [];
   let selectedId: string | null = url.place;
-  let stationId: string | null = null;
+  let stationId: string | null = url.place === null ? (own?.station ?? null) : null;
   let problem: TextKey | null = null;
   let broken = false;
   /** True until something answers. A later refresh does not count as the first load. */
@@ -173,11 +144,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   /** The marker that a key opened, when the list has no card for it. */
   let returnMarker: Parameters<MapView['focusMarker']> | null = null;
   /** The map before the page zoomed to a place; null = nothing to restore. */
-  let viewBefore: MapViewState | null = entryOf(history.state)?.view ?? null;
+  let viewBefore: MapViewState | null = own?.view ?? null;
   let zoomedTo: LatLon | null = viewBefore && url.view;
   /** True while the page itself moves the map to free a marker. */
   let freeing = false;
-  let link = entryOf(history.state)?.link ?? 0;
+  let link = own?.link ?? 0;
   let target: { point: LatLon; name: string | null } | null = null;
   let compared: string[] = [];
   let awaitingRefresh = false;
@@ -331,6 +302,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   /** True while the list is small only for the window of a point. */
   let madeRoom = false;
   const weatherMap = createWeatherMap(map, {
+    now: () => deps.now(),
     toggle: (on) => showLayer('weather', on),
     view: (weatherView) => {
       settings.weatherView = weatherView;
@@ -388,7 +360,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function entry(opened: boolean): Entry {
-    return { opened, station: stationId, view: viewBefore, link };
+    return { opened, station: stationId, view: viewBefore, link, shared };
   }
 
   /** Changes the address of the current entry. It never adds an entry and never fires popstate. */
@@ -401,10 +373,17 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
    * so does an entry from before or after such an address.
    */
   function followAddress(own: Entry | null): void {
-    const next = decodeUrl(location.hash, settings);
+    // The start point of another link is not the choice of this visitor.
+    const chosen = loadSettings();
+    const next = decodeUrl(location.hash, { ...settings, origin: chosen.origin });
     if (own?.link !== link) {
       link = own?.link ?? link + 1;
-      Object.assign(settings, next.settings, { lang: settings.lang });
+      shared = own?.shared ?? true;
+      Object.assign(settings, next.settings, {
+        lang: settings.lang,
+        onlyFavourites: !shared && chosen.onlyFavourites,
+      });
+      if (origin !== 'me') origin = settings.origin;
       search.empty();
       setWords([]);
       viewBefore = own?.view ?? null;
@@ -946,36 +925,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     );
   }
 
-  function originField(testid: string): HTMLElement {
-    return h(
-      'label',
-      { class: 'field' },
-      h('span', {}, tr.t('distance.origin')),
-      h(
-        'select',
-        {
-          attrs: { 'data-testid': testid, 'data-focus': testid },
-          on: {
-            change: (event) =>
-              chooseOrigin((event.target as HTMLSelectElement).value as OriginChoice),
-          },
-        },
-        ...(['munich', 'trudering', 'me'] as const).map((choice) =>
-          h(
-            'option',
-            { attrs: { value: choice, selected: choice === origin } },
-            tr.t(`origin.${choice}`),
-          ),
-        ),
-      ),
-    );
-  }
-
-  const originPrivacy = (): Child =>
-    origin === 'me' && h('p', { class: 'muted' }, tr.t('distance.privacy'));
-
   function drawStart(): void {
-    if (startBox) replaceContent(startBox, originField('filter-origin'), originPrivacy());
+    if (!startBox) return;
+    const field = originField(tr, origin, 'filter-origin', chooseOrigin);
+    replaceContent(startBox, field, originPrivacy(tr, origin));
   }
 
   function renderDistance(): void {
@@ -986,328 +939,84 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       map.measure(null);
       return;
     }
-    const km = target ? kmText(tr, deps.distanceKm(originPoint(), target.point)) : null;
-    if (target && km) {
-      map.measure({
-        from: originPoint(),
-        to: target.point,
-        label: tr.t('distance.result', { km }),
-      });
-    }
-    replaceContent(
+    const from = originPoint();
+    const km = target && kmText(tr, deps.distanceKm(from, target.point));
+    if (target && km)
+      map.measure({ from, to: target.point, label: tr.t('distance.result', { km }) });
+    renderDistancePanel(
       distanceBox,
-      h(
-        'div',
-        { class: 'distance-head' },
-        h('strong', {}, tr.t('distance.title')),
-        h(
-          'button',
-          {
-            class: 'icon-button',
-            attrs: { type: 'button', 'data-testid': 'distance-close', 'data-focus': 'close' },
-            on: { click: () => setMeasuring(false) },
-          },
-          icon('close', 18),
-          hiddenText(tr.t('app.close')),
-        ),
-      ),
-      originField('origin'),
-      h(
-        'div',
-        { attrs: { 'aria-live': 'polite', 'data-testid': 'distance-result' } },
-        target && km
-          ? h(
-              'p',
-              { class: 'distance-value' },
-              h('strong', {}, tr.t('distance.result', { km })),
-              h(
-                'span',
-                {},
-                tr.t('distance.fromTo', {
-                  origin: originName(),
-                  target: target.name ?? tr.t('distance.point'),
-                }),
-              ),
-            )
-          : h('p', {}, tr.t('distance.hint')),
-      ),
-      h('p', { class: 'muted' }, tr.t('distance.notDriving')),
-      originPrivacy(),
+      tr,
+      { origin, km, targetName: target?.name ?? null },
+      { close: () => setMeasuring(false), origin: chooseOrigin },
     );
   }
 
-  function tool(
-    name: IconName,
-    label: string,
-    tip: TextKey,
-    testid: string,
-    onClick: () => void,
-    attrs: Record<string, string> = {},
-    className = '',
-  ): HTMLElement {
-    return h(
-      'button',
-      {
-        class: `tool ${className}`,
-        attrs: {
-          type: 'button',
-          'data-testid': testid,
-          'data-focus': testid,
-          'data-tip': tr.t(tip),
-          ...attrs,
-        },
-        on: { click: onClick },
-      },
-      icon(name),
-      h('span', {}, label),
-    );
-  }
+  const toolbarActions: ToolbarActions = {
+    help: () =>
+      openDialog(tr, { title: tr.t('help.title'), testid: 'help-dialog' }, renderHelp(tr)),
+    language: (lang) => {
+      void setLanguage(lang, () => {
+        picked = lang;
+        save({ lang });
+      });
+    },
+    refresh: () => void refresh(),
+    theme: (next) => {
+      settings.theme = next;
+      theme.set(next);
+      save({ theme: next });
+      renderHeader();
+    },
+    fit: () => fit(visibleTrips().map((trip) => trip.destination.location)),
+    home: () => map.home(startView()),
+    share: () => void share(),
+    about: () =>
+      openDialog(
+        tr,
+        { title: tr.t('about.title'), testid: 'about-dialog', shape: 'wide' },
+        renderAbout(tr, snapshot.sources),
+      ),
+    filters: openFilters,
+    sources: openSources,
+    measure: () => setMeasuring(!measuring),
+    snowfall: () => {
+      settings.snowfall = !snowing();
+      snowfall.set(settings.snowfall);
+      save({ snowfall: settings.snowfall });
+      renderHeader();
+    },
+  };
 
   function renderHeader(): void {
-    const ok = snapshot.sources.filter((source) => source.status === 'ok').length;
-    const total = snapshot.sources.length;
-    const progress =
-      total > 0 ? tr.t('progress.sources', { ok, total, count: total }) : tr.t('progress.loading');
-    // Everything is there: now the age of the data says more than the number of sources.
-    const loadedAt = total > 0 && ok === total && !snapshot.loading && snapshot.lastSuccessAt;
-    const count = { attrs: { 'data-testid': 'progress' } };
-    const chip = loadedAt
-      ? [
-          h(
-            'b',
-            {},
-            tr.t('progress.loaded'),
-            ' ',
-            h('span', { class: 'time' }, tr.dateTime(loadedAt)),
-          ),
-          h('small', count, progress),
-        ]
-      : [h('b', count, progress), h('small', {}, updatedText())];
-    const active = countFilters(settings.filters);
-    const look = THEMES[settings.theme];
-    const wasOpen = isMenuOpen(header.querySelector<HTMLElement>('.more'));
-    const more = h(
-      'div',
-      { class: 'more', attrs: { id: 'more', popover: 'auto', 'data-testid': 'more' } },
-      tool('help', tr.t('tool.help'), 'tool.help.tip', 'help', () =>
-        openDialog(tr, { title: tr.t('help.title'), testid: 'help-dialog' }, renderHelp(tr)),
-      ),
-      renderLanguageMenu(tr, isLanguageMenuOpen(header), (lang) => {
-        void setLanguage(lang, () => {
-          picked = lang;
-          save({ lang });
-        });
-      }),
-      tool('refresh', tr.t('tool.refresh'), 'tool.refresh.tip', 'refresh', () => void refresh()),
-      tool(
-        look.icon,
-        tr.t('tool.theme', { name: tr.t(`theme.${settings.theme}`) }),
-        'tool.theme.tip',
-        'theme-switch',
-        () => {
-          settings.theme = look.next;
-          theme.set(settings.theme);
-          save({ theme: settings.theme });
-          renderHeader();
-        },
-        { 'data-theme-choice': settings.theme },
-      ),
-      tool('fit', tr.t('tool.fit'), 'tool.fit.tip', 'fit', () =>
-        fit(visibleTrips().map((trip) => trip.destination.location)),
-      ),
-      tool('home', tr.t('tool.home'), 'tool.home.tip', 'home', () => map.home(startView())),
-      tool('share', tr.t('tool.share'), 'tool.share.tip', 'share', () => void share()),
-      tool('print', tr.t('tool.print'), 'tool.print.tip', 'print', () => window.print()),
-      tool('info', tr.t('tool.about'), 'tool.about.tip', 'about', () =>
-        openDialog(
-          tr,
-          { title: tr.t('about.title'), testid: 'about-dialog', shape: 'wide' },
-          renderAbout(tr, snapshot.sources),
-        ),
-      ),
+    const { filters, theme: chosen } = settings;
+    renderToolbar(
+      header,
+      {
+        tr,
+        snapshot,
+        filters,
+        theme: chosen,
+        snowing: snowing(),
+        measuring,
+        updated: updatedText(),
+      },
+      toolbarActions,
     );
-    const filterTool = tool(
-      'filter',
-      tr.t('tool.filters'),
-      'tool.filters.tip',
-      'filters-open',
-      openFilters,
-      {},
-      'is-main',
-    );
-    if (active > 0) {
-      filterTool.append(h('b', { class: 'filter-count' }, String(active)));
-      filterTool.setAttribute(
-        'aria-label',
-        `${tr.t('tool.filters')}, ${tr.t('filters.active', { count: active })}`,
-      );
-    }
-    const children = [
-      h(
-        'div',
-        { class: 'brand' },
-        h('img', { attrs: { src: './favicon.svg', alt: '', width: 40, height: 40 } }),
-        h(
-          'div',
-          {},
-          h('h1', {}, tr.t('app.title')),
-          h('p', { class: 'tagline' }, tr.t('app.tagline')),
-        ),
-      ),
-      h(
-        'button',
-        {
-          class: `progress${snapshot.loading ? ' is-loading' : ''}`,
-          attrs: {
-            type: 'button',
-            'data-testid': 'sources',
-            'data-focus': 'sources',
-            'data-tip': tr.t('tool.sources.tip'),
-          },
-          on: { click: openSources },
-        },
-        icon('database', 16),
-        h('span', {}, ...chip),
-      ),
-      h(
-        'nav',
-        { class: 'tools', attrs: { 'aria-label': tr.t('tool.menu') } },
-        filterTool,
-        tool(
-          'ruler',
-          tr.t('tool.distance'),
-          'tool.distance.tip',
-          'distance-tool',
-          () => setMeasuring(!measuring),
-          { 'aria-pressed': String(measuring) },
-          'is-main',
-        ),
-        tool(
-          'flake',
-          tr.t('tool.snowfall'),
-          'tool.snowfall.tip',
-          'snowfall-switch',
-          () => {
-            settings.snowfall = !snowing();
-            snowfall.set(settings.snowfall);
-            save({ snowfall: settings.snowfall });
-            renderHeader();
-          },
-          { role: 'switch', 'aria-checked': String(snowing()) },
-        ),
-        tool(
-          'menu',
-          tr.t('tool.menu'),
-          'tool.menu.tip',
-          'menu',
-          () => toggleMenu(more),
-          { popovertarget: 'more' },
-          'menu-button',
-        ),
-        more,
-      ),
-    ];
-    // The menu opens first: a control in a closed menu takes no focus.
-    redraw(header, children, () => {
-      if (wasOpen) setMenu(more, true);
-    });
   }
 
-  function renderLegend(): void {
-    const layer = (key: keyof Settings['layers'], testid: string): HTMLElement =>
-      toggle(
-        tr.t(`layers.${key}`),
-        settings.layers[key],
-        testid,
-        (checked) => {
-          settings.layers = { ...settings.layers, [key]: checked };
-          save({ layers: { [key]: checked } });
-          renderMap();
-        },
-        tr.t('tool.layers.tip'),
-      );
-    const sample = (className: string, ...children: Child[]): HTMLElement =>
-      h('span', { class: `sample ${className}`, attrs: { 'aria-hidden': 'true' } }, ...children);
-    legendBox.replaceChildren(
-      h(
-        'summary',
-        { attrs: { 'data-tip': tr.t('legend.tip') } },
-        icon('legend', 18),
-        tr.t('legend.title'),
-      ),
-      h(
-        'div',
-        { class: 'legend-body' },
-        h('h3', {}, tr.t('layers.title')),
-        layer('destinations', 'layer-destinations'),
-        layer('stations', 'layer-stations'),
-        layer('empty', 'layer-empty'),
-        toggle(
-          tr.t('layers.snow'),
-          settings.layers.snow,
-          'layer-snow',
-          (on) => showLayer('snow', on),
-          tr.t('snowmap.tip'),
-        ),
-        snowMap.legend,
-        toggle(
-          tr.t('layers.weather'),
-          settings.layers.weather,
-          'layer-weather',
-          (on) => showLayer('weather', on),
-          tr.t('weathermap.tip'),
-        ),
-        weatherMap.legend,
-        h('h3', {}, tr.t('legend.title')),
-        h('p', {}, sample('sample-place', icon('sled', 14), '35'), tr.t('legend.destination')),
-        h(
-          'p',
-          {},
-          sample('', h('span', { class: 'match-sign' }, icon('filter', 14))),
-          tr.t('legend.match'),
-        ),
-        h(
-          'p',
-          {},
-          sample('sample-place sample-mapped', icon('pin', 14), '?'),
-          tr.t('legend.mapped'),
-        ),
-        h('p', {}, sample('sample-station depth-3', '80'), tr.t('legend.station')),
-        h('p', {}, sample('sample-cluster', '×12'), tr.t('legend.cluster')),
-        h('p', {}, sample('sample-station sample-old', '80'), tr.t('legend.old')),
-        h('p', {}, tr.t('legend.estimate')),
-        h('p', {}, tr.t('legend.unknown')),
-        h(
-          'ul',
-          { class: 'legend-status' },
-          ...(
-            [
-              ['open', 'check', 'unknown'],
-              ['partial', 'half', 'unknown'],
-              ['closed', 'cross', 'closed'],
-              ['scheduled', 'clock', 'unknown'],
-              ['unknown', 'question', 'unknown'],
-            ] as const
-          ).map(([status, name, tone]) =>
-            h(
-              'li',
-              { class: `tone-${tone}` },
-              h('span', { class: 'badge' }, icon(name, 12)),
-              status === 'unknown'
-                ? tr.t('status.unknown')
-                : tr.t('status.entry', { status: tr.t(`status.${status}`) }),
-            ),
-          ),
-        ),
-        h('p', {}, tr.t('legend.scale')),
-        h(
-          'div',
-          { class: 'scale' },
-          ...[0, ...DEPTH_STEPS].map((from, index) =>
-            h('span', { class: `depth-${index}` }, index === 5 ? `${from}+` : String(from)),
-          ),
-        ),
-      ),
+  function drawLegend(): void {
+    renderLegend(
+      legendBox,
+      { tr, layers: settings.layers, snow: snowMap.legend, weather: weatherMap.legend },
+      (layer, on) => {
+        if (layer === 'snow' || layer === 'weather') {
+          showLayer(layer, on);
+          return;
+        }
+        settings.layers = { ...settings.layers, [layer]: on };
+        save({ layers: { [layer]: on } });
+        renderMap();
+      },
     );
   }
 
@@ -1401,6 +1110,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         },
         onlyFavourites: (on) => {
           settings.onlyFavourites = on;
+          shared = false;
           save({ onlyFavourites: on });
           renderPanel();
         },
@@ -1514,7 +1224,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     mapBox.setAttribute('aria-label', tr.t('app.mapLabel'));
     handle.replaceChildren(h('span', {}), hiddenText(tr.t('list.toggle')));
     renderHeader();
-    renderLegend();
+    drawLegend();
     renderDistance();
     renderCompareBar();
     renderPanel();
@@ -1528,6 +1238,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     firstLoad &&=
       next.loading && Object.keys(next.weather).length + next.liveDestinations.length === 0;
     recompute();
+    // A live place can disappear. While the sources load, it may only be late.
+    if (!next.loading && !compared.every((id) => findTrip(id))) {
+      compared = compared.filter((id) => findTrip(id));
+      renderCompareBar();
+    }
     // Live destinations arrive after the start and need their own weather.
     const fresh = next.liveDestinations.filter(({ id }) => !requested.has(id));
     if (fresh.length > 0) {
@@ -1560,10 +1275,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const stopMenu = installMenu(header);
   const stopLanguageMenu = closeLanguageMenuOutside(header);
   // In the wide layout the menu is part of the bar and must not stay open as a window.
-  window.matchMedia('(min-width: 56.25em)').addEventListener('change', () => {
+  const wideLayout = window.matchMedia('(min-width: 56.25em)');
+  const onLayout = (): void => {
     const menu = header.querySelector<HTMLElement>('.more');
     if (menu && isMenuOpen(menu)) setMenu(menu, false);
-  });
+  };
+  wideLayout.addEventListener('change', onLayout);
   let unsubscribe = (): void => undefined;
   try {
     registry = deps.loadRegistry();
@@ -1615,6 +1332,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       wanted = null;
       stopLanguageMenu();
       stopMenu();
+      wideLayout.removeEventListener('change', onLayout);
       stopInput();
       stopTooltips();
       window.clearTimeout(searchTimer);
@@ -1626,7 +1344,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       window.removeEventListener('unhandledrejection', onRejection);
       unsubscribe();
       client?.dispose();
-      snowfall.set(false);
+      snowfall.dispose();
+      theme.dispose();
       snowMap.dispose();
       weatherMap.dispose();
       map.map.remove();

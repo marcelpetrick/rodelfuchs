@@ -866,10 +866,6 @@ select {
   background: var(--paper);
   font-size: 0.9375rem;
 
-  img {
-    flex: none;
-  }
-
   .button {
     margin-top: 10px;
   }
@@ -2800,7 +2796,6 @@ legend {
   }
 
   .progress {
-    order: 0;
     margin: 0;
     padding: 4px 10px;
 

@@ -42,6 +42,7 @@ export interface WeatherMapData {
 }
 
 export interface WeatherMapEvents {
+  now(): Date;
   toggle(on: boolean): void;
   view(view: WeatherView): void;
   announce(text: string): void;
@@ -68,6 +69,7 @@ export interface WeatherMap {
 }
 
 const MINUTE = 60_000;
+const HOUR_MS = 3_600_000;
 const FRESH_MS = 60 * MINUTE;
 /** After a failure the page waits so long before it tries again by itself. */
 const RETRY_MS = 15 * MINUTE;
@@ -251,20 +253,26 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
   /** One sentence about the chosen hour, or why there is none. */
   function statusText(tr: Translator, shown: Cell[]): string {
     if (shown.length === 0) {
+      // The answer is there, but it has no hour from now on.
+      if (grid && error === null && !loading) return tr.t('weathermap.allNone');
       return tr.t(error === null || loading ? 'weathermap.loading' : ERROR_TEXTS[error]);
     }
     const lines = shown.flatMap(({ kind, snowLineM }) =>
       kind === 'both' ? [snowLineM as number] : [],
     );
+    const has = (wanted: CellKind): boolean => shown.some(({ kind }) => kind === wanted);
+    const withGaps = (sentence: string): string =>
+      has('none') ? `${sentence} ${tr.t('weathermap.partNone')}` : sentence;
     if (lines.length > 0) {
       const [from, to] = [Math.min(...lines), Math.max(...lines)].map((m) => roundedLine(tr, m));
-      return from === to
-        ? tr.t('weathermap.oneLine', { m: from as string })
-        : tr.t('weathermap.line', { from: from as string, to: to as string });
+      return withGaps(
+        from === to
+          ? tr.t('weathermap.oneLine', { m: from as string })
+          : tr.t('weathermap.line', { from: from as string, to: to as string }),
+      );
     }
-    const has = (wanted: CellKind): boolean => shown.some(({ kind }) => kind === wanted);
-    if (has('rain')) return tr.t(has('snow') ? 'weathermap.mixed' : 'weathermap.allRain');
-    if (has('snow')) return tr.t('weathermap.allSnow');
+    if (has('rain')) return withGaps(tr.t(has('snow') ? 'weathermap.mixed' : 'weathermap.allRain'));
+    if (has('snow')) return withGaps(tr.t('weathermap.allSnow'));
     if (!has('dry')) return tr.t('weathermap.allNone');
     return tr.t(has('none') ? 'weathermap.partDry' : 'weathermap.allDry');
   }
@@ -329,8 +337,18 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
     fill(box, [...words(asked, tr, now), ...(failed ? [again] : [])]);
   }
 
+  /** Between two refreshes a new hour can begin. The page must not call the old one "now". */
+  function followClock(): void {
+    const last = data as WeatherMapData;
+    const now = events.now();
+    if (Math.floor(now.getTime() / HOUR_MS) === Math.floor(last.now.getTime() / HOUR_MS)) return;
+    data = { ...last, now };
+    render();
+  }
+
   function choose(step: number): void {
     chosen = step;
+    followClock();
     renderHour();
     revealAgain();
   }
@@ -491,8 +509,11 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
   window.addEventListener('online', reconnect);
 
   async function ask(asked: Asked, isSpoken: boolean): Promise<void> {
+    const { forecast: last } = asked;
+    // Old numbers with their time are better than none, as for the fields.
+    const kept = last !== 'wait' && last.ok && age(last.fetchedAt) <= MAX_AGE_MS ? last : null;
     asked.at = (data as WeatherMapData).now.getTime();
-    asked.forecast = 'wait';
+    if (!kept) asked.forecast = 'wait';
     spoken.textContent = '';
     renderHour();
     const forecast = await askTwice(
@@ -500,7 +521,7 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
       () => popupShows(asked) || stationShows(asked),
     );
     if (disposed) return;
-    asked.forecast = forecast;
+    asked.forecast = !forecast.ok && kept ? kept : forecast;
     renderHour();
     const isPopup = popupShows(asked);
     if (isPopup) revealAgain();
@@ -536,9 +557,16 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
       }
       render();
       loadWhenNeeded();
+      // An open window stays for hours. Its numbers get as old as the ones of the fields.
+      const asked = popup?.asked;
+      if (!asked || asked.forecast === 'wait' || !popupShows(asked)) return;
+      const { forecast, at } = asked;
+      if (age(forecast.ok ? forecast.fetchedAt : at) > FRESH_MS && age(at) >= RETRY_MS)
+        void ask(asked, false);
     },
     tap({ lat, lon }, byKeyboard) {
       if (!on) return;
+      followClock();
       const { tr, now } = data as WeatherMapData;
       const asked: Asked = { place: { lat, lon, elevationM: null }, forecast: 'wait', at: 0 };
       const box = h(

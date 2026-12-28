@@ -522,6 +522,19 @@ describe('detail', () => {
     expect(detail({ weather: weather({ hourly: [] }) }).querySelector('.strip')).toBeNull();
   });
 
+  it.each([
+    [{ snowfallCm: null, rainMm: null }, '?'],
+    [{ snowfallCm: 0, rainMm: null }, '?'],
+    [{ snowfallCm: 0, rainMm: 0 }, '·'],
+    [{ snowfallCm: 0.1, rainMm: 3 }, '0,3 cm + 9 mm'],
+  ])('tells unknown, dry and both kinds apart: %j', (water, words) => {
+    const { hourly } = weather();
+    const page = detail({
+      weather: weather({ hourly: hourly.map((hour) => ({ ...hour, ...water })) }),
+    });
+    expect(page.querySelector('.strip-water')?.textContent).toBe(words);
+  });
+
   it('shows a station with and without values', () => {
     const popup = (change: Partial<Station>): string =>
       text(renderStation(de, station(change), vi.fn(), NOW));

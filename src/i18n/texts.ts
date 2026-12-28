@@ -148,10 +148,6 @@ export const TEXTS = {
     'These places do not pass every filter. The reason is shown.',
   ],
   'list.emptyTitle': ['Kein Ziel ist sicher bestätigt', 'No place is confirmed right now'],
-  'list.emptyBody': [
-    'Öffne vor der Fahrt die Webseite eines Ortes aus der Liste unten.',
-    'Open the website of a place in the list below before you drive.',
-  ],
   'list.emptyAction': ['Filter ändern', 'Change filters'],
   'list.hidden': ['{count} Orte ausgeblendet', '{count} places hidden'],
   'list.noMatch': [
@@ -481,8 +477,8 @@ export const TEXTS = {
   'layers.weather': ['Wetter (Vorhersage)', 'Weather (forecast)'],
   'weathermap.button': ['Wetter', 'Weather'],
   'weathermap.tip': [
-    'Zeigt, wo es in den nächsten 48 Stunden regnet oder schneit. Vorhersage aus einem Modell',
-    'Shows where rain or snow falls in the next 48 hours. Forecast from a model',
+    'Zeigt Regen, Schnee, Neuschnee, Temperatur und Windböen der nächsten 48 Stunden. Vorhersage aus einem Modell',
+    'Shows rain, snow, new snow, temperature and gusts of wind for the next 48 hours. Forecast from a model',
   ],
   'weathermap.model': ['Vorhersage, Modell', 'Forecast, model'],
   'weathermap.slider': ['Stunde der Vorhersage', 'Hour of the forecast'],

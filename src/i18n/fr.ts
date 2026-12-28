@@ -81,7 +81,6 @@ const texts = {
   'list.check': 'À vérifier avant de partir',
   'list.checkHint': 'Ces sites ne remplissent pas tous les filtres. La raison est indiquée.',
   'list.emptyTitle': 'Aucun site n’est confirmé pour l’instant',
-  'list.emptyBody': 'Avant de partir, ouvre la page web d’un site de la liste ci-dessous.',
   'list.emptyAction': 'Modifier les filtres',
   'list.hidden': 'Sites masqués : {count}',
   'list.noMatch': 'Aucun site ne correspond à ce choix. Enlève un filtre.',
@@ -315,7 +314,7 @@ const texts = {
   'layers.weather': 'Météo (prévision)',
   'weathermap.button': 'Météo',
   'weathermap.tip':
-    'Montre où il pleut ou neige dans les prochaines 48 heures. Prévision d’un modèle',
+    'Montre la pluie, la neige, la neige fraîche, la température et les rafales de vent des prochaines 48 heures. Prévision d’un modèle',
   'weathermap.model': 'Prévision, modèle',
   'weathermap.slider': 'Heure de la prévision',
   'weathermap.hour': '{day} {hour} h',

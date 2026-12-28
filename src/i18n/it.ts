@@ -81,7 +81,6 @@ const texts = {
   'list.check': 'Da controllare prima di partire',
   'list.checkHint': 'Questi posti non soddisfano tutti i filtri. Il motivo è indicato.',
   'list.emptyTitle': 'Al momento nessun posto è confermato',
-  'list.emptyBody': 'Prima di partire apri il sito di un posto della lista qui sotto.',
   'list.emptyAction': 'Cambia filtri',
   'list.hidden': 'Posti nascosti: {count}',
   'list.noMatch': 'Nessun posto corrisponde a questa scelta. Togli un filtro.',
@@ -312,7 +311,8 @@ const texts = {
 
   'layers.weather': 'Meteo (previsione)',
   'weathermap.button': 'Meteo',
-  'weathermap.tip': 'Mostra dove piove o nevica nelle prossime 48 ore. Previsione di un modello',
+  'weathermap.tip':
+    'Mostra pioggia, neve, neve fresca, temperatura e raffiche di vento delle prossime 48 ore. Previsione di un modello',
   'weathermap.model': 'Previsione, modello',
   'weathermap.slider': 'Ora della previsione',
   'weathermap.hour': '{day} ore {hour}',
