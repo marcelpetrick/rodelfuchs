@@ -310,7 +310,9 @@ describe('other views (REQ-090)', () => {
     slide(9);
     expect(fake.cells.slice(0, 3)).toEqual([10, null, 2]);
     expect(fake.words(10)).toBe('10 cm');
-    expect(status()).toBe('Vorhersage, Modell. Neuschnee von jetzt bis dahin: 2 cm bis 10 cm.');
+    expect(status()).toBe(
+      'Vorhersage, Modell. Neuschnee von jetzt bis dahin: 2 cm bis 10 cm. Teils keine Angabe.',
+    );
     expect(slider().getAttribute('aria-valuetext')).toContain('Neuschnee von jetzt bis dahin');
     expect(signs()).toEqual([
       'unter 1 cm',
@@ -322,7 +324,17 @@ describe('other views (REQ-090)', () => {
     ]);
     expect(byId('weather-legend').textContent).toContain('nicht die Schneehöhe');
     expect(fake.grids).toBe(1);
-    expect(await tap()).toContain('Neuschnee von jetzt bis dahin: 2 cm.');
+    expect(await tap()).toMatch(/Neuschnee 0,2 cm.*Neuschnee von jetzt bis dahin: 2 cm\./s);
+  });
+
+  it('gives the same number twice in the window of the first hour, and "?" for the unknown', async () => {
+    fake.point = good(forecast({ snowCm: 0.4 }));
+    run();
+    await switchOn();
+    await choose('fresh');
+    expect(await tap()).toMatch(/Neuschnee 0,4 cm.*bis dahin: 0,4 cm\./s);
+    fake.point = good(forecast({ snowCm: null }));
+    expect(await tap()).toContain('bis dahin: ?.');
   });
 
   it('shows the temperature and the gusts of the hour', async () => {

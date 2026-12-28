@@ -182,9 +182,9 @@ export const VALUE_STEPS: Record<ValueView, readonly number[]> = {
  * The new snow of all hours from now to the chosen one. One missing hour makes it unknown: a sum
  * that is too small would mislead.
  */
-function freshSnow(forecast: PointForecast, chosen: number, now: Date): number | null {
+export function freshSnow(forecast: PointForecast, chosen: number, now: Date): number | null {
   const hours = forecast.hours.filter(({ time }) => time > now.getTime() && time <= chosen);
-  if (hours.at(-1)?.time !== chosen) return null;
+  if (hours.length !== Math.ceil((chosen - now.getTime()) / HOUR_MS)) return null;
   return hours.reduce<number | null>(
     (total, { snowCm }) => (total === null || snowCm === null ? null : total + snowCm),
     0,

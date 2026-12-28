@@ -141,6 +141,9 @@ describe('the number of a field (REQ-090)', () => {
     expect(valueAt(snow, 'fresh', last, now)).toBe(3);
     snow.hours[2] = hour({ time: at('2026-12-26T14:00:00Z'), snowCm: null });
     expect(valueAt(snow, 'fresh', last, now)).toBeNull();
+    const gap = series(from, 6, { snowCm: 1 });
+    gap.hours.splice(2, 1);
+    expect(valueAt(gap, 'fresh', last, now)).toBeNull();
     expect(valueAt(series(from, 2), 'fresh', last, now)).toBeNull();
     expect(valueAt(series(from, 0), 'fresh', last, now)).toBeNull();
   });
