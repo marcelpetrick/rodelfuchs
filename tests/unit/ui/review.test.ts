@@ -123,6 +123,37 @@ describe('a visit', () => {
     }
   });
 
+  it('gives up a station that loads late when the visitor uses the list by then', () => {
+    history.replaceState({ opened: false, station: 'late', view: null, link: 0 }, '', '/');
+    const { emit } = run();
+    expect(all('card').length).toBeGreaterThan(0);
+    byId('sort').dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(history.state).toMatchObject({ station: null });
+    emit({ stations: [station({ id: 'late' })] });
+    expect(all('station-detail')).toHaveLength(0);
+  });
+
+  it('adds an entry for a place while a station is still missing', () => {
+    history.replaceState({ opened: false, station: 'late', view: null, link: 0 }, '', '/');
+    run();
+    const before = history.length;
+    openFirst();
+    expect(history.length).toBe(before + 1);
+    expect(history.state).toMatchObject({ opened: true, station: null });
+  });
+
+  it('shows all points also when the boxes leave no room on the map', () => {
+    const { app } = run();
+    const points = [
+      { lat: 47, lon: 10.5 },
+      { lat: 48, lon: 12.5 },
+    ];
+    app.map.fit(points);
+    const free = app.map.view().zoom;
+    app.map.fit(points, { top: 590, right: 790 });
+    expect(app.map.view().zoom).toBeLessThan(free);
+  });
+
   it('through a link does not hide places behind the own favourites, and keeps the choice', () => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ onlyFavourites: true, favourites: [] }));
     history.replaceState(null, '', '#map=8/47.5/11.5');

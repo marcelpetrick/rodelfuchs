@@ -608,7 +608,10 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
         fillStation();
         return box;
       }
-      const asked: Asked = { place, forecast: 'wait', at: 0 };
+      // Old numbers stay until the new ones are there, as in the window on the map.
+      const last = known?.asked.forecast ?? 'wait';
+      const forecast = last !== 'wait' && last.ok ? last : 'wait';
+      const asked: Asked = { place, forecast, at: 0 };
       open = { id, asked, box };
       void ask(asked, false);
       return box;

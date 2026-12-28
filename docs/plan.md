@@ -24,13 +24,15 @@ What happened on 2026-12-26:
 
 Wish of the owner, 2026-12-28: get everything done and finished. Three questions waited for an answer. The coordinator took the obvious one for each and said so:
 
-| Question                                           | Answer                                                                             | Requirement |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------- |
-| Does the map follow "only favourites"?             | Yes, by the same rule as the list (D-127)                                          | REQ-014     |
-| What follows a "closed" whose end date has passed? | "Unknown" (D-128)                                                                  | REQ-024     |
-| May the page scroll in very low windows?           | Yes, up to 300 px of height (D-129). Phones held sideways get room for the credits | REQ-055     |
+| Question                                           | Answer                                                                                                       | Requirement |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------- |
+| Does the map follow "only favourites"?             | Yes, by the same rule as the list (D-127)                                                                    | REQ-014     |
+| What follows a "closed" whose end date has passed? | "Unknown" (D-128)                                                                                            | REQ-024     |
+| May the page scroll in very low windows?           | Yes, up to 300 px of height and below 900 px of width (D-129). Phones held sideways get room for the credits | REQ-055     |
 
 Also: typescript-eslint 8.79.0. TypeScript 7 waits, because the linter supports only versions below 6.1.
+
+A review in a fresh context found eight more faults. Three were in the new low layout, and three were older: a station lost its forecast without a connection, a station that loaded late took over the list, and "show all places" could zoom in instead of out. All are fixed with tests.
 
 Not done: moving the windows for sources, filters and the comparison out of `app.ts`. It changes nothing for visitors.
 

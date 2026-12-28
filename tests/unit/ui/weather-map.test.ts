@@ -1012,6 +1012,26 @@ describe('forecast of a snow station', () => {
     expect(byId('weather-spoken').textContent).toContain('Fr 7–8 Uhr');
   });
 
+  it('keeps the old numbers of an open station when the repeat fails', async () => {
+    wide();
+    const { emit } = run();
+    expect(await open()).toContain('07:30');
+    fake.point = bad('offline');
+    now = new Date(NOW.getTime() + 61 * 60_000);
+    emit({ stations: here });
+    await later();
+    expect(fake.points).toHaveLength(2);
+    expect(byId('station-weather').textContent).toContain('07:30');
+    // Not with every new reading, and not for ever.
+    emit({ stations: here });
+    await later();
+    expect(fake.points).toHaveLength(2);
+    now = new Date(NOW.getTime() + 13 * HOUR);
+    emit({ stations: here });
+    await later();
+    expect(byId('station-weather').textContent).toContain('Ohne Internet');
+  });
+
   it('asks nothing for a station that is closed, and asks again when it opens', async () => {
     wide();
     run();
