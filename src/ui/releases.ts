@@ -10,6 +10,21 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.13.0',
+    notes: {
+      de: [
+        'Wetterkarte: Neuschnee von jetzt bis zur gewählten Stunde, zum Beispiel bis morgen früh',
+        'Wetterkarte: Temperatur und Windböen, mit einer Zahl in jedem Feld',
+        'Ein Tipp auf die Karte nennt auch Neuschnee oder Böen für genau diesen Punkt',
+      ],
+      en: [
+        'Weather map: new snow from now until the chosen hour, for example until tomorrow morning',
+        'Weather map: temperature and gusts of wind, with a number in each field',
+        'A tap on the map also names the new snow or the gusts for exactly this point',
+      ],
+    },
+  },
+  {
     version: '0.12.0',
     notes: {
       de: [
