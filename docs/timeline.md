@@ -3,6 +3,12 @@
 This page shows how RodelFuchs grew. Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.12.0
+
+2026-12-28 00:33 UTC. The whole page works with the keyboard alone, and all of the legend can be read on every screen.
+
+![The map of v0.12.0 on a wide screen](img/timeline/v0.12.0.png)
+
 ## v0.11.0
 
 2026-12-27 14:59 UTC. The button of the filter window says how many places are left. Notes about five runs are up to date,
