@@ -191,13 +191,14 @@ A value is also old when its `validUntil` has passed. A status or snow value wit
 | -------------------------- | ----------------- | ----------------------------------- |
 | open, partly open, planned | shown as reported | shown as **unknown**, marked as old |
 | closed                     | closed            | last known closed, marked as old    |
+| closed, its end has passed | –                 | shown as **unknown**, marked as old |
 | none                       | –                 | unknown                             |
 
 "Open" from yesterday is not "open" today. "Closed" stays, because a needless trip is worse than a needless phone call. A status that a person checked counts only until midnight in Munich, also when it is younger than 6 hours. So on 25 December no place is shown as open because of the registry. Only a live source can do that.
 
 **A live status is the entry of the operator, not a report of now.** The source gives only the time of the last edit, and an edit of a text also moves it. So the page writes "listed as open" with this time and shows no green sign.
 
-**Known limit:** "closed" also stays after the end that the source named. On 27 December this was so for Alpsee Bergwelt and Alpspitze; both now say "unknown". The status stays "last known closed" until somebody updates the entry.
+**The end that a source names counts** (D-128). After it, "closed" becomes "unknown", never "open". Write this end as `validUntil` into the registry. Without it, the status stays "last known closed" until somebody updates the entry.
 
 ## Unknown facts and filters
 

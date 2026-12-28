@@ -64,7 +64,8 @@ function isSameDay(iso: string | null, now: Date): boolean {
 
 /**
  * The status that may be shown now.
- * An old "open" becomes "unknown". An old "closed" stays as last known closed.
+ * An old "open" becomes "unknown". An old "closed" stays as last known closed, but only until the
+ * end that the source named: after it, nobody knows.
  * A person reads a page once: with sameDay = true the status also ends at midnight in Munich.
  */
 export function effectiveStatus(
@@ -78,5 +79,7 @@ export function effectiveStatus(
   if (!isOver && isObservationFresh(observation, now, STATUS_MAX_AGE_HOURS)) {
     return { status: value, statusStale: false };
   }
-  return { status: value === 'closed' ? 'closed' : 'unknown', statusStale: true };
+  const end = timeOf(observation.validUntil);
+  const hasEnded = end !== null && now.getTime() > end;
+  return { status: value === 'closed' && !hasEnded ? 'closed' : 'unknown', statusStale: true };
 }
