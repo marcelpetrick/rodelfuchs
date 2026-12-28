@@ -22,6 +22,22 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.13.0 (2026-12-28)
+
+| Check                                  | Result                                                                                                                                       |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                           | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52201011862); both runs of the branch were green too                        |
+| Release workflow                       | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52201700308), all seven jobs                                                |
+| `version.json`                         | 0.13.0, commit 95cd4c9                                                                                                                       |
+| Release page                           | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.13.0); all checksums are right           |
+| Live check, Chrome 159 and Firefox 162 | all good, 693 records                                                                                                                        |
+| Pictures of the public page            | the four views of the weather map at 1440 px in the light theme look right, with real data                                                   |
+| Review in a fresh context              | six findings: one high (a test that fails each afternoon), two medium, three low. All fixed. The fixes had no second review; they have tests |
+| The forecast against real weather      | not checked                                                                                                                                  |
+| Snow values, prices, links             | not checked again                                                                                                                            |
+| Mutation tests                         | deferred by the owner                                                                                                                        |
+| Real phone, screen reader              | not checked, needs the owner                                                                                                                 |
+
 ### v0.12.0 (2026-12-28)
 
 | Check                                | Result                                                                                                                                                                                                       |

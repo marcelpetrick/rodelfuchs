@@ -3,6 +3,12 @@
 This page shows how RodelFuchs grew. Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.13.0
+
+2026-12-28 01:28 UTC. The weather map also shows new snow until the chosen hour, the temperature and gusts of wind.
+
+![The weather map of v0.13.0 with the temperature for the next afternoon](img/timeline/v0.13.0.png)
+
 ## v0.12.0
 
 2026-12-28 00:33 UTC. The whole page works with the keyboard alone, and all of the legend can be read on every screen.

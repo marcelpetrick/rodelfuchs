@@ -4,9 +4,9 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-28, 02:00 CET. **v0.12.0 is public** ([proof](release-checklist.md#v0120-2026-12-28)): 14 of the 15 findings of the walk with the keyboard only (P14).
+Status: 2026-12-28, 02:35 CET. **v0.13.0 is public** ([proof](release-checklist.md#v0130-2026-12-28)): new snow, temperature and gusts on the weather map (P15). v0.12.0 of the same night has 14 of the 15 findings of the walk with the keyboard only (P14).
 
-Next is v0.13.0 with three more views of the weather map (P15).
+No step is running. Open for the owner: findings 41 and 47 of the [design review](design-review.md), very low windows.
 
 What happened on 2026-12-26:
 
@@ -182,7 +182,7 @@ Every wish of the owner, with the step that handles it.
 | P12  | Maintenance: Node.js 26, documents, the same font in the local pipeline as on GitHub | `docs`, `config`, pipeline                | done    |
 | P13  | Open ends, official warnings, gusts and thaw, search                                 | all                                       | done    |
 | P14  | Check after the release: facts, links, security, documents, keyboard                 | all                                       | done    |
-| P15  | New snow, temperature and gusts on the weather map                                   | `src`, `docs`                             | running |
+| P15  | New snow, temperature and gusts on the weather map                                   | `src`, `docs`                             | done    |
 
 ## Decisions
 
