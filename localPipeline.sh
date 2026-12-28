@@ -53,6 +53,8 @@ run_checks() {
   npm run lint:md
   step "Lint shell scripts (ShellCheck)"
   mapfile -t shell_files < <(git ls-files --cached --others --exclude-standard -- '*.sh')
+  # The one tool without a fixed version (D-125), so the log names it.
+  shellcheck --version | sed -n 2p
   shellcheck "${shell_files[@]}"
   step "Lint workflows (actionlint)"
   actionlint="$(scripts/install-tool.sh actionlint | tail -n 1)"

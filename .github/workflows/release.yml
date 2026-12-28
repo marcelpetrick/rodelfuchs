@@ -166,7 +166,13 @@ jobs:
           # A published release never changes: people may have its checksums.
           state="$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)"
           if [ "$state" = "false" ]; then
-            echo "$RELEASE_TAG is already public. Its files stay as they are."
+            # A new build has other files. Only the published one may go online.
+            gh release download "$RELEASE_TAG" --pattern SHA256SUMS --dir public
+            if ! cmp SHA256SUMS public/SHA256SUMS; then
+              echo "::error::$RELEASE_TAG is public with other files. Run the workflow Rollback instead."
+              exit 1
+            fi
+            echo "$RELEASE_TAG is already public with the same files."
             exit 0
           fi
           # The release stays a draft until all files are there.

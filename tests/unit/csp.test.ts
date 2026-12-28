@@ -26,6 +26,14 @@ describe('Content-Security-Policy', () => {
     expect(() => handler(other)).toThrow('charset');
   });
 
+  it('names the same hosts as the invented servers of the browser tests', () => {
+    // A host that only the tests answer would hide a request to a stranger.
+    const code = readFileSync('tests/e2e/upstream.ts', 'utf8').split('export const SOURCES')[1];
+    const invented = [...(code ?? '').matchAll(/^ {2}'([\w.-]+)':/gm)].map(([, host]) => host);
+    const allowed = [...DATA_HOSTS, HEIGHT_TILES, TILE_HOST].map((url) => new URL(url).hostname);
+    expect(invented.toSorted()).toEqual(allowed.toSorted());
+  });
+
   it('allows every active source, so that no source is blocked', () => {
     const { active } = JSON.parse(readFileSync('registry/sources.json', 'utf8')) as {
       active: { endpoints: string[] }[];
