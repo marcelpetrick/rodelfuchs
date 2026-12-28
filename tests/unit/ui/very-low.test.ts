@@ -64,9 +64,17 @@ it('brings the map into view when the focus goes back to a marker', () => {
   marker?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   expect(byId('station-detail')).toBeTruthy();
   scrolled.mockClear();
+  const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
+  const boxes = vi
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, -40, 34, 30));
   click('detail-back');
   vi.advanceTimersByTime(50);
   expect(scrolled).toHaveBeenLastCalledWith(byId('map'));
+  // The marker lay above the window. Now it is in the middle.
+  expect(scrollBy).toHaveBeenCalledWith(0, -25 - window.innerHeight / 2);
+  boxes.mockRestore();
+  scrollBy.mockRestore();
 });
 
 it('leaves the page alone when the focus has scrolled out of the window', () => {

@@ -1210,6 +1210,24 @@ test('a very low window scrolls, and nothing covers the map or the list (REQ-055
        return top >= 0 && top < innerHeight;`,
     ),
   );
+  // The bar of the comparison stays in the window and covers no control with the focus.
+  await browser.driver.executeScript(
+    `document.querySelector('[data-testid="compare-toggle"]').click();
+     document.querySelector(arguments[0]).click();`,
+    css('detail'),
+  );
+  await visible('card');
+  assert.ok(
+    await browser.driver.executeScript<boolean>(
+      `const { top, bottom } = document.querySelector('.compare-bar').getBoundingClientRect();
+       return top >= 0 && bottom <= innerHeight + 1;`,
+    ),
+  );
+  await focusOn('onlyFavourites');
+  for (let i = 0; i < 12; i += 1) {
+    await pressKey(Key.TAB);
+    assert.ok(await focusIsFree(), `${await focused()} is covered`);
+  }
   assert.deepEqual(browser.errors, []);
 });
 
