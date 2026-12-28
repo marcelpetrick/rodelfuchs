@@ -94,4 +94,18 @@ describe('freshness', () => {
     const report = observation(value, { observedAt: hoursAgo(age) });
     expect(effectiveStatus(report, NOW)).toEqual({ status, statusStale });
   });
+  it.each([
+    ['has passed', hoursAgo(0.5), 'unknown', true],
+    ['is still to come', hoursAgo(-48), 'closed', true],
+    ['is not readable', 'soon', 'closed', true],
+  ] as const)('REQ-024: an old "closed" whose end %s', (_, validUntil, status, statusStale) => {
+    const report = observation('closed' as const, { observedAt: hoursAgo(30), validUntil });
+    expect(effectiveStatus(report, NOW)).toEqual({ status, statusStale });
+  });
+  it('REQ-024: a new "closed" ends at the time that the source named', () => {
+    const until = (validUntil: string) =>
+      effectiveStatus(observation('closed' as const, { observedAt: hoursAgo(1), validUntil }), NOW);
+    expect(until(hoursAgo(0)).status).toBe('closed');
+    expect(until(hoursAgo(0.01)).status).toBe('unknown');
+  });
 });
