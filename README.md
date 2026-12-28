@@ -35,9 +35,9 @@ _Deutsch: Die Rodelkarte für Familien südlich von München, mit Schneehöhen, 
 
 _The snow map. White valleys are bare, hatched areas have no data._
 
-[![The weather map: new snow in cm from now until the next afternoon, one number in each field](docs/img/weather.png)](https://marcelpetrick.github.io/rodelfuchs/#map=8/47.30/11.50&layers=w&weather=fresh)
+[![The weather map: the temperature for the next afternoon, one number in each field](docs/img/weather.png)](https://marcelpetrick.github.io/rodelfuchs/#map=8/47.30/11.50&layers=w&weather=temperature)
 
-_The weather map with the new snow. Choose the hour and the view, or tap a point for its own forecast._
+_The weather map with the temperature. It also shows rain and snow, new snow and gusts. Choose the hour and the view, or tap a point for its own forecast._
 
 | On a phone                                                           | In the dark                                                     |
 | -------------------------------------------------------------------- | --------------------------------------------------------------- |

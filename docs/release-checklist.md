@@ -22,6 +22,22 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.14.0 (2026-12-28)
+
+| Check                                               | Result                                                                                                                                                                                 |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                                        | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52349304330); the [run of the pull request](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52347390780) too |
+| Release workflow                                    | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52350045733), all seven jobs                                                                                          |
+| `version.json`                                      | 0.14.0, commit dc07df9                                                                                                                                                                 |
+| Release page                                        | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.14.0); all checksums are right                                                     |
+| Live check, Chrome 159 and Firefox 162              | all good, 693 records                                                                                                                                                                  |
+| Pictures of the public page                         | the map, new snow and temperature at 1440 px look right, with real data                                                                                                                |
+| Review in a fresh context                           | four reviews of the whole code, then one of the fixes with six findings (two medium). All fixed. The last fixes had no further review; they have tests                                 |
+| The new stop for a second build of a public release | not run on GitHub, only read                                                                                                                                                           |
+| The forecast against real weather                   | not checked                                                                                                                                                                            |
+| Mutation tests                                      | deferred by the owner                                                                                                                                                                  |
+| Real phone, screen reader                           | not checked, needs the owner                                                                                                                                                           |
+
 ### v0.13.0 (2026-12-28)
 
 | Check                                  | Result                                                                                                                                       |
