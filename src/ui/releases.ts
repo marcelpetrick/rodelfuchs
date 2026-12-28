@@ -10,6 +10,25 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.14.0',
+    notes: {
+      de: [
+        'Die Filter „Neuschnee“ und „Schneit gerade“ verlassen sich nicht mehr auf eine alte Vorhersage',
+        'Sobald das Internet wieder da ist, laden alle Quellen gleich noch einmal',
+        'Unbekannter Regen zeigt jetzt ein „?“ und sieht nicht mehr trocken aus',
+        'Ein geteilter Link zeigt seine Orte jetzt auch, wenn bei dir „Nur Favoriten“ an ist',
+        'Wetterkarte: Ein offenes Fenster holt nach einer Stunde neue Zahlen',
+      ],
+      en: [
+        'The filters “fresh snow” and “snowing now” no longer trust an old forecast',
+        'As soon as the internet is back, all sources load once more',
+        'Unknown rain now shows a “?” and no longer looks dry',
+        'A shared link now shows its places even when your “only favourites” is on',
+        'Weather map: an open window gets new numbers after an hour',
+      ],
+    },
+  },
+  {
     version: '0.13.0',
     notes: {
       de: [
