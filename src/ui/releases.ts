@@ -10,6 +10,23 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.15.0',
+    notes: {
+      de: [
+        '„Nur Favoriten“ gilt jetzt auch für die Karte',
+        'Stark vergrößert oder in sehr niedrigen Fenstern scrollt jetzt die ganze Seite, und nichts verdeckt mehr die Karte',
+        'Handy quer: Die Quellen der Karte überdecken keine Knöpfe mehr',
+        'Endet eine Sperre laut Quelle an einem Datum, steht danach „unbekannt“ statt „geschlossen“',
+      ],
+      en: [
+        '“Favourites only” now also applies to the map',
+        'With a high zoom or in very low windows the whole page scrolls, and nothing covers the map',
+        'Phone held sideways: the sources of the map no longer cover any buttons',
+        'When a source names the end of a closure, the page says “unknown” after it, not “closed”',
+      ],
+    },
+  },
+  {
     version: '0.14.0',
     notes: {
       de: [
