@@ -1812,6 +1812,8 @@ test('the map shows the focus of the keyboard, and none after a click (REQ-055)'
     await pressKey(Key.TAB);
     await focusOn('map');
     assert.equal(await ring(), 'solid -3px');
+    // On a phone the list still slides down from the search.
+    await atRest();
     await (await visible('map')).click();
     assert.equal(await ring(), '');
   }
