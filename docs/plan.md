@@ -4,12 +4,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-28. **v0.14.0 is public** ([proof](release-checklist.md#v0140-2026-12-28)): the review of the whole code (P16). No step is running. v0.13.0 brought new snow, temperature and gusts on the weather map (P15).
-
-Open for the owner:
-
-- Findings 41 and 47 of the [design review](design-review.md): very low windows.
-- "Only favourites" filters the list, but the map still shows every place. Should the map follow?
+Status: 2026-12-29. **v0.14.0 is public** ([proof](release-checklist.md#v0140-2026-12-28)). P17 closes the open questions about the page and becomes v0.15.0. What only a person can do is in [Open for the owner](#open-for-the-owner).
 
 What happened on 2026-12-26:
 
@@ -24,6 +19,20 @@ What happened on 2026-12-26:
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 4. Done on 2026-12-26: v0.8.0 and v0.8.1 were reviewed in a fresh context. Three findings of medium severity: covered zoom buttons at 360 to 389 px, a hidden slider on a phone held sideways, and no check that the wide font is in use. All are fixed in P13.
 5. The commits c95d37c and 969e786 name REQ-062, which does not fit. The right reference is D-118 for the first and D-115 for the second.
+
+## P17: the last open questions of the page
+
+Wish of the owner, 2026-12-28: get everything done and finished. Three questions waited for an answer. The coordinator took the obvious one for each and said so:
+
+| Question                                           | Answer                                                                             | Requirement |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------- |
+| Does the map follow "only favourites"?             | Yes, by the same rule as the list (D-127)                                          | REQ-014     |
+| What follows a "closed" whose end date has passed? | "Unknown" (D-128)                                                                  | REQ-024     |
+| May the page scroll in very low windows?           | Yes, up to 300 px of height (D-129). Phones held sideways get room for the credits | REQ-055     |
+
+Also: typescript-eslint 8.79.0. TypeScript 7 waits, because the linter supports only versions below 6.1.
+
+Not done: moving the windows for sources, filters and the comparison out of `app.ts`. It changes nothing for visitors.
 
 ## P16: review of the whole code
 
@@ -50,7 +59,7 @@ Four reviews in a fresh context read the data and the domain, the map and the fo
 
 A second review in a fresh context then read the fixes. It found six faults in them, two of medium severity: a reload lost the places of a link, and "back" kept the start point of the sender. All six are fixed.
 
-**Open:** one question for the owner, see [Now](#now). The windows for sources, filters and the comparison can move out of `app.ts` in the same way later.
+The windows for sources, filters and the comparison can move out of `app.ts` in the same way later.
 
 ## P15: more views of the weather map
 
@@ -125,15 +134,13 @@ Holes that we looked for, and the answers:
 
 ## Open for the owner
 
-| What                                                                                                                                                | Why                                                                                | More                                                                     |
-| --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Switch on private vulnerability reporting, Dependabot alerts, and protection of `main` and `v*`                                                     | They were off at the last check                                                    | [Security review](security-review.md#open-needs-the-owner)               |
-| Send two emails: to Land Tirol and to four operators                                                                                                | Their terms ask for it                                                             | [Licences](licences.md#state-on-25-december-2026-0200-cet), no. 7 and 12 |
-| Open the page on a real phone                                                                                                                       | All checks so far used a small window on a computer                                | REQ-072                                                                  |
-| Find native speakers for French, Spanish and Italian                                                                                                | Nobody has read these texts yet                                                    | [Translations](translations.md#sentences-to-check-with-a-native-speaker) |
-| Print every card or stop at 60? A full list is about 45 pages                                                                                       | Today every card is printed, as REQ-086 says                                       | [Requirements](requirements.md)                                          |
-| When the end date of a "closed" report has passed: show "unknown"? Today: "last known: closed"                                                      | Two places still said closed on 27 December, but the closure had ended on the 25th | REQ-024                                                                  |
-| May the whole page scroll in windows lower than about 300 px, for example at 400 % zoom? Today the list hides the zoom buttons and the slider there | It changes the layout                                                              | [Design review](design-review.md), finding 41                            |
+| What                                                                                            | Why                                                 | More                                                                     |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
+| Switch on private vulnerability reporting, Dependabot alerts, and protection of `main` and `v*` | They were off at the last check                     | [Security review](security-review.md#open-needs-the-owner)               |
+| Send two emails: to Land Tirol and to four operators                                            | Their terms ask for it                              | [Licences](licences.md#state-on-25-december-2026-0200-cet), no. 7 and 12 |
+| Open the page on a real phone                                                                   | All checks so far used a small window on a computer | REQ-072                                                                  |
+| Find native speakers for French, Spanish and Italian                                            | Nobody has read these texts yet                     | [Translations](translations.md#sentences-to-check-with-a-native-speaker) |
+| Print every card or stop at 60? A full list is about 45 pages                                   | Today every card is printed, as REQ-086 says        | [Requirements](requirements.md)                                          |
 
 ## Risks
 
@@ -187,34 +194,36 @@ Every wish of the owner, with the step that handles it.
 | 2026-12-26 | Up to eight subagents at once; later the same day: at most four                                                  | P13        |
 | 2026-12-26 | Fix all open points; finish issue 4, comment on it and close it with a pull request                              | P13        |
 | 2026-12-26 | Review each branch before the merge; run the maintenance pass from time to time, without mutation tests          | P13        |
+| 2026-12-28 | Get everything done and finished; free the disk space of this project                                            | P17        |
 | 2026-12-28 | Review all the code and the architecture, fix everything, update the documents, publish a release                | P16        |
 | 2026-12-28 | Finish the features of the weather map, then publish a release                                                   | P15        |
 | 2026-12-27 | Up to eight subagents at once again; plan ahead                                                                  | P14        |
 
 ## Steps
 
-| Step | Delivers                                                                             | Files                                     | Status |
-| ---- | ------------------------------------------------------------------------------------ | ----------------------------------------- | ------ |
-| P0   | Scaffold, shared contract, plan                                                      | root, `src/contract`                      | done   |
-| P1-A | Live data: providers, web worker, cache                                              | `src/data`                                | done   |
-| P1-B | Page: map, list, details, themes, languages, snowfall, foxes                         | `src/ui`, `src/map`, `src/i18n`, `public` | done   |
-| P1-C | Destination registry, prices, filters, distance                                      | `registry`, `src/domain`                  | done   |
-| P1-D | Pipeline, release, browser tests, SBOM, project documents                            | `.github`, `scripts`, `tests/e2e`, `docs` | done   |
-| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox             | all                                       | done   |
-| P3   | Reviews in a fresh context: code, design and usability, facts, security              | all                                       | done   |
-| P4   | Fixes and features in small releases                                                 | all                                       | done   |
-| P5   | GitHub description and topics, maintenance pass, release checklist                   | docs                                      | done   |
-| P6   | SBOM in both formats (v0.5.0)                                                        | `scripts`, release                        | done   |
-| P7   | Profiling, whole-code review, fixes                                                  | all                                       | done   |
-| P8   | Five languages with a flag menu                                                      | `src/i18n`, `src/ui`                      | done   |
-| P9   | Documents that are crisp and correct, fixes in the pipeline                          | `docs`, `README.md`, `.github`            | done   |
-| P10  | Layer with the calculated snow depth between the stations                            | `src`, `docs`                             | done   |
-| P11  | Layer with the forecast of rain and snow, and the forecast of a point                | `src`, `docs`                             | done   |
-| P12  | Maintenance: Node.js 26, documents, the same font in the local pipeline as on GitHub | `docs`, `config`, pipeline                | done   |
-| P13  | Open ends, official warnings, gusts and thaw, search                                 | all                                       | done   |
-| P14  | Check after the release: facts, links, security, documents, keyboard                 | all                                       | done   |
-| P15  | New snow, temperature and gusts on the weather map                                   | `src`, `docs`                             | done   |
-| P16  | Review of the whole code, the documents and the pipeline                             | all                                       | done   |
+| Step | Delivers                                                                                 | Files                                     | Status |
+| ---- | ---------------------------------------------------------------------------------------- | ----------------------------------------- | ------ |
+| P0   | Scaffold, shared contract, plan                                                          | root, `src/contract`                      | done   |
+| P1-A | Live data: providers, web worker, cache                                                  | `src/data`                                | done   |
+| P1-B | Page: map, list, details, themes, languages, snowfall, foxes                             | `src/ui`, `src/map`, `src/i18n`, `public` | done   |
+| P1-C | Destination registry, prices, filters, distance                                          | `registry`, `src/domain`                  | done   |
+| P1-D | Pipeline, release, browser tests, SBOM, project documents                                | `.github`, `scripts`, `tests/e2e`, `docs` | done   |
+| P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox                 | all                                       | done   |
+| P3   | Reviews in a fresh context: code, design and usability, facts, security                  | all                                       | done   |
+| P4   | Fixes and features in small releases                                                     | all                                       | done   |
+| P5   | GitHub description and topics, maintenance pass, release checklist                       | docs                                      | done   |
+| P6   | SBOM in both formats (v0.5.0)                                                            | `scripts`, release                        | done   |
+| P7   | Profiling, whole-code review, fixes                                                      | all                                       | done   |
+| P8   | Five languages with a flag menu                                                          | `src/i18n`, `src/ui`                      | done   |
+| P9   | Documents that are crisp and correct, fixes in the pipeline                              | `docs`, `README.md`, `.github`            | done   |
+| P10  | Layer with the calculated snow depth between the stations                                | `src`, `docs`                             | done   |
+| P11  | Layer with the forecast of rain and snow, and the forecast of a point                    | `src`, `docs`                             | done   |
+| P12  | Maintenance: Node.js 26, documents, the same font in the local pipeline as on GitHub     | `docs`, `config`, pipeline                | done   |
+| P13  | Open ends, official warnings, gusts and thaw, search                                     | all                                       | done   |
+| P14  | Check after the release: facts, links, security, documents, keyboard                     | all                                       | done   |
+| P15  | New snow, temperature and gusts on the weather map                                       | `src`, `docs`                             | done   |
+| P16  | Review of the whole code, the documents and the pipeline                                 | all                                       | done   |
+| P17  | Last open questions of the page: favourites on the map, very low windows, ended closures | all                                       | done   |
 
 ## Decisions
 
