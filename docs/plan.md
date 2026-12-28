@@ -4,9 +4,12 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-28, 02:35 CET. **v0.13.0 is public** ([proof](release-checklist.md#v0130-2026-12-28)): new snow, temperature and gusts on the weather map (P15). v0.12.0 of the same night has 14 of the 15 findings of the walk with the keyboard only (P14).
+Status: 2026-12-28. **v0.14.0** is the release of the review of the whole code (P16). v0.13.0 brought new snow, temperature and gusts on the weather map (P15).
 
-No step is running. Open for the owner: findings 41 and 47 of the [design review](design-review.md), very low windows.
+Open for the owner:
+
+- Findings 41 and 47 of the [design review](design-review.md): very low windows.
+- "Only favourites" filters the list, but the map still shows every place. Should the map follow?
 
 What happened on 2026-12-26:
 
@@ -21,6 +24,33 @@ What happened on 2026-12-26:
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 4. Done on 2026-12-26: v0.8.0 and v0.8.1 were reviewed in a fresh context. Three findings of medium severity: covered zoom buttons at 360 to 389 px, a hidden slider on a phone held sideways, and no check that the wide font is in use. All are fixed in P13.
 5. The commits c95d37c and 969e786 name REQ-062, which does not fit. The right reference is D-118 for the first and D-115 for the second.
+
+## P16: review of the whole code
+
+Wish of the owner, 2026-12-28: review all the code and the architecture, fix everything, update the documents, then release. Requirement: REQ-058.
+
+Four reviews in a fresh context read the data and the domain, the map and the forecast, the page, and the documents with the scripts and the pipeline. They ran each finding against the real code where that was possible. Nothing was of high severity.
+
+**Medium, all fixed:**
+
+- An old forecast passed the filters "fresh snow" and "snowing now" (D-126).
+- When the connection came back during a download, the failed sources waited up to 15 minutes.
+- New data moved the focus of the keyboard from a link to the title of the panel.
+- A repeated release of a public tag could put another build online. The release job now stops before that.
+- Five places had a newer check than the list of sources said.
+
+**Low, fixed:**
+
+- Weather: unknown rain looked dry; an open window kept an old forecast; the hour could lag; the sentence hid gaps; "still loading" could stay for ever.
+- Page: "20 cm" failed a limit of 20 cm; a reload lost the open station; the comparison counted places that are gone; the bar of the browser ignored the theme; a link kept the reader's own favourites filter and lost the start point of the distance.
+- Tools: a half unpacked tool counted as installed; the browser tests answered hosts that the page may not ask; the version of ShellCheck was not in the log (D-125).
+- Documents: old numbers and versions in seven pages. Tests now compare three of these lists with the data.
+
+**Architecture:** `src/ui/app.ts` was one function of 1,500 lines. The bar, the legend, the distance tool and the entry of the history are now files of their own.
+
+A second review in a fresh context then read the fixes. It found six faults in them, two of medium severity: a reload lost the places of a link, and "back" kept the start point of the sender. All six are fixed.
+
+**Open:** one question for the owner, see [Now](#now). The windows for sources, filters and the comparison can move out of `app.ts` in the same way later.
 
 ## P15: more views of the weather map
 
@@ -157,6 +187,7 @@ Every wish of the owner, with the step that handles it.
 | 2026-12-26 | Up to eight subagents at once; later the same day: at most four                                                  | P13        |
 | 2026-12-26 | Fix all open points; finish issue 4, comment on it and close it with a pull request                              | P13        |
 | 2026-12-26 | Review each branch before the merge; run the maintenance pass from time to time, without mutation tests          | P13        |
+| 2026-12-28 | Review all the code and the architecture, fix everything, update the documents, publish a release                | P16        |
 | 2026-12-28 | Finish the features of the weather map, then publish a release                                                   | P15        |
 | 2026-12-27 | Up to eight subagents at once again; plan ahead                                                                  | P14        |
 
@@ -171,7 +202,7 @@ Every wish of the owner, with the step that handles it.
 | P1-D | Pipeline, release, browser tests, SBOM, project documents                            | `.github`, `scripts`, `tests/e2e`, `docs` | done    |
 | P2   | Merge, first release v0.1.0, check the public page in Chrome and Firefox             | all                                       | done    |
 | P3   | Reviews in a fresh context: code, design and usability, facts, security              | all                                       | done    |
-| P4   | Fixes and features in small releases                                                 | all                                       | running |
+| P4   | Fixes and features in small releases                                                 | all                                       | done    |
 | P5   | GitHub description and topics, maintenance pass, release checklist                   | docs                                      | done    |
 | P6   | SBOM in both formats (v0.5.0)                                                        | `scripts`, release                        | done    |
 | P7   | Profiling, whole-code review, fixes                                                  | all                                       | done    |
@@ -183,6 +214,7 @@ Every wish of the owner, with the step that handles it.
 | P13  | Open ends, official warnings, gusts and thaw, search                                 | all                                       | done    |
 | P14  | Check after the release: facts, links, security, documents, keyboard                 | all                                       | done    |
 | P15  | New snow, temperature and gusts on the weather map                                   | `src`, `docs`                             | done    |
+| P16  | Review of the whole code, the documents and the pipeline                             | all                                       | running |
 
 ## Decisions
 

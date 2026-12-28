@@ -29,7 +29,9 @@ If a step had nothing to check, the end lists it under `Skipped`. In CI a skippe
 | `PIPELINE_USE_DIST=1`       | browser tests use the `dist/` that is already there                                  |
 
 CI runs the first three parts as parallel jobs. Coverage below 99 % (lines, branches, functions, statements) is a failure.
-One file is not counted: `src/contract/types.ts` holds only types, no code that runs.
+The gate counts `src`. Not counted there: `src/contract/types.ts` and `*.d.ts`, which hold only types. `scripts` and
+`config` are outside the gate, because they never reach the visitor. The pipeline runs them, and the ones that decide
+something (security policy, SBOM, changelog, badges, release files, smoke check) have tests.
 
 ## Browser tests
 
@@ -87,6 +89,7 @@ The release is complete when the job "Check the public page" is green and the re
 
 - "Re-run failed jobs" works for 7 days. Then GitHub deletes the built files.
 - **Never use "Re-run all jobs".** It uploads the page a second time, and the Pages job stops when it finds two copies.
-- **Is the release public already?** Then do not build it again: a new build has other SBOM files than the release page.
+- **Is the release public already?** Then do not build it again: a new build has other SBOM files than the release page,
+  so the job "GitHub release" stops with an error before anything goes online.
   Run the [rollback workflow](operations.md#go-back-to-an-older-version) with the same tag. It deploys the published zip.
 - **Is the release not public yet?** Start the workflow "Release" by hand with the same tag. It builds again.

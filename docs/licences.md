@@ -128,16 +128,16 @@ Single facts such as a length or a price are normally not protected by copyright
 
 ### Share of each list
 
-"Linked" counts the places whose recommendation links to the page. The size of a list is our own count of its headings.
+"Linked" counts the places whose recommendation links to the page, as of v0.14.0. The size of a list is our own count of its headings.
 
-| Page                                | Places in the list | Linked |      Share |
-| ----------------------------------- | -----------------: | -----: | ---------: |
-| Abendzeitung, hills in Munich       |                  8 |      8 |      100 % |
-| in-muenchen.de                      |                 13 |     12 |       92 % |
-| Mit Vergnügen 2017, hills in Munich |                 11 |     10 |       91 % |
-| muenchen.de, city and surroundings  |                 14 |     12 |       86 % |
-| Mit Vergnügen 2025, surroundings    |                 11 |      6 |       55 % |
-| mux.de                              |        at least 11 |      4 | below 37 % |
+| Page                                | Places in the list | Linked |        Share |
+| ----------------------------------- | -----------------: | -----: | -----------: |
+| Abendzeitung, hills in Munich       |                  8 |      4 |         50 % |
+| in-muenchen.de                      |                 13 |      7 |         54 % |
+| Mit Vergnügen 2017, hills in Munich |                 11 |      6 |         55 % |
+| muenchen.de, city and surroundings  |                 14 |      7 |         50 % |
+| Mit Vergnügen 2025, surroundings    |                 11 |      7 |         64 % |
+| mux.de                              |        at least 11 |      6 | at most 55 % |
 
 The lists overlap, because all of them name the same public hills. That speaks for independent facts. It does not change our own rule in D-013.
 

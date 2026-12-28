@@ -10,7 +10,8 @@ phone (REQ-072). An earlier review (step P3 in the [plan](plan.md#steps)) left n
 starts new.
 
 **Severity:** high = can lead to a wrong trip or a dead end. Medium = costs time or hides something important.
-Low = small. **One finding is open:** number 41 needs a decision of the owner.
+Low = small. **Two findings are open:** numbers 41 and 47 need one
+decision of the owner.
 
 File names without a folder are in `src/ui`; `main.css` is in `src/styles`, `texts.ts` in `src/i18n`.
 The line numbers belong to commit 5f2d9f8.

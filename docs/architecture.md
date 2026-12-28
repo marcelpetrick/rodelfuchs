@@ -1,7 +1,7 @@
 # Architecture
 
 This page shows the parts of RodelFuchs and how they work together. There is no server of our own:
-everything runs in the browser of the visitor. The diagrams follow the C4 model and match the code of v0.12.0.
+everything runs in the browser of the visitor. The diagrams follow the C4 model and match the code of v0.14.0.
 Check them after each larger change.
 
 ## System context (C4 level 1)
@@ -87,7 +87,13 @@ for one more point. The answers stay in memory for one hour. The answer for the 
 sessionStorage, so a reload does not ask again. `src/domain/weather-map.ts` turns the numbers into fields. It
 compares the snow line with the ground of each field in `src/domain/block-heights.ts`, a fixed table made by
 `scripts/block-heights.ts`. `src/map/weather-layer.ts` draws the fields as SVG
-([D-117](decisions.md#decisions)).
+([D-117](decisions.md#decisions)). It has four views: rain and snow, new snow, temperature and gusts. `valueAt` in
+`src/domain/weather-map.ts` gives the number of a field. All views use the same download
+([D-124](decisions.md#decisions)).
+
+`src/ui/app.ts` holds the state of the page and connects the parts. It does not draw the big parts itself: the bar is in
+`toolbar.ts`, the legend in `legend.ts`, the distance tool in `distance.ts`, the list in `list.ts`, the details in
+`detail.ts`, the filters in `filters.ts` and the windows in `info.ts`. They get the state and give wishes back.
 
 Errors stay in the browser. `report` in `src/ui/report.ts` logs an error to the console and keeps its text
 for the technical part of the sources panel. Nothing is sent.
