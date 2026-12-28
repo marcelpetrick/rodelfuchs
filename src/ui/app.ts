@@ -103,6 +103,9 @@ export interface App {
   dispose(): void;
 }
 
+/** In such a window the page scrolls as a whole. The same limits are in main.css. */
+const VERY_LOW = 'screen and (max-width: 56.24em) and (max-height: 300px)';
+
 export function startApp(root: HTMLElement, deps: AppDeps): App {
   const url = decodeUrl(location.hash, loadSettings());
   const settings: Settings = url.settings;
@@ -582,6 +585,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (sheet.state === 'peek') sheet.set('half');
     body.scrollTop = 0;
     body.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+    // Here the page scrolls, and the panel lies below the map.
+    if (window.matchMedia(VERY_LOW).matches) panel.scrollIntoView();
   }
 
   /** Asks for the weather of mapped runs: the open one, and all on the map when it shows only a few. */

@@ -1143,8 +1143,7 @@ test('the hour of the weather stays in view on a phone held sideways', async () 
     await openBetweenStations('w', lang);
     await until(`the page is ${lang}`, async () => (await language()) === lang);
     await fieldsAppear();
-    // Lower than this the credits of the map touch the zoom buttons and the key (design review 47).
-    if (tall >= 390) assert.deepEqual(await overlaps(), [], where);
+    assert.deepEqual(await overlaps(), [], where);
     writeFileSync(
       `${reports}/weather-sideways-${width}.png`,
       await browser.driver.takeScreenshot(),
@@ -1162,6 +1161,56 @@ test('the hour of the weather stays in view on a phone held sideways', async () 
     );
     assert.ok(cut <= 0, `${where}: ${cut} px of the hour, the view or the slider are hidden`);
   }
+});
+
+test('the colours of the snow and its sources fit on a phone held sideways', async () => {
+  for (const [width, tall] of [
+    [667, 375],
+    [568, 320],
+  ] as const) {
+    await browser.resize(width, tall);
+    await openBetweenStations('n');
+    await coloursAppear();
+    assert.deepEqual(await overlaps(), [], `${width} x ${tall} px`);
+  }
+});
+
+test('a very low window scrolls, and nothing covers the map or the list (REQ-055)', async () => {
+  for (const [width, tall, layers] of [
+    [360, 225, 'w'],
+    [360, 225, 'n'],
+    [320, 256, 'w'],
+    [320, 256, 'n'],
+    [640, 300, 'n'],
+  ] as const) {
+    const where = `${width} x ${tall} px, ${layers}`;
+    await browser.resize(width, tall);
+    await openBetweenStations(layers);
+    if (layers === 'n') await coloursAppear();
+    else await fieldsAppear();
+    assert.deepEqual(await overlaps(), [], where);
+    const [mapEnd, listStart, sideways, strip] = await browser.driver.executeScript<number[]>(
+      `const box = (s) => document.querySelector(s).getBoundingClientRect();
+       const page = document.documentElement;
+       return [box(arguments[0]).bottom, box(arguments[1]).top,
+         page.scrollWidth - page.clientWidth, page.clientWidth - box(arguments[0]).right];`,
+      css('map'),
+      '.panel',
+    );
+    assert.ok((mapEnd ?? 0) <= (listStart ?? 0) + 1, `${where}: the list covers the map`);
+    assert.equal(sideways, 0, where);
+    // Here the wheel and the finger move the page and not the map.
+    assert.ok((strip ?? 0) >= 40, where);
+  }
+  await press('card');
+  await visible('detail');
+  await until('the place is in view', () =>
+    browser.driver.executeScript<boolean>(
+      `const { top } = document.querySelector('.panel h2').getBoundingClientRect();
+       return top >= 0 && top < innerHeight;`,
+    ),
+  );
+  assert.deepEqual(browser.errors, []);
 });
 
 for (const [width, tall] of [
