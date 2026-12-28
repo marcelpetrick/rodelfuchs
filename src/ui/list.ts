@@ -501,10 +501,10 @@ export function createSearch(actions: { type(now: boolean): void; focus(): void 
   };
 }
 
-export const isFound = ({ destination }: Trip, words: string[]): boolean =>
+const isFound = ({ destination }: Trip, words: string[]): boolean =>
   words.length === 0 || matchesSearch(words, destination.name, destination.region);
 
-/** The places of the list, and how many the choice of the visitor hides. */
+/** The places of the list and of the map, and how many the choice of the visitor hides. */
 export function chooseTrips(
   all: Trip[],
   { onlyFavourites, favourites }: Settings,
@@ -517,6 +517,26 @@ export function chooseTrips(
   const trips = chosen.filter((trip) => !isExcluded(trip));
   // Who searches a name also wants to know that it is there, but no favourite.
   return { trips, hidden: (words.length > 0 ? found : chosen).length - trips.length };
+}
+
+/** Why the list and the map show no place, and what helps. */
+export function whyEmpty({
+  tr,
+  settings,
+  trips,
+  loading,
+  search: { text, words },
+}: Pick<ListModel, 'tr' | 'settings' | 'trips' | 'loading'> & { search: Search }): string {
+  if (chooseTrips(trips, settings, words).hidden > 0) return tr.t('list.noMatch');
+  // An empty registry has its own words below.
+  if (words.length > 0 && trips.length > 0) {
+    const nothing = tr.t('search.nothing', { text });
+    // Places from live sources may still come.
+    return loading ? `${nothing} ${tr.t('welcome.loading')}` : nothing;
+  }
+  if (settings.onlyFavourites)
+    return tr.t(settings.favourites.length > 0 ? 'list.favouritesNotLoaded' : 'list.noFavourites');
+  return tr.t(loading ? 'welcome.loading' : 'list.none');
 }
 
 /** The first element is the head. The search field belongs directly after it. */
@@ -603,25 +623,8 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
     ),
   );
 
-  // An empty registry has its own words below.
-  if (trips.length === 0 && hidden === 0 && isSearch && model.trips.length > 0) {
-    const nothing = tr.t('search.nothing', { text: searched });
-    // Places from live sources may still come.
-    return [head, tools, mascot(model.loading ? `${nothing} ${tr.t('welcome.loading')}` : nothing)];
-  }
-  if (trips.length === 0) {
-    const text =
-      hidden > 0
-        ? 'list.noMatch'
-        : settings.onlyFavourites
-          ? settings.favourites.length > 0
-            ? 'list.favouritesNotLoaded'
-            : 'list.noFavourites'
-          : model.loading
-            ? 'welcome.loading'
-            : 'list.none';
-    return [head, tools, mascot(tr.t(text))];
-  }
+  if (trips.length === 0)
+    return [head, tools, mascot(whyEmpty({ ...model, search: { text: searched, words } }))];
 
   let room = 0;
   const waiting: (() => HTMLElement)[] = [];

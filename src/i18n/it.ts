@@ -108,7 +108,8 @@ const texts = {
   'list.toggle': 'Ingrandisci o riduci la lista',
   'list.count': 'Corrispondono: {pass}, da controllare: {check}',
   'list.favourites': 'Solo preferiti',
-  'list.noFavourites': 'Non hai ancora preferiti. Tocca la stella di un posto.',
+  'list.noFavourites':
+    'Non hai ancora preferiti. Disattiva «Solo preferiti» e tocca la stella di un posto.',
 
   'card.beeline': '{km} km in linea d’aria (partenza: {origin})',
   'card.fresh': '+{cm} cm in 24 h (modello)',

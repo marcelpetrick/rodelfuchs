@@ -259,10 +259,10 @@ describe('a marker under other things', () => {
   const hidden = { ...boxes, '.leaflet-marker-icon': rect(100, 410, 34, 34) };
   const marker = (): HTMLElement =>
     document.querySelector('.leaflet-marker-icon.station') as HTMLElement;
-  const show = (): Harness => {
+  const show = (...args: Parameters<typeof start>): Harness => {
     media.set(REDUCED, true);
     media.set(WIDE, true);
-    run().app.map.map.setView([at.lat, at.lon], 12, { animate: false });
+    run(...args).app.map.map.setView([at.lat, at.lon], 12, { animate: false });
     page?.emit({ stations: [station({ id: 'near', location: at })] });
     return page as Harness;
   };
@@ -317,13 +317,30 @@ describe('a marker under other things', () => {
   });
 
   it('gets the focus back from a place without a card', () => {
-    const { app } = show();
+    // The list draws 30 cards at first, so the last place has none yet.
+    const trips = Array.from({ length: 31 }, (_, index) =>
+      trip({
+        reasons: [],
+        destination: destination({
+          id: `p${index}`,
+          name: `Ort ${index}`,
+          location: { lat: index === 30 ? 47.71 : 46.9, lon: 11.72, elevationM: 1 },
+        }),
+      }),
+    );
+    const { app } = show({
+      loadRegistry: () => trips.map((entry) => entry.destination),
+      buildTrips: () => [...trips],
+      sortTrips: (list) => [...list],
+    });
     app.map.map.setView([47.71, 11.72], 12, { animate: false });
-    // An empty list of favourites has no card.
-    click('only-favourites');
-    const place = (): Element | null => document.querySelector('.leaflet-marker-icon.is-match');
+    const place = (): Element | undefined =>
+      [...document.querySelectorAll('.leaflet-marker-icon.is-match')].find((element) =>
+        element.textContent.includes('Ort 30'),
+      );
+    expect(document.querySelector('[data-focus="card-p30"]')).toBeNull();
     key('Enter', place() as Element);
-    expect(byId('detail').textContent).toContain('Musterhang Sonnenbichl');
+    expect(byId('detail').textContent).toContain('Ort 30');
     click('detail-back');
     vi.advanceTimersByTime(20);
     expect(all('detail')).toHaveLength(0);

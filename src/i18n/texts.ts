@@ -189,8 +189,8 @@ export const TEXTS = {
   'list.count': ['Passend: {pass}, zu prüfen: {check}', 'Matching: {pass}, to check: {check}'],
   'list.favourites': ['Nur Favoriten', 'Favourites only'],
   'list.noFavourites': [
-    'Du hast noch keine Favoriten. Tippe bei einem Ziel auf den Stern.',
-    'You have no favourites yet. Tap the star at a place.',
+    'Du hast noch keine Favoriten. Schalte „Nur Favoriten“ aus und tippe bei einem Ziel auf den Stern.',
+    'You have no favourites yet. Switch off “Favourites only” and tap the star at a place.',
   ],
 
   'card.beeline': ['{km} km Luftlinie ab {origin}', '{km} km straight line from {origin}'],

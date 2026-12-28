@@ -12,7 +12,7 @@ import type {
   Trip,
   UiLang,
 } from '../contract/types';
-import { DEFAULT_FAMILY, DEFAULT_FILTERS, isExcluded, MUNICH, type TripContext } from '../domain';
+import { DEFAULT_FAMILY, DEFAULT_FILTERS, MUNICH, type TripContext } from '../domain';
 import { searchWords } from '../domain/text';
 import { createTranslator, type TextKey, type Translator } from '../i18n';
 import { LANGUAGES } from '../i18n/languages';
@@ -42,9 +42,10 @@ import {
   CARDS_PER_STEP,
   chooseTrips,
   createSearch,
-  isFound,
   renderList,
+  whyEmpty,
   type Paging,
+  type Search,
 } from './list';
 import { installMenu, isMenuOpen, setMenu } from './menu';
 import { lastError, report } from './report';
@@ -249,11 +250,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const originPoint = (): LatLon =>
     origin === 'me' && position ? position : origin === 'trudering' ? TRUDERING : MUNICH;
   const originName = (): string => tr.t(`origin.${origin}`);
-  /** The open place stays on the map, also when a filter or the search rules it out. */
-  const visibleTrips = (): Trip[] =>
-    trips.filter(
-      (trip) => (!isExcluded(trip) && isFound(trip, words)) || trip.destination.id === selectedId,
-    );
+  /** The places of the list. The open one stays on the map, also when the list leaves it out. */
+  const visibleTrips = (): Trip[] => {
+    const listed = new Set(chooseTrips(trips, settings, words).trips);
+    return trips.filter((trip) => listed.has(trip) || trip.destination.id === selectedId);
+  };
   const findTrip = (id: string | null): Trip | undefined =>
     trips.find((trip) => trip.destination.id === id);
 
@@ -507,6 +508,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (words.length === 0 || !search.box.isConnected) return;
     search.say(searchResult());
   }
+
+  const typed = (): Search => ({ text: search.text(), words });
 
   function searchResult(): string {
     const { trips: found, hidden } = chooseTrips(trips, settings, words);
@@ -967,7 +970,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       save({ theme: next });
       renderHeader();
     },
-    fit: () => fit(visibleTrips().map((trip) => trip.destination.location)),
+    fit: () => {
+      const points = visibleTrips().map((trip) => trip.destination.location);
+      if (points.length > 0) fit(points);
+      else announce(whyEmpty({ tr, settings, trips, loading: snapshot.loading, search: typed() }));
+    },
     home: () => map.home(startView()),
     share: () => void share(),
     about: () =>
@@ -1092,7 +1099,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         now: deps.now(),
         missing: missingData(),
         paging,
-        search: { text: search.text(), words },
+        search: typed(),
         updated: updatedText(),
       },
       {
@@ -1113,6 +1120,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           shared = false;
           save({ onlyFavourites: on });
           renderPanel();
+          renderMap();
         },
       },
     );
