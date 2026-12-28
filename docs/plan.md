@@ -4,9 +4,9 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-27, 16:05 CET. **v0.11.0 is public** ([proof](release-checklist.md#v0110-2026-12-27)): the check of the whole project after v0.10.0 (P14).
+Status: 2026-12-28, 02:00 CET. **v0.12.0 is public** ([proof](release-checklist.md#v0120-2026-12-28)): 14 of the 15 findings of the walk with the keyboard only (P14).
 
-The walk with the keyboard only (P14) found 15 problems. 14 are fixed in v0.12.0, which is in review.
+Next is v0.13.0 with three more views of the weather map (P15).
 
 What happened on 2026-12-26:
 
@@ -21,6 +21,20 @@ What happened on 2026-12-26:
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 4. Done on 2026-12-26: v0.8.0 and v0.8.1 were reviewed in a fresh context. Three findings of medium severity: covered zoom buttons at 360 to 389 px, a hidden slider on a phone held sideways, and no check that the wide font is in use. All are fixed in P13.
 5. The commits c95d37c and 969e786 name REQ-062, which does not fit. The right reference is D-118 for the first and D-115 for the second.
+
+## P15: more views of the weather map
+
+Wish of the owner, 2026-12-28. Requirement: REQ-090. Decision: [D-124](decisions.md#decisions).
+
+The [vision](vision.md) asks for new snow, temperature and wind on the map. The layer of v0.8.0 had only rain and snow of one hour.
+
+| Part                                                                 | Done when                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| New snow from now to the chosen hour                                 | One missing hour makes the sum unknown                        |
+| Temperature and gusts of the chosen hour                             | Each field shows its number, so colour is never the only sign |
+| One control for the four views, kept in the settings and in the link | Old links work; no overlap at six sizes in five languages     |
+
+Not in this step: 72 hours (the slider ends at 48), and temperature for each height inside a field.
 
 ## P14: check after the release
 
@@ -143,6 +157,7 @@ Every wish of the owner, with the step that handles it.
 | 2026-12-26 | Up to eight subagents at once; later the same day: at most four                                                  | P13        |
 | 2026-12-26 | Fix all open points; finish issue 4, comment on it and close it with a pull request                              | P13        |
 | 2026-12-26 | Review each branch before the merge; run the maintenance pass from time to time, without mutation tests          | P13        |
+| 2026-12-28 | Finish the features of the weather map, then publish a release                                                   | P15        |
 | 2026-12-27 | Up to eight subagents at once again; plan ahead                                                                  | P14        |
 
 ## Steps
@@ -166,7 +181,8 @@ Every wish of the owner, with the step that handles it.
 | P11  | Layer with the forecast of rain and snow, and the forecast of a point                | `src`, `docs`                             | done    |
 | P12  | Maintenance: Node.js 26, documents, the same font in the local pipeline as on GitHub | `docs`, `config`, pipeline                | done    |
 | P13  | Open ends, official warnings, gusts and thaw, search                                 | all                                       | done    |
-| P14  | Check after the release: facts, links, security, documents, keyboard                 | all                                       | running |
+| P14  | Check after the release: facts, links, security, documents, keyboard                 | all                                       | done    |
+| P15  | New snow, temperature and gusts on the weather map                                   | `src`, `docs`                             | running |
 
 ## Decisions
 

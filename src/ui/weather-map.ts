@@ -10,26 +10,40 @@ import {
   LINE_ERROR_M,
   quickSteps,
   stepsFrom,
+  VALUE_STEPS,
+  valueAt,
+  WEATHER_VIEWS,
   type Cell,
   type CellKind,
   type PointForecast,
   type QuickSteps,
+  type ValueView,
+  type WeatherView,
 } from '../domain/weather-map';
 import type { TextKey, Translator } from '../i18n';
 import type { MapView, PointPopup } from '../map/map-view';
-import { WeatherLayer, weatherSample } from '../map/weather-layer';
+import { VALUE_LOOKS, valueSample, WeatherLayer, weatherSample } from '../map/weather-layer';
 import { createWeatherSource, type ForecastError, type Outcome } from '../map/weather-source';
 import { h, icon } from './dom';
-import { ERROR_TEXTS, hourText, loadedText, renderForecast, roundedLine } from './forecast-view';
+import {
+  ERROR_TEXTS,
+  hourText,
+  loadedText,
+  renderForecast,
+  roundedLine,
+  valueText,
+} from './forecast-view';
 
 export interface WeatherMapData {
   tr: Translator;
   now: Date;
   on: boolean;
+  view: WeatherView;
 }
 
 export interface WeatherMapEvents {
   toggle(on: boolean): void;
+  view(view: WeatherView): void;
   announce(text: string): void;
   /** The window at a point has come, or has gone. On a phone it needs the room of the list. */
   room(needed: boolean): void;
@@ -121,6 +135,12 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
   });
   const time = h('strong', { attrs: { 'data-testid': 'weather-hour' } });
   const model = h('span');
+  const sentenceBox = h('span', { class: 'weather-sentence' });
+  const views = h('select', {
+    class: 'weather-view',
+    attrs: { 'data-testid': 'weather-view' },
+    on: { change: () => events.view(views.value as WeatherView) },
+  });
   const slider = h('input', {
     attrs: { type: 'range', min: 0, max: 0, step: 1, 'data-testid': 'weather-time' },
     on: { input: () => choose(steps[Number(slider.value)] as number) },
@@ -133,7 +153,7 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
       on: { click: () => choose(quick[name] as number) },
     }),
   );
-  const status = h('p', { class: 'weather-status' });
+  const status = h('p', { class: 'weather-status' }, model, ' ', sentenceBox);
   const retry = h('button', {
     class: 'chip',
     attrs: { type: 'button', 'data-testid': 'weather-retry', hidden: true },
@@ -149,7 +169,8 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
   const key = h(
     'div',
     { class: 'weather-key', attrs: { 'data-testid': 'weather-key', hidden: true } },
-    h('p', {}, time, ' ', model),
+    h('p', {}, time),
+    views,
     slider,
     h('div', { class: 'weather-quick' }, ...quickButtons),
     status,
@@ -177,6 +198,55 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
     );
   }
 
+  /** The number of each field in the other views. */
+  function values(view: ValueView): (number | null)[] {
+    if (!grid || chosen === null) return [];
+    const at = chosen;
+    const { now } = data as WeatherMapData;
+    return grid.points.map((point) => valueAt(point, view, at, now));
+  }
+
+  /** The lowest and the highest number of all fields. */
+  function valuesText(tr: Translator, view: ValueView, shown: (number | null)[]): string {
+    if (shown.length === 0) return statusText(tr, []);
+    const known = shown.filter((value) => value !== null);
+    if (known.length === 0) return tr.t('weathermap.allNone');
+    const [from, to] = [Math.min(...known), Math.max(...known)].map((value) =>
+      valueText(tr, view, value),
+    ) as [string, string];
+    return tr.t(`weathermap.say.${view}`, {
+      range: from === to ? from : tr.t('weathermap.range', { from, to }),
+    });
+  }
+
+  /** Paints the fields and gives the sentence about them. */
+  function paint(tr: Translator, view: WeatherView): string {
+    if (view === 'weather') {
+      const shown = cells();
+      layer.show(shown, (heightM) => tr.t('weathermap.from', { m: tr.number(heightM) }));
+      return statusText(tr, shown);
+    }
+    const shown = values(view);
+    layer.showValues(view, shown, (value) => valueText(tr, view, value));
+    return valuesText(tr, view, shown);
+  }
+
+  /** The looks of the view, each with its words. */
+  function samples(tr: Translator, view: ValueView): [sample: SVGElement, text: string][] {
+    const steps = VALUE_STEPS[view];
+    const text = (key: TextKey, step: number): string =>
+      tr.t(key, { value: valueText(tr, view, step) });
+    return [
+      ...VALUE_LOOKS[view].map((look, index): [SVGElement, string] => [
+        valueSample(look),
+        index === 0
+          ? text('weathermap.below', steps[0] as number)
+          : text('weathermap.atLeast', steps[index - 1] as number),
+      ]),
+      [weatherSample('none'), tr.t('snowmap.none')],
+    ];
+  }
+
   /** One sentence about the chosen hour, or why there is none. */
   function statusText(tr: Translator, shown: Cell[]): string {
     if (shown.length === 0) {
@@ -200,20 +270,18 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
 
   /** Everything that depends on the chosen hour. */
   function renderHour(): void {
-    const { tr, now } = data as WeatherMapData;
+    const { tr, now, view } = data as WeatherMapData;
     if (on) {
-      const shown = cells();
-      layer.show(shown, (heightM) => tr.t('weathermap.from', { m: tr.number(heightM) }));
       const hour = chosen === null ? '' : hourText(tr, chosen);
-      const sentence = statusText(tr, shown);
+      const sentence = paint(tr, view);
       const old =
         grid && age(grid.fetchedAt) > FRESH_MS
           ? tr.t('weather.old', { time: tr.dateTime(new Date(grid.fetchedAt).toISOString()) })
           : '';
       time.textContent = hour;
-      status.textContent = [sentence, old].filter(Boolean).join(' ');
+      sentenceBox.textContent = [sentence, old].filter(Boolean).join(' ');
       // Without a picture there is nothing to explain, and the reason needs the room.
-      signs.hidden = shown.length === 0;
+      signs.hidden = !grid || chosen === null;
       slider.value = String(chosen === null ? 0 : steps.indexOf(chosen));
       slider.setAttribute('aria-valuetext', [hour, sentence].filter(Boolean).join('. '));
       quickButtons.forEach((element, index) => {
@@ -230,9 +298,14 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
   }
 
   const words = ({ forecast, place }: Asked, tr: Translator, now: Date): Node[] =>
-    renderForecast(tr, forecast, on ? chosen : null, now, place).filter(
-      (child) => child instanceof Node,
-    );
+    renderForecast(
+      tr,
+      forecast,
+      on ? chosen : null,
+      now,
+      place,
+      on ? (data as WeatherMapData).view : 'weather',
+    ).filter((child) => child instanceof Node);
 
   function fillStation(): void {
     if (!open) return;
@@ -280,7 +353,7 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
   }
 
   function render(): void {
-    const { tr, now } = data as WeatherMapData;
+    const { tr, now, view } = data as WeatherMapData;
     button.setAttribute('aria-pressed', String(on));
     button.dataset['tip'] = tr.t('weathermap.tip');
     button.replaceChildren(icon('rain', 18), tr.t('weathermap.button'));
@@ -291,7 +364,16 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
       steps = grid ? stepsFrom(grid.points[0] as PointForecast, now) : [];
       quick = quickSteps(steps, now);
       if (chosen === null || !steps.includes(chosen)) chosen = steps[0] ?? null;
-      model.textContent = tr.t('weathermap.model');
+      model.textContent = `${tr.t('weathermap.model')}.`;
+      views.setAttribute('aria-label', tr.t('weathermap.view'));
+      // New data must not close the open list of the control.
+      fill(
+        views,
+        WEATHER_VIEWS.map((name) =>
+          h('option', { attrs: { value: name } }, tr.t(`weathermap.view.${name}`)),
+        ),
+      );
+      views.value = view;
       slider.max = String(Math.max(0, steps.length - 1));
       slider.disabled = steps.length === 0;
       slider.setAttribute('aria-label', tr.t('weathermap.slider'));
@@ -300,24 +382,43 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
       });
       retry.textContent = tr.t('weathermap.retry');
       retry.hidden = error === null || loading;
+      const items =
+        view === 'weather'
+          ? null
+          : samples(tr, view).map(([sample, text]) => h('li', {}, sample, h('span', {}, text)));
       signs.replaceChildren(
-        ...SIGNS.map(([kind, text]) =>
-          h(
-            'li',
-            {},
-            weatherSample(kind),
-            h('span', { class: `sign-${kind}` }, tr.t(text)),
-            // A phone has no room for the long words. The legend explains the short one.
-            kind === 'both' && h('span', { class: 'sign-short' }, tr.t('weathermap.bothShort')),
-          ),
-        ),
+        ...(items ??
+          SIGNS.map(([kind, text]) =>
+            h(
+              'li',
+              {},
+              weatherSample(kind),
+              h('span', { class: `sign-${kind}` }, tr.t(text)),
+              // A phone has no room for the long words. The legend explains the short one.
+              kind === 'both' && h('span', { class: 'sign-short' }, tr.t('weathermap.bothShort')),
+            ),
+          )),
       );
-      renderLegend(tr);
+      renderLegend(tr, view);
     }
     renderHour();
   }
 
-  function renderLegend(tr: Translator): void {
+  function renderLegend(tr: Translator, view: WeatherView): void {
+    if (view !== 'weather') {
+      legend.replaceChildren(
+        h('h3', {}, tr.t(`weathermap.view.${view}`)),
+        h(
+          'ul',
+          { class: 'weather-samples' },
+          ...samples(tr, view).map(([sample, text]) => h('li', {}, sample, text)),
+        ),
+        h('p', {}, tr.t(`weathermap.about.${view}`)),
+        h('p', {}, tr.t('weathermap.fields')),
+        ...(grid ? [h('p', {}, loadedText(tr, grid.fetchedAt))] : []),
+      );
+      return;
+    }
     const list = AMOUNT_STEPS.map((step) => tr.number(step, 1)).join(' · ');
     legend.replaceChildren(
       h('h3', {}, tr.t('layers.weather')),

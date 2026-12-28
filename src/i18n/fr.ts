@@ -357,6 +357,23 @@ const texts = {
   'weathermap.pointLine': 'Limite pluie-neige : environ {m} m',
   'weathermap.pointHeight': 'Altitude du lieu dans le modèle : {m} m',
   'weathermap.near': 'Le lieu est proche de la limite pluie-neige : pluie et neige sont possibles.',
+  'weathermap.view': 'Ce que montre la carte',
+  'weathermap.view.weather': 'Pluie et neige',
+  'weathermap.view.fresh': 'Neige fraîche',
+  'weathermap.view.temperature': 'Température',
+  'weathermap.view.gusts': 'Rafales de vent',
+  'weathermap.range': 'de {from} à {to}',
+  'weathermap.below': 'moins de {value}',
+  'weathermap.atLeast': 'dès {value}',
+  'weathermap.say.fresh': 'Neige fraîche d’ici là : {range}.',
+  'weathermap.say.temperature': 'Température : {range}.',
+  'weathermap.say.gusts': 'Rafales de vent : {range}.',
+  'weathermap.about.fresh':
+    'C’est la neige qui tombe dans le modèle d’ici à l’heure choisie. Ce n’est pas la hauteur de neige : la neige fraîche se tasse et peut fondre.',
+  'weathermap.about.temperature':
+    'Le nombre vaut pour l’altitude du centre de la case dans le modèle. 100 m plus haut, il fait en général environ 0,65 °C de moins, et plus chaud dans la vallée. Par nuit claire, c’est parfois l’inverse.',
+  'weathermap.about.gusts':
+    'La plus forte rafale de l’heure précédente. Sur les sommets et les crêtes, elle peut être bien plus forte. Ce n’est pas une alerte officielle.',
   'distance.title': 'Mesurer à vol d’oiseau',
   'distance.origin': 'Départ',
   'origin.munich': 'Munich, centre',

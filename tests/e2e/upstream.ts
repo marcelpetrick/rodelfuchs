@@ -255,6 +255,7 @@ function rainAndSnow(url: URL): Answer {
         snowfall: 'cm',
         temperature_2m: '°C',
         snowfall_height: 'm',
+        wind_gusts_10m: 'km/h',
       },
       hourly: {
         time: times,
@@ -264,6 +265,8 @@ function rainAndSnow(url: URL): Answer {
         snowfall: every(snowLine > 1144 ? 0 : amount * 0.7),
         temperature_2m: every(1.6),
         snowfall_height: every(snowLine),
+        // Weak in the south, a storm in the north.
+        wind_gusts_10m: every(latitude > 47.8 ? 92 : latitude > 46.9 ? 57 : 21),
       },
     };
   });

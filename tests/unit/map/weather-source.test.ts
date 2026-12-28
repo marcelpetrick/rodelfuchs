@@ -50,7 +50,9 @@ describe('download of the forecast', () => {
     expect(DATA_HOSTS).toContain(new URL(fetchMock.mock.calls[0]?.[0] ?? '').origin);
     expect(params().get('latitude')?.split(',')).toHaveLength(COUNT);
     expect(params().get('longitude')?.split(',')).toHaveLength(COUNT);
-    expect(params().get('hourly')).toBe('precipitation,snowfall,temperature_2m,snowfall_height');
+    expect(params().get('hourly')).toBe(
+      'precipitation,snowfall,temperature_2m,snowfall_height,wind_gusts_10m',
+    );
     expect(params().get('forecast_hours')).toBe('48');
     vi.advanceTimersByTime(59 * 60_000);
     await source.grid();

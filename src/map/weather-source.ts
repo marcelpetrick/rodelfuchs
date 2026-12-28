@@ -40,10 +40,11 @@ function address(places: Place[], query: string): string {
 }
 
 /** Snow and temperature correct the snow line in frost. */
-const GRID_QUERY = 'precipitation,snowfall,temperature_2m,snowfall_height&forecast_hours=48';
+const GRID_QUERY =
+  'precipitation,snowfall,temperature_2m,snowfall_height,wind_gusts_10m&forecast_hours=48';
 /** Three days from midnight on: the day window also needs the hours of today that are over. */
 const POINT_QUERY =
-  'precipitation,rain,showers,snowfall,temperature_2m,snowfall_height&forecast_days=3';
+  'precipitation,rain,showers,snowfall,temperature_2m,snowfall_height,wind_gusts_10m&forecast_days=3';
 
 /**
  * The last answer for the grid, until the tab is closed: a reload would cost 120 calls again.

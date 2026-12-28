@@ -9,6 +9,7 @@ import type {
   UiLang,
 } from '../contract/types';
 import { DEFAULT_FAMILY, DEFAULT_FILTERS } from '../domain';
+import { WEATHER_VIEWS, type WeatherView } from '../domain/weather-map';
 import { LANGS } from '../i18n/languages';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
@@ -24,6 +25,8 @@ export interface Settings {
   sort: SortKey;
   origin: OriginPreset;
   layers: Layers;
+  /** What the weather on the map shows. */
+  weatherView: WeatherView;
   favourites: string[];
   onlyFavourites: boolean;
 }
@@ -59,6 +62,7 @@ export function defaultSettings(): Settings {
     sort: 'recommended',
     origin: 'munich',
     layers: { destinations: true, stations: true, empty: false, snow: false, weather: false },
+    weatherView: 'weather',
     favourites: [],
     onlyFavourites: false,
   };
@@ -145,6 +149,7 @@ export function sanitize(input: unknown): Settings {
       // Only one of the two coloured layers can show. When both are named, the snow map wins.
       weather: bool(layers['weather'], base.layers.weather) && layers['snow'] !== true,
     },
+    weatherView: oneOf(input['weatherView'], WEATHER_VIEWS, base.weatherView),
     favourites: Array.isArray(favourites)
       ? favourites.filter((id): id is string => typeof id === 'string')
       : [],
@@ -204,6 +209,8 @@ export function encodeUrl(settings: Settings, view: MapViewState, place: string 
     .filter(Boolean)
     .join('');
   if (layers !== 'ds') params.set('layers', layers || '-');
+  if (settings.layers.weather && settings.weatherView !== DEFAULTS.weatherView)
+    params.set('weather', settings.weatherView);
   if (filters.minSnowCm !== DEFAULTS.filters.minSnowCm)
     params.set('snow', String(filters.minSnowCm));
   if (filters.snowMode !== DEFAULTS.filters.snowMode) params.set('mode', filters.snowMode);
@@ -266,6 +273,8 @@ export function decodeUrl(hash: string, stored: Settings): UrlState {
       snow: layers.includes('n'),
       weather: layers.includes('w'),
     },
+    // A link without the weather says nothing about its view.
+    weatherView: layers.includes('w') ? params.get('weather') : stored.weatherView,
   });
   const valid =
     zoom !== undefined &&

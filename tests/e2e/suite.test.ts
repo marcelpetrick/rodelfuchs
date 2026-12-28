@@ -1024,6 +1024,48 @@ test('a second tap on a phone asks for the point under the finger', async () => 
   assert.deepEqual(browser.errors, []);
 });
 
+/** Chooses what the fields show, as the control does it. */
+const showView = async (view: string): Promise<void> => {
+  await browser.driver.executeScript(
+    `arguments[0].value = arguments[1];
+     arguments[0].dispatchEvent(new Event('change', { bubbles: true }))`,
+    await visible('weatherView'),
+    view,
+  );
+};
+
+test('the weather also shows new snow, temperature and gusts, and keeps the choice (REQ-090)', async () => {
+  await openBetweenStations('w');
+  await fieldsAppear();
+  const before = forecasts().length;
+  const words = (): Promise<string[]> =>
+    browser.driver.executeScript(
+      "return [...new Set([...document.querySelectorAll('.weather-line')].map((e) => e.textContent))].sort()",
+    );
+  // With the keys: the control is a normal one of the browser.
+  await focusOn('weatherView');
+  await browser.driver.actions().sendKeys('N').perform();
+  await until('the new snow shows', async () => /Neuschnee von/.test(await textOf('weatherKey')));
+  await press('weatherAfternoon');
+  assert.ok((await fields()).includes('weather-fresh-3'), 'more than 20 cm in the south');
+  assert.match(await textOf('weatherKey'), /Neuschnee von jetzt bis dahin: 0 cm bis \d+ cm\./);
+  await showView('temperature');
+  assert.deepEqual(await words(), ['2 °C']);
+  assert.deepEqual(await fields(), ['weather-none', 'weather-warm-1']);
+  await showView('gusts');
+  assert.deepEqual(await words(), ['21 km/h', '57 km/h', '92 km/h']);
+  assert.deepEqual(await fields(), ['none', 'weather-gusts-1', 'weather-gusts-3', 'weather-none']);
+  assert.equal(forecasts().length, before, 'Another view needs no download');
+  await (await visible('map')).click();
+  assert.match(await weatherPopup(), /Windböen: \d+ km\/h/);
+  await until('the link names the view', async () =>
+    (await browser.driver.getCurrentUrl()).includes('weather=gusts'),
+  );
+  await browser.driver.navigate().refresh();
+  await until('the gusts are back', async () => /Windböen: 21/.test(await textOf('weatherKey')));
+  assert.deepEqual(browser.errors, []);
+});
+
 test('only one of the snow map and the weather is on', async () => {
   await openBetweenStations('n');
   await coloursAppear();
@@ -1134,15 +1176,25 @@ for (const [width, tall] of [
       assert.ok(scroll <= width, `${lang}: the page is ${scroll} px wide`);
       assert.deepEqual(await cutWords(), [], lang);
       // All of the key is in view: nothing of it is behind the panel, cut off or needs scrolling.
-      const hidden = await browser.driver.executeScript<number>(
-        `const box = document.querySelector(arguments[0]).getBoundingClientRect();
+      for (const view of ['weather', 'fresh', 'temperature', 'gusts']) {
+        await showView(view);
+        const hidden = await browser.driver.executeScript<number>(
+          `const box = document.querySelector(arguments[0]).getBoundingClientRect();
          const map = document.querySelector(arguments[1]).getBoundingClientRect();
          const { scrollHeight, clientHeight } = document.querySelector(arguments[0]);
          return Math.max(0, box.bottom - map.bottom, scrollHeight - clientHeight)`,
-        css('weatherKey'),
-        css('map'),
-      );
-      assert.equal(hidden, 0, `${lang}: ${hidden} px of the key are hidden`);
+          css('weatherKey'),
+          css('map'),
+        );
+        assert.equal(hidden, 0, `${lang} ${view}: ${hidden} px of the key are hidden`);
+        assert.deepEqual(await overlaps(), [], `${lang} ${view}`);
+        if (lang === 'de')
+          writeFileSync(
+            `${reports}/weather-${view}-${width}-${tall}.png`,
+            await browser.driver.takeScreenshot(),
+            'base64',
+          );
+      }
     }
     writeFileSync(
       `${reports}/weather-closed-${width}-${tall}.png`,

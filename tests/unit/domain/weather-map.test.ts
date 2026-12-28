@@ -12,6 +12,8 @@ import {
   parseForecasts,
   quickSteps,
   stepsFrom,
+  valueAt,
+  valueStep,
   type ForecastHour,
   type PointForecast,
 } from '../../../src/domain/weather-map';
@@ -29,6 +31,7 @@ const hour = (change: Partial<ForecastHour> = {}): ForecastHour => ({
   snowCm: 0,
   temperatureC: 2,
   snowLineM: 1200,
+  gustKmh: 30,
   ...change,
 });
 /** Hour by hour from a time on. */
@@ -104,6 +107,67 @@ describe('answer of the forecast', () => {
       expect(() => parseForecasts(answer, 1)).toThrow();
     },
   );
+});
+
+describe('the number of a field (REQ-090)', () => {
+  const now = new Date('2026-12-26T12:30:00Z');
+  const from = '2026-12-26T12:00:00Z';
+  const last = at('2026-12-26T15:00:00Z');
+
+  it('reads the gusts, in km/h only', () => {
+    const gust = (unit: string): number | null | undefined =>
+      parseForecasts(
+        {
+          elevation: 1,
+          hourly_units: { wind_gusts_10m: unit },
+          hourly: { time: [3600], wind_gusts_10m: [61.2] },
+        },
+        1,
+      )[0]?.hours[0]?.gustKmh;
+    expect(gust('km/h')).toBe(61.2);
+    expect(gust('m/s')).toBeNull();
+  });
+
+  it('adds the new snow after now up to the chosen hour', () => {
+    const snow = series(from, 6, { snowCm: 1.2 });
+    // 13, 14 and 15 h: the amount at 12 h fell before now.
+    expect(valueAt(snow, 'fresh', last, now)).toBe(4);
+    expect(valueAt(snow, 'fresh', at('2026-12-26T13:00:00Z'), now)).toBe(1);
+  });
+
+  it('knows no sum with a missing hour, but only when it counts', () => {
+    const snow = series(from, 6, { snowCm: 1 });
+    snow.hours[0] = hour({ time: at(from), snowCm: null });
+    expect(valueAt(snow, 'fresh', last, now)).toBe(3);
+    snow.hours[2] = hour({ time: at('2026-12-26T14:00:00Z'), snowCm: null });
+    expect(valueAt(snow, 'fresh', last, now)).toBeNull();
+    expect(valueAt(series(from, 2), 'fresh', last, now)).toBeNull();
+    expect(valueAt(series(from, 0), 'fresh', last, now)).toBeNull();
+  });
+
+  it('gives whole numbers, never "-0", and null for the unknown', () => {
+    const point = series(from, 4, { temperatureC: -0.4, gustKmh: 64.6 });
+    expect(Object.is(valueAt(point, 'temperature', last, now), 0)).toBe(true);
+    expect(valueAt(point, 'gusts', last, now)).toBe(65);
+    expect(valueAt(series(from, 2), 'temperature', last, now)).toBeNull();
+    expect(valueAt(series(from, 2), 'gusts', last, now)).toBeNull();
+    expect(valueAt(series(from, 4, { gustKmh: null }), 'gusts', last, now)).toBeNull();
+  });
+
+  it.each([
+    ['fresh', 0, 0],
+    ['fresh', 1, 1],
+    ['fresh', 20, 4],
+    ['temperature', -11, 0],
+    ['temperature', -10, 1],
+    ['temperature', -1, 2],
+    ['temperature', 0, 3],
+    ['temperature', 30, 4],
+    ['gusts', 49, 0],
+    ['gusts', 90, 3],
+  ] as const)('%s %d has step %d', (view, value, step) => {
+    expect(valueStep(view, value)).toBe(step);
+  });
 });
 
 describe('look of a field', () => {

@@ -20,6 +20,8 @@ export interface ForecastHour {
   temperatureC: number | null;
   /** Above this height snow falls, below it rain. Corrected for frost, so it can be below 0. */
   snowLineM: number | null;
+  /** The strongest gust in km/h. */
+  gustKmh: number | null;
 }
 
 export interface PointForecast {
@@ -92,6 +94,7 @@ function parsePoint(answer: unknown): PointForecast {
           snowCm,
           temperatureC,
           snowLineM: snowLine(lineM, elevationM, temperatureC, snowCm),
+          gustKmh: read('wind_gusts_10m', 'km/h', index),
         },
       ];
     }),
@@ -161,6 +164,53 @@ export function stepsFrom(forecast: PointForecast, now: Date): number[] {
     .map(({ time }) => time)
     .filter((time) => time > start && time <= start + 48 * HOUR_MS);
 }
+
+/** What the fields can show (REQ-090). "weather" = rain and snow of one hour. */
+export const WEATHER_VIEWS = ['weather', 'fresh', 'temperature', 'gusts'] as const;
+export type WeatherView = (typeof WEATHER_VIEWS)[number];
+/** The views that show one number in each field. */
+export type ValueView = Exclude<WeatherView, 'weather'>;
+
+/** A look starts at each of these values: cm, °C, km/h. For gusts the DWD warns at the same ones. */
+export const VALUE_STEPS: Record<ValueView, readonly number[]> = {
+  fresh: [1, 5, 10, 20],
+  temperature: [-10, -5, 0, 5],
+  gusts: [50, 65, 90],
+};
+
+/**
+ * The new snow of all hours from now to the chosen one. One missing hour makes it unknown: a sum
+ * that is too small would mislead.
+ */
+function freshSnow(forecast: PointForecast, chosen: number, now: Date): number | null {
+  const hours = forecast.hours.filter(({ time }) => time > now.getTime() && time <= chosen);
+  if (hours.at(-1)?.time !== chosen) return null;
+  return hours.reduce<number | null>(
+    (total, { snowCm }) => (total === null || snowCm === null ? null : total + snowCm),
+    0,
+  );
+}
+
+/** The whole number that a field shows, so its colour and its words always agree. */
+export function valueAt(
+  forecast: PointForecast,
+  view: ValueView,
+  chosen: number,
+  now: Date,
+): number | null {
+  const hour = hourAt(forecast, chosen);
+  const value = {
+    fresh: () => freshSnow(forecast, chosen, now),
+    temperature: () => hour?.temperatureC ?? null,
+    gusts: () => hour?.gustKmh ?? null,
+  }[view]();
+  // "+ 0" makes 0 of "-0".
+  return value === null ? null : Math.round(value) + 0;
+}
+
+/** 0 = below the first step. */
+export const valueStep = (view: ValueView, value: number): number =>
+  VALUE_STEPS[view].findLastIndex((from) => value >= from) + 1;
 
 export interface QuickSteps {
   today: number | null;

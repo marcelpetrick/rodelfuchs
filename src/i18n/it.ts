@@ -354,6 +354,23 @@ const texts = {
   'weathermap.pointLine': 'Limite della neve: circa {m} m',
   'weathermap.pointHeight': 'Altitudine del luogo nel modello: {m} m',
   'weathermap.near': 'Il luogo è vicino al limite della neve: sono possibili pioggia e neve.',
+  'weathermap.view': 'Che cosa mostra la mappa',
+  'weathermap.view.weather': 'Pioggia e neve',
+  'weathermap.view.fresh': 'Neve fresca',
+  'weathermap.view.temperature': 'Temperatura',
+  'weathermap.view.gusts': 'Raffiche di vento',
+  'weathermap.range': 'da {from} a {to}',
+  'weathermap.below': 'sotto {value}',
+  'weathermap.atLeast': 'da {value}',
+  'weathermap.say.fresh': 'Neve fresca da adesso fino ad allora: {range}.',
+  'weathermap.say.temperature': 'Temperatura: {range}.',
+  'weathermap.say.gusts': 'Raffiche di vento: {range}.',
+  'weathermap.about.fresh':
+    'È la neve che cade nel modello da adesso all’ora scelta. Non è l’altezza della neve: la neve fresca si assesta e può sciogliersi.',
+  'weathermap.about.temperature':
+    'Il numero vale per la quota del centro del riquadro nel modello. 100 m più in alto fa di solito circa 0,65 °C in meno, a valle più caldo. Nelle notti serene può essere il contrario.',
+  'weathermap.about.gusts':
+    'La raffica più forte dell’ora precedente. Su cime e creste può essere molto più forte. Non è un’allerta ufficiale.',
   'distance.title': 'Misura in linea d’aria',
   'distance.origin': 'Partenza',
   'origin.munich': 'Monaco di Baviera, centro',

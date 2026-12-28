@@ -141,6 +141,16 @@ The colour has four strengths. They start at 0.1, 0.5, 1 and 2.5 mm of water in 
 
 **Limits:** a narrow valley can stay cold and get snow below the line. The layer says nothing about safe roads or runs.
 
+### New snow, temperature and gusts
+
+The same fields can show one number each (REQ-090, [D-124](decisions.md#decisions)). It is rounded first, and the colour follows the rounded number.
+
+| View        | Number                                                                                                     | Limits                                                                                   |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| New snow    | the sum in cm from now to the chosen hour. The running hour counts as a whole. One missing hour: "no data" | not the snow depth: new snow settles and can melt                                        |
+| Temperature | °C at the chosen hour, for the height of the centre of the field in the model                              | about 0.65 °C colder per 100 m up; on clear nights a valley can be colder than the slope |
+| Gusts       | the strongest gust in km/h of the hour before                                                              | summits and ridges can have much more; it is not an official warning                     |
+
 ## Gusts and thaw
 
 They come from the weather model (Open-Meteo) for 9 to 16 h, like the rain. From 16 h on they count for the next day. The code is in [src/domain/warnings.ts](../src/domain/warnings.ts), the reasons are in [D-120](decisions.md#decisions).

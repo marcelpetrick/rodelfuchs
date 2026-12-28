@@ -21,6 +21,7 @@ const fake = vi.hoisted(() => ({
   on: false,
   cells: [] as unknown[],
   words: (m: number): string => String(m),
+  view: 'weather',
   grids: 0,
   points: [] as unknown[],
   grid: null as unknown,
@@ -40,6 +41,10 @@ vi.mock('../../../src/map/weather-layer', async (original) => ({
     show(cells: unknown[], words: (m: number) => string): void {
       fake.cells = cells;
       fake.words = words;
+      fake.view = 'weather';
+    }
+    showValues(view: string, values: unknown[], words: (m: number) => string): void {
+      Object.assign(fake, { view, cells: values, words });
     }
   },
 }));
@@ -67,6 +72,7 @@ const hours = (change: Partial<ForecastHour>, from = '2026-12-24T23:00:00Z'): Fo
     snowCm: 0.2,
     temperatureC: -1.4,
     snowLineM: 1234,
+    gustKmh: 41.6,
     ...change,
   }));
 const forecast = (change: Partial<ForecastHour> = {}, elevationM: number | null = 800) =>
@@ -279,6 +285,108 @@ describe('sentence about the hour', () => {
     await switchOn();
     expect(document.querySelector('.weather-status')?.textContent).toContain(words);
     expect(slider().getAttribute('aria-valuetext')).toContain(words);
+  });
+});
+
+describe('other views (REQ-090)', () => {
+  const view = (): HTMLSelectElement => byId<HTMLSelectElement>('weather-view');
+  async function choose(name: string): Promise<void> {
+    view().value = name;
+    view().dispatchEvent(new Event('change', { bubbles: true }));
+    await later();
+  }
+  const status = (): string => document.querySelector('.weather-status')?.textContent ?? '';
+  const signs = (): string[] =>
+    [...document.querySelectorAll('.weather-signs li')].map((sign) => sign.textContent);
+
+  it('adds up the new snow from now to the chosen hour', async () => {
+    fake.grid = good(gridOf(forecast({ snowCm: 1 }), forecast({ snowCm: null })));
+    run();
+    await switchOn();
+    expect(view().value).toBe('weather');
+    await choose('fresh');
+    expect(fake.view).toBe('fresh');
+    expect(fake.cells.slice(0, 3)).toEqual([1, null, 0]);
+    slide(9);
+    expect(fake.cells.slice(0, 3)).toEqual([10, null, 2]);
+    expect(fake.words(10)).toBe('10 cm');
+    expect(status()).toBe('Vorhersage, Modell. Neuschnee von jetzt bis dahin: 2 cm bis 10 cm.');
+    expect(slider().getAttribute('aria-valuetext')).toContain('Neuschnee von jetzt bis dahin');
+    expect(signs()).toEqual([
+      'unter 1 cm',
+      'ab 1 cm',
+      'ab 5 cm',
+      'ab 10 cm',
+      'ab 20 cm',
+      'keine Angabe',
+    ]);
+    expect(byId('weather-legend').textContent).toContain('nicht die Schneehöhe');
+    expect(fake.grids).toBe(1);
+    expect(await tap()).toContain('Neuschnee von jetzt bis dahin: 2 cm.');
+  });
+
+  it('shows the temperature and the gusts of the hour', async () => {
+    fake.grid = good(gridOf(forecast({ temperatureC: -11.6, gustKmh: 91.7 })));
+    run();
+    await switchOn();
+    await choose('temperature');
+    expect(fake.cells.slice(0, 2)).toEqual([-12, -1]);
+    expect(status()).toContain('Temperatur: −12 °C bis −1 °C.');
+    expect(await tap()).not.toContain('Temperatur:');
+    await choose('gusts');
+    expect(fake.cells.slice(0, 2)).toEqual([92, 42]);
+    expect(status()).toContain('Windböen: 42 km/h bis 92 km/h.');
+    expect(await tap()).toContain('Windböen: 42 km/h.');
+  });
+
+  it('says one number once, and says when nobody knows', async () => {
+    fake.grid = good(Array<PointForecast>(COUNT).fill(forecast()));
+    fake.point = good(forecast({ gustKmh: null }));
+    run();
+    await switchOn();
+    await choose('gusts');
+    expect(status()).toContain('Windböen: 42 km/h.');
+    expect(await tap()).toContain('Windböen: ?.');
+    page?.app.dispose();
+    fake.grid = good(Array<PointForecast>(COUNT).fill(forecast({ gustKmh: null })));
+    run();
+    await later();
+    expect(view().value).toBe('gusts');
+    expect(status()).toContain('Für diese Stunde gibt es keine Angabe.');
+  });
+
+  it('names a failure in each view', async () => {
+    fake.grid = bad('failed');
+    run();
+    await switchOn();
+    await choose('fresh');
+    expect(status()).toContain('lädt gerade nicht');
+    expect(document.querySelector<HTMLElement>('.weather-signs')?.hidden).toBe(true);
+  });
+
+  it('is kept, is part of the link, and leaves an open list alone', async () => {
+    const { emit } = run();
+    await switchOn();
+    expect(location.hash).not.toContain('weather=');
+    await choose('temperature');
+    expect(location.hash).toContain('weather=temperature');
+    const [first] = view().options;
+    emit({ loading: true });
+    expect(view().options[0]).toBe(first);
+    expect(view().value).toBe('temperature');
+    click('weather-map');
+    expect(location.hash).not.toContain('weather=');
+    expect(localStorage.getItem(SETTINGS_KEY)).toContain('"weatherView":"temperature"');
+  });
+
+  it.each([
+    ['#map=8/47.5/11.5&layers=dsw&weather=gusts', 'gusts'],
+    ['#map=8/47.5/11.5&layers=dsw&weather=nonsense', 'weather'],
+    ['#map=8/47.5/11.5&layers=dsw', 'weather'],
+  ])('reads %s', (hash, expected) => {
+    history.replaceState(null, '', hash);
+    run();
+    expect(view().value).toBe(expected);
   });
 });
 
