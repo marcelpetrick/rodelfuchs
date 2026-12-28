@@ -598,7 +598,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   /** The map can be higher than the window, so the marker with the focus may still be outside. */
   function showMarker(): void {
     const marker = document.activeElement;
+    // The marker may be gone. Then the title of the list has the focus.
     if (!isVeryLow() || !marker?.matches('.leaflet-marker-icon')) return;
+    showMap('center');
     const { top, bottom } = marker.getBoundingClientRect();
     const isOutside = top < 0 || bottom > window.innerHeight;
     // scrollIntoView would also move the inside of the map.
@@ -676,7 +678,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (view) map.home(view);
     if (returnMarker) {
       map.focusMarker(...returnMarker);
-      showMap('center');
       showMarker();
     }
     returnMarker = null;
