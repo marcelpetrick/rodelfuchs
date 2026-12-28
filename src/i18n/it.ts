@@ -359,6 +359,7 @@ const texts = {
   'weathermap.view.fresh': 'Neve fresca',
   'weathermap.view.temperature': 'Temperatura',
   'weathermap.view.gusts': 'Raffiche di vento',
+  'weathermap.partNone': 'In parte senza dati.',
   'weathermap.range': 'da {from} a {to}',
   'weathermap.below': 'sotto {value}',
   'weathermap.atLeast': 'da {value}',
@@ -366,7 +367,7 @@ const texts = {
   'weathermap.say.temperature': 'Temperatura: {range}.',
   'weathermap.say.gusts': 'Raffiche di vento: {range}.',
   'weathermap.about.fresh':
-    'È la neve che cade nel modello da adesso all’ora scelta. Non è l’altezza della neve: la neve fresca si assesta e può sciogliersi.',
+    'È la neve che cade nel modello da adesso all’ora scelta. Il numero vale per la quota del centro del riquadro, più in basso può piovere. Non è l’altezza della neve: la neve fresca si assesta e può sciogliersi.',
   'weathermap.about.temperature':
     'Il numero vale per la quota del centro del riquadro nel modello. 100 m più in alto fa di solito circa 0,65 °C in meno, a valle più caldo. Nelle notti serene può essere il contrario.',
   'weathermap.about.gusts':

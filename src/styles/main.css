@@ -3010,10 +3010,11 @@ legend {
   }
 }
 
-/* A phone held sideways: the hour and its slider share the first line, the rest scrolls. */
+/* A phone held sideways: the hour, the view and the slider share the first line, the rest scrolls. */
 @media (max-width: 56.24em) and (max-height: 480px) {
   .weather-key {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(96px, 150px) minmax(60px, 1fr);
+    width: min(420px, 100vw - 80px);
     gap: 3px 12px;
     align-items: center;
     max-height: max(36px, calc(100dvh - var(--toolbar) - var(--sheet) - 112px));
@@ -3021,12 +3022,6 @@ legend {
 
     > input {
       grid-column: auto;
-    }
-
-    /* The choice of the view comes after the line with the hour. */
-    > :is(.weather-view, .weather-quick, .weather-status, .weather-signs, .chip) {
-      grid-column: 1 / -1;
-      order: 1;
     }
 
     .weather-view {

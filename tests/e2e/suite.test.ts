@@ -1047,7 +1047,8 @@ test('the weather also shows new snow, temperature and gusts, and keeps the choi
   await browser.driver.actions().sendKeys('N').perform();
   await until('the new snow shows', async () => /Neuschnee von/.test(await textOf('weatherKey')));
   await press('weatherAfternoon');
-  assert.ok((await fields()).includes('weather-fresh-3'), 'more than 20 cm in the south');
+  // 0.84 cm an hour: how much it is until 14 h tomorrow depends on the time of day.
+  assert.match((await fields()).join(), /weather-fresh-[23]/);
   assert.match(await textOf('weatherKey'), /Neuschnee von jetzt bis dahin: 0 cm bis \d+ cm\./);
   await showView('temperature');
   assert.deepEqual(await words(), ['2 °C']);
@@ -1132,21 +1133,35 @@ test('without a forecast every field says "no data"', async () => {
 });
 
 test('the hour of the weather stays in view on a phone held sideways', async () => {
-  await browser.resize(844, 390);
-  await openBetweenStations('w', 'de');
-  await fieldsAppear();
-  assert.deepEqual(await overlaps(), []);
-  // The list is half open. The hour and the slider need no scrolling.
-  const cut = await browser.driver.executeScript<number>(
-    `const box = document.querySelector(arguments[0]).getBoundingClientRect();
+  for (const [width, tall, lang] of [
+    [844, 390, 'de'],
+    [667, 375, 'fr'],
+    [568, 320, 'es'],
+  ] as const) {
+    const where = `${width} x ${tall} px in ${lang}`;
+    await browser.resize(width, tall);
+    await openBetweenStations('w', lang);
+    await until(`the page is ${lang}`, async () => (await language()) === lang);
+    await fieldsAppear();
+    // Lower than this the credits of the map touch the zoom buttons and the key (design review 47).
+    if (tall >= 390) assert.deepEqual(await overlaps(), [], where);
+    writeFileSync(
+      `${reports}/weather-sideways-${width}.png`,
+      await browser.driver.takeScreenshot(),
+      'base64',
+    );
+    // The list is half open. The hour and the slider need no scrolling.
+    const cut = await browser.driver.executeScript<number>(
+      `const box = document.querySelector(arguments[0]).getBoundingClientRect();
      return Math.max(...arguments[1].map((name) => {
        const part = document.querySelector(name).getBoundingClientRect();
        return Math.max(box.top - part.top, part.bottom - box.bottom);
      }))`,
-    css('weatherKey'),
-    [css('weatherHour'), css('weatherTime')],
-  );
-  assert.ok(cut <= 0, `${cut} px of the hour or the slider are hidden`);
+      css('weatherKey'),
+      [css('weatherHour'), css('weatherView'), css('weatherTime')],
+    );
+    assert.ok(cut <= 0, `${where}: ${cut} px of the hour, the view or the slider are hidden`);
+  }
 });
 
 for (const [width, tall] of [

@@ -214,9 +214,10 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
     const [from, to] = [Math.min(...known), Math.max(...known)].map((value) =>
       valueText(tr, view, value),
     ) as [string, string];
-    return tr.t(`weathermap.say.${view}`, {
+    const sentence = tr.t(`weathermap.say.${view}`, {
       range: from === to ? from : tr.t('weathermap.range', { from, to }),
     });
+    return known.length < shown.length ? `${sentence} ${tr.t('weathermap.partNone')}` : sentence;
   }
 
   /** Paints the fields and gives the sentence about them. */

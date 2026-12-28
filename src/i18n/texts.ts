@@ -559,6 +559,7 @@ export const TEXTS = {
   'weathermap.view.fresh': ['Neuschnee', 'New snow'],
   'weathermap.view.temperature': ['Temperatur', 'Temperature'],
   'weathermap.view.gusts': ['Windböen', 'Gusts of wind'],
+  'weathermap.partNone': ['Teils keine Angabe.', 'Partly no data.'],
   'weathermap.range': ['{from} bis {to}', '{from} to {to}'],
   'weathermap.below': ['unter {value}', 'below {value}'],
   'weathermap.atLeast': ['ab {value}', 'from {value}'],
@@ -569,8 +570,8 @@ export const TEXTS = {
   'weathermap.say.temperature': ['Temperatur: {range}.', 'Temperature: {range}.'],
   'weathermap.say.gusts': ['Windböen: {range}.', 'Gusts of wind: {range}.'],
   'weathermap.about.fresh': [
-    'So viel Schnee fällt im Modell von jetzt bis zur gewählten Stunde. Das ist nicht die Schneehöhe: Neuer Schnee setzt sich und kann tauen.',
-    'So much snow falls in the model from now until the chosen hour. This is not the snow depth: new snow settles and can melt.',
+    'So viel Schnee fällt im Modell von jetzt bis zur gewählten Stunde. Die Zahl gilt für die Höhe der Feldmitte im Modell, weiter unten kann es regnen. Sie ist nicht die Schneehöhe: Neuer Schnee setzt sich und kann tauen.',
+    'The snow that falls in the model from now until the chosen hour. The number counts for the height of the centre of the field, further down it can rain. It is not the snow depth: new snow settles and can melt.',
   ],
   'weathermap.about.temperature': [
     'Die Zahl gilt für die Höhe der Feldmitte im Modell. 100 m weiter oben ist es meist etwa 0,65 °C kälter, im Tal wärmer. In klaren Nächten kann es umgekehrt sein.',
