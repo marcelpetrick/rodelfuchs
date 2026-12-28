@@ -2,7 +2,13 @@
 import * as L from 'leaflet';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { GRID, NO_CELL, type Cell } from '../../../src/domain/weather-map';
-import { patternId, WeatherLayer, weatherSample } from '../../../src/map/weather-layer';
+import {
+  patternId,
+  VALUE_LOOKS,
+  valueSample,
+  WeatherLayer,
+  weatherSample,
+} from '../../../src/map/weather-layer';
 import { polyfill } from '../ui/setup';
 
 const COUNT = GRID.columns * GRID.rows;
@@ -77,6 +83,33 @@ describe('weather layer', () => {
     layer.show([], name);
     expect(labels()).toEqual([]);
     expect(new Set(fills())).toEqual(new Set([`url(#${patternId(NO_CELL)})`]));
+  });
+
+  it('shows a number and a colour for each value (REQ-090)', () => {
+    layer.addTo(map);
+    layer.showValues('gusts', [30, 70, null], (value) => `${value} km/h`);
+    expect(labels()).toEqual(['30 km/h', '70 km/h']);
+    const [clear, coloured, unknown] = fills().slice(1);
+    expect(clear).toBe('none');
+    expect(coloured).toBe('url(#weather-gusts-2)');
+    expect(unknown).toBe(`url(#${patternId(NO_CELL)})`);
+    layer.showValues('temperature', [-3, 3], (value) => `${value} °C`);
+    expect(fills().slice(1, 3)).toEqual(['url(#weather-cold-0)', 'url(#weather-warm-1)']);
+    // Back to rain and snow nothing of it stays.
+    layer.show(cells(NO_CELL), name);
+    expect(labels()).toEqual([]);
+  });
+
+  it('has a pattern and a sample for each step of a value', () => {
+    layer.addTo(map);
+    for (const looks of Object.values(VALUE_LOOKS)) {
+      expect(new Set(looks.map(patternId)).size).toBe(looks.length);
+      for (const look of looks) {
+        const isClear = look.kind === 'dry';
+        expect(document.getElementById(patternId(look)) === null).toBe(isClear);
+        expect(valueSample(look).querySelector('rect') === null).toBe(isClear);
+      }
+    }
   });
 
   it('hides the heights when the fields are too small for them', () => {

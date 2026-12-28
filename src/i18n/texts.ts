@@ -554,6 +554,33 @@ export const TEXTS = {
     'The place is close to the snow line: rain and snow are possible.',
   ],
 
+  'weathermap.view': ['Was die Karte zeigt', 'What the map shows'],
+  'weathermap.view.weather': ['Regen und Schnee', 'Rain and snow'],
+  'weathermap.view.fresh': ['Neuschnee', 'New snow'],
+  'weathermap.view.temperature': ['Temperatur', 'Temperature'],
+  'weathermap.view.gusts': ['Windböen', 'Gusts of wind'],
+  'weathermap.range': ['{from} bis {to}', '{from} to {to}'],
+  'weathermap.below': ['unter {value}', 'below {value}'],
+  'weathermap.atLeast': ['ab {value}', 'from {value}'],
+  'weathermap.say.fresh': [
+    'Neuschnee von jetzt bis dahin: {range}.',
+    'New snow from now until then: {range}.',
+  ],
+  'weathermap.say.temperature': ['Temperatur: {range}.', 'Temperature: {range}.'],
+  'weathermap.say.gusts': ['Windböen: {range}.', 'Gusts of wind: {range}.'],
+  'weathermap.about.fresh': [
+    'So viel Schnee fällt im Modell von jetzt bis zur gewählten Stunde. Das ist nicht die Schneehöhe: Neuer Schnee setzt sich und kann tauen.',
+    'So much snow falls in the model from now until the chosen hour. This is not the snow depth: new snow settles and can melt.',
+  ],
+  'weathermap.about.temperature': [
+    'Die Zahl gilt für die Höhe der Feldmitte im Modell. 100 m weiter oben ist es meist etwa 0,65 °C kälter, im Tal wärmer. In klaren Nächten kann es umgekehrt sein.',
+    'The number counts for the height of the centre of the field in the model. 100 m further up it is usually about 0.65 °C colder, in the valley warmer. On clear nights it can be the other way round.',
+  ],
+  'weathermap.about.gusts': [
+    'Die stärkste Böe in der Stunde davor. Auf Gipfeln und Graten kann sie viel stärker sein. Eine amtliche Warnung ist das nicht.',
+    'The strongest gust in the hour before. On summits and ridges it can be much stronger. This is not an official warning.',
+  ],
+
   'distance.title': ['Luftlinie messen', 'Measure a straight line'],
   'distance.origin': ['Startpunkt', 'Start'],
   'origin.munich': ['München, Zentrum', 'Munich centre'],

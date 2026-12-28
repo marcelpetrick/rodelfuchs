@@ -354,6 +354,23 @@ const texts = {
   'weathermap.pointLine': 'Cota de nieve: unos {m} m',
   'weathermap.pointHeight': 'Altitud del lugar en el modelo: {m} m',
   'weathermap.near': 'El lugar está cerca de la cota de nieve: son posibles lluvia y nieve.',
+  'weathermap.view': 'Qué muestra el mapa',
+  'weathermap.view.weather': 'Lluvia y nieve',
+  'weathermap.view.fresh': 'Nieve nueva',
+  'weathermap.view.temperature': 'Temperatura',
+  'weathermap.view.gusts': 'Rachas de viento',
+  'weathermap.range': 'de {from} a {to}',
+  'weathermap.below': 'menos de {value}',
+  'weathermap.atLeast': 'desde {value}',
+  'weathermap.say.fresh': 'Nieve nueva desde ahora hasta entonces: {range}.',
+  'weathermap.say.temperature': 'Temperatura: {range}.',
+  'weathermap.say.gusts': 'Rachas de viento: {range}.',
+  'weathermap.about.fresh':
+    'Tanta nieve cae en el modelo desde ahora hasta la hora elegida. No es el espesor de la nieve: la nieve nueva se asienta y puede derretirse.',
+  'weathermap.about.temperature':
+    'El número vale para la altitud del centro de la casilla en el modelo. 100 m más arriba suele hacer unos 0,65 °C menos, en el valle más calor. En noches despejadas puede ser al revés.',
+  'weathermap.about.gusts':
+    'La racha más fuerte de la hora anterior. En cumbres y crestas puede ser mucho más fuerte. No es un aviso oficial.',
   'distance.title': 'Medir en línea recta',
   'distance.origin': 'Salida',
   'origin.munich': 'Múnich, centro',

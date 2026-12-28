@@ -80,6 +80,8 @@ export const TEST_IDS = {
   /** For example "Sa 14 Uhr". */
   weatherHour: 'weather-hour',
   weatherTime: 'weather-time',
+  /** Rain and snow, new snow, temperature or gusts. */
+  weatherView: 'weather-view',
   weatherAfternoon: 'weather-afternoon',
   /** Rain, snow, temperature and snow line at a point. */
   weatherPopup: 'weather-popup',

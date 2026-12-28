@@ -7,8 +7,11 @@ import {
   LINE_ERROR_M,
   snowsDownTo,
   stepsFrom,
+  valueAt,
   type ForecastHour,
   type PointForecast,
+  type ValueView,
+  type WeatherView,
 } from '../domain/weather-map';
 import { BLOCK_HEIGHTS } from '../domain/block-heights';
 import { munichHour } from '../domain/time';
@@ -79,6 +82,12 @@ function lineText(tr: Translator, snowLineM: number, place: LatLon): string {
     : tr.t('weathermap.pointLine', { m: roundedLine(tr, snowLineM) });
 }
 
+/** The number of a field with its unit. */
+export function valueText(tr: Translator, view: ValueView, value: number): string {
+  if (view === 'temperature') return tr.temperature(value);
+  return `${tr.number(value)} ${view === 'fresh' ? 'cm' : 'km/h'}`;
+}
+
 /** "chosen" is the hour of the slider; null = the hour that runs now. */
 export function renderForecast(
   tr: Translator,
@@ -86,6 +95,7 @@ export function renderForecast(
   chosen: number | null,
   now: Date,
   place: LatLon,
+  view: WeatherView = 'weather',
 ): Child[] {
   const model = h('strong', {}, tr.t('weathermap.model'));
   if (outcome === 'wait') return [model, h('p', {}, tr.t('weathermap.loading'))];
@@ -95,12 +105,23 @@ export function renderForecast(
   const hour = time === undefined ? undefined : hourAt(data, time);
   if (!hour) return [model, h('p', {}, tr.t('weathermap.failed'))];
   const day = dayOutlook(data, hour.time, now);
+  // The first line already names the temperature.
+  const extra = view === 'fresh' || view === 'gusts' ? view : null;
+  const value = extra && valueAt(data, extra, hour.time, now);
   const { temperatureC, snowLineM } = hour;
   const degrees =
     temperatureC === null ? '' : `, ${tr.temperature(temperatureC).replace(' ', '\u00a0')}`;
   return [
     model,
     line(spanText(tr, hour.time, 1), amountText(tr, hour) + degrees),
+    extra &&
+      h(
+        'p',
+        {},
+        tr.t(`weathermap.say.${extra}`, {
+          range: value === null ? '?' : valueText(tr, extra, value),
+        }),
+      ),
     day && line(spanText(tr, day.time, 7), amountText(tr, day)),
     snowLineM !== null && h('p', {}, lineText(tr, snowLineM, place)),
     data.elevationM !== null &&

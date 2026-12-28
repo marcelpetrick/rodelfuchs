@@ -67,7 +67,7 @@ import {
 } from './settings';
 import { settingsStore, type SettingsChange } from './settings-store';
 import { createSnowMap } from './snow-map';
-import { createWeatherMap } from './weather-map';
+import { createWeatherMap, type WeatherMapData } from './weather-map';
 
 export interface AppDeps {
   createClient(): DataClient;
@@ -332,6 +332,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let madeRoom = false;
   const weatherMap = createWeatherMap(map, {
     toggle: (on) => showLayer('weather', on),
+    view: (weatherView) => {
+      settings.weatherView = weatherView;
+      save({ weatherView });
+      renderLayers();
+    },
     announce,
     room: (needed) => {
       if (needed && !wide() && sheet.state === 'half') {
@@ -1463,12 +1468,19 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (quick) quick.scrollLeft = quickScroll;
   }
 
+  const weatherState = (): WeatherMapData => ({
+    tr,
+    now: deps.now(),
+    on: settings.layers.weather,
+    view: settings.weatherView,
+  });
+
   function stationForecast({ id, location: place }: Station): HTMLElement {
-    return weatherMap.station(id, place, { tr, now: deps.now(), on: settings.layers.weather });
+    return weatherMap.station(id, place, weatherState());
   }
 
   function renderLayers(): void {
-    weatherMap.update({ tr, now: deps.now(), on: settings.layers.weather });
+    weatherMap.update(weatherState());
     snowMap.update({
       tr,
       now: deps.now(),
