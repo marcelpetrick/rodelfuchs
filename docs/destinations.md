@@ -2,7 +2,7 @@
 
 This page lists every checked place and local tip in [registry/destinations.json](../registry/destinations.json), its sources and what we could not verify. How the page uses these values is in [data-quality.md](data-quality.md).
 
-**The status and prices were read by hand on 24 and 25 December 2026.** The [list of sources](#sources) names the time for each place. The browser cannot read the operator pages. Always check the linked page before you drive.
+**The status and prices were read by hand on 24 and 25 December 2026, the status of five places again on 27 December.** The [list of sources](#sources) names the time for each place. The browser cannot read the operator pages. Always check the linked page before you drive.
 
 ## Summary
 
@@ -124,8 +124,8 @@ These are gaps in our research. They do not mean that nobody can sled there. Teg
 
 Each link shows the page and the time (CET, 24 December 2026) at which it was read. "Status" or "price" is also listed when the page did not give the value.
 
-- `alpsee-bergwelt`: [status, price](https://www.alpsee-bergwelt.de/infos/preise) read 23:12; [own sled, family](https://www.alpsee-bergwelt.de/erleben/winterspass) read 23:14
-- `alpspitz-nesselwang`: [status, own sled, family](https://www.nesselwang.de/rodeln-im-allgaeu.html) read 23:12; [price](https://www.alpspitzbahn.de/preise-winter.html) read 23:12
+- `alpsee-bergwelt`: [status](https://www.alpsee-bergwelt.de/infos/preise) read 27 December 13:44; [price](https://www.alpsee-bergwelt.de/infos/preise) read 23:12; [own sled, family](https://www.alpsee-bergwelt.de/erleben/winterspass) read 23:14
+- `alpspitz-nesselwang`: [status](https://www.nesselwang.de/rodeln-im-allgaeu.html) read 27 December 13:44; [own sled, family](https://www.nesselwang.de/rodeln-im-allgaeu.html) read 23:12; [price](https://www.alpspitzbahn.de/preise-winter.html) read 23:12
 - `breitenberg`: [status](https://www.breitenbergbahn.de/de) read 23:04; [price](https://www.breitenbergbahn.de/de/winter/info-preise) read 23:08; [own sled, family](https://www.breitenbergbahn.de/de/winter/aktivitaeten/rodeln) read 23:08
 - `buchelalpe`: [status, price](https://www.oberjoch.info/wintererlebnisse/rodeln/) read 23:02; [family](https://bergparadiese.de/rodelspass-an-der-buchel-alpe-bei-unterjoch) read 23:02
 - `hornbahn-hindelang`: [status, price, family](https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html) read 23:02
@@ -135,7 +135,7 @@ Each link shows the page and the time (CET, 24 December 2026) at which it was re
 - `luitpoldhuegel`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
 - `monopteros`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
 - `olympiaberg`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
-- `obere-firstalm`: [status](https://mondscheinrodeln.de/) read 22:56; [price](https://www.spitzingsee-schliersee.de/parkplatz-spitzingsattel/) read 22:56; [own sled, family](https://www.tegernsee-schliersee.de/a-rodelbahn) read 22:56
+- `obere-firstalm`: [status](https://mondscheinrodeln.de/) read 27 December 13:44; [price](https://www.spitzingsee-schliersee.de/parkplatz-spitzingsattel/) read 22:56; [own sled, family](https://www.tegernsee-schliersee.de/a-rodelbahn) read 22:56
 - `siblialm-sutten`: [status, price, family](https://www.tegernsee.com/touren/rodelbahn-am-sibli) read 23:20
 - `aueralm`: [status, price](https://www.tegernsee.com/touren/rodelbahn-aueralm) read 23:20
 - `buchsteinhuette`: [status, price, family](https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn) read 23:20
@@ -149,13 +149,13 @@ Each link shows the page and the time (CET, 24 December 2026) at which it was re
 - `hinterhornalm`: [status, price](https://www.hall-wattens.at/de/tours/rodelbahn-nahe-der-hinterhornalm.html) read 23:08
 - `kreuztaxen`: [status, price, family](https://www.hall-wattens.at/de/tours/rodelbahn-kreuztaxen.html) read 23:11
 - `halltal`: [status, price](https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html) read 23:08
-- `muttereralm`: [status, price, family](https://www.muttereralm.at/winter/rodeln) read 23:08
+- `muttereralm`: [status](https://www.muttereralm.at/winter/rodeln) read 27 December 13:44; [price, family](https://www.muttereralm.at/winter/rodeln) read 23:08
 - `gaisberg-kirchberg`: [status, price, family](https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html) read 23:11
 - `kuehtai`: [status, price](https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/) read 22:56
 - `brandstattalm`: [status, price](https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/) read 23:08
 - `elfer`: [status](https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/) read 25 December 19:21; [price](https://www.stubai.at/skigebiete/elferbahnen/winter/tarife/) read 23:02
 - `pinnisalm`: [status](https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/) read 25 December 19:21; [price](https://www.stubai.at/interaktive-karte/tour/rodelbahn-pinnisalm-issenangeralm-3/) read 23:08
-- `serles-mieders`: [status](https://www.stubai.at/skigebiete/serlesbahnen/) read 25 December 19:21; [price](https://www.stubai.at/skigebiete/serlesbahnen/winter/tarife/) read 23:12
+- `serles-mieders`: [status](https://www.stubai.at/skigebiete/serlesbahnen/) read 27 December 13:44; [price](https://www.stubai.at/skigebiete/serlesbahnen/winter/tarife/) read 23:12
 - `astberg-going`: [status](https://www.wilderkaiser.info/de/tours/rodelbahn-astberg-richtung-going.html) read 23:08; [price, family](https://www.wilderkaiser.info/de/rodeln.html) read 23:08
 - `hexenritt-soell`: [status](https://www.wilderkaiser.info/de/tours/rodelbahn-hexenritt.html) read 23:08; [price, family](https://www.wilderkaiser.info/de/rodeln.html) read 23:08
 - `hochfuegen`: [status, price](https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hochfuegen-v2rqm5tx) read 23:08

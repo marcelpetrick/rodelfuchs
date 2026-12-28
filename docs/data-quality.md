@@ -166,12 +166,13 @@ The details of a place show up to six days from tomorrow on: the weather, the lo
 
 ## How long a value is fresh
 
-| Value      | Limit                     |
-| ---------- | ------------------------- |
-| Status     | 6 hours                   |
-| Snow depth | 24 hours                  |
-| Price      | 30 days after the check   |
-| Forecast   | 1 hour after the download |
+| Value                                        | Limit                      |
+| -------------------------------------------- | -------------------------- |
+| Status                                       | 6 hours                    |
+| Snow depth                                   | 24 hours                   |
+| Price                                        | 30 days after the check    |
+| Forecast                                     | 1 hour after the download  |
+| New snow of the last 24 hours, in the filter | 3 hours after the download |
 
 The order "freshness" uses the time of the last status or snow report. The time of a weather model does not count, because a model is no report from the place.
 
@@ -196,11 +197,13 @@ A value is also old when its `validUntil` has passed. A status or snow value wit
 
 **A live status is the entry of the operator, not a report of now.** The source gives only the time of the last edit, and an edit of a text also moves it. So the page writes "listed as open" with this time and shows no green sign.
 
-**Known limit:** "closed" also stays after the end that the source named. Alpsee Bergwelt and Alpspitze announced that they open again on 26 December. Their notes say so. The status stays "last known closed" until somebody updates the entry.
+**Known limit:** "closed" also stays after the end that the source named. On 27 December this was so for Alpsee Bergwelt and Alpspitze; both now say "unknown". The status stays "last known closed" until somebody updates the entry.
 
 ## Unknown facts and filters
 
-A filter hides a place only when a known fact rules it out. A place with an unknown fact stays, and the page says what is unknown: the way up, the weather, the price. Runs from OpenStreetMap have an unknown way up, so they stay too.
+The limit of the snow filter works with whole centimetres, as the page shows them: 19.6 cm shows as 20 cm and passes "at least 20 cm". A shared link with a limit for the distance also names the start point, except "my location".
+
+A filter hides a place only when a known fact rules it out. A place with an unknown fact stays, and the page says what is unknown: the way up, the weather, the price. Runs from OpenStreetMap have an unknown way up, so they stay too. Open Data Hub names a way up only when somebody entered it, so a run from there stays also when its entry names only the other one.
 
 The square filter sign on the map means: this place, or one in this group, passes all filters. It does not mean "open" or "safe" ([D-123](decisions.md#decisions)).
 

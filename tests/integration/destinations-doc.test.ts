@@ -40,3 +40,43 @@ describe('the summary of the places', () => {
     );
   });
 });
+
+describe('the documents beside the registry', () => {
+  it('name the day on which each status was read', () => {
+    const wrong = destinations.filter(({ id, category, status }) => {
+      const line = page.split('\n').find((text) => text.startsWith(`- \`${id}\`: `));
+      if (!line || category !== 'official') return false;
+      const day = Number(status.fetchedAt.slice(8, 10));
+      // Without a day the line means 24 December. The part of the status ends at the first time.
+      const part = /\[[^\]]*status[^\]]*\].*?read (?:(\d+) December )?\d+:\d+/.exec(line);
+      return part !== null && Number(part[1] ?? 24) !== day;
+    });
+    expect(wrong.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('count the links to each list like the registry', () => {
+    const table = readFileSync('docs/licences.md', 'utf8').split('### Share of each list')[1] ?? '';
+    const linked = (address: string): number =>
+      count(({ recommendations }) => recommendations.some(({ url }) => url.includes(address)));
+    const rows: [string, string][] = [
+      ['Abendzeitung', 'abendzeitung-muenchen.de'],
+      ['in-muenchen.de', 'www.in-muenchen.de'],
+      ['Mit Vergnügen 2017', 'mitvergnuegen.com/2017'],
+      ['muenchen.de', 'www.muenchen.de'],
+      ['Mit Vergnügen 2025', 'mitvergnuegen.com/2025'],
+      ['mux.de', 'www.mux.de'],
+    ];
+    for (const [name, address] of rows) {
+      const line = table.split('\n').find((text) => text.startsWith(`| ${name}`));
+      expect(Number(line?.split('|')[3]), name).toBe(linked(address));
+    }
+  });
+
+  it('list every mark that the browser tests use', () => {
+    const list = readFileSync('tests/fixtures/ui/README.md', 'utf8');
+    const code = readFileSync('tests/e2e/selectors.ts', 'utf8').split('} as const')[0] ?? '';
+    const marks = [...code.matchAll(/^ {2}\w+: '([\w-]+)',$/gm)].map(([, mark]) => mark ?? '');
+    expect(marks.length).toBeGreaterThan(40);
+    expect(marks.filter((mark) => !list.includes(`\`${mark}\``))).toEqual([]);
+  });
+});

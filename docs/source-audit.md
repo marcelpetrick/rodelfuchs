@@ -120,9 +120,9 @@ Checked on 2026-12-26 with three requests: two for the fields, one for a point.
 
 - **Fields:** 120 points, 7 values for each hour, 48 hours. Answer: HTTP 200 after 0.3 s, 355 kB before compression, `Access-Control-Allow-Origin: *`.
 - **Cost:** 120 calls (`X-RateLimit-Cost: 120.0`). Each point counts. The limit was 600 a minute, and 480 were left.
-- **The page asks for less:** `precipitation`, `snowfall`, `temperature_2m` and `snowfall_height`. Sent as the page builds it: HTTP 200, 240 kB, 28 kB compressed, cost 120 calls, no gap.
+- **The page asks for less:** `precipitation`, `snowfall`, `temperature_2m`, `snowfall_height` and, since v0.13.0, `wind_gusts_10m`. Measured before the gusts were added: HTTP 200, 240 kB, 28 kB compressed, cost 120 calls, no gap.
 - **Frost:** when it snows at the ground of the model, `snowfall_height` is only about 70 m per °C below this ground. The page corrects it ([how](data-quality.md#weather-on-the-map)).
-- **One point:** 6 values for each hour, 3 days, sent as the page builds it. Answer: HTTP 200, 3.6 kB, cost 1 call, 72 hours without a gap.
+- **One point:** 7 values for each hour, 3 days. Measured with 6, before the gusts were added: HTTP 200, 3.6 kB, cost 1 call, 72 hours without a gap.
 - **Snow line:** `snowfall_height` in m was there for all 5,760 hours of the sample.
 - **Limit reached:** HTTP 429. The page says so and asks nothing for 60 seconds. We did not see a real answer with 429. If it comes without the CORS header, the page can only say that the forecast does not load.
 
