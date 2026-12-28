@@ -22,6 +22,21 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.12.0 (2026-12-28)
+
+| Check                                | Result                                                                                                                                                                                                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CI on `main`                         | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52194623860). Two runs of the branch were red in Firefox: one test clicked on the map while the list still slid over it. The test now waits |
+| Release workflow                     | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52195151694), all seven jobs                                                                                                                |
+| `version.json`                       | 0.12.0, commit a9455fe                                                                                                                                                                                       |
+| Release page                         | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.12.0); all checksums are right                                                                           |
+| Live check, Chrome 159               | all good, 693 records                                                                                                                                                                                        |
+| Live check, Firefox 162              | the right version, but not all good: the first run lost an element while the page drew it again, and in the second one Open-Meteo refused with HTTP 429 after our own two checks                             |
+| Review in a fresh context            | four findings, one of medium severity (Tab never left the map), all fixed. Only the coordinator read the fixes a second time; they have tests                                                                |
+| Pictures, snow values, prices, links | not checked again                                                                                                                                                                                            |
+| Mutation tests                       | deferred by the owner                                                                                                                                                                                        |
+| Real phone, screen reader            | not checked, needs the owner                                                                                                                                                                                 |
+
 ### v0.11.0 (2026-12-27)
 
 | Check                                  | Result                                                                                                                                                                                                                                                                                                                 |
