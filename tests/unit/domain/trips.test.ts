@@ -186,6 +186,36 @@ describe('buildTrips', () => {
     expect(reasons({}, both, half)).toEqual(['not-snowing', 'weather-unknown']);
   });
 
+  it('does not take an old forecast for the weather of now', () => {
+    const at = (hours: number, filter: Partial<Filters>) =>
+      reasons({}, filter, {
+        weather: {
+          'test-hill': weather(5, {
+            snowingNow: true,
+            freshSnow24hCm: 12,
+            fetchedAt: hoursAgo(hours),
+          }),
+        },
+      });
+    expect(at(0.9, { snowingNow: true })).toEqual([]);
+    expect(at(1.1, { snowingNow: true })).toEqual(['weather-unknown']);
+    expect(at(2.9, { freshSnow: true })).toEqual([]);
+    expect(at(3.1, { freshSnow: true })).toEqual(['weather-unknown']);
+  });
+
+  it('compares the depth as the page shows it, in whole centimetres', () => {
+    const at = (depthCm: number) =>
+      reasons({ snow: observation({ depthCm, location: 'Start' }) }, { minSnowCm: 20 });
+    expect(at(19.6)).toEqual([]);
+    expect(at(19.4)).toEqual(['snow-too-low']);
+  });
+
+  it('does not take a way up that the source leaves out for a "no"', () => {
+    const live = { id: 'odh:1', access: 'walk' } as const;
+    expect(reasons(live, { access: 'walk' })).toEqual([]);
+    expect(reasons(live, { access: 'lift' })).toEqual(['access-unknown']);
+  });
+
   it('counts a hand-checked status only on its own day in Munich', () => {
     const at = (now: string, origin: 'curated' | 'live') =>
       buildTrips(

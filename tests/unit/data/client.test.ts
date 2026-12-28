@@ -251,6 +251,20 @@ describe('refresh', () => {
     await wish;
   });
 
+  it('asks once more after a run during which the connection came back', async () => {
+    const { worker, client } = await running();
+    const wish = client.refresh();
+    window.dispatchEvent(new Event('online'));
+    window.dispatchEvent(new Event('online'));
+    expect(worker.requests).toHaveLength(1);
+    worker.finishAll();
+    await wish;
+    expect(worker.requests.map(({ type }) => type)).toEqual(['load']);
+    worker.finishAll();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(worker.requests).toEqual([]);
+  });
+
   it('follows the connection', async () => {
     const { worker, last } = await running();
     window.dispatchEvent(new Event('offline'));
