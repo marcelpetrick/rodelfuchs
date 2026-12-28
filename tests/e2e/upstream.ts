@@ -344,19 +344,13 @@ const HEIGHTS = Buffer.from(
   terrariumPng((x, y) => 1300 + 800 * Math.sin((x * Math.PI) / 16) * Math.cos((y * Math.PI) / 32)),
 );
 
-/** Every host that the page may ask, without the names of sub-hosts of tile servers. */
+/** Every host that the page may ask, and no other: a request to a stranger must fail. */
 export const SOURCES: Record<string, (url: URL) => Answer> = {
   'wiski.tirol.gv.at': avalancheReport,
   'api-weather.services.siag.it': southTyrol,
   'dataset.api.hub.geosphere.at': geosphere,
-  'tourism.api.opendatahub.com': openDataHub,
   'tourism.opendatahub.com': openDataHub,
   'api.open-meteo.com': openMeteo,
-  'api.brightsky.dev': () => json({ alerts: [], location: null }),
-  'maps.dwd.de': tile,
   'tile.openstreetmap.org': tile,
-  'tile.openstreetmap.de': tile,
-  'tile.opentopomap.org': tile,
-  'basemaps.cartocdn.com': tile,
   's3.amazonaws.com': () => ({ type: 'image/png', body: HEIGHTS }),
 };

@@ -38,17 +38,23 @@ fi
 
 target="artifacts/tools/$1-$version"
 if [ ! -f "$target/$file" ]; then
-  mkdir -p "$target"
-  curl -sSfL --retry 3 --max-time 120 -o "$target/download" "$url"
-  if ! echo "$sha  $target/download" | sha256sum --check --quiet >&2; then
-    rm -f "$target/download"
+  # Unpacked elsewhere first: a run that somebody stops must not leave half a tool behind.
+  mkdir -p artifacts/tools
+  fresh="$(mktemp -d "artifacts/tools/.$1-XXXXXX")"
+  trap 'rm -rf "$fresh"' EXIT
+  curl -sSfL --retry 3 --max-time 120 -o "$fresh/download" "$url"
+  if ! echo "$sha  $fresh/download" | sha256sum --check --quiet >&2; then
     echo "SHA-256 of $1 $version is wrong. The file was not unpacked." >&2
     exit 1
   fi
   case "$url" in
-    *.zip) unzip -q -j "$target/download" '*/DejaVuSans.ttf' '*/DejaVuSans-Bold.ttf' -d "$target" ;;
-    *) tar -xzf "$target/download" -C "$target" "$file" ;;
+    *.zip) unzip -q -j "$fresh/download" '*/DejaVuSans.ttf' '*/DejaVuSans-Bold.ttf' -d "$fresh" ;;
+    *) tar -xzf "$fresh/download" -C "$fresh" "$file" ;;
   esac
-  rm -f "$target/download"
+  rm -f "$fresh/download"
+  # "mktemp" makes a folder that only its owner can read.
+  chmod 755 "$fresh"
+  rm -rf "$target"
+  mv "$fresh" "$target"
 fi
 echo "$PWD/$target/$file"
