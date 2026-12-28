@@ -3190,6 +3190,11 @@ legend {
     --low-map: 300px;
   }
 
+  /* The bar of the comparison must not lie on the control with the focus. */
+  html:has(.compare-bar:not([hidden])) {
+    scroll-padding-bottom: 76px;
+  }
+
   body[data-sheet] {
     --sheet: 0px;
   }
@@ -3257,9 +3262,12 @@ legend {
 
     /* The scroll bar takes room too, and some systems have a wide font. */
     .toolbar {
-      flex-wrap: wrap;
       gap: 2px;
       padding-inline: 4px;
+    }
+
+    .brand img {
+      display: none;
     }
 
     .weather-key {

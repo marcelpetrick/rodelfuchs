@@ -1032,6 +1032,29 @@ describe('forecast of a snow station', () => {
     expect(byId('station-weather').textContent).toContain('Ohne Internet');
   });
 
+  it('loads new numbers when the connection is back, also while old ones show', async () => {
+    wide();
+    const { emit } = run();
+    await switchOn();
+    await tap();
+    await open();
+    const before = fake.points.length;
+    fake.point = bad('offline');
+    now = new Date(NOW.getTime() + 61 * 60_000);
+    emit({ stations: here });
+    await later();
+    const failed = fake.points.length;
+    expect(failed).toBeGreaterThan(before);
+    fake.point = good(forecast());
+    window.dispatchEvent(new Event('online'));
+    await later();
+    expect(fake.points.length).toBeGreaterThan(failed);
+    const loaded = fake.points.length;
+    window.dispatchEvent(new Event('online'));
+    await later();
+    expect(fake.points).toHaveLength(loaded);
+  });
+
   it('asks nothing for a station that is closed, and asks again when it opens', async () => {
     wide();
     run();

@@ -94,6 +94,8 @@ interface Asked {
   place: Place;
   forecast: Forecast;
   at: number;
+  /** The last try gave no answer. Older numbers may still show. */
+  failed: boolean;
 }
 
 /** Changes the content only when it is another one, and keeps the focus inside. */
@@ -493,6 +495,11 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
     return isEnd || disposed || !isWanted() ? result : download();
   }
 
+  /** Time for new numbers. After a failure the next try waits a little. */
+  function isOld({ forecast, at }: Asked): boolean {
+    const since = forecast !== 'wait' && forecast.ok ? forecast.fetchedAt : at;
+    return age(since) > FRESH_MS && age(at) >= RETRY_MS;
+  }
   const popupShows = (asked: Asked): boolean =>
     popup?.asked === asked && popup.window.isOpen() === true;
   const stationShows = (asked: Asked): boolean => open?.asked === asked && open.box.isConnected;
@@ -502,7 +509,7 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
     connections += 1;
     if (on && error !== null && !loading) void load();
     for (const asked of [popup?.asked, open?.asked]) {
-      if (!asked || asked.forecast === 'wait' || asked.forecast.ok) continue;
+      if (!asked?.failed || asked.forecast === 'wait') continue;
       if (popupShows(asked) || stationShows(asked)) void ask(asked, false);
     }
   }
@@ -521,6 +528,7 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
       () => popupShows(asked) || stationShows(asked),
     );
     if (disposed) return;
+    asked.failed = !forecast.ok;
     asked.forecast = !forecast.ok && kept ? kept : forecast;
     renderHour();
     const isPopup = popupShows(asked);
@@ -560,15 +568,18 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
       // An open window stays for hours. Its numbers get as old as the ones of the fields.
       const asked = popup?.asked;
       if (!asked || asked.forecast === 'wait' || !popupShows(asked)) return;
-      const { forecast, at } = asked;
-      if (age(forecast.ok ? forecast.fetchedAt : at) > FRESH_MS && age(at) >= RETRY_MS)
-        void ask(asked, false);
+      if (isOld(asked)) void ask(asked, false);
     },
     tap({ lat, lon }, byKeyboard) {
       if (!on) return;
       followClock();
       const { tr, now } = data as WeatherMapData;
-      const asked: Asked = { place: { lat, lon, elevationM: null }, forecast: 'wait', at: 0 };
+      const asked: Asked = {
+        place: { lat, lon, elevationM: null },
+        forecast: 'wait',
+        at: 0,
+        failed: false,
+      };
       const box = h(
         'div',
         {
@@ -592,18 +603,14 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
     station(id, place, next) {
       data = next;
       const known = open?.id === id ? open : null;
-      const failed = known && known.asked.forecast !== 'wait' && !known.asked.forecast.ok;
-      const isOld =
-        known &&
-        (next.now.getTime() - known.asked.at > FRESH_MS ||
-          // Somebody opens the station again, so an old failure does not count.
-          (failed && !known.box.isConnected));
+      // Somebody opens the station again, so an old failure does not count.
+      const isAgain = known?.asked.failed === true && !known.box.isConnected;
       // A new box each time: moving the old one into the new details would drop the focus.
       const box = h('section', {
         class: 'block weather-point',
         attrs: { 'data-testid': 'station-weather', 'data-focus': 'station-weather', tabindex: -1 },
       });
-      if (known && !isOld) {
+      if (known && !isAgain && !isOld(known.asked)) {
         open = { ...known, box };
         fillStation();
         return box;
@@ -611,7 +618,7 @@ export function createWeatherMap(map: MapView, events: WeatherMapEvents): Weathe
       // Old numbers stay until the new ones are there, as in the window on the map.
       const last = known?.asked.forecast ?? 'wait';
       const forecast = last !== 'wait' && last.ok ? last : 'wait';
-      const asked: Asked = { place, forecast, at: 0 };
+      const asked: Asked = { place, forecast, at: 0, failed: false };
       open = { id, asked, box };
       void ask(asked, false);
       return box;
