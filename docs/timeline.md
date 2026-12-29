@@ -3,6 +3,13 @@
 This page shows how RodelFuchs grew. Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.16.0
+
+2026-12-29 13:36 UTC. The page says it when a source does not load. A place shows its price and the way there first, and from 16:00
+the list plans for tomorrow. Stations show the measured snow of the last days, and the search knows Italian names.
+
+![The map of v0.16.0 on a wide screen](img/timeline/v0.16.0.png)
+
 ## v0.15.0
 
 2026-12-28 23:58 UTC. "Favourites only" also applies to the map. In very low windows and at a high zoom the page scrolls, and

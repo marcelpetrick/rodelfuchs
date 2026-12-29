@@ -4,7 +4,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-29. **v0.15.0 is public** ([proof](release-checklist.md#v0150-2026-12-28)): the last open questions of the page (P17). P18 is running. What only a person can do is in [Open for the owner](#open-for-the-owner).
+Status: 2026-12-29. **v0.16.0 is public** ([proof](release-checklist.md#v0160-2026-12-29)): snow history, a notice for failed sources and the usability review (P18). What only a person can do is in [Open for the owner](#open-for-the-owner).
 
 What happened on 2026-12-26:
 
@@ -247,7 +247,7 @@ Every wish of the owner, with the step that handles it.
 | P15  | New snow, temperature and gusts on the weather map                                       | `src`, `docs`                             | done   |
 | P16  | Review of the whole code, the documents and the pipeline                                 | all                                       | done   |
 | P17  | Last open questions of the page: favourites on the map, very low windows, ended closures | all                                       | done   |
-| P18  | Snow history, notice for failed sources, usability, privacy, maintenance                 | all                                       | runs   |
+| P18  | Snow history, notice for failed sources, usability, privacy, maintenance                 | all                                       | done   |
 
 ## Decisions
 
