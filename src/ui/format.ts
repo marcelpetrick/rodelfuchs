@@ -154,9 +154,10 @@ export function nextDay(weather: Weather, now: Date): WeatherSlot[] {
   const slots: WeatherSlot[] = [];
   for (let i = 0; i < hours.length; i += 3) {
     const group = hours.slice(i, i + 3);
+    const first = group[0] as Weather['hourly'][number];
     slots.push({
-      hour: munichHour(group[0]?.time ?? '').slice(11, 13),
-      temperatureC: group[0]?.temperatureC ?? null,
+      hour: munichHour(first.time).slice(11, 13),
+      temperatureC: first.temperatureC,
       snowfallCm: sum(group.map((entry) => entry.snowfallCm)),
       rainMm: sum(group.map((entry) => entry.rainMm)),
       weatherCode: worstCode(group.map((entry) => entry.weatherCode)),

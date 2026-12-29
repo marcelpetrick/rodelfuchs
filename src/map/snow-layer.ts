@@ -251,8 +251,7 @@ export class SnowLayer extends L.GridLayer {
 
   /** Loads the heights for a tile, or queues its painting when it looks different now. */
   private prepare(canvas: HTMLElement): void {
-    const shown = this.shown.get(canvas);
-    if (!shown) return;
+    const shown = this.shown.get(canvas) as Shown;
     if (!this.needsHeights(shown.tile)) {
       this.hatch(canvas, shown);
       return;

@@ -192,7 +192,8 @@ export function priceFor(destination: Destination, family: Family, date: Date): 
     const high = offers.at(-1);
     if (low === undefined || high === undefined || years.some((ways) => ways.length === 0)) {
       // Somebody has no ticket. The tickets of the others are a lower limit.
-      const known = coverFamily(relevant, family, year, BIRTH_YEAR_OFFSETS, true) ?? NOTHING;
+      // With knownPart = true everybody has a price or costs nothing, so there is always a way.
+      const known = coverFamily(relevant, family, year, BIRTH_YEAR_OFFSETS, true) as Purchase;
       const someTickets = known.tickets.length > 0;
       if (compulsory) {
         complete = false;

@@ -225,8 +225,9 @@ export class MapView {
         `${tr.lang}|${station.name}|${stationDepth(tr, station, data.now)}|${station.id === data.selectedStationId}`,
       (station) => stationIcon(tr, station, station.id === data.selectedStationId, data.now),
       (id) => {
-        const station = this.data?.stations.find((entry) => entry.id === id);
-        if (station) this.events.onStation(station);
+        // A marker goes in the same step as its station, and Leaflet takes no click for it then.
+        const { stations: known } = this.data as MapData;
+        this.events.onStation(known.find((entry) => entry.id === id) as Station);
       },
     );
     this.toggle(this.groups.destination, data.layers.destinations);
@@ -403,11 +404,10 @@ export class MapView {
     const hasMatch = (cluster: MarkerCluster): boolean =>
       cluster.getAllChildMarkers().some((marker) => this.matches.has(marker));
     const label = (cluster: MarkerCluster): string => {
-      const count = cluster.getChildCount();
-      const text = this.data?.tr.t(`marker.cluster.${kind}`, { count }) ?? String(count);
-      return hasMatch(cluster)
-        ? (this.data as MapData).tr.t('marker.matchGroup', { label: text })
-        : text;
+      // Only update() adds markers, so a cluster always has data.
+      const { tr } = this.data as MapData;
+      const text = tr.t(`marker.cluster.${kind}`, { count: cluster.getChildCount() });
+      return hasMatch(cluster) ? tr.t('marker.matchGroup', { label: text }) : text;
     };
     const group = new MarkerClusterGroup({
       clusterPane: kind,

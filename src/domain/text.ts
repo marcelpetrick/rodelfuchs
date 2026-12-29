@@ -19,7 +19,7 @@ function spellOut(text: string): string {
   return text
     .normalize('NFC')
     .toLowerCase()
-    .replace(/[äöü]/gu, (letter) => UMLAUTS[letter] ?? letter);
+    .replace(/[äöü]/gu, (letter) => UMLAUTS[letter] as string);
 }
 
 const BETWEEN_WORDS = /[^\p{L}\p{N}]+/u;

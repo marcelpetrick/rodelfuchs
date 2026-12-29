@@ -220,7 +220,7 @@ export function installTooltips(): () => void {
     hide();
     if (!next) return;
     owner = next;
-    tip.textContent = next.dataset['tip'] ?? '';
+    tip.textContent = next.dataset['tip'] as string;
     next.setAttribute('aria-describedby', 'tooltip');
     if (place(next)) return;
     // A menu that closes gives the focus back before it is closed, and until then the browser
@@ -344,8 +344,6 @@ export function installTooltips(): () => void {
 
 export type SheetState = 'peek' | 'half' | 'full';
 
-const ORDER: SheetState[] = ['peek', 'half', 'full'];
-
 /** The bottom sheet on phones. On wide screens the same panel is a fixed column. */
 export class Sheet {
   state: SheetState = 'half';
@@ -401,6 +399,6 @@ export class Sheet {
 
   private nearest(height: number): SheetState {
     const part = height / window.innerHeight;
-    return ORDER[part < 0.28 ? 0 : part < 0.68 ? 1 : 2] ?? 'half';
+    return part < 0.28 ? 'peek' : part < 0.68 ? 'half' : 'full';
   }
 }

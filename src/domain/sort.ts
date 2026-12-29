@@ -140,7 +140,7 @@ type Order = (a: Trip, b: Trip) => number;
 function recommended(trips: Trip[], now: Date): Order {
   // The forecast is long: read it once for each place, not once for each comparison.
   const points = new Map(trips.map((trip) => [trip, usefulnessPoints(trip, now)]));
-  const of = (trip: Trip): number => points.get(trip) ?? 0;
+  const of = (trip: Trip): number => points.get(trip) as number;
   return (a, b) =>
     Number(a.reasons.length > 0) - Number(b.reasons.length > 0) ||
     Number(isBare(a)) - Number(isBare(b)) ||
