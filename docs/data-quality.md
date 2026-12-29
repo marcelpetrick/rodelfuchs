@@ -230,7 +230,7 @@ The price is for one visit of the whole family.
 | unknown | No price found                                                          |
 
 - The lower total is the cheapest valid visit. The higher total uses, for example, a day pass instead of one ride.
-- Some lifts set prices by year of birth. The page knows only the age. When two years are possible, the lower total uses the cheaper year and the higher total the other one.
+- Some lifts set prices by year of birth. The page knows only the age. When two years are possible, the lower total uses the cheaper year and the higher total the other one. The year changes on 1 January, so such a price can change on this day although nobody edited it.
 - When somebody has no listed ticket, the lower limit counts the known tickets of all others. The result is "partial".
 - When only one of the two possible years of birth has a price, that price is uncertain. It does not count, and the result is "partial".
 - Discounts with a guest card are not included.

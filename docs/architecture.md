@@ -101,6 +101,7 @@ source and the forecast share `src/map/answers.ts`: one hour in memory, and a pa
 `toolbar.ts`, the legend in `legend.ts`, the distance tool in `distance.ts`, the list in `list.ts`, the details in
 `detail.ts` and the filters in `filters.ts`. `windows.ts` opens the windows for the filters, the sources and the
 comparison, with the content from `filters.ts` and `info.ts`. They get the state and give wishes back.
+`source-notice.ts` draws the notice about sources that do not load and tells a screen reader about each change.
 
 Errors stay in the browser. `report` in `src/ui/report.ts` logs an error to the console and keeps its text
 for the technical part of the sources panel. Nothing is sent.
