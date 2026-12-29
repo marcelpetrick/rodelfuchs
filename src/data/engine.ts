@@ -41,6 +41,15 @@ function sizeOf(records: Records): number {
   return (records.stations?.length ?? 0) + (records.destinations?.length ?? 0);
 }
 
+/**
+ * The page asks for the weather of a run from OpenStreetMap only when somebody opens it or looks at
+ * its region. A stored forecast would tell the next user of this browser. The ids come from
+ * src/domain/osm-runs.ts.
+ */
+function withoutRuns(weather: Iterable<[string, CachedWeather]>): Record<string, CachedWeather> {
+  return Object.fromEntries([...weather].filter(([id]) => !id.startsWith('osm-')));
+}
+
 function placeKey({ location }: WeatherPlace): string {
   return `${location.lat},${location.lon},${String(location.elevationM)}`;
 }
@@ -130,7 +139,13 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
         if (!cached) return;
         const { lastSuccessAt, stations, destinations, weather } = cached;
         if (weather) {
-          for (const [place, entry] of Object.entries(weather)) forecasts.set(place, entry);
+          const entries = Object.entries(weather);
+          const kept = withoutRuns(entries);
+          for (const [place, entry] of Object.entries(kept)) forecasts.set(place, entry);
+          // Up to v0.15 the page stored the runs too.
+          if (forecasts.size < entries.length) {
+            await deps.cache.write(id, { lastSuccessAt, weather: kept });
+          }
         } else {
           records.set(id, {
             ...(stations && { stations }),
@@ -261,7 +276,7 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
       }
       await deps.cache.write(WEATHER_SOURCE, {
         lastSuccessAt,
-        weather: Object.fromEntries(forecasts),
+        weather: withoutRuns(forecasts),
       });
     },
 

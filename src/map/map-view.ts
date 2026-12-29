@@ -53,6 +53,10 @@ type Kind = 'destination' | 'station';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 
 type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
+/** Leaflet knows "reset", its types do not: the map goes exactly there and does not slide. */
+const JUMP = { animate: false, reset: true } as L.ZoomPanOptions;
+/** No step of the zoom is animated: not after two fingers, and none is small enough for a button. */
+const STILL: L.MapOptions = { zoomAnimation: false, zoomAnimationThreshold: -1 };
 const GAP = 8;
 /** So many pictures of the map must fail before the page says so. One gap can be chance. */
 const SEVERAL = 3;
@@ -145,6 +149,9 @@ export class MapView {
   private havePictures = true;
   /** The pictures since the map last began to load some. "before" = failed while none loaded. */
   private count = { failed: 0, loaded: 0, before: 0 };
+  private readonly motion: L.MapOptions;
+  /** How the map goes to a new view: undefined = as Leaflet likes. */
+  private jump: L.ZoomPanOptions | undefined;
 
   constructor(
     container: HTMLElement,
@@ -161,6 +168,8 @@ export class MapView {
       zoomAnimation: !this.reducedMotion(),
       markerZoomAnimation: !this.reducedMotion(),
     });
+    const { zoomAnimation, zoomAnimationThreshold } = this.map.options;
+    this.motion = { zoomAnimation, zoomAnimationThreshold } as L.MapOptions;
     this.map.attributionControl.setPrefix(
       '<a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>',
     );
@@ -249,14 +258,22 @@ export class MapView {
     this.label('.leaflet-control-zoom-out', tr.t('map.zoomOut'));
   }
 
-  focus(point: LatLon, minZoom = 11): void {
-    this.map.setView([point.lat, point.lon], Math.max(this.map.getZoom(), minZoom), {
-      animate: !this.reducedMotion(),
-    });
+  /**
+   * While this is on, the map jumps. A slide ends up to a pixel beside its goal, and somebody can
+   * stop it on its way. The end of an animated zoom brings its own centre back. In each case the
+   * new view would still tell something about the one before.
+   */
+  setExact(on: boolean): void {
+    this.jump = on ? JUMP : undefined;
+    Object.assign(this.map.options, on ? STILL : this.motion);
+  }
+
+  focus({ lat, lon }: LatLon, zoom: number): void {
+    this.map.setView([lat, lon], zoom, this.jump ?? { animate: !this.reducedMotion() });
   }
 
   home(view: MapViewState): void {
-    this.map.setView([view.lat, view.lon], view.zoom);
+    this.map.setView([view.lat, view.lon], view.zoom, this.jump);
   }
 
   /** Shows all points beside or below the boxes that lie on the map. */
@@ -270,6 +287,7 @@ export class MapView {
       paddingTopLeft: [50, 50 + top],
       paddingBottomRight: [50 + right, 40],
       maxZoom: 12,
+      ...this.jump,
     });
   }
 

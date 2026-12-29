@@ -90,6 +90,10 @@ const LANGUAGE_WAIT_MS = 1000;
 const SEARCH_PAUSE_MS = 200;
 /** About five pixels at zoom 11: a resize shifts the map a little, a finger shifts it more. */
 const SAME_VIEW_DEG = 0.004;
+/** The page shows a place at least this close. */
+const PLACE_ZOOM = 11;
+/** The room for a distance on two lines. */
+const DISTANCE_PX = 60;
 
 /** A new button under a pressed finger would lose the tap. */
 const isPressed = (): boolean =>
@@ -159,6 +163,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   /** The map before the page zoomed to a place; null = nothing to restore. */
   let viewBefore: MapViewState | null = own?.view ?? null;
   let zoomedTo: LatLon | null = viewBefore && url.view;
+  /**
+   * Set while the own position has shaped what the map shows: the last view before that. Only this
+   * one goes into the address and the history. null = the map shows a view that everybody may see.
+   */
+  let openView: MapViewState | null = null;
   /** True while the page itself moves the map to free a marker. */
   let freeing = false;
   let link = own?.link ?? 0;
@@ -301,9 +310,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       else tapLayer(point, true);
     },
     onMove: (view) => {
-      // Somebody moved the map away from the place: this view stays.
       if (zoomedTo && freeing) zoomedTo = view;
-      else if (zoomedTo && !isNear(view, zoomedTo)) {
+      // Somebody moved the map away from the place: this view stays.
+      else if (zoomedTo && !openView && !isNear(view, zoomedTo)) {
         viewBefore = null;
         zoomedTo = null;
       }
@@ -378,15 +387,41 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     return Math.abs(a.lat - b.lat) < SAME_VIEW_DEG && Math.abs(a.lon - b.lon) < SAME_VIEW_DEG;
   }
 
+  /** The view that may leave the page. */
+  function viewToTell(): MapViewState {
+    return openView ?? map.view();
+  }
+
+  /**
+   * Shows another part of the map. "byPosition": the own position has shaped it. Such a view and
+   * every one that somebody reaches from it by moving the map stay out of the address, because the
+   * centre and the open place together give the position away (REQ-013).
+   */
+  function moveMap(move: () => void, byPosition = false): void {
+    if (byPosition && !openView) {
+      openView = map.view();
+      // Whether the map stays near the place would tell something too.
+      viewBefore = null;
+      zoomedTo = null;
+      map.setExact(true);
+    }
+    move();
+    if (byPosition || !openView) return;
+    openView = null;
+    map.setExact(false);
+    writeUrl();
+  }
+
   /** Zooms to a place and remembers the view before. */
   function zoomTo(point: LatLon): void {
-    viewBefore ??= map.view();
+    const before = viewToTell();
+    viewBefore ??= before;
     zoomedTo = point;
-    map.focus(point);
+    moveMap(() => map.focus(point, Math.max(before.zoom, PLACE_ZOOM)));
   }
 
   function address(): string {
-    return `#${encodeUrl(settings, map.view(), selectedId)}`;
+    return `#${encodeUrl(settings, viewToTell(), selectedId)}`;
   }
 
   function entry(opened: boolean): Entry {
@@ -424,7 +459,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       recompute();
       renderAll();
       void setLanguage((own && picked) ?? next.settings.lang, writeUrl);
-      if (next.view) map.home(next.view);
+      const { view } = next;
+      if (view) moveMap(() => map.home(view));
     }
     if (own?.station) display(null, own.station);
     else if (next.place === null) showList();
@@ -580,9 +616,18 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   /** The boxes lie above the points on a phone and to the right of them on a wide screen. */
-  function fit(points: LatLon[]): void {
-    const box = overlay.getBoundingClientRect();
-    map.fit(points, wide() ? { top: 0, right: box.width + 70 } : { top: box.height, right: 0 });
+  function fit(points: LatLon[], byPosition: boolean): void {
+    // "120 km" can need one line more than "9 km", and that must not shape a view for the address.
+    const distance =
+      measuring && origin === 'me'
+        ? distanceBox.querySelector<HTMLElement>('.distance-value strong')
+        : null;
+    if (distance) distance.hidden = true;
+    const { width, height } = overlay.getBoundingClientRect();
+    if (distance) distance.hidden = false;
+    const top = distance ? height + DISTANCE_PX : height;
+    const covered = wide() ? { top: 0, right: width + 70 } : { top, right: 0 };
+    moveMap(() => map.fit(points, covered), byPosition);
   }
 
   function setMeasuring(on: boolean): void {
@@ -700,7 +745,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const view = viewBefore;
     viewBefore = null;
     zoomedTo = null;
-    if (view) map.home(view);
+    if (view) moveMap(() => map.home(view));
     if (returnMarker) {
       map.focusMarker(...returnMarker);
       showMarker();
@@ -954,10 +999,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     },
     fit: () => {
       const points = visibleTrips().map((trip) => trip.destination.location);
-      if (points.length > 0) fit(points);
+      // The filter for the distance chooses the places around the start point.
+      const byPosition = origin === 'me' && settings.filters.maxDistanceKm !== null;
+      if (points.length > 0) fit(points, byPosition);
       else announce(whyEmpty({ tr, settings, trips, loading: snapshot.loading, search: typed() }));
     },
-    home: () => map.home(startView()),
+    home: () => moveMap(() => map.home(startView())),
     share: () => void share(),
     about: () =>
       openDialog(
@@ -1143,7 +1190,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
               setMeasuring(true);
               if (measured) {
                 setTarget(measured.destination.location, measured.destination.name);
-                fit([originPoint(), measured.destination.location]);
+                fit([originPoint(), measured.destination.location], origin === 'me');
               }
               showMap('start');
             },

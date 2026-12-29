@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SourceState } from '../../../src/contract/types';
-import type { Cache, CacheRecord } from '../../../src/data/cache';
+import type { Cache, CachedWeather, CacheRecord } from '../../../src/data/cache';
 import { createEngine, type EngineEvent } from '../../../src/data/engine';
 import type { FetchFn } from '../../../src/data/http';
+import { loadPlaces, loadRegistry } from '../../../src/domain';
 import avalanche from '../../fixtures/data/avalanche.json';
 import geosphere from '../../fixtures/data/geosphere.json';
 import metadata from '../../fixtures/data/geosphere-metadata.json';
@@ -316,6 +317,54 @@ describe('weather', () => {
     vi.setSystemTime(START + 2 * HOUR);
     await engine.load(signal);
     expect(last('weather')?.weather['a']?.snowingNow).toBeNull();
+  });
+});
+
+describe('runs that nobody checked', () => {
+  const run = place('osm-way-1', null);
+  const failing = () => server({ 'open-meteo': () => new Response('', { status: 404 }) });
+  const stored = (cache: ReturnType<typeof memoryCache>): string[] =>
+    Object.keys(cache.data.get('open-meteo')?.weather ?? {});
+
+  it('have ids of their own, which no checked place has', () => {
+    const isRun = ({ id }: { id: string }): boolean => id.startsWith('osm-');
+    const [runs, checked] = [loadPlaces().filter(isRun), loadRegistry()];
+    expect(runs.length).toBeGreaterThan(0);
+    expect(runs.every(({ category }) => category === 'mapped')).toBe(true);
+    expect(checked.some(isRun)).toBe(false);
+    expect(runs.length + checked.length).toBe(loadPlaces().length);
+  });
+
+  it('leave no trace in the storage, but the checked places stay for offline use', async () => {
+    const cache = memoryCache();
+    const checked = loadRegistry().map(({ id, location }) => ({ id, location }));
+    const first = setup(server(), cache);
+    await first.engine.weather(checked, signal);
+    await first.engine.weather([run], signal);
+    // On this visit the forecast of the run shows.
+    expect(first.last('weather')?.weather['osm-way-1']).toBeDefined();
+    expect(first.state('open-meteo')).toMatchObject({ recordCount: checked.length + 1 });
+    const ids = checked.map(({ id }) => id).sort();
+    expect(stored(cache).sort()).toEqual(ids);
+    const second = setup(failing(), cache);
+    await second.engine.load(signal);
+    expect(Object.keys(second.last('weather')?.weather ?? {}).sort()).toEqual(ids);
+  });
+
+  it('go away when an older version of the page has stored them', async () => {
+    const cache = memoryCache();
+    await setup(server(), cache).engine.weather([place('a')], signal);
+    const record = cache.data.get('open-meteo') as CacheRecord;
+    const forecast = record.weather?.['a'] as CachedWeather;
+    cache.data.set('open-meteo', { ...record, weather: { a: forecast, 'osm-way-1': forecast } });
+    const write = vi.spyOn(cache, 'write');
+    const { engine, last } = setup(failing(), cache);
+    await engine.weather([], signal);
+    expect(cache.data.get('open-meteo')).toEqual(record);
+    expect(Object.keys(last('weather')?.weather ?? {})).toEqual(['a']);
+    // A clean record is not written again.
+    await setup(failing(), cache).engine.weather([], signal);
+    expect(write).toHaveBeenCalledOnce();
   });
 });
 
