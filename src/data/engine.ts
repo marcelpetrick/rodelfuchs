@@ -240,7 +240,9 @@ export function createEngine(deps: EngineDeps, emit: (event: EngineEvent) => voi
       if (moved.length > 0) emitWeather();
       const wanted = places.filter((place) => {
         const known = forecasts.get(place.id);
-        const fresh = known !== undefined && age(known.weather) <= LIMITS.weatherReloadMs;
+        const old = known === undefined ? Infinity : age(known.weather);
+        // From the "future": the clock was set back, and nobody knows how old the forecast is.
+        const fresh = old >= -LIMITS.maxClockSkewMs && old <= LIMITS.weatherReloadMs;
         return !fresh && !asked.has(place.id);
       });
       if (wanted.length === 0) {

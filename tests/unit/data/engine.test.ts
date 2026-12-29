@@ -303,6 +303,22 @@ describe('weather', () => {
     });
   });
 
+  it('asks at once when the clock was set back, but not for a small step', async () => {
+    const fetch = server();
+    const { engine, state } = setup(fetch);
+    await engine.weather([place('a')], signal);
+    vi.setSystemTime(START - 10 * 60_000);
+    await engine.weather([place('a')], signal);
+    expect(fetch).toHaveBeenCalledOnce();
+    vi.setSystemTime(START - 5 * HOUR);
+    await engine.weather([place('a')], signal);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(state('open-meteo')).toMatchObject({
+      status: 'ok',
+      lastSuccessAt: '2026-12-24T17:00:00.000Z',
+    });
+  });
+
   it('removes very old forecasts from the cache', async () => {
     const { engine, cache } = setup(server());
     await engine.weather([place('a')], signal);

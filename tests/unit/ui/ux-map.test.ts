@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The answers to the design review for the toolbar, the map and the theme (REQ-058).
+import * as L from 'leaflet';
+import { MarkerClusterGroup, type MarkerClusterGroupOptions } from 'leaflet.markercluster';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTranslator } from '../../../src/i18n';
@@ -22,7 +24,34 @@ beforeEach(() => {
 afterEach(() => {
   page?.app.dispose();
   page = null;
+  document.documentElement.style.fontSize = '';
   vi.useRealTimers();
+});
+
+describe('the groups on the map', () => {
+  it.each([
+    ['12px', 44, 56],
+    ['16px', 44, 56],
+    ['18px', 49.5, 63],
+    ['20px', 55, 70],
+    ['32px', 55, 70],
+  ])('at a text size of %s are as wide as their signs need', (size, station, destination) => {
+    document.documentElement.style.fontSize = size;
+    page = start();
+    // A phone starts without the stations.
+    click('layer-stations');
+    const found: unknown[] = [];
+    page.app.map.map.eachLayer((layer: L.Layer) => {
+      if (layer instanceof MarkerClusterGroup) {
+        const { clusterPane, maxClusterRadius } = layer.options as MarkerClusterGroupOptions;
+        found.push([clusterPane, maxClusterRadius]);
+      }
+    });
+    expect(found).toHaveLength(2);
+    expect(Object.fromEntries(found as [string, number][])).toEqual({ station, destination });
+    // The same limits as the signs in the style sheet.
+    expect(css).toContain('--mark: clamp(1px, 0.0625rem, 1.25px);');
+  });
 });
 
 describe('the chip of the sources', () => {

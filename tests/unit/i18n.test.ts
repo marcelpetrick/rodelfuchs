@@ -89,6 +89,15 @@ describe('languages', () => {
   });
 });
 
+describe('the Italian texts of the places', () => {
+  it('do not call the weather bad where the source names only the weather', () => {
+    const wrong = Object.entries(it_.places).filter(
+      ([german, text]) => text.includes('maltempo') && !/schlecht|unwetter/i.test(german),
+    );
+    expect(wrong).toEqual([]);
+  });
+});
+
 describe('translator', () => {
   beforeAll(() => Promise.all(LANGS.map(loadLanguage)));
   beforeEach(() => void vi.setSystemTime('2026-12-25T06:30:00Z'));

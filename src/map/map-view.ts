@@ -63,6 +63,15 @@ const SEVERAL = 3;
 /** At least this many pixels stay free for the points of "fit". */
 const LEAST_ROOM = 40;
 
+/** The signs grow with the text of the page up to this factor: --mark in main.css. */
+const MAX_MARK = 1.25;
+
+/** How much larger than normal the signs are. Their groups must keep the same distance. */
+function markScale(): number {
+  const text = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return Math.min(Math.max(text / 16, 1), MAX_MARK);
+}
+
 /** So far must start and end move to lie between "from" and "to". The start counts most. */
 function way(start: number, end: number, from: number, to: number): number {
   return start < from ? from - start : Math.max(Math.min(0, to - end), from - start);
@@ -149,6 +158,8 @@ export class MapView {
   private havePictures = true;
   /** The pictures since the map last began to load some. "before" = failed while none loaded. */
   private count = { failed: 0, loaded: 0, before: 0 };
+  /** A picture has failed since all of them were asked for the last time. */
+  private hasGaps = false;
   private readonly motion: L.MapOptions;
   /** How the map goes to a new view: undefined = as Leaflet likes. */
   private jump: L.ZoomPanOptions | undefined;
@@ -401,8 +412,12 @@ export class MapView {
 
   /** Asks again for the pictures after a failure. Leaflet itself leaves the gaps. */
   reloadPictures(): void {
-    if (this.havePictures) return;
+    if (!this.havePictures) this.redrawPictures();
+  }
+
+  private redrawPictures(): void {
     this.count = { failed: 0, loaded: 0, before: 0 };
+    this.hasGaps = false;
     this.pictures.redraw();
   }
 
@@ -424,12 +439,17 @@ export class MapView {
       },
       tileerror: () => {
         this.count.failed += 1;
+        this.hasGaps = true;
         if (this.count.before + this.count.failed >= SEVERAL) tell(false);
       },
       tileload: () => (this.count.loaded += 1),
       // All pictures in view have come or failed.
       load: () => {
-        if (this.count.loaded > 0 && this.count.failed < SEVERAL) tell(true);
+        const { failed, loaded } = this.count;
+        if (this.havePictures || loaded === 0 || failed >= SEVERAL) return;
+        tell(true);
+        // Leaflet leaves the gaps of the time before.
+        if (this.hasGaps) this.redrawPictures();
       },
     });
   }
@@ -470,7 +490,7 @@ export class MapView {
     };
     const group = new MarkerClusterGroup({
       clusterPane: kind,
-      maxClusterRadius: kind === 'destination' ? 56 : 44,
+      maxClusterRadius: (kind === 'destination' ? 56 : 44) * markScale(),
       disableClusteringAtZoom: 11,
       spiderfyOnMaxZoom: false,
       showCoverageOnHover: false,

@@ -158,10 +158,15 @@ export function openSourceWindow(
   };
 }
 
-export function openCompareWindow(tr: Translator, trips: Trip[], now: Date): void {
+export function openCompareWindow(
+  tr: Translator,
+  trips: Trip[],
+  now: Date,
+  onClose: () => void,
+): void {
   openDialog(
     tr,
-    { title: tr.t('compare.title'), testid: 'compare-dialog', shape: 'wide' },
+    { title: tr.t('compare.title'), testid: 'compare-dialog', shape: 'wide', onClose },
     renderCompare(tr, trips, now),
   );
 }

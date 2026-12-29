@@ -1143,6 +1143,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
                 tr,
                 trips.filter((trip) => compared.includes(trip.destination.id)),
                 deps.now(),
+                renderNotice,
               );
             },
           },

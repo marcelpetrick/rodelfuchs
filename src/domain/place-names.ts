@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Other official names of towns, valleys and mountains. South Tyrol has two or three for each.
+// Other official names of regions, towns, valleys and mountains. South Tyrol has two or three for each.
 // Only the search uses them: the page shows the usual name of the registry or of the source.
 import type { Country } from '../contract/types';
 import { matchesSearch, searchWords } from './text';
@@ -12,6 +12,8 @@ export const NAMES: Record<Country, readonly Row[]> = {
   AT: [],
   DE: [['München', ['Munich', 'Monaco di Baviera']]],
   IT: [
+    // The region itself, and one of its tourist associations.
+    ['Südtirol', ['Alto Adige', 'South Tyrol'], ['Südtirols Süden']],
     ['Sterzing', ['Vipiteno']],
     ['Bozen', ['Bolzano']],
     ['Meran', ['Merano']],

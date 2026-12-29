@@ -16,6 +16,10 @@ describe('REQ-092: other official names of a place', () => {
     ['vipi', 'Rosskopf (Sterzing)', 'Sterzing = Vipiteno'],
     ['rosskopf vipiteno', 'Rosskopf (Sterzing)', 'Sterzing = Vipiteno'],
     ['Bolzano', 'Bozen', 'Bozen = Bolzano'],
+    ['Alto Adige', 'Südtirol', 'Südtirol = Alto Adige'],
+    ['south tyrol', 'Su\u0308dtirol', 'Südtirol = South Tyrol'],
+    // A tourist association of the live runs.
+    ['alto adige', 'Südtirols Süden', 'Südtirol = Alto Adige'],
     ['MERANO', 'Meran', 'Meran = Merano'],
     ['Bressanone', 'Brixen und Umgebung', 'Brixen = Bressanone'],
     ['brunico', 'Bruneck Kronplatz', 'Bruneck = Brunico'],
@@ -72,6 +76,11 @@ describe('REQ-092: other official names of a place', () => {
     expect(hits('Vipiteno')).toEqual(['rosskopf-sterzing']);
     expect(hits('fleres')).toEqual(['ladurns', 'allrissalm']);
     expect(hits('monaco').length).toBeGreaterThan(10);
+    const south = ['ladurns', 'allrissalm', 'rosskopf-sterzing'];
+    expect([hits('Alto Adige').sort(), hits('South Tyrol').sort()]).toEqual([
+      [...south].sort(),
+      [...south].sort(),
+    ]);
   });
 
   it('names each place once, and no name twice in a row', () => {

@@ -140,6 +140,24 @@ describe('what the notice says', () => {
     expect(all('source-notice-next')).toHaveLength(0);
   });
 
+  it('names no time that is too far ahead after the clock was set back', () => {
+    const { emit } = show({ sources: [{ ...FAILED, lastAttemptAt: '2026-12-25T09:30:00Z' }] });
+    expect(notice().hidden).toBe(false);
+    expect(all('source-notice-next')).toHaveLength(0);
+    // The page tries at least every 15 minutes, so this is the latest time.
+    emit({ sources: [{ ...FAILED, lastAttemptAt: '2026-12-25T06:30:00Z' }] });
+    expect(plain('source-notice-next')).toContain('07:45');
+  });
+
+  it('names only hour and minute of the next try, also shortly before midnight', () => {
+    const lastAttemptAt = '2026-12-31T22:54:00Z';
+    page = start(
+      { now: () => new Date('2026-12-31T22:55:00Z') },
+      new FixtureClient(small({ sources: [{ ...FAILED, lastAttemptAt }] })),
+    );
+    expect(plain('source-notice-next')).toBe('Die Seite versucht es spätestens um 00:09 wieder.');
+  });
+
   it('covers a load that broke as a whole', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const idle = source({ id: 'tirol-ogd', status: 'idle', recordCount: 0, lastSuccessAt: null });
@@ -301,6 +319,22 @@ describe('for a screen reader', () => {
       expect(spoken()).not.toBe(before);
     }
   });
+
+  it('gets the news of the time with the window for the comparison', () => {
+    const { emit } = show({ sources: [TYROL] });
+    for (const index of [0, 1]) {
+      document.querySelectorAll<HTMLElement>('.card-open')[index]?.click();
+      click('compare-toggle');
+      click('detail-back');
+      vi.advanceTimersByTime(20);
+    }
+    click('compare-open');
+    expect(all('compare-dialog')).toHaveLength(1);
+    emit({ sources: [FAILED] });
+    expect(spoken()).toBe('');
+    click('dialog-close');
+    expect(spoken()).toContain('Tirol');
+  });
 });
 
 describe('the buttons', () => {
@@ -407,6 +441,44 @@ describe('the pictures of the map', () => {
     expect(isShown()).toBe(false);
   });
 
+  it('come back in every gap when they load again, with one new load', () => {
+    show({ sources: [TYROL] });
+    const redraw = vi.spyOn(L.TileLayer.prototype, 'redraw');
+    const broken = new Set<Element>();
+    const answered = new Set<Element>();
+    const pictures = (): Element[] => [...document.querySelectorAll('img.leaflet-tile')];
+    /** Answers every picture that still loads. */
+    const answer = (type: 'load' | 'error'): void => {
+      for (const picture of pictures().filter((entry) => !answered.has(entry))) {
+        answered.add(picture);
+        if (type === 'error') broken.add(picture);
+        picture.dispatchEvent(new Event(type));
+      }
+    };
+    const gaps = (): number => pictures().filter((picture) => broken.has(picture)).length;
+    answer('error');
+    expect(gaps()).toBeGreaterThan(3);
+    expect(isShown()).toBe(true);
+    page?.app.map.map.panBy([256, 0], { animate: false });
+    expect(pictures().some((picture) => !answered.has(picture))).toBe(true);
+    answer('load');
+    expect(redraw).toHaveBeenCalledOnce();
+    answer('load');
+    expect([gaps(), isShown()]).toEqual([0, false]);
+    expect(redraw).toHaveBeenCalledOnce();
+  });
+
+  it('do not load again and again while most of them fail', () => {
+    show({ sources: [TYROL] });
+    const redraw = vi.spyOn(L.TileLayer.prototype, 'redraw');
+    report('loading', ...failed, 'load');
+    report('loading', 'tileload', 'load');
+    expect(redraw).toHaveBeenCalledOnce();
+    report(...failed, 'tileload', 'load');
+    expect(isShown()).toBe(true);
+    expect(redraw).toHaveBeenCalledOnce();
+  });
+
   it('leave the word to the offline message and load again after it', async () => {
     const redraw = vi.spyOn(L.TileLayer.prototype, 'redraw');
     const { emit } = show({ sources: [TYROL] });
@@ -424,5 +496,7 @@ describe('the pictures of the map', () => {
     expect(redraw).toHaveBeenCalledTimes(2);
     report('tileload', 'load');
     expect(isShown()).toBe(false);
+    // The button has already loaded all of them again.
+    expect(redraw).toHaveBeenCalledTimes(2);
   });
 });

@@ -129,14 +129,16 @@ function sentences(tr: Translator, failures: Failure[], now: Date): [data: strin
 
 /**
  * When the next refresh starts at the latest. It loads all sources. The weather can have a try of
- * its own in between, so its last try says nothing about the refresh.
+ * its own in between, so its last try says nothing about the refresh. A later time than the longest
+ * wait is from before the clock was set back: then the time is not known.
  */
 function nextTry({ sources }: Snapshot, now: Date): string | null {
   const tries = sources.flatMap(({ provides, lastAttemptAt }) =>
     provides.includes('weather') || lastAttemptAt === null ? [] : [Date.parse(lastAttemptAt)],
   );
   const next = Math.max(...tries) + REFRESH_MS;
-  return next > now.getTime() ? new Date(next).toISOString() : null;
+  const wait = next - now.getTime();
+  return wait > 0 && wait <= REFRESH_MS ? new Date(next).toISOString() : null;
 }
 
 export function createSourceNotice(actions: NoticeActions): SourceNotice {
@@ -232,7 +234,8 @@ export function createSourceNotice(actions: NoticeActions): SourceNotice {
       failed = new Set(failures.map(({ source }) => source.id));
       lines = sentences(tr, failures, now);
       const next = nextTry(snapshot, now);
-      draw(tr, next && timeText(tr, next, now));
+      // At most 15 minutes ahead, so it needs no day, also shortly before midnight.
+      draw(tr, next && tr.clock(next));
       speak(data);
     },
     count: () => failed.size,
