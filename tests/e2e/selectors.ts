@@ -87,6 +87,9 @@ export const TEST_IDS = {
   weatherPopup: 'weather-popup',
   /** The same inside the details of a snow station. */
   stationWeather: 'station-weather',
+  /** The measured depths of the last days. */
+  stationHistory: 'snow-history',
+  stationHistoryMonth: 'snow-history-month',
 } as const;
 
 export type TestId = keyof typeof TEST_IDS;

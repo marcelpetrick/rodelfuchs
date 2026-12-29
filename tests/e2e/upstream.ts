@@ -98,6 +98,35 @@ const TAWES = [
   { id: '11320', name: 'TESTBRUCK', lat: 47.26, lon: 11.3842, altitude: 578, snow: 0 },
 ];
 
+/** One reading at noon of each day, 2 cm less each day. The third day before now has none. */
+function snowHistory(url: URL): Answer {
+  const id = url.searchParams.get('station_ids');
+  const first = Date.parse(url.searchParams.get('start') ?? '');
+  const days = (Date.now() - first) / (24 * 60 * MINUTE);
+  const noons = Array.from({ length: Math.floor(days) }, (_, day) => day);
+  const at = (day: number): Date => new Date(first + (day * 24 + 12) * 60 * MINUTE);
+  return json({
+    timestamps: noons.map((day) => `${at(day).toISOString().slice(0, 16)}+00:00`),
+    features: [
+      {
+        type: 'Feature',
+        properties: {
+          parameters: {
+            SCHNEE: {
+              name: 'Schneehöhe',
+              unit: 'cm',
+              data: noons.map((day) =>
+                noons.length - day === 3 ? null : 24 + 2 * (noons.length - day),
+              ),
+            },
+          },
+          station: id,
+        },
+      },
+    ],
+  });
+}
+
 function geosphere(url: URL): Answer {
   if (url.pathname.endsWith('/metadata')) {
     return json({
@@ -120,6 +149,7 @@ function geosphere(url: URL): Answer {
       })),
     });
   }
+  if (url.pathname.includes('/station/historical/')) return snowHistory(url);
   const wanted = (url.searchParams.get('parameters') ?? 'SCHNEE').split(',');
   const reading = (name: string, snow: number): object => {
     if (name === 'SCHNEE') return { name: 'Schneehöhe', unit: 'cm', data: [snow] };

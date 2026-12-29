@@ -23,9 +23,9 @@ export function createHistorySource(): HistorySource {
     load(id, days) {
       const now = Date.now();
       const date = (time: number): string => new Date(time).toISOString().slice(0, 10);
-      // One day more: the first day in Munich begins before the one in UTC. The answer ends at the
-      // start of today; the value of today comes from the station itself.
-      const span = `&start=${date(now - (days + 1) * DAY_MS)}&end=${date(now)}`;
+      // One day more on both sides: a day in Munich begins before the one in UTC, and the answer
+      // ends at the start of the day that "end" names.
+      const span = `&start=${date(now - (days + 1) * DAY_MS)}&end=${date(now + DAY_MS)}`;
       return answers.ask(
         `${id}/${days}`,
         `${URL_START}&station_ids=${id}${span}&output_format=geojson`,

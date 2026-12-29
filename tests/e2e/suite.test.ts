@@ -1112,6 +1112,37 @@ test('a snow station loads its forecast when somebody opens it', async () => {
   assert.deepEqual(await axeFindings(), []);
 });
 
+test('a snow station shows its measured history, apart from the forecast', async () => {
+  const asked = (): string[] =>
+    upstream.requests.filter((url) => url.includes('/station/historical/'));
+  const bars = async (kind: string): Promise<number> =>
+    (await all(`[data-testid="snow-history-chart"] .history-${kind}`)).length;
+  await openBetweenStations('s', 'en');
+  await browser.driver.get('about:blank');
+  await browser.driver.get(`${site.url}#map=12/47.4994/11.7067&lang=en&layers=s`);
+  await until('the station opens', async () => {
+    const [marker] = await all('.leaflet-marker-icon.station');
+    if (!marker) return null;
+    await browser.driver.executeScript('arguments[0].click()', marker);
+    return (await all(css('stationHistory'))).length > 0;
+  });
+  await until('the bars are there', async () => (await bars('bar')) > 0);
+  assert.deepEqual([await bars('bar'), await bars('gap')], [7, 1]);
+  assert.match(await textOf('stationHistory'), /Measured: 24 cm/);
+  assert.match(await textOf('stationWeather'), /model/i);
+  assert.equal(asked().length, 1);
+  assert.deepEqual(await axeFindings(), []);
+  await browser.resize(320, 640);
+  await browser.driver.executeScript('arguments[0].click()', await visible('stationHistoryMonth'));
+  await until('30 days are there', async () => (await bars('bar')) > 20);
+  assert.equal(asked().length, 2);
+  const [width, content] = await browser.driver.executeScript<number[]>(
+    'return [innerWidth, document.documentElement.scrollWidth]',
+  );
+  assert.ok((content ?? 0) <= (width ?? 0), `${content} px in ${width} px`);
+  assert.deepEqual(browser.errors, []);
+});
+
 test('without a forecast every field says "no data"', async () => {
   await openBetweenStations('-');
   upstream.faults.set(FORECAST_HOST, 'http-500');

@@ -39,7 +39,7 @@ it('asks for the depth of one station, from the whole first day on', async () =>
     parameters: 'SCHNEE',
     station_ids: '11339',
     start: '2026-12-21',
-    end: '2026-12-29',
+    end: '2026-12-30',
     output_format: 'geojson',
   });
   await source.load('11339', 30);
