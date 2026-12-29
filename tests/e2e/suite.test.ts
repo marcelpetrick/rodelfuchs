@@ -212,10 +212,17 @@ test('the handle and the links to a source have room for a finger (REQ-058)', as
 test('on a phone the price and the route come first, and two places fit side by side (REQ-092)', async () => {
   await browser.resize(360, 780);
   await open();
-  // Without the bar of the comparison, which takes a part of the list later.
-  const height = await browser.driver.executeScript<number>(
-    `return document.querySelector('.panel-body').clientHeight`,
-  );
+  // Without the bar of the comparison, which takes a part of the list later. After a new window
+  // size the list slides to its height, so two looks must see the same.
+  let height = 0;
+  await until('the list has its height', async () => {
+    const before = height;
+    height = await browser.driver.executeScript<number>(
+      `return document.querySelector('.panel').getAnimations().length > 0
+         ? 0 : document.querySelector('.panel-body').clientHeight`,
+    );
+    return height > 0 && height === before;
+  });
   let first = '';
   for (const index of [0, 1]) {
     // The order can change while data arrives, so the second place is named by its id.
