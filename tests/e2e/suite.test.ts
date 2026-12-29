@@ -212,6 +212,10 @@ test('the handle and the links to a source have room for a finger (REQ-058)', as
 test('on a phone the price and the route come first, and two places fit side by side (REQ-092)', async () => {
   await browser.resize(360, 780);
   await open();
+  // Without the bar of the comparison, which takes a part of the list later.
+  const height = await browser.driver.executeScript<number>(
+    `return document.querySelector('.panel-body').clientHeight`,
+  );
   for (const index of [0, 1]) {
     await until('a card opens', () =>
       browser.driver.executeScript<boolean>(
@@ -223,18 +227,18 @@ test('on a phone the price and the route come first, and two places fit side by 
       ),
     );
     await visible('detail');
-    const [price, route, height] = await browser.driver.executeScript<number[]>(
+    const [price, route] = await browser.driver.executeScript<number[]>(
       `const list = document.querySelector('.panel-body');
        const start = list.getBoundingClientRect().top - list.scrollTop;
        const end = (name) => document.querySelector(name).getBoundingClientRect().bottom - start;
-       return [end(arguments[0] + ' strong'), end(arguments[1]), list.clientHeight];`,
+       return [end(arguments[0] + ' strong'), end(arguments[1])];`,
       css('detailPrice'),
       css('directions'),
     );
     const where = `place ${index}: price ${price}, route ${route}, list ${height} px`;
     assert.ok((price ?? 0) < (route ?? 0), where);
     // At most one swipe over the height of the list.
-    assert.ok((route ?? Infinity) <= 2 * (height ?? 0), where);
+    assert.ok((route ?? Infinity) <= 2 * height, where);
     await browser.driver.executeScript(
       'document.querySelector(arguments[0]).click()',
       css('compareToggle'),

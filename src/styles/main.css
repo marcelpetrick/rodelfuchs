@@ -619,6 +619,7 @@ main {
 
 select {
   min-width: 0;
+  max-width: 100%;
   min-height: 44px;
   padding: 0 10px;
   border: 1px solid var(--control);
@@ -1736,12 +1737,18 @@ select {
 }
 
 .weather-quick {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  /* A long word like "Aujourd’hui" takes room from the others. */
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
   gap: 4px;
 
+  /* Large words take a new line. */
+  @media (max-width: 19.9em) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
   .chip {
-    /* A long word like "Aujourd’hui" takes room from the others. Large words take a new line. */
     flex: 1 1 0;
     min-width: min-content;
     justify-content: center;
@@ -2531,6 +2538,8 @@ select {
 
 .form {
   display: grid;
+  /* A long choice in a list must not widen the window. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -2821,14 +2830,20 @@ legend {
 
   /* Two places fit beside the names. */
   @media (max-width: 480px) {
+    /* A long name like "Maximiliansanlagen" must not push the second place out of view. */
     th,
     td {
-      min-width: 100px;
-      padding-inline: 6px;
+      min-width: 92px;
+      padding-inline: 6px 4px;
+      font-size: 0.8125rem;
+      hyphens: auto;
+      overflow-wrap: anywhere;
     }
 
     tr > :first-child {
+      min-width: 0;
       padding-inline: 0 4px;
+      overflow-wrap: normal;
       font-size: 0.75rem;
     }
   }
