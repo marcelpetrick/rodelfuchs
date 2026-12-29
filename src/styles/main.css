@@ -245,6 +245,17 @@ main {
     white-space: nowrap;
   }
 
+  &.has-failed {
+    border-color: var(--partial);
+    background: var(--fox-soft);
+
+    .icon {
+      margin-right: 3px;
+      vertical-align: -2px;
+      color: var(--partial);
+    }
+  }
+
   &.is-loading .icon {
     animation: pulse 1.2s ease-in-out infinite;
   }
@@ -871,6 +882,41 @@ select {
   }
 }
 
+/* A download does not work: the first thing in the list */
+.source-notice {
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-color: var(--partial);
+  background: var(--fox-soft);
+  font-size: 0.875rem;
+  line-height: 1.4;
+
+  > .icon {
+    color: var(--partial);
+  }
+
+  > div {
+    min-width: 0;
+  }
+
+  p + p {
+    margin-top: 6px;
+  }
+}
+
+.source-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.source-notice-next {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 .button,
 .chip {
   display: inline-flex;
@@ -1419,6 +1465,17 @@ select {
     align-items: center;
     gap: 8px;
   }
+}
+
+/* The pictures of the map do not load. A tap goes through to the map. */
+.map-note {
+  grid-column: 1 / -1;
+  padding: 3px 10px;
+  border: 1px solid var(--partial);
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 0.75rem;
+  pointer-events: none;
 }
 
 /* The snow map */
@@ -2985,6 +3042,13 @@ legend {
   }
 }
 
+/* The list below stays in reach on a small phone. */
+@media (max-width: 480px) {
+  .source-notice {
+    font-size: 0.8125rem;
+  }
+}
+
 @media (max-width: 359px) {
   .toolbar .brand img {
     width: 30px;
@@ -3157,6 +3221,13 @@ legend {
   }
 }
 
+/* The note about the pictures needs up to two lines below the slider. */
+@media (max-width: 56.24em) and (min-height: 300.02px) {
+  .map-overlay:has(.map-note:not([hidden])) .weather-key {
+    max-height: max(36px, calc(100dvh - var(--toolbar) - var(--sheet) - 162px));
+  }
+}
+
 /* No room for the scale beside the slider and the sources. */
 @media (max-width: 56.24em) {
   .map:has(.leaflet-weather-pane path[fill]) .leaflet-control-scale {
@@ -3208,6 +3279,11 @@ legend {
 
 /* A phone with 200 % zoom. */
 @media (max-width: 300px) {
+  /* The words need its room. */
+  .source-notice > .icon {
+    display: none;
+  }
+
   .toolbar {
     padding-inline: 4px;
   }
@@ -3411,6 +3487,8 @@ legend {
   .search,
   .quick,
   .star,
+  .source-notice-actions,
+  .source-notice-next,
   .compare-bar,
   .toast,
   .tooltip,

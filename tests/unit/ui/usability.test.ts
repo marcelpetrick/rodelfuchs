@@ -9,7 +9,6 @@ import {
   FixtureClient,
   NOW,
   observation,
-  source,
   station,
   trip,
   weather,
@@ -308,37 +307,6 @@ describe('quick filters', () => {
     ]);
     click('quick-smallChildren');
     expect(all('low-snow')).toHaveLength(0);
-  });
-});
-
-describe('missing data', () => {
-  const failed = (id: string, name: string, provides: 'weather' | 'stations') =>
-    source({ id, name, provides: [provides], status: 'error', error: 'http' });
-
-  it('has a name', () => {
-    const { emit } = show([place('a', { weather: null })], { sources: [source()] });
-    expect(all('missing-data')).toHaveLength(0);
-    emit({ sources: [failed('w', 'Modell', 'weather')] });
-    expect(text('missing-data')).toBe('Wetter fehlt gerade');
-    emit({ sources: [failed('w', 'Modell', 'weather'), failed('s', 'Netz', 'stations')] });
-    expect(text('missing-data')).toBe('Gerade fehlt: Wetter, Netz');
-    // A new try does not bring the data yet.
-    emit({
-      sources: [failed('w', 'Modell', 'weather'), failed('s', 'Netz', 'stations')].map((entry) => ({
-        ...entry,
-        status: 'loading' as const,
-      })),
-    });
-    expect(text('missing-data')).toBe('Gerade fehlt: Wetter, Netz');
-    emit({ sources: [failed('s', 'Netz', 'stations')], online: false });
-    expect(all('missing-data')).toHaveLength(0);
-  });
-
-  it('is not claimed while every place still has its saved weather', () => {
-    show([place('a')], {
-      sources: [{ ...failed('w', 'Modell', 'weather'), status: 'stale' }],
-    });
-    expect(all('missing-data')).toHaveLength(0);
   });
 });
 

@@ -51,8 +51,6 @@ export interface ListModel {
   /** True until the first forecast, the first status or the end of the first load. */
   firstLoad?: boolean;
   now: Date;
-  /** Says which live data is missing; null = nothing. */
-  missing: string | null;
 }
 
 /** An older forecast shows the time when it was loaded. */
@@ -605,9 +603,6 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
       'p',
       { class: 'muted', attrs: { 'data-testid': 'list-count' } },
       tr.t('list.count', { pass: pass.length, check: check.length }),
-      model.missing !== null && ' · ',
-      model.missing !== null &&
-        h('strong', { attrs: { 'data-testid': 'missing-data' } }, model.missing),
       ' · ',
       h(
         'span',

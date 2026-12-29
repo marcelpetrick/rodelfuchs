@@ -31,7 +31,9 @@ describe('the chip of the sources', () => {
 
   it('shows the time as soon as every source is loaded, and keeps the count', () => {
     page = start();
-    expect(words()).toEqual(['2/5 Quellen geladen', 'Zuletzt geladen: 25.12., 07:20']);
+    expect(words()).toEqual(['1 Quelle gestört', '2/5 Quellen geladen']);
+    page.emit({ sources: [source(), source({ id: 'b', status: 'stale' })] });
+    expect(words()).toEqual(['1/2 Quellen geladen', 'Zuletzt geladen: 25.12., 07:20']);
     page.emit({ sources: LOADED });
     expect(words()).toEqual(['Geladen: 25.12., 07:20', '2/2 Quellen geladen']);
     expect(byId('progress').textContent).toBe('2/2 Quellen geladen');
@@ -42,7 +44,7 @@ describe('the chip of the sources', () => {
     page.emit({ sources: LOADED, loading: true });
     expect(words()[0]).toBe('2/2 Quellen geladen');
     page.emit({ sources: [source(), source({ id: 'b', status: 'error', error: 'timeout' })] });
-    expect(words()[0]).toBe('1/2 Quellen geladen');
+    expect(words()).toEqual(['1 Quelle gestört', '1/2 Quellen geladen']);
     page.emit({ sources: LOADED, lastSuccessAt: null });
     expect(words()).toEqual(['2/2 Quellen geladen', 'Noch keine Live-Daten']);
     page.emit({ sources: [] });

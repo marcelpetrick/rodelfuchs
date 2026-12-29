@@ -20,6 +20,8 @@ export interface MapEvents {
   /** The Enter key on the map itself means its centre. */
   onEnter(point: LatLon): void;
   onMove(view: MapViewState): void;
+  /** The pictures of the map stop loading, or load again. */
+  onPictures(work: boolean): void;
 }
 
 export interface MapData {
@@ -52,6 +54,8 @@ const REDUCED = '(prefers-reduced-motion: reduce)';
 
 type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
 const GAP = 8;
+/** So many pictures of the map must fail before the page says so. One gap can be chance. */
+const SEVERAL = 3;
 /** At least this many pixels stay free for the points of "fit". */
 const LEAST_ROOM = 40;
 
@@ -137,6 +141,10 @@ export class MapView {
   private readonly origin: L.Marker;
   private readonly line = L.layerGroup();
   private readonly zoomControl = L.control.zoom({ position: 'topright' });
+  private readonly pictures: L.TileLayer;
+  private havePictures = true;
+  /** The pictures since the map last began to load some. "before" = failed while none loaded. */
+  private count = { failed: 0, loaded: 0, before: 0 };
 
   constructor(
     container: HTMLElement,
@@ -156,12 +164,14 @@ export class MapView {
     this.map.attributionControl.setPrefix(
       '<a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>',
     );
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    this.pictures = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution:
         '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · ' +
         '<a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>',
-    }).addTo(this.map);
+    });
+    this.watchPictures();
+    this.pictures.addTo(this.map);
     this.zoomControl.addTo(this.map);
     L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(this.map);
     // Sledding places always lie above the stations.
@@ -371,8 +381,39 @@ export class MapView {
     this.entries[kind].get(id)?.marker.getElement()?.focus({ preventScroll: true });
   }
 
+  /** Asks again for the pictures after a failure. Leaflet itself leaves the gaps. */
+  reloadPictures(): void {
+    if (this.havePictures) return;
+    this.count = { failed: 0, loaded: 0, before: 0 };
+    this.pictures.redraw();
+  }
+
   resize(): void {
     this.map.invalidateSize({ animate: false });
+  }
+
+  private watchPictures(): void {
+    const tell = (work: boolean): void => {
+      if (work === this.havePictures) return;
+      this.havePictures = work;
+      this.events.onPictures(work);
+    };
+    this.pictures.on({
+      loading: () => {
+        // While none loads, the errors of several small moves count together.
+        const { failed, loaded, before } = this.count;
+        this.count = { failed: 0, loaded: 0, before: loaded > 0 ? 0 : before + failed };
+      },
+      tileerror: () => {
+        this.count.failed += 1;
+        if (this.count.before + this.count.failed >= SEVERAL) tell(false);
+      },
+      tileload: () => (this.count.loaded += 1),
+      // All pictures in view have come or failed.
+      load: () => {
+        if (this.count.loaded > 0 && this.count.failed < SEVERAL) tell(true);
+      },
+    });
   }
 
   private reducedMotion(): boolean {

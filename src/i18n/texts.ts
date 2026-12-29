@@ -859,9 +859,6 @@ export const TEXTS = {
     'These hills have hardly any snow now. There is more in the mountains.',
   ],
   'list.lowSnowAction': ['Berge zeigen', 'Show mountains'],
-  'missing.weather': ['Wetter fehlt gerade', 'Weather is missing right now'],
-  'missing.weatherName': ['Wetter', 'weather'],
-  'missing.several': ['Gerade fehlt: {names}', 'Missing right now: {names}'],
   'sources.technical': ['Technik', 'Technical details'],
   'about.timeline': ['Alle Versionen mit Bild', 'All versions with pictures'],
   'about.missingPlace': [
@@ -939,6 +936,50 @@ export const TEXTS = {
   'filters.show.one': ['{count} Ort zeigen', 'Show {count} place'],
   'filters.show.none': ['Kein Ort übrig', 'No place left'],
   'list.start': ['Luftlinie ab {origin}', 'Straight line from {origin}'],
+
+  // When a download does not work
+  'progress.failed': ['{count} Quellen gestört', '{count} sources failed'],
+  'progress.failed.one': ['{count} Quelle gestört', '{count} source failed'],
+  'progress.offline': ['Offline', 'Offline'],
+  'notice.failed': ['Lädt gerade nicht: {names}.', 'Not loading right now: {names}.'],
+  'notice.why.offline': ['Keine Internetverbindung.', 'No internet connection.'],
+  'notice.why.timeout': ['Es hat zu lange gedauert.', 'It took too long.'],
+  'notice.why.limit': ['Es gab zu viele Anfragen.', 'There were too many requests.'],
+  'notice.why.http': ['Die Quelle meldet einen Fehler.', 'The source reports an error.'],
+  'notice.why.malformed': ['Die Antwort war nicht lesbar.', 'The answer could not be read.'],
+  'notice.why.network': ['Die Quelle ist nicht erreichbar.', 'The source cannot be reached.'],
+  'notice.why.page': ['Auf dieser Seite gab es einen Fehler.', 'There was an error on this page.'],
+  'notice.values': [
+    'Du siehst die letzten Werte, geladen: {time}.',
+    'You see the last values, loaded: {time}.',
+  ],
+  'notice.partly': [
+    'Für manche Orte fehlen Werte. Die anderen sind geladen: {time}.',
+    'Some places have no values. The others are loaded: {time}.',
+  ],
+  'notice.none': ['Diese Werte fehlen.', 'These values are missing.'],
+  'notice.next': [
+    'Die Seite versucht es spätestens um {time} wieder.',
+    'The page tries again at {time} at the latest.',
+  ],
+  'notice.details': ['Details', 'Details'],
+  'notice.tooEarly': [
+    'Der letzte Versuch war gerade erst. In einer Minute geht es wieder.',
+    'The last try was only just now. Try again in a minute.',
+  ],
+  'notice.end': ['Das Laden klappt wieder.', 'Loading works again.'],
+  'notice.data.weather': ['Wetter', 'weather'],
+  'notice.data.tyrol': ['Schneestationen in Tirol', 'snow stations in Tyrol'],
+  'notice.data.southTyrol': ['Schneestationen in Südtirol', 'snow stations in South Tyrol'],
+  'notice.data.austria': ['Schneestationen in Österreich', 'snow stations in Austria'],
+  'notice.data.reports': ['Schneemeldungen aus Südtirol', 'snow reports from South Tyrol'],
+  'notice.data.runs': ['Rodelbahnen in Südtirol', 'sled runs in South Tyrol'],
+  'notice.data.stations': ['Schneestationen ({name})', 'snow stations ({name})'],
+  'notice.data.destinations': ['Rodelbahnen ({name})', 'sled runs ({name})'],
+  'map.noPictures': [
+    'Die Kartenbilder laden gerade nicht.',
+    'The map pictures do not load right now.',
+  ],
 } as const satisfies Record<string, readonly [de: string, en: string]>;
 
 export type TextKey = keyof typeof TEXTS;

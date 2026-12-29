@@ -60,6 +60,7 @@ import {
 import { settingsStore, type SettingsChange } from './settings-store';
 import { createSnowHistory } from './snow-history';
 import { createSnowMap } from './snow-map';
+import { createSourceNotice } from './source-notice';
 import { renderToolbar, type ToolbarActions } from './toolbar';
 import { createWeatherMap, type WeatherMapData } from './weather-map';
 import {
@@ -204,6 +205,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const legendBox = h('details', { class: 'legend', attrs: { 'data-testid': 'legend' } });
   const startView = (): typeof START_VIEW => (wide() ? START_VIEW : START_VIEW_PHONE);
   const overlay = h('div', { class: 'map-overlay' }, distanceBox, legendBox);
+  const mapNote = h('p', { class: 'map-note', attrs: { 'data-testid': 'map-note', hidden: true } });
+  let havePictures = true;
   const handle = h('button', {
     class: 'sheet-handle',
     attrs: { type: 'button', 'data-testid': 'sheet-handle', 'aria-controls': 'panel-body' },
@@ -211,6 +214,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   const banner = h('div', { class: 'banner', attrs: { 'data-testid': 'banner', hidden: true } });
   const body = h('div', { class: 'panel-body', attrs: { id: 'panel-body' } });
   const compareBar = h('div', { class: 'compare-bar', attrs: { hidden: true } });
+  const sourceNotice = createSourceNotice({
+    retry: () => void refresh('notice.tooEarly'),
+    details: () => openSources(),
+  });
   const panel = h(
     'section',
     { class: 'panel', attrs: { 'data-testid': 'panel', 'aria-labelledby': 'list-title' } },
@@ -240,7 +247,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (!wide() && sheet.state === 'full') sheet.set('half');
     return mapBox;
   });
-  root.replaceChildren(skip, skipToMap, header, h('main', {}, panel, mapBox, overlay), live);
+  root.replaceChildren(
+    skip,
+    skipToMap,
+    header,
+    h('main', {}, panel, mapBox, overlay),
+    live,
+    sourceNotice.spoken,
+  );
 
   let toastTimer = 0;
   /** The line for messages in the open window, which covers the toast. */
@@ -296,6 +310,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       writeUrl();
       wantWeather();
     },
+    onPictures: (work) => {
+      havePictures = work;
+      renderNotice();
+    },
   });
   const sheet = new Sheet(panel, handle, () => map.resize());
   const search = createSearch({
@@ -337,7 +355,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     handle.addEventListener(type, () => (madeRoom = false));
   }
   legendBox.before(snowMap.button, weatherMap.button);
-  overlay.append(snowMap.key, weatherMap.key);
+  overlay.append(snowMap.key, weatherMap.key, mapNote);
   // Who walks with the keyboard must see where the focus is. A finger has seen its target.
   for (const box of [mapBox, overlay]) {
     box.addEventListener('focusin', ({ target }) => {
@@ -549,7 +567,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const lost = active instanceof HTMLElement && body.contains(active) && !box.contains(active);
     const follow = lost && mustFollow(active);
     const scroll = body.scrollTop;
-    for (const old of body.querySelectorAll('.view > :not(.search)')) old.remove();
+    for (const old of body.querySelectorAll('.view > :not(.search, .source-notice)')) old.remove();
     box.before(...parts.slice(0, 1));
     box.after(...parts.slice(1));
     body.scrollTop = scroll;
@@ -700,24 +718,22 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     writeUrl();
   }
 
-  /** Names the live data that is missing right now. Offline has its own message. */
-  function missingData(): string | null {
-    if (!snapshot.online) return null;
-    const noWeather =
-      snapshot.sources.some(
-        ({ provides, error }) => provides.includes('weather') && error !== null,
-      ) && trips.some(({ weather, destination: { id } }) => weather === null && requested.has(id));
-    const others = snapshot.sources
-      // During a new try the data is still missing.
-      .filter(
-        ({ provides, status, error }) =>
-          (status === 'error' || (status === 'loading' && error !== null)) &&
-          !provides.includes('weather'),
-      )
-      .map(({ name }) => name);
-    if (others.length === 0) return noWeather ? tr.t('missing.weather') : null;
-    const names = [noWeather && tr.t('missing.weatherName'), ...others].filter(Boolean);
-    return tr.t('missing.several', { names: names.join(', ') });
+  /** The list must not jump under the finger when the notice above it comes or goes. */
+  function renderNotice(): void {
+    const { scrollTop, scrollHeight } = body;
+    sourceNotice.update({
+      tr,
+      snapshot,
+      now: deps.now(),
+      forecasts: trips
+        .filter(({ destination: { id } }) => requested.has(id))
+        .map(({ weather }) => weather?.fetchedAt ?? null),
+      canSpeak: document.querySelector('dialog[open]') === null,
+    });
+    if (scrollTop > 0) body.scrollTop = scrollTop + body.scrollHeight - scrollHeight;
+    mapNote.textContent = tr.t('map.noPictures');
+    // Offline has one message for everything.
+    mapNote.hidden = havePictures || !snapshot.online;
   }
 
   function flip(list: string[], id: string): string[] {
@@ -791,7 +807,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           settings.family = structuredClone(DEFAULT_FAMILY);
           changed({ filters: settings.filters, family: settings.family });
         },
-        closed: () => (filterWindow = null),
+        closed: () => {
+          filterWindow = null;
+          renderNotice();
+        },
       },
     );
   }
@@ -800,7 +819,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     sourceWindow = openSourceWindow(tr, snapshot, {
       clearCache: () => void clearCache(),
       refresh: () => void refresh(),
-      closed: () => (sourceWindow = null),
+      closed: () => {
+        sourceWindow = null;
+        renderNotice();
+      },
     });
   }
 
@@ -817,12 +839,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     );
   }
 
-  async function refresh(): Promise<void> {
+  async function refresh(tooEarly: TextKey = 'refresh.cooldown'): Promise<void> {
     if (!client) return;
     announce(tr.t('refresh.started'));
+    map.reloadPictures();
     try {
       const started = await client.refresh();
-      if (!started) announce(tr.t('refresh.cooldown'));
+      if (!started) announce(tr.t(tooEarly));
       else if (snapshot.loading) awaitingRefresh = true;
       else announceRefresh();
     } catch {
@@ -911,7 +934,11 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
 
   const toolbarActions: ToolbarActions = {
     help: () =>
-      openDialog(tr, { title: tr.t('help.title'), testid: 'help-dialog' }, renderHelp(tr)),
+      openDialog(
+        tr,
+        { title: tr.t('help.title'), testid: 'help-dialog', onClose: renderNotice },
+        renderHelp(tr),
+      ),
     language: (lang) => {
       void setLanguage(lang, () => {
         picked = lang;
@@ -935,7 +962,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     about: () =>
       openDialog(
         tr,
-        { title: tr.t('about.title'), testid: 'about-dialog', shape: 'wide' },
+        {
+          title: tr.t('about.title'),
+          testid: 'about-dialog',
+          shape: 'wide',
+          onClose: renderNotice,
+        },
         renderAbout(tr, snapshot.sources),
       ),
     filters: openFilters,
@@ -961,6 +993,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         snowing: snowing(),
         measuring,
         updated: updatedText(),
+        failed: sourceNotice.count(),
       },
       toolbarActions,
     );
@@ -1034,7 +1067,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       : tr.t('progress.never');
 
   function show(view: string, parts: Child[]): void {
-    replaceContent(body, h('div', { class: 'view', attrs: { 'data-testid': view } }, ...parts));
+    // The notice stands in the list. A place that somebody prints needs its words too.
+    const paper = view !== 'list' && sourceNotice.paper();
+    replaceContent(
+      body,
+      h('div', { class: 'view', attrs: { 'data-testid': view } }, ...parts, paper),
+    );
   }
 
   function listParts(): HTMLElement[] {
@@ -1048,7 +1086,6 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         loading: snapshot.loading,
         firstLoad: firstLoad && problem === null,
         now: deps.now(),
-        missing: missingData(),
         paging,
         search: typed(),
         updated: updatedText(),
@@ -1138,7 +1175,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       if (search.said() !== searchResult()) search.say('');
       const parts = listParts();
       if (search.box.isConnected) drawAroundSearch(parts);
-      else show('list', [...parts.slice(0, 1), search.box, ...parts.slice(1)]);
+      else show('list', [sourceNotice.box, ...parts.slice(0, 1), search.box, ...parts.slice(1)]);
     }
     paging.keep = undefined;
     const quick = body.querySelector('.quick');
@@ -1190,6 +1227,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     skipToMap.textContent = tr.t('app.skipMap');
     mapBox.setAttribute('aria-label', tr.t('app.mapLabel'));
     handle.replaceChildren(h('span', {}), hiddenText(tr.t('list.toggle')));
+    renderNotice();
     renderHeader();
     drawLegend();
     renderDistance();
@@ -1201,6 +1239,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   function onSnapshot(next: Snapshot): void {
     const { failure } = next.worker;
     if (failure && failure !== snapshot.worker.failure) report(failure.message, 'worker');
+    if (next.online && !snapshot.online) map.reloadPictures();
     snapshot = next;
     firstLoad &&=
       next.loading && Object.keys(next.weather).length + next.liveDestinations.length === 0;
@@ -1216,6 +1255,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       for (const { id } of fresh) requested.add(id);
       client?.requestWeather(fresh.map(({ id, location: place }) => ({ id, location: place })));
     }
+    renderNotice();
     renderHeader();
     renderPanel();
     renderMap();

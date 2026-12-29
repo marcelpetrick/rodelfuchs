@@ -558,9 +558,6 @@ const texts = {
   'list.lowSnow':
     'Ces collines n’ont presque pas de neige en ce moment. Il y en a plus en montagne.',
   'list.lowSnowAction': 'Voir la montagne',
-  'missing.weather': 'La météo manque en ce moment',
-  'missing.weatherName': 'météo',
-  'missing.several': 'Il manque en ce moment : {names}',
   'sources.technical': 'Technique',
   'about.timeline': 'Toutes les versions en images',
   'about.missingPlace': 'Signaler un site manquant (compte GitHub nécessaire)',
@@ -603,6 +600,36 @@ const texts = {
   'filters.show.one': 'Voir {count} site',
   'filters.show.none': 'Aucun site restant',
   'list.start': 'À vol d’oiseau (départ : {origin})',
+
+  // When a download does not work
+  'progress.failed': 'Sources en échec : {count}',
+  'progress.failed.one': 'Sources en échec : {count}',
+  'progress.offline': 'Hors ligne',
+  'notice.failed': 'Ne se charge pas en ce moment : {names}.',
+  'notice.why.offline': 'Pas de connexion internet.',
+  'notice.why.timeout': 'Cela a pris trop de temps.',
+  'notice.why.limit': 'Il y a eu trop de demandes.',
+  'notice.why.http': 'La source signale une erreur.',
+  'notice.why.malformed': 'La réponse était illisible.',
+  'notice.why.network': 'La source est injoignable.',
+  'notice.why.page': 'Il y a eu une erreur sur cette page.',
+  'notice.values': 'Tu vois les dernières valeurs, chargées : {time}.',
+  'notice.partly':
+    'Pour certains sites, il n’y a pas de valeurs. Les autres sont chargées : {time}.',
+  'notice.none': 'Ces valeurs manquent.',
+  'notice.next': 'La page réessaie au plus tard à {time}.',
+  'notice.details': 'Détails',
+  'notice.tooEarly': 'Le dernier essai vient d’avoir lieu. Réessaie dans une minute.',
+  'notice.end': 'Le chargement fonctionne de nouveau.',
+  'notice.data.weather': 'météo',
+  'notice.data.tyrol': 'stations de neige au Tyrol',
+  'notice.data.southTyrol': 'stations de neige au Tyrol du Sud',
+  'notice.data.austria': 'stations de neige en Autriche',
+  'notice.data.reports': 'bulletins de neige du Tyrol du Sud',
+  'notice.data.runs': 'pistes de luge au Tyrol du Sud',
+  'notice.data.stations': 'stations de neige ({name})',
+  'notice.data.destinations': 'pistes de luge ({name})',
+  'map.noPictures': 'Les images de la carte ne se chargent pas en ce moment.',
 } as const satisfies Record<TextKey, string>;
 
 export default { texts, places };

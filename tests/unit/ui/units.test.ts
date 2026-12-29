@@ -622,7 +622,6 @@ describe('other parts', () => {
           selectedId: 'muster-alm',
           loading: false,
           now: NOW,
-          missing: null,
           updated: '',
           paging: { shown: 30 },
           trips: [

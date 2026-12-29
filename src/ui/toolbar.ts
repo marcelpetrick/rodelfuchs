@@ -18,6 +18,8 @@ export interface ToolbarState {
   measuring: boolean;
   /** When the data was loaded, in words. */
   updated: string;
+  /** How many sources do not work. */
+  failed: number;
 }
 
 /** What the tools do. The page owns the state, the bar only asks. */
@@ -74,7 +76,7 @@ type Rest = Parameters<typeof toolButton> extends [Translator, ...infer R] ? R :
 
 export function renderToolbar(
   header: HTMLElement,
-  { tr, snapshot, filters, theme, snowing, measuring, updated }: ToolbarState,
+  { tr, snapshot, filters, theme, snowing, measuring, updated, failed }: ToolbarState,
   actions: ToolbarActions,
 ): void {
   const tool = (...args: Rest): HTMLElement => toolButton(tr, ...args);
@@ -85,17 +87,17 @@ export function renderToolbar(
   // Everything is there: now the age of the data says more than the number of sources.
   const loadedAt = total > 0 && ok === total && !snapshot.loading && snapshot.lastSuccessAt;
   const count = { attrs: { 'data-testid': 'progress' } };
-  const chip = loadedAt
-    ? [
-        h(
-          'b',
-          {},
-          tr.t('progress.loaded'),
-          ' ',
-          h('span', { class: 'time' }, tr.dateTime(loadedAt)),
-        ),
-        h('small', count, progress),
-      ]
+  const failure = failed > 0 && tr.t('progress.failed', { count: failed });
+  const trouble = snapshot.online ? failure : tr.t('progress.offline');
+  const loaded = loadedAt && [
+    tr.t('progress.loaded'),
+    ' ',
+    h('span', { class: 'time' }, tr.dateTime(loadedAt)),
+  ];
+  // The sign stands inside the words: a phone has no room for one beside them.
+  const news = trouble ? [icon('warn', 13), trouble] : loaded;
+  const chip = news
+    ? [h('b', {}, ...news), h('small', count, progress)]
     : [h('b', count, progress), h('small', {}, updated)];
   const active = countFilters(filters);
   const look = THEMES[theme];
@@ -151,7 +153,7 @@ export function renderToolbar(
     h(
       'button',
       {
-        class: `progress${snapshot.loading ? ' is-loading' : ''}`,
+        class: `progress${snapshot.loading ? ' is-loading' : ''}${trouble ? ' has-failed' : ''}`,
         attrs: {
           type: 'button',
           'data-testid': 'sources',
@@ -160,7 +162,7 @@ export function renderToolbar(
         },
         on: { click: actions.sources },
       },
-      icon('database', 16),
+      !trouble && icon('database', 16),
       h('span', {}, ...chip),
     ),
     h(

@@ -32,6 +32,8 @@ export interface Translator {
    * one. A day without a time of day stays a day: "24.12.2026".
    */
   dateTime(iso: string): string;
+  /** Only the time in Munich, for example "21:40". It stands only for the day of today. */
+  clock(iso: string): string;
   day(iso: string): string;
   /** The short name of the day in Munich, for example "Sa". */
   weekday(iso: string): string;
@@ -95,6 +97,8 @@ export function createTranslator(lang: UiLang): Translator {
     if (yearOf(iso) === yearOf(new Date().toISOString())) return thisYear(iso);
     return (otherYear ??= times({ ...shortTime, year: 'numeric' }))(iso);
   };
+  /** Only the notice about a failed download needs it. */
+  let clock: ((iso: string) => string) | undefined;
   const number = (value: number, digits = 0): string => numbers(digits).format(value);
   return {
     lang,
@@ -114,6 +118,7 @@ export function createTranslator(lang: UiLang): Translator {
     // "+ 0" turns a negative zero into a plain zero.
     temperature: (celsius) => `${number(Math.round(celsius) + 0).replace('-', '−')} °C`,
     dateTime,
+    clock: (iso) => (clock ??= times({ hour: '2-digit', minute: '2-digit' }))(iso),
     day,
     weekday: (iso) => (weekday ??= times({ weekday: 'short' }))(iso),
   };
