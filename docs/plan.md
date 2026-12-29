@@ -4,7 +4,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-29. **v0.15.0 is public** ([proof](release-checklist.md#v0150-2026-12-28)): the last open questions of the page (P17). No step is running. What only a person can do is in [Open for the owner](#open-for-the-owner).
+Status: 2026-12-29. **v0.15.0 is public** ([proof](release-checklist.md#v0150-2026-12-28)): the last open questions of the page (P17). P18 is running. What only a person can do is in [Open for the owner](#open-for-the-owner).
 
 What happened on 2026-12-26:
 
@@ -19,6 +19,20 @@ What happened on 2026-12-26:
 3. Close the gaps in the [requirements](requirements.md#how-to-read-the-check).
 4. Done on 2026-12-26: v0.8.0 and v0.8.1 were reviewed in a fresh context. Three findings of medium severity: covered zoom buttons at 360 to 389 px, a hidden slider on a phone held sideways, and no check that the wide font is in use. All are fixed in P13.
 5. The commits c95d37c and 969e786 name REQ-062, which does not fit. The right reference is D-118 for the first and D-115 for the second.
+
+## P18: snow history and maintenance
+
+Wish of the owner, 2026-12-29: finish what is left, run the maintenance pass, update the documents, publish a release. Nothing was lost by the restart of the computer: v0.15.0 was public and every branch was merged.
+
+| Task                                                         | Requirement | Done when                                                            |
+| ------------------------------------------------------------ | ----------- | -------------------------------------------------------------------- |
+| Snow history of a station, with measured values only (D-130) | REQ-036     | Tests in five languages, one browser test, checked with live data    |
+| Windows for filters, sources and comparison out of `app.ts`  | REQ-055     | The same tests pass without a change                                 |
+| Tests for the branches without one                           | A           | Each new test fails when its behaviour breaks                        |
+| Read-only checks: code, security, public page, documents     | REQ-058     | No finding of high or medium severity is open                        |
+| Dependencies                                                 | A           | Each pin is the latest stable version, or the reason is written down |
+
+Risks: the history shares the limit of GeoSphere (240 requests an hour) with the normal refresh, so it loads only for a station that somebody opens. Two tasks change `app.ts`; their parts do not overlap, and the combined checks run after the merge.
 
 ## P17: the last open questions of the page
 
@@ -196,6 +210,7 @@ Every wish of the owner, with the step that handles it.
 | 2026-12-26 | Up to eight subagents at once; later the same day: at most four                                                  | P13        |
 | 2026-12-26 | Fix all open points; finish issue 4, comment on it and close it with a pull request                              | P13        |
 | 2026-12-26 | Review each branch before the merge; run the maintenance pass from time to time, without mutation tests          | P13        |
+| 2026-12-29 | Finish what is left with up to eight subagents for this project, run the maintenance pass, publish a release     | P18        |
 | 2026-12-28 | Get everything done and finished; free the disk space of this project                                            | P17        |
 | 2026-12-28 | Review all the code and the architecture, fix everything, update the documents, publish a release                | P16        |
 | 2026-12-28 | Finish the features of the weather map, then publish a release                                                   | P15        |
@@ -226,6 +241,7 @@ Every wish of the owner, with the step that handles it.
 | P15  | New snow, temperature and gusts on the weather map                                       | `src`, `docs`                             | done   |
 | P16  | Review of the whole code, the documents and the pipeline                                 | all                                       | done   |
 | P17  | Last open questions of the page: favourites on the map, very low windows, ended closures | all                                       | done   |
+| P18  | Snow history of a station, maintenance                                                   | all                                       | runs   |
 
 ## Decisions
 
