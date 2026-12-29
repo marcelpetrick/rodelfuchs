@@ -103,6 +103,7 @@ describe('on the map', () => {
         onPoint: nothing,
         onEnter: nothing,
         onMove: nothing,
+        onPictures: () => undefined,
       },
     );
   });

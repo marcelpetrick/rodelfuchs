@@ -49,6 +49,7 @@ describe('map view', () => {
     onPoint: vi.fn(),
     onEnter: vi.fn(),
     onMove: vi.fn(),
+    onPictures: vi.fn(),
   } satisfies MapEvents;
   let view: MapView;
   const update = (stations: Station[]): void =>
