@@ -2,7 +2,7 @@
 
 This page lists every checked place and local tip in [registry/destinations.json](../registry/destinations.json), its sources and what we could not verify. How the page uses these values is in [data-quality.md](data-quality.md).
 
-**The status and prices were read by hand on 24 and 25 December 2026, the status of five places again on 27 December.** The [list of sources](#sources) names the time for each place. The browser cannot read the operator pages. Always check the linked page before you drive.
+**The status and prices were read by hand on 24 and 25 December 2026, the status of five places again on 27 December.** The [list of sources](#sources) names the time for each checked place with a value. The browser cannot read the operator pages. Always check the linked page before you drive.
 
 ## Summary
 
@@ -122,7 +122,7 @@ These are gaps in our research. They do not mean that nobody can sled there. Teg
 
 ## Sources
 
-Each link shows the page and the time (CET, 24 December 2026) at which it was read. "Status" or "price" is also listed when the page did not give the value.
+Each link shows the page and the time (CET) at which it was read. A time without a day means 24 December 2026. "Status" or "price" is also listed when the page did not give the value.
 
 - `alpsee-bergwelt`: [status](https://www.alpsee-bergwelt.de/infos/preise) read 27 December 13:44; [price](https://www.alpsee-bergwelt.de/infos/preise) read 23:12; [own sled, family](https://www.alpsee-bergwelt.de/erleben/winterspass) read 23:14
 - `alpspitz-nesselwang`: [status](https://www.nesselwang.de/rodeln-im-allgaeu.html) read 27 December 13:44; [own sled, family](https://www.nesselwang.de/rodeln-im-allgaeu.html) read 23:12; [price](https://www.alpspitzbahn.de/preise-winter.html) read 23:12
@@ -132,9 +132,9 @@ Each link shows the page and the time (CET, 24 December 2026) at which it was re
 - `ofterschwang`: [status](https://www.go-ofterschwang.de/home.html) read 22:59; [price](https://go-ofterschwang.de/preise-betriebszeiten-winter.html) read 22:56; [own sled, family](https://www.go-ofterschwang.de/rodelbahn.html) read 22:56
 - `hirscheckblitz`: [status](https://www.hochschwarzeck.info/de/startseite) read 23:04; [price](https://www.hochschwarzeck.info/de/preise-oeffnungszeiten) read 23:11; [own sled, family](https://www.hochschwarzeck.info/de/hirscheckblitz/hirscheckblitz-landingpage) read 23:08
 - `jennerhex`: [status, price, family](https://www.berchtesgaden.de/touren/jennerhex-rodelbahn) read 23:11
-- `luitpoldhuegel`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
-- `monopteros`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
-- `olympiaberg`: [status, price, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08
+- `luitpoldhuegel`: [status, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08; [price](https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html) read 23:41
+- `monopteros`: [status, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08; [price](https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html) read 23:41
+- `olympiaberg`: [status, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08; [price](https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html) read 23:41
 - `obere-firstalm`: [status](https://mondscheinrodeln.de/) read 27 December 13:44; [price](https://www.spitzingsee-schliersee.de/parkplatz-spitzingsattel/) read 22:56; [own sled, family](https://www.tegernsee-schliersee.de/a-rodelbahn) read 22:56
 - `siblialm-sutten`: [status, price, family](https://www.tegernsee.com/touren/rodelbahn-am-sibli) read 23:20
 - `aueralm`: [status, price](https://www.tegernsee.com/touren/rodelbahn-aueralm) read 23:20
@@ -164,6 +164,18 @@ Each link shows the page and the time (CET, 24 December 2026) at which it was re
 - `allrissalm`: [status, price](https://www.sterzing-ratschings.com/de/aktiv-genuss/skiurlaub/skihuetten/13-allriss-alm.html) read 22:56
 - `ladurns`: [status, family](https://www.ladurns.it/de/rodeln) read 23:02; [price](https://www.ladurns.it/de/winter/preise-wintersaison-202122) read 23:02
 - `rosskopf-sterzing`: [status](https://www.rosskopf.com/de/winter/skigebiet-rosskopf/laengste-rodelbahn.html) read 23:08; [price](https://www.rosskopf.com/de/winter/skigebiet-rosskopf/preise-oeffnungszeiten.html) read 23:12
+- `kranzberg-mittenwald`: [status, price, own sled](https://www.alpenwelt-karwendel.de/en/tobogganing-german-mountains) read 25 December 01:45; [family](https://www.mux.de/info/die-schoensten-rodelbahnen-im-muenchner-umland/) read 25 December 01:43
+- `reiseralm-lenggries`: [status, price, family](https://www.hoehenrausch.de/wandern/kinder/reiseralm-lenggries/) read 25 December 01:45
+- `milchhaeusl-lenggries`: [status, price, own sled, family](https://www.lenggries.de/touren/rodelbahn-am-milchhaeusl) read 25 December 01:50
+- `maisalm-aschau`: [status, price](https://www.aschau.de/rodeln-aschau-sachrang) read 25 December 01:50; [family](https://www.hoehenrausch.de/wandern/rodeln/maisalm-aschau-im-chiemgau/) read 25 December 01:45
+- `sachrang-geigelstein`: [status, price](https://www.aschau.de/rodeln-aschau-sachrang) read 25 December 01:50; [family](https://www.hoehenrausch.de/wandern/kinder/priener-huette/) read 25 December 01:45
+- `balsberg-unterwoessen`: [status, price, family](https://www.bergwelten.com/t/r/13426) read 25 December 01:45
+- `grainau-brandweg`: [status, price, own sled, family](https://www.grainau.de/en/rodeln/) read 25 December 01:45
+- `maurach-rofan`: [status, price](https://www.tyrol.com/activities/sport/tobogganing/toboggan-runs/toboggan-run-maurach) read 25 December 01:45; [family](https://www.familienurlaub-info.com/winter/oesterreich/tirol/achensee/) read 25 December 01:43
+- `pertisau-rodelhuette`: [status, family](https://www.bergwelten.com/t/r/22923) read 25 December 01:45; [price](https://www.karwendel-urlaub.de/was-tun/rodeln/achensee/) read 25 December 01:45
+- `steinberg-rofan`: [status, price, family](https://www.tyrol.com/activities/sport/tobogganing/toboggan-runs/toboggan-run-steinberg) read 25 December 01:47
+- `hechenberg-niederndorf`: [status, price](https://www.tirol.tl/de/freizeit-aktiv/wintersport/rodeln/kufsteinerland-hohe-salve-wildschoenau/) read 25 December 01:49; [family](https://www.familienurlaub-info.com/winter/oesterreich/tirol/kufstein/) read 25 December 01:45
+- `hocheck-oberaudorf`, `wildkogel-bramberg`: only the name, the point and the link; no value comes from these pages ([rights check](licences.md))
 
 Positions: © OpenStreetMap contributors, ODbL. Heights: Open-Meteo elevation API.
 

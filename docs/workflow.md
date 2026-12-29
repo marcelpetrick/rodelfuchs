@@ -31,7 +31,8 @@ If a step had nothing to check, the end lists it under `Skipped`. In CI a skippe
 CI runs the first three parts as parallel jobs. Coverage below 99 % (lines, branches, functions, statements) is a failure.
 The gate counts `src`. Not counted there: `src/contract/types.ts` and `*.d.ts`, which hold only types. `scripts` and
 `config` are outside the gate, because they never reach the visitor. The pipeline runs them, and the ones that decide
-something (security policy, SBOM, changelog, badges, release files, smoke check) have tests.
+something (security policy, SBOM, changelog, licences, badges, smoke check) have tests. `release-files.ts` has no test of its own;
+each release runs it.
 
 ## Browser tests
 

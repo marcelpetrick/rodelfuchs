@@ -147,10 +147,10 @@ flowchart BT
   map -->|"calculates with"| domain
   map -->|"takes texts from"| i18n
   domain -->|"types"| contract["src/contract"]
-  data -->|"types"| contract
+  data -->|"types, reader of downloads"| contract
   i18n -->|"types"| contract
   ui -->|"types"| contract
-  map -->|"types"| contract
+  map -->|"types, reader of downloads"| contract
 ```
 
 - `src/contract` imports nothing from the other folders.

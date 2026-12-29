@@ -48,6 +48,8 @@ Checked on 27 December 2026 for v0.10.0. The findings of that check are fixed in
 
 ## Open, needs the owner
 
+Checked again on 29 December 2026: private reporting is off, and `main` is not protected. The other settings were not checked again.
+
 | Setting on GitHub                         | State | Why                                          |
 | ----------------------------------------- | ----- | -------------------------------------------- |
 | Private vulnerability reporting           | off   | SECURITY.md links to it                      |
