@@ -30,11 +30,10 @@ import {
   Sheet,
   type SheetState,
 } from './effects';
-import { originField, originPrivacy, renderDistancePanel, type OriginChoice } from './distance';
+import { renderDistancePanel, type OriginChoice } from './distance';
 import { kmText } from './format';
-import { renderFilters } from './filters';
 import { entryOf, type Entry } from './history-entry';
-import { renderAbout, renderCompare, renderHelp, renderSources } from './info';
+import { renderAbout, renderHelp } from './info';
 import { isByKeyboard, watchInput } from './input';
 import { closeLanguageMenuOutside } from './language-menu';
 import { renderLegend } from './legend';
@@ -48,7 +47,7 @@ import {
   type Search,
 } from './list';
 import { installMenu, isMenuOpen, setMenu } from './menu';
-import { lastError, report } from './report';
+import { report } from './report';
 import {
   choseStations,
   decodeUrl,
@@ -62,6 +61,13 @@ import { settingsStore, type SettingsChange } from './settings-store';
 import { createSnowMap } from './snow-map';
 import { renderToolbar, type ToolbarActions } from './toolbar';
 import { createWeatherMap, type WeatherMapData } from './weather-map';
+import {
+  openCompareWindow,
+  openFilterWindow,
+  openSourceWindow,
+  type FilterWindow,
+  type SourceWindow,
+} from './windows';
 
 export interface AppDeps {
   createClient(): DataClient;
@@ -157,13 +163,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let target: { point: LatLon; name: string | null } | null = null;
   let compared: string[] = [];
   let awaitingRefresh = false;
-  let refreshSources: (() => void) | null = null;
-  /** The line for messages in the open window of the sources or filters, which covers the toast. */
-  let sourceStatus: HTMLElement | null = null;
-  /** The start point in the open filter window. */
-  let startBox: HTMLElement | null = null;
-  /** The button that closes the open filter window. It says how many places the list shows. */
-  let doneButton: HTMLElement | null = null;
+  /** The open window; null = closed. At most one of the two is open. */
+  let filterWindow: FilterWindow | null = null;
+  let sourceWindow: SourceWindow | null = null;
   const requested = new Set<string>();
   const paging: Paging = { shown: CARDS_PER_STEP };
   let client: DataClient | null = null;
@@ -240,9 +242,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   root.replaceChildren(skip, skipToMap, header, h('main', {}, panel, mapBox, overlay), live);
 
   let toastTimer = 0;
+  /** The line for messages in the open window, which covers the toast. */
+  const windowStatus = (): HTMLElement | undefined => (filterWindow ?? sourceWindow)?.status;
   const announce = (text: string): void => {
-    if (sourceStatus) {
-      sourceStatus.textContent = text;
+    const status = windowStatus();
+    if (status) {
+      status.textContent = text;
       return;
     }
     live.textContent = text;
@@ -770,117 +775,31 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function openFilters(): void {
-    const actions = {
-      filters: changeFilters,
-      family: (family: Settings['family']) => {
-        settings.family = family;
-        changed({ family });
-      },
-    };
-    startBox = h('div', {});
-    drawStart();
-    const status = h('p', {
-      class: 'muted',
-      attrs: { role: 'status', 'data-testid': 'origin-status' },
-    });
-    const start = h('div', {}, startBox, status);
-    doneButton = h(
-      'button',
+    filterWindow = openFilterWindow(
+      { tr, settings, origin, done: doneText() },
       {
-        class: 'button primary filter-done',
-        attrs: { type: 'button', 'data-testid': 'filter-done' },
-        on: { click: () => dialog.close() },
-      },
-      doneText(),
-    );
-    const form = h('div', { class: 'form' }, ...renderFilters(tr, settings, actions, start));
-    const dialog = openDialog(
-      tr,
-      {
-        title: tr.t('filters.title'),
-        testid: 'filters',
-        shape: 'side',
-        onClose: () => {
-          startBox = null;
-          doneButton = null;
-          sourceStatus = null;
+        filters: changeFilters,
+        family: (family) => {
+          settings.family = family;
+          changed({ family });
         },
+        origin: chooseOrigin,
+        reset: () => {
+          settings.filters = structuredClone(DEFAULT_FILTERS);
+          settings.family = structuredClone(DEFAULT_FAMILY);
+          changed({ filters: settings.filters, family: settings.family });
+        },
+        closed: () => (filterWindow = null),
       },
-      [form],
-      [
-        h(
-          'button',
-          {
-            class: 'button',
-            attrs: { type: 'button', 'data-testid': 'filter-reset' },
-            on: {
-              click: () => {
-                settings.filters = structuredClone(DEFAULT_FILTERS);
-                settings.family = structuredClone(DEFAULT_FAMILY);
-                changed({ filters: settings.filters, family: settings.family });
-                form.replaceChildren(
-                  ...renderFilters(tr, settings, actions, start).filter(
-                    (part) => part instanceof Node,
-                  ),
-                );
-              },
-            },
-          },
-          tr.t('filters.reset'),
-        ),
-        doneButton,
-      ],
     );
-    sourceStatus = status;
   }
 
   function openSources(): void {
-    const list = h('div', {}, ...renderSources(tr, snapshot, lastError()));
-    refreshSources = () => replaceContent(list, ...renderSources(tr, snapshot, lastError()));
-    const status = h('p', {
-      class: 'dialog-message',
-      attrs: { role: 'status', 'data-testid': 'source-status' },
+    sourceWindow = openSourceWindow(tr, snapshot, {
+      clearCache: () => void clearCache(),
+      refresh: () => void refresh(),
+      closed: () => (sourceWindow = null),
     });
-    openDialog(
-      tr,
-      {
-        title: tr.t('sources.title'),
-        testid: 'source-panel',
-        shape: 'side',
-        onClose: () => {
-          refreshSources = null;
-          sourceStatus = null;
-        },
-      },
-      [list],
-      [
-        status,
-        h(
-          'button',
-          {
-            class: 'button',
-            attrs: {
-              type: 'button',
-              'data-testid': 'clear-cache',
-              'data-tip': tr.t('sources.clear.tip'),
-            },
-            on: { click: () => void clearCache() },
-          },
-          tr.t('sources.clear'),
-        ),
-        h(
-          'button',
-          {
-            class: 'button primary',
-            attrs: { type: 'button', 'data-testid': 'source-refresh' },
-            on: { click: () => void refresh() },
-          },
-          icon('refresh', 16),
-          tr.t('tool.refresh'),
-        ),
-      ],
-    );
-    sourceStatus = status;
   }
 
   function announceRefresh(): void {
@@ -933,7 +852,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     originChoice += 1;
     const asked = originChoice;
     // The line in a window does not fade like the toast.
-    const clear = (): void => sourceStatus?.replaceChildren();
+    const clear = (): void => windowStatus()?.replaceChildren();
     clear();
     if (choice !== 'me') {
       origin = choice;
@@ -967,14 +886,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     );
   }
 
-  function drawStart(): void {
-    if (!startBox) return;
-    const field = originField(tr, origin, 'filter-origin', chooseOrigin);
-    replaceContent(startBox, field, originPrivacy(tr, origin));
-  }
-
   function renderDistance(): void {
-    drawStart();
+    filterWindow?.showOrigin(origin);
     distanceBox.hidden = !measuring;
     mapBox.classList.toggle('is-measuring', measuring);
     if (!measuring) {
@@ -1076,14 +989,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
           attrs: { type: 'button', 'data-testid': 'compare-open', 'data-focus': 'compare-open' },
           on: {
             click: () =>
-              openDialog(
+              openCompareWindow(
                 tr,
-                { title: tr.t('compare.title'), testid: 'compare-dialog', shape: 'wide' },
-                renderCompare(
-                  tr,
-                  trips.filter((trip) => compared.includes(trip.destination.id)),
-                  deps.now(),
-                ),
+                trips.filter((trip) => compared.includes(trip.destination.id)),
+                deps.now(),
               ),
           },
         },
@@ -1169,8 +1078,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     const trip = findTrip(selectedId);
     const station = openStation();
     renderBanner();
-    // The same element stays: a new one would lose the focus and a tap that has begun.
-    if (doneButton) doneButton.textContent = doneText();
+    filterWindow?.showDone(doneText());
     // The row of quick filters must not jump back when the list is drawn again.
     const quickScroll = body.querySelector('.quick')?.scrollLeft ?? 0;
     paging.keep ??= body.querySelector<HTMLElement>(':focus')?.dataset['focus'];
@@ -1301,7 +1209,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     renderHeader();
     renderPanel();
     renderMap();
-    refreshSources?.();
+    sourceWindow?.show(snapshot);
     if (awaitingRefresh && !next.loading) announceRefresh();
   }
 
@@ -1310,7 +1218,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     report(error, 'page');
     problem ??= 'app.unexpected';
     renderBanner();
-    refreshSources?.();
+    sourceWindow?.show(snapshot);
   }
   const onError = ({ error }: ErrorEvent): void => {
     // Notes of the browser, for example about ResizeObserver, and foreign scripts have no error.
