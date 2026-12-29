@@ -581,6 +581,18 @@ describe('small things', () => {
     expect(text('about-missing')).toContain('(GitHub-Konto nötig)');
   });
 
+  it('tells the limits of the data before versions, sources and software (REQ-092)', () => {
+    show([place('a')]);
+    click('about');
+    const limits = [...byId('about-dialog').querySelectorAll('h3')].find(
+      (title) => title.textContent === 'Grenzen der Daten',
+    );
+    for (const id of ['about-release', 'about-sbom', 'release-notes', 'about-third-party'])
+      expect(limits?.compareDocumentPosition(all(id)[0] as HTMLElement), id).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+  });
+
   it('shows the technical state after the sources', () => {
     show([place('a')]);
     click('sources');

@@ -1134,6 +1134,14 @@ select {
   padding: 10px 16px max(10px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
   background: var(--paper);
+
+  /* It says what is missing, so its words stay easy to read. */
+  [aria-disabled='true'] {
+    border-style: dashed;
+    background: none;
+    color: var(--muted);
+    cursor: default;
+  }
 }
 
 /* Details */
@@ -1189,9 +1197,9 @@ select {
 
 .check-box {
   display: grid;
-  gap: 8px;
-  margin-top: 14px;
-  padding: 12px 14px;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 12px 10px;
   border: 1px solid var(--fox);
   border-radius: var(--radius);
   background: var(--paper);
@@ -1207,14 +1215,11 @@ select {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 10px;
 
-  .button {
-    flex: 1 1 130px;
-  }
-
-  .primary {
-    flex-basis: 100%;
+  /* Two in a row on a phone. With 200 % text each has a row of its own. */
+  > * {
+    flex: 1 1 8.125rem;
   }
 }
 
@@ -1247,6 +1252,15 @@ select {
   span:not(.stale) {
     color: var(--muted);
     font-size: 0.875rem;
+  }
+}
+
+/* The price at the top of the details. It leaves room for the buttons. */
+.detail-price {
+  margin-top: 8px;
+
+  strong {
+    font-size: 1.25rem;
   }
 }
 
@@ -2717,6 +2731,27 @@ legend {
     display: block;
     color: var(--muted);
   }
+
+  /* The names of the rows take only the room of their longest word. */
+  tr > :first-child {
+    min-width: 0;
+    padding-left: 0;
+    hyphens: auto;
+  }
+
+  /* Two places fit beside the names. */
+  @media (max-width: 480px) {
+    th,
+    td {
+      min-width: 100px;
+      padding-inline: 6px;
+    }
+
+    tr > :first-child {
+      padding-inline: 0 4px;
+      font-size: 0.75rem;
+    }
+  }
 }
 
 /* Small things on top */
@@ -3512,6 +3547,7 @@ legend {
   .snowfall,
   .detail-head,
   .snow-history .chip,
+  .links .chip,
   .history-values:not([open]),
   .skip {
     display: none !important;
@@ -3540,6 +3576,11 @@ legend {
   .list-more {
     border: 0;
     background: none;
+  }
+
+  /* Each address has a line of its own. */
+  .links .button {
+    flex-basis: 100%;
   }
 
   .panel-body a.button::after {

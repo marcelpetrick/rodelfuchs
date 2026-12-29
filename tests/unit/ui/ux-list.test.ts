@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Destination, Trip } from '../../../src/contract/types';
 import { buildTrips, loadRegistry } from '../../../src/domain';
@@ -172,14 +173,53 @@ describe('the start point in the filter window', () => {
 });
 
 describe('the details', () => {
-  it('show the snow above the links', () => {
-    show([place('one')]);
+  it('show the main things first: price, warning, website, route and map (REQ-092)', () => {
+    const page = { title: 'Seite', url: 'https://example.org/tip' };
+    show([place('one', {}, { category: 'mapped', recommendations: [page] })]);
     open('one');
-    const snow = [...byId('detail').querySelectorAll('h3')].find(
-      (title) => title.textContent === 'Schnee',
+    const parts: [string, string][] = [
+      ['.detail-status', 'state'],
+      ['[data-testid="detail-price"]', 'price'],
+      ['[data-testid="detail-reasons"]', 'check before the drive'],
+      ['[data-testid="website"]', 'website'],
+      ['[data-testid="directions"]', 'route'],
+      ['[data-focus="show-on-map"]', 'map'],
+      ['[data-focus="compare"]', 'compare'],
+      ['h3', ''],
+      ['.view > .warning', 'no promise'],
+    ];
+    const order = [
+      ...byId('detail').querySelectorAll(parts.map(([selector]) => selector).join()),
+    ].map(
+      (element) =>
+        parts.find(([selector]) => element.matches(selector))?.[1] || element.textContent,
     );
-    const order = snow?.compareDocumentPosition(byId('website')) ?? 0;
-    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(order).toEqual([
+      'state',
+      'price',
+      'check before the drive',
+      'website',
+      'route',
+      'map',
+      'compare',
+      'Aus OpenStreetMap',
+      'Schnee',
+      'Wetter, nächste 24 Stunden',
+      'Amtliche Warnungen',
+      'Familienpreis',
+      'Der Rodelplatz',
+      'Empfohlen von',
+      'no promise',
+    ]);
+  });
+
+  it('give the main buttons two columns, and one line for each address on paper', () => {
+    const css = readFileSync('src/styles/main.css', 'utf8').replace(/\s+/g, ' ');
+    // In rem: with 200 % text each button has a row of its own.
+    expect(/\.links \{.*?\} \}/.exec(css)?.[0]).toContain('> * { flex: 1 1 8.125rem; }');
+    const print = css.slice(css.indexOf('@media print {'));
+    expect(print).toMatch(/\.links \.chip,[^{}]*\{ display: none !important; \}/);
+    expect(print).toContain('.links .button { flex-basis: 100%; }');
   });
 
   it('give the panel its name', () => {

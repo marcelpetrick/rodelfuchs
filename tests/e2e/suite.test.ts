@@ -209,6 +209,58 @@ test('the handle and the links to a source have room for a finger (REQ-058)', as
   assert.deepEqual(await until('a link to a source', () => small('.source')), []);
 });
 
+test('on a phone the price and the route come first, and two places fit side by side (REQ-092)', async () => {
+  await browser.resize(360, 780);
+  await open();
+  for (const index of [0, 1]) {
+    await until('a card opens', () =>
+      browser.driver.executeScript<boolean>(
+        `const card = document.querySelectorAll(arguments[0] + ' .card-open')[arguments[1]];
+         card?.click();
+         return Boolean(card);`,
+        css('card'),
+        index,
+      ),
+    );
+    await visible('detail');
+    const [price, route, height] = await browser.driver.executeScript<number[]>(
+      `const list = document.querySelector('.panel-body');
+       const start = list.getBoundingClientRect().top - list.scrollTop;
+       const end = (name) => document.querySelector(name).getBoundingClientRect().bottom - start;
+       return [end(arguments[0] + ' strong'), end(arguments[1]), list.clientHeight];`,
+      css('detailPrice'),
+      css('directions'),
+    );
+    const where = `place ${index}: price ${price}, route ${route}, list ${height} px`;
+    assert.ok((price ?? 0) < (route ?? 0), where);
+    // At most one swipe over the height of the list.
+    assert.ok((route ?? Infinity) <= 2 * (height ?? 0), where);
+    await browser.driver.executeScript(
+      'document.querySelector(arguments[0]).click()',
+      css('compareToggle'),
+    );
+    if (index === 0) {
+      assert.match(await textOf('compareOpen'), /Noch ein Ziel wählen/);
+      await press('compareOpen');
+      assert.equal((await all(css('compareDialog'))).length, 0);
+      await press('detail');
+      await visible('card');
+    }
+  }
+  await press('compareOpen');
+  await visible('compareDialog');
+  const [room, scrolls] = await browser.driver.executeScript<number[]>(
+    `const box = document.querySelector('.table-scroll');
+     const second = box.querySelectorAll('thead th')[1].getBoundingClientRect();
+     return [box.getBoundingClientRect().right - second.left,
+       document.documentElement.scrollWidth - innerWidth];`,
+  );
+  assert.ok((room ?? 0) >= 95, `Only ${room} px of the second place are in view`);
+  assert.ok((scrolls ?? 1) <= 0, 'The page scrolls sideways');
+  assert.deepEqual(browser.errors, []);
+  await browser.resize(390, 844);
+});
+
 const look = (): Promise<string> =>
   browser.driver.executeScript('return document.documentElement.dataset.theme');
 const language = (): Promise<string> =>

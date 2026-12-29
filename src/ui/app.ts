@@ -1069,20 +1069,29 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   }
 
   function renderCompareBar(): void {
+    const ready = compared.length > 1;
     replaceContent(
       compareBar,
       h(
         'button',
         {
-          class: 'button primary',
-          attrs: { type: 'button', 'data-testid': 'compare-open', 'data-focus': 'compare-open' },
+          class: ready ? 'button primary' : 'button',
+          attrs: {
+            type: 'button',
+            // Not "disabled": the Tab key still finds the words that say what is missing.
+            'aria-disabled': ready ? null : 'true',
+            'data-testid': 'compare-open',
+            'data-focus': 'compare-open',
+          },
           on: {
-            click: () =>
+            click: () => {
+              if (!ready) return;
               openCompareWindow(
                 tr,
                 trips.filter((trip) => compared.includes(trip.destination.id)),
                 deps.now(),
-              ),
+              );
+            },
           },
         },
         icon('compare', 16),

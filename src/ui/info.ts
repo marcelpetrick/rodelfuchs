@@ -133,6 +133,7 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
       attrs: { src: './hero.svg', alt: tr.t('about.heroAlt'), width: 1200, height: 500 },
     }),
     h('p', {}, tr.t('about.intro')),
+    part('about.limits', h('p', {}, tr.t('about.limitsText'))),
     h(
       'ul',
       { class: 'link-list' },
@@ -159,7 +160,6 @@ export function renderAbout(tr: Translator, sources: SourceState[]): Child[] {
         'about-missing',
       ),
     ),
-    part('about.limits', h('p', {}, tr.t('about.limitsText'))),
     part('about.privacy', h('p', {}, tr.t('about.privacyText'))),
     part(
       'about.new',

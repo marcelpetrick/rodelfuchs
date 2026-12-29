@@ -289,8 +289,11 @@ describe('REQ-013: the search and the rest of the page', () => {
     click('detail-back');
     wait(20);
     search('oberjoch');
+    document.querySelector<HTMLElement>('.card-open')?.click();
+    click('compare-toggle');
     click('compare-open');
     expect(byId('compare-dialog').textContent).toContain('Muster-Alm');
+    expect(byId('compare-dialog').textContent).toContain('Oberjochmuster');
   });
 
   it('ends with a link that somebody pastes, which brings a list of its own', () => {

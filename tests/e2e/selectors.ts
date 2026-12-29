@@ -21,6 +21,13 @@ export const TEST_IDS = {
   detail: 'detail-back',
   /** The link to the operator inside the detail. */
   officialLink: 'website',
+  /** The price for the family at the top of the detail. */
+  detailPrice: 'detail-price',
+  directions: 'directions',
+  compareToggle: 'compare-toggle',
+  /** Opens the comparison. With one place it only asks for a second one. */
+  compareOpen: 'compare-open',
+  compareDialog: 'compare-dialog',
   /** The button with the current language. It opens the list of the others. */
   langSwitch: 'lang-switch',
   langMenu: 'lang-menu',

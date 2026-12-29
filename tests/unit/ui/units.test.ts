@@ -470,6 +470,22 @@ describe('detail', () => {
     expect(model.textContent).not.toContain('Ort:');
   });
 
+  it('names the price at the top without a guess', () => {
+    const top = (price: Partial<Trip['price']>, category: 'official' | 'local-tip' = 'official') =>
+      detail({
+        destination: destination({ category }),
+        price: { ...trip().price, ...price },
+      })
+        .querySelector('[data-testid="detail-price"]')
+        ?.textContent?.replace(/\s/gu, ' ');
+    const family = 'für 2 Erwachsene, 2 Kinder (6, 9)';
+    expect(top({})).toBe(`8 € – 11 €${family}`);
+    expect(top({ kind: 'partial', minCents: 500 })).toBe(`mindestens 5 €${family}`);
+    expect(top({ kind: 'unknown', minCents: null })).toBe(`Preis unbekannt${family}`);
+    expect(top({ kind: 'free' })).toBe(`kostenlos${family}`);
+    expect(top({ kind: 'free' }, 'local-tip')).toBe(`Rodeln kostenlos, Parken: unbekannt${family}`);
+  });
+
   it('marks a price that was checked more than 30 days ago', () => {
     const tags = (fetchedAt: string, change: Partial<Trip> = {}): number =>
       detail({
@@ -478,7 +494,8 @@ describe('detail', () => {
         ...change,
       }).querySelectorAll('.stale').length;
     expect(tags('2026-12-24T12:00:00Z')).toBe(0);
-    expect(tags('2026-11-20T12:00:00Z')).toBe(1);
+    // Both at the top and beside the lines of the price.
+    expect(tags('2026-11-20T12:00:00Z')).toBe(2);
     const unknown = { kind: 'unknown', minCents: null, maxCents: null, lines: [] } as const;
     expect(tags('2026-11-20T12:00:00Z', { price: { ...unknown, lines: [] } })).toBe(0);
   });

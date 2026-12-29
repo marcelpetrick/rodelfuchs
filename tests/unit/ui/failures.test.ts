@@ -270,7 +270,7 @@ describe('a count of one', () => {
   it.each([
     ['sources.records', '1 Eintrag', '1 entry'],
     ['list.hidden', '1 Ort ausgeblendet', '1 place hidden'],
-    ['compare.open', '1 Ziel vergleichen', 'Compare 1 place'],
+    ['compare.open', 'Noch ein Ziel wählen', 'Choose one more place'],
     ['marker.cluster.destination', '1 Rodelplatz, vergrößern', '1 sledding place, zoom in'],
     ['marker.cluster.station', '1 Schneestation, vergrößern', '1 snow station, zoom in'],
   ] as const)('is singular in %s', (key, german, english) => {

@@ -582,7 +582,7 @@ const texts = {
   'marker.cluster.station.one': '{count} station de neige, agrandir',
   'sources.records.one': 'entrées : {count}',
   'worker.messages.one': 'messages : {count}',
-  'compare.open.one': 'Comparer ({count})',
+  'compare.open.one': 'Choisis encore un site',
   'list.more': 'Voir plus de sites (encore {count})',
   'search.label': 'Chercher un site',
   'search.clear': 'Effacer la recherche',

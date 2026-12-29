@@ -904,7 +904,7 @@ export const TEXTS = {
   ],
   'sources.records.one': ['{count} Eintrag', '{count} entry'],
   'worker.messages.one': ['{count} Nachricht', '{count} message'],
-  'compare.open.one': ['{count} Ziel vergleichen', 'Compare {count} place'],
+  'compare.open.one': ['Noch ein Ziel wählen', 'Choose one more place'],
   'list.more': ['Mehr Orte zeigen (noch {count})', 'Show more places ({count} left)'],
 
   // Search

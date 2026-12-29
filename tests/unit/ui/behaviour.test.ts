@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSnowfall } from '../../../src/ui/effects';
 import { SETTINGS_KEY } from '../../../src/ui/settings';
@@ -170,6 +171,39 @@ describe('list', () => {
     click('dialog-close');
     click('compare-clear');
     expect(document.querySelector<HTMLElement>('.compare-bar')?.hidden).toBe(true);
+  });
+
+  it('asks for a second place before it opens the comparison (REQ-092)', () => {
+    run();
+    const button = (): HTMLElement => byId('compare-open');
+    openCard(0);
+    click('compare-toggle');
+    expect(button().textContent).toBe('Noch ein Ziel wählen');
+    expect(button().getAttribute('aria-disabled')).toBe('true');
+    // It keeps its place for the Tab key, so a screen reader finds the words.
+    expect(button().hasAttribute('disabled')).toBe(false);
+    expect(button().className).toBe('button');
+    click('compare-open');
+    expect(all('compare-dialog')).toHaveLength(0);
+    closeDetail();
+    openCard(1);
+    click('compare-toggle');
+    expect(button().textContent).toBe('2 Ziele vergleichen');
+    expect(button().hasAttribute('aria-disabled')).toBe(false);
+    expect(button().className).toBe('button primary');
+    click('compare-open');
+    expect(byId('compare-dialog').querySelectorAll('thead th')).toHaveLength(2);
+  });
+
+  it('leaves room for two places of the comparison on a phone', () => {
+    const css = readFileSync('src/styles/main.css', 'utf8').replace(/\s+/g, ' ');
+    const table = css.slice(
+      css.indexOf('.table-scroll {'),
+      css.indexOf('/* Small things on top */'),
+    );
+    expect(table).toContain('tr > :first-child { min-width: 0;');
+    // 302 px in a window of 360 px: up to 100 px for the names of the rows and 2 x 100 px.
+    expect(table).toMatch(/@media \(max-width: 480px\) \{ th, td \{ min-width: 100px;/);
   });
 
   it('shows the fox while the data loads', () => {

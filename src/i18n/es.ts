@@ -577,7 +577,7 @@ const texts = {
   'marker.cluster.station.one': '{count} estación de nieve, ampliar',
   'sources.records.one': 'entradas: {count}',
   'worker.messages.one': 'mensajes: {count}',
-  'compare.open.one': 'Comparar ({count})',
+  'compare.open.one': 'Elige otro lugar',
   'list.more': 'Ver más lugares (quedan {count})',
   'search.label': 'Buscar un lugar',
   'search.clear': 'Borrar la búsqueda',

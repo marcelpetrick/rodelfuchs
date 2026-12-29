@@ -442,6 +442,15 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
     ),
     tipBadges(tr, trip),
     provenance(tr, d.status),
+    // The lines and the source of the price follow below. This is the answer for the family.
+    h(
+      'p',
+      { class: 'big detail-price', attrs: { 'data-testid': 'detail-price' } },
+      h('strong', {}, priceText(tr, trip)),
+      h('span', {}, tr.t('price.for', { family: familyText(tr, settings.family) })),
+      trip.price.kind !== 'unknown' && !isTariffFresh(d, model.now) && staleTag(tr),
+    ),
+    // Above the buttons: nobody plans the route without passing it.
     trip.reasons.length > 0 &&
       h(
         'div',
@@ -449,7 +458,6 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
         h('strong', {}, icon('warn', 16), tr.t('detail.reasons')),
         reasonChips(tr, trip.reasons),
       ),
-    snowSection(tr, trip),
     h(
       'div',
       { class: 'links' },
@@ -465,6 +473,14 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
         icon('route', 16),
         tr.t('detail.directions'),
       ),
+      button(tr.t('detail.showOnMap'), 'pin', () => actions.showOnMap(d.id), {
+        'data-focus': 'show-on-map',
+      }),
+      button(tr.t('detail.compare'), 'compare', () => actions.compare(d.id), {
+        'aria-pressed': String(model.comparing),
+        'data-testid': 'compare-toggle',
+        'data-focus': 'compare',
+      }),
       externalLink(
         mapsSearchUrl(d.name),
         { class: 'button', attrs: { 'data-testid': 'ratings', 'data-focus': 'ratings' } },
@@ -478,13 +494,14 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
         tr.t('detail.webcam'),
       ),
     ),
-    tipSection(tr, trip),
+    // It says what nobody has checked, so it stays near the top.
     mappedSection(tr, trip),
-    priceSection(tr, trip, settings, model.now),
+    snowSection(tr, trip),
     trip.weather
       ? weatherSection(tr, trip.weather, trip.snow, model.now)
       : section(tr.t('detail.weather'), h('p', {}, tr.t('card.noWeather'))),
     officialSection(tr, d),
+    priceSection(tr, trip, settings, model.now),
     section(
       tr.t('detail.facts'),
       h(
@@ -500,14 +517,6 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
         button(tr.t('tool.distance'), 'ruler', () => actions.measure(d.id), {
           'data-focus': 'measure',
           'data-tip': tr.t('tool.distance.tip'),
-        }),
-        button(tr.t('detail.showOnMap'), 'pin', () => actions.showOnMap(d.id), {
-          'data-focus': 'show-on-map',
-        }),
-        button(tr.t('detail.compare'), 'compare', () => actions.compare(d.id), {
-          'aria-pressed': String(model.comparing),
-          'data-testid': 'compare-toggle',
-          'data-focus': 'compare',
         }),
       ),
       rows([
@@ -529,6 +538,7 @@ export function renderDetail(model: DetailModel, actions: DetailActions): HTMLEl
         [tr.t('detail.hints'), remark(tr, d.hints)],
       ]),
     ),
+    tipSection(tr, trip),
     h('p', { class: 'warning' }, icon('warn', 16), tr.t('detail.safety')),
   ].filter((part) => part instanceof HTMLElement);
 }
