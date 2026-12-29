@@ -46,9 +46,9 @@ describe('quick filters', () => {
     click('quick-official');
     click('quick-smallChildren');
     expect(names()).toHaveLength(count('smallChildren'));
-    click('quick-clear');
+    click('list-reset');
     expect(names()).toHaveLength(everything);
-    expect(all('quick-clear')).toHaveLength(0);
+    expect(all('list-reset')).toHaveLength(0);
     expect(all('list-hidden')).toHaveLength(0);
   });
 

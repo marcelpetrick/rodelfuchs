@@ -1524,7 +1524,9 @@ async function useControls(hand: Hand): Promise<void> {
 
   await settled();
   const start = await mapView();
-  const listed = [...(await textOf('listCount')).matchAll(/(?:Passend|prüfen): ([\d.]+)/g)]
+  const listed = [
+    ...(await textOf('listCount')).matchAll(/([\d.]+) (?:passt|passen|(?:Orte? )?zu prüfen)/g),
+  ]
     .map(([, number = '']) => Number(number.replace('.', '')))
     .reduce((a, b) => a + b, 0);
   assert.ok(listed >= 10, `The list has ${listed} places`);

@@ -221,7 +221,7 @@ describe('REQ-013: the search and the rest of the page', () => {
     expect(byId('list-hidden').textContent).toBe('1 Ort ausgeblendet');
     expect(list()).toContain('Nimm einen Filter weg');
     expect(status()).toBe('0 Orte gefunden · 1 Ort ausgeblendet');
-    click('quick-clear');
+    click('list-reset');
     expect(names()).toEqual(['Luitpoldhügel (München)']);
     // The old number would be wrong now.
     expect(status()).toBe('');

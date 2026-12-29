@@ -102,19 +102,17 @@ describe('hidden places', () => {
     expect(badge()).toBeUndefined();
   });
 
-  it('need only one button when only a quick filter hides them', () => {
+  it('need only one button, whatever hides them', () => {
     real();
     click('quick-local-tip');
     expect(all('list-hidden')).toHaveLength(1);
-    expect(all('quick-clear')).toHaveLength(1);
-    expect(all('list-reset')).toHaveLength(0);
+    expect(all('list-reset')).toHaveLength(1);
     click('filters-open');
     choose('filter-distance', '40');
-    expect(all('quick-clear')).toHaveLength(1);
     expect(all('list-reset')).toHaveLength(1);
     click('list-reset');
     expect(all('list-hidden')).toHaveLength(0);
-    expect(all('quick-clear')).toHaveLength(0);
+    expect(all('list-reset')).toHaveLength(0);
   });
 
   it('counts the active filters on the button, also for a screen reader', () => {
@@ -140,7 +138,7 @@ describe('the start point in the filter window', () => {
     expect(text('list-start')).toContain('Luftlinie ab München, Zentrum');
     click('filters-open');
     choose('filter-origin', 'trudering');
-    expect(text('list-start')).toContain('Luftlinie ab Trudering');
+    expect(text('list-start')).toContain('Luftlinie ab München-Trudering');
     expect(byId<HTMLSelectElement>('filter-origin').value).toBe('trudering');
     click('filter-reset');
     expect(byId<HTMLSelectElement>('filter-origin').value).toBe('trudering');

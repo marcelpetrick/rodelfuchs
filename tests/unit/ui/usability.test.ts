@@ -88,7 +88,7 @@ describe('quick answer', () => {
     ]);
     expect(answers()).toEqual(['one', 'two', 'three']);
     expect(text('empty-pass')).toContain('Noch passt kein Ziel sicher');
-    expect(text('list-count')).toContain('Passend: 0');
+    expect(text('list-count')).toBe('4 Orte zu prüfen');
     const [row] = all('answer');
     expect(row?.textContent).toContain('56 km Luftlinie');
     expect(row?.textContent).toContain('~35 cm');
@@ -106,8 +106,9 @@ describe('quick answer', () => {
       place('b', { weather: null, distanceKm: 300 }),
     ]);
     const [wet, unknown] = all('answer').map((row) => row.textContent);
-    expect(wet).toContain('Regen 9–16 Uhr: 12 mm (Modell)');
-    expect(wet).toContain('Es fehlt: Betrieb heute, Schneehöhe am Hang, Preis');
+    expect(wet).toContain('Regen 9–16 Uhr: 12 mm (Vorhersage)');
+    expect(wet).toContain('Es fehlt: Betrieb heute, Schneehöhe am Hang');
+    expect(wet).toContain('Preis unbekannt');
     expect(unknown).toContain('Regen: unbekannt');
   });
 
@@ -170,7 +171,7 @@ describe('cards', () => {
 
   it('warn about rain during the day', () => {
     show([place('wet', { weather: RAIN }), place('dry', { weather: rainy('x', 12) })]);
-    expect(cardText('wet')).toContain('Regen am Tag (Modell)');
+    expect(cardText('wet')).toContain('Regen am Tag (Vorhersage)');
     expect(cardText('dry')).not.toContain('Regen am Tag');
   });
 
@@ -178,8 +179,8 @@ describe('cards', () => {
     const evening = new Date('2026-12-25T18:00:00Z');
     const trips = [place('wet', { weather: rainy('2026-12-26T11:00:00Z', 5) }), place('b')];
     run({ loadRegistry: () => [], buildTrips: () => trips, now: () => evening });
-    expect(cardText('wet')).toContain('Regen morgen (Modell)');
-    expect(text('empty-pass')).toContain('Regen morgen 9–16 Uhr: 5 mm (Modell)');
+    expect(cardText('wet')).toContain('Regen morgen (Vorhersage)');
+    expect(text('empty-pass')).toContain('Regen morgen 9–16 Uhr: 5 mm (Vorhersage)');
   });
 
   it('say how far away and how much higher the snow station is', () => {

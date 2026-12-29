@@ -4,7 +4,7 @@
 export const TEST_IDS = {
   map: 'map',
   list: 'group-check',
-  /** For example "Passend: 1, zu prüfen: 67". */
+  /** For example "1 passt, 67 zu prüfen" or "68 Orte zu prüfen". */
   listCount: 'list-count',
   onlyFavourites: 'only-favourites',
   /** The search field above the cards. */

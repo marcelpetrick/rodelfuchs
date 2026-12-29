@@ -860,6 +860,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     );
   }
 
+  /** The start point stands in the filters, beside the distance. */
+  function openStartPoint(): void {
+    openFilters();
+    document.querySelector<HTMLElement>('[data-focus="filter-origin"]')?.focus();
+  }
+
   function openSources(): void {
     sourceWindow = openSourceWindow(tr, snapshot, {
       clearCache: () => void clearCache(),
@@ -1145,6 +1151,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         },
         favourite,
         openFilters,
+        startPoint: openStartPoint,
         filters: changeFilters,
         sort: (key) => {
           settings.sort = key as SortKey;

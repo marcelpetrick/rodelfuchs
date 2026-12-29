@@ -70,7 +70,7 @@ describe('a redraw that removes the focused control', () => {
   it('moves the focus to the title of the panel', () => {
     run();
     press('quick-free');
-    press('quick-clear');
+    press('list-reset');
     expect(active().id).toBe('list-title');
   });
 

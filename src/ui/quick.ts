@@ -82,19 +82,17 @@ export function clearChoice(filters: Filters): Partial<Filters> {
 }
 
 /**
- * Says how many places the choice hides, and takes the choice back. "reset" also takes back what
- * the quick filters do not show.
+ * Says how many places the choice hides, and has one button that takes back every filter. A second
+ * tap on a quick filter takes back only that one.
  */
 export function renderChoice(
   tr: Translator,
   { filters, onlyFavourites }: Settings,
   hidden: number,
-  change: (change: Partial<Filters>) => void,
   reset: () => void,
 ): HTMLElement | null {
-  const active = QUICK_FILTERS.filter((filter) => isOn(filters, filter));
-  if (hidden === 0 && active.length === 0) return null;
-  const others = onlyFavourites || countFilters({ ...filters, ...clearChoice(filters) }) > 0;
+  const isChosen = QUICK_FILTERS.some((filter) => isOn(filters, filter));
+  if (hidden === 0 && !isChosen) return null;
   return h(
     'p',
     { class: 'choice muted' },
@@ -104,21 +102,7 @@ export function renderChoice(
         { attrs: { 'data-testid': 'list-hidden' } },
         tr.t('list.hidden', { count: hidden }),
       ),
-    active.length > 0 &&
-      h(
-        'button',
-        {
-          class: 'chip',
-          attrs: { type: 'button', 'data-testid': 'quick-clear', 'data-focus': 'quick-clear' },
-          on: {
-            click: () => change(clearChoice(filters)),
-          },
-        },
-        icon('close', 16),
-        tr.t('quick.clear'),
-      ),
-    hidden > 0 &&
-      others &&
+    (onlyFavourites || countFilters(filters) > 0) &&
       h(
         'button',
         {
@@ -126,7 +110,8 @@ export function renderChoice(
           attrs: { type: 'button', 'data-testid': 'list-reset', 'data-focus': 'list-reset' },
           on: { click: reset },
         },
-        tr.t('filters.reset'),
+        icon('close', 16),
+        tr.t('list.resetAll'),
       ),
   );
 }

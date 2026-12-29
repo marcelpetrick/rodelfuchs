@@ -639,6 +639,7 @@ describe('other parts', () => {
           select: vi.fn(),
           favourite: vi.fn(),
           openFilters: vi.fn(),
+          startPoint: vi.fn(),
           filters: vi.fn(),
           sort: vi.fn(),
           onlyFavourites: vi.fn(),

@@ -480,7 +480,8 @@ describe('main', () => {
     document.body.innerHTML = '<div id="app"></div>';
     await import('../../../src/main');
     await new Promise((resolve) => setTimeout(resolve, 80));
-    expect(byId('panel').textContent).toContain('Wohin heute?');
+    // This page has the real clock: from 16:00 on it speaks of tomorrow.
+    expect(byId('panel').textContent).toMatch(/Wohin (heute|morgen)\?/);
     vi.doUnmock('../../../src/data');
   });
 });

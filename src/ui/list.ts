@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { Filters, ReasonCode, Trip } from '../contract/types';
+import type { Filters, ReasonCode, Trip, Weather } from '../contract/types';
 import {
   DEFAULT_FILTERS,
   isExcluded,
@@ -8,14 +8,16 @@ import {
   MIN_RECOMMENDATIONS,
   WEATHER_MAX_AGE_HOURS,
 } from '../domain';
-import { dayRain, ENOUGH_SNOW_CM, RAINY_DAY_MM, sortTrips } from '../domain/sort';
+import { dayRain, dayWindow, ENOUGH_SNOW_CM, RAINY_DAY_MM, sortTrips } from '../domain/sort';
 import { matchesSearch } from '../domain/text';
+import { munichHour } from '../domain/time';
 import type { Translator } from '../i18n';
 import { externalLink, h, hiddenText, icon, type Child } from './dom';
 import {
   ageKey,
   WEBSITE_TEXT,
   depthText,
+  directionsUrl,
   kmText,
   priceText,
   statusView,
@@ -68,6 +70,8 @@ export interface ListActions {
   select(id: string, focus: string): void;
   favourite(id: string): void;
   openFilters(): void;
+  /** Opens the choice of the start point. */
+  startPoint(): void;
   filters(change: Partial<Filters>): void;
   sort(key: string): void;
   onlyFavourites(on: boolean): void;
@@ -183,15 +187,29 @@ function worthALook(trip: Trip): boolean {
   );
 }
 
+/** The price for the family, or that it is unknown. */
+function priceFact(tr: Translator, trip: Trip, now: Date): HTMLElement {
+  return h(
+    'span',
+    { class: 'fact' },
+    icon('euro', 16),
+    priceText(tr, trip),
+    trip.price.kind !== 'unknown' &&
+      !isTariffFresh(trip.destination, now) &&
+      h('span', { class: 'stale' }, tr.t('time.stale')),
+  );
+}
+
 function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElement {
   const { tr, now } = model;
-  const { destination, snow, price, status } = trip;
+  const { destination, snow, status } = trip;
+  const { day } = dayWindow(now);
   const focus = `answer-${destination.id}`;
   const rain = dayRain(trip.weather, now);
   const missing = [
-    status !== 'open' && tr.t('answer.status'),
+    // "Open" is a word about today.
+    (status !== 'open' || day === 'tomorrow') && tr.t(`answer.status.${day}`),
     isEstimated(trip) && tr.t('answer.snow'),
-    (price.kind === 'unknown' || price.kind === 'partial') && tr.t('answer.price'),
   ].filter(Boolean);
   return h(
     'li',
@@ -211,6 +229,7 @@ function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElem
       h('strong', {}, depthText(tr, snow.depthCm, snow.evidence)),
       ` · ${tr.t('distance.result', { km: kmText(tr, trip.distanceKm) })}`,
     ),
+    priceFact(tr, trip, now),
     h(
       'p',
       {},
@@ -222,11 +241,22 @@ function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElem
     ),
     status !== 'unknown' && statusBadge(tr, trip),
     missing.length > 0 && h('p', {}, tr.t('answer.missing', { facts: missing.join(', ') })),
-    externalLink(
-      destination.website,
-      { class: 'button', attrs: { 'data-focus': `answer-site-${destination.id}` } },
-      tr.t(WEBSITE_TEXT[destination.category]),
-      hiddenText(`${tr.t('text.colon')}${destination.name}`),
+    h(
+      'div',
+      { class: 'answer-links' },
+      externalLink(
+        destination.website,
+        { class: 'button', attrs: { 'data-focus': `answer-site-${destination.id}` } },
+        tr.t(WEBSITE_TEXT[destination.category]),
+        hiddenText(`${tr.t('text.colon')}${destination.name}`),
+      ),
+      externalLink(
+        directionsUrl(destination.parking ?? destination.location),
+        { class: 'button', attrs: { 'data-focus': `answer-route-${destination.id}` } },
+        icon('route', 16),
+        tr.t('detail.directions'),
+        hiddenText(`${tr.t('text.colon')}${destination.name}`),
+      ),
     ),
   );
 }
@@ -260,9 +290,33 @@ function quickAnswer(model: ListModel, answers: Trip[], actions: ListActions): H
   );
 }
 
+/** The same values as in the row of this day in the detail. */
+function tomorrowLine(tr: Translator, weather: Weather, now: Date): Child[] {
+  // The date comes from the window that also counts for the rain and the title.
+  const date = munichHour(new Date(dayWindow(now).end)).slice(0, 10);
+  const day = weather.daily.find((entry) => entry.date === date);
+  if (!day) return [tr.t('card.noWeather')];
+  const { minC, maxC, snowfallCm, weatherCode } = day;
+  const view = weatherView(weatherCode);
+  const parts = [
+    minC !== null &&
+      maxC !== null &&
+      tr.t('detail.dayRange', { min: tr.temperature(minC), max: tr.temperature(maxC) }),
+    tr.t(view.key),
+    snowfallCm !== null &&
+      snowfallCm >= 1 &&
+      tr.t('detail.daySnow', { cm: tr.number(snowfallCm, 1) }),
+  ];
+  return [
+    icon(view.icon, 16),
+    tr.t('card.tomorrow', { weather: parts.filter(Boolean).join(' · ') }),
+  ];
+}
+
 function weatherLine(tr: Translator, trip: Trip, now: Date): Child[] {
   const { weather } = trip;
   if (!weather) return [tr.t('card.noWeather')];
+  if (dayWindow(now).day === 'tomorrow') return tomorrowLine(tr, weather, now);
   const view = weatherView(weather.current.weatherCode);
   const temperature = weather.current.temperatureC;
   const fresh = weather.freshSnow24hCm;
@@ -289,7 +343,12 @@ function card(
 ): HTMLElement {
   const { tr } = model;
   const { destination, snow } = trip;
-  const reasons = trip.reasons.filter((reason) => !said.has(reason));
+  const reasons = trip.reasons.filter(
+    (reason) =>
+      !said.has(reason) &&
+      // The status on the card says it already.
+      !(reason === 'status-unknown' && trip.status === 'unknown'),
+  );
   const focus = `card-${destination.id}`;
   return h(
     'li',
@@ -338,15 +397,7 @@ function card(
         'div',
         { class: 'card-facts' },
         statusBadge(tr, trip),
-        h(
-          'span',
-          { class: 'fact' },
-          icon('euro', 16),
-          priceText(tr, trip),
-          trip.price.kind !== 'unknown' &&
-            !isTariffFresh(destination, model.now) &&
-            h('span', { class: 'stale' }, tr.t('time.stale')),
-        ),
+        priceFact(tr, trip, model.now),
         h('span', { class: 'fact' }, ...weatherLine(tr, trip, model.now)),
         forecastTime(tr, trip, model.now),
       ),
@@ -546,6 +597,19 @@ export function whyEmpty({
   return tr.t(loading ? 'welcome.loading' : 'list.none');
 }
 
+/** How many places are in the list. It names only what is there, so it never starts with a zero. */
+function countText(tr: Translator, trips: Trip[], onlyFree: boolean): string {
+  const sure = trips.filter(onlyFree ? isFree : ({ reasons }) => reasons.length === 0).length;
+  const open = trips.length - sure;
+  const toCheck = sure > 0 ? 'list.countCheck' : 'list.countOnlyCheck';
+  return [
+    sure > 0 && tr.t(onlyFree ? 'list.countFree' : 'list.countPass', { count: sure }),
+    open > 0 && tr.t(onlyFree ? 'list.countNoPrice' : toCheck, { count: open }),
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
 /** The first element is the head. The search field belongs directly after it. */
 export function renderList(model: ListModel, actions: ListActions): HTMLElement[] {
   const { tr, settings } = model;
@@ -554,6 +618,7 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
   const { trips, hidden } = chooseTrips(model.trips, settings, words);
   const pass = trips.filter((trip) => trip.reasons.length === 0);
   const check = trips.filter((trip) => trip.reasons.length > 0);
+  const onlyFree = settings.filters.cost === 'free';
 
   // The order concerns the cards. Without a match it stands below the quick answer, so that the
   // first suggestion is on the first screen of a phone.
@@ -598,16 +663,26 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
   const head = h(
     'div',
     { class: 'list-head' },
-    h('h2', { attrs: { id: 'list-title', tabindex: -1 } }, tr.t('list.title')),
     h(
-      'p',
-      { class: 'muted', attrs: { 'data-testid': 'list-count' } },
-      tr.t('list.count', { pass: pass.length, check: check.length }),
-      ' · ',
+      'h2',
+      { attrs: { id: 'list-title', tabindex: -1 } },
+      tr.t(`list.title.${dayWindow(model.now).day}`),
+    ),
+    h(
+      'div',
+      { class: 'list-state muted' },
+      // Without a place the text below says why.
+      trips.length > 0 &&
+        h('p', { attrs: { 'data-testid': 'list-count' } }, countText(tr, trips, onlyFree)),
       h(
-        'span',
-        { attrs: { 'data-testid': 'list-start' } },
+        'button',
+        {
+          class: 'text-button',
+          attrs: { type: 'button', 'data-testid': 'list-start', 'data-focus': 'list-start' },
+          on: { click: () => actions.startPoint() },
+        },
         tr.t('list.start', { origin: model.originName }),
+        hiddenText(`${tr.t('text.colon')}${tr.t('list.startChange')}`),
       ),
     ),
     h('p', { class: 'print-only' }, model.updated),
@@ -618,7 +693,6 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
       tr,
       settings,
       hidden,
-      (change) => actions.filters(change),
       // The search stays.
       () => {
         actions.filters(structuredClone(DEFAULT_FILTERS));
@@ -708,7 +782,6 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
       .filter(Boolean)
       .join(' '),
   );
-  const onlyFree = settings.filters.cost === 'free';
   const free = onlyFree ? check.filter(isFree) : [];
   const rest = check.filter((trip) => !free.includes(trip));
   const { paging } = model;
