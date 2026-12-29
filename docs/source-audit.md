@@ -50,6 +50,7 @@ Requests are plain GETs without own headers. Each try has 15 seconds. After a ti
 - **Units:** `HS` cm, `HSD24`/`48`/`72` change of the depth in cm, `LT` °C, `WG` km/h.
 - **Unit of the wind:** the file does not name it. It must be km/h: the highest gust in the file is 122. As m/s that would be 439 km/h, more than any wind ever measured.
 - **Not used:** `N6`/`N24`/`N48`/`N72`. They are precipitation, not snow depth.
+- **History (REQ-036):** the file has no series. The page calculates the depth 24, 48 and 72 hours before the reading: `HS` minus `HSD24`, `HSD48` or `HSD72`. It needs no request.
 - **Time:** `date` is the time of the reading, with offset. The oldest reading was from 18:10 UTC, most were minutes old.
 - **Update:** every hour.
 - **Quota:** none found.
@@ -77,6 +78,9 @@ Requests are plain GETs without own headers. Each try has 15 seconds. After a ti
 - **Update:** every 10 minutes.
 - **Quota:** 5 requests per second and 240 per hour ([documentation](https://dataset.api.hub.geosphere.at/v1/docs/user-guide/request-limit.html)). One refresh needs 3 requests.
 - **Licence:** CC BY 4.0, linked on the [data set page](https://data.hub.geosphere.at/dataset/tawes-v1-10min).
+- **History (REQ-036):** `https://dataset.api.hub.geosphere.at/v1/station/historical/tawes-v1-10min?parameters=SCHNEE&station_ids=11339&start=2026-12-22&end=2026-12-29&output_format=geojson`. The format is the one of the sample above, with a value every 10 minutes. A browser may read it (`*`). Measured on 2026-12-29: 7 days are 30 kB in 0.4 s, 30 days are 128 kB in 3 s.
+- **End of the history:** `end=2026-12-29` gave points only up to the start of that day in UTC. So the page takes the value of today from the current reading. Just after midnight in Munich the value of the day before can be from its first hour; the list names the time of each reading.
+- **Requests for the history:** one when somebody opens a station with a depth, one more for 30 days on request. An answer stays in memory for one hour. After HTTP 429 the page asks for no history for one minute. These requests count for the quota above.
 - **Doubtful value, not shown:** Pitztaler Gletscher (station 11316, 2864 m) sends 402 cm. Another station 164 m away measured 218 cm at the same time, and no other automatic station that the page uses sent more than 160 cm. The depth of this station stays `null` until somebody has explained it (`DOUBTFUL_SNOW` in the code).
 
 ## Open Data Hub South Tyrol: snow reports

@@ -60,7 +60,7 @@ flowchart TB
   worker -->|"asks (HTTPS, CORS)"| sources
   page -->|"loads pictures (HTTPS)"| tiles
   page -->|"loads heights while the snow map is on (HTTPS, CORS)"| heights
-  page -->|"asks Open-Meteo for the weather on the map and at a point (HTTPS, CORS)"| sources
+  page -->|"asks Open-Meteo for the weather on the map and at a point, and GeoSphere for the history of an open station (HTTPS, CORS)"| sources
   page -->|"sends station values and height files (messages)"| painter
   painter -->|"answers with painted tiles and values (messages)"| page
   page -->|"keeps the choices"| settings
@@ -90,6 +90,12 @@ compares the snow line with the ground of each field in `src/domain/block-height
 ([D-117](decisions.md#decisions)). It has four views: rain and snow, new snow, temperature and gusts. `valueAt` in
 `src/domain/weather-map.ts` gives the number of a field. All views use the same download
 ([D-124](decisions.md#decisions)).
+
+An open snow station also shows how its measured depth changed. For GeoSphere the page asks for the last 7 days, and
+for 30 days on request (`src/map/snow-history-source.ts`). For Land Tirol it calculates 72 hours from the values that
+are there. Other sources have no history, so nothing shows. `src/domain/snow-history.ts` makes one value a day and
+keeps a day without a reading as a gap. `src/ui/snow-history.ts` draws the bars, the sentence and the list. This
+source and the forecast share `src/map/answers.ts`: one hour in memory, and a pause after "limit reached" for each service.
 
 `src/ui/app.ts` holds the state of the page and connects the parts. It does not draw the big parts itself: the bar is in
 `toolbar.ts`, the legend in `legend.ts`, the distance tool in `distance.ts`, the list in `list.ts`, the details in

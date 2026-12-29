@@ -380,6 +380,64 @@ export const TEXTS = {
     'Reading of the station, not of the sledding hill.',
   ],
 
+  'history.title': [
+    'Gemessen: Schneehöhe der letzten {count} Tage',
+    'Measured: snow depth of the last {count} days',
+  ],
+  'history.now': ['Gemessen: {cm} cm.', 'Measured: {cm} cm.'],
+  'history.more': [
+    'Gemessen: {cm} cm, {diff} cm mehr als {count} Tage davor.',
+    'Measured: {cm} cm, {diff} cm more than {count} days before.',
+  ],
+  'history.more.one': [
+    'Gemessen: {cm} cm, {diff} cm mehr als einen Tag davor.',
+    'Measured: {cm} cm, {diff} cm more than one day before.',
+  ],
+  'history.less': [
+    'Gemessen: {cm} cm, {diff} cm weniger als {count} Tage davor.',
+    'Measured: {cm} cm, {diff} cm less than {count} days before.',
+  ],
+  'history.less.one': [
+    'Gemessen: {cm} cm, {diff} cm weniger als einen Tag davor.',
+    'Measured: {cm} cm, {diff} cm less than one day before.',
+  ],
+  'history.same': [
+    'Gemessen: {cm} cm, so viel wie {count} Tage davor.',
+    'Measured: {cm} cm, the same as {count} days before.',
+  ],
+  'history.same.one': [
+    'Gemessen: {cm} cm, so viel wie einen Tag davor.',
+    'Measured: {cm} cm, the same as one day before.',
+  ],
+  'history.empty': [
+    'Für diese Zeit gibt es keine frühere Messung.',
+    'There is no earlier reading for this time.',
+  ],
+  'history.top': ['Höchster Balken: {cm} cm.', 'Highest bar: {cm} cm.'],
+  'history.gap': ['Gestrichelt: keine Messung.', 'Dashed: no reading.'],
+  'history.perDay': [
+    'Ein Balken je Tag: die letzte Messung, die wir für den Tag haben.',
+    'One bar a day: the last reading that we have for the day.',
+  ],
+  'history.fromChange': [
+    'Frühere Werte berechnet aus der Änderung in 24, 48 und 72 Stunden, die die Station meldet.',
+    'Earlier values calculated from the change in 24, 48 and 72 hours that the station gives.',
+  ],
+  'history.values': ['Alle Werte als Liste', 'All values as a list'],
+  'history.month': ['30 Tage zeigen', 'Show 30 days'],
+  'history.loading': [
+    'Die früheren Messungen laden noch.',
+    'The earlier readings are still loading.',
+  ],
+  'history.offline': [
+    'Ohne Internet laden keine früheren Messungen.',
+    'No earlier readings load without the internet.',
+  ],
+  'history.failed': [
+    'Die früheren Messungen laden gerade nicht.',
+    'The earlier readings do not load right now.',
+  ],
+
   'marker.destination': [
     'Rodelplatz {name}: Schnee {depth}, {status}',
     'Sledding place {name}: snow {depth}, {status}',

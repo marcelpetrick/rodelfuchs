@@ -1740,6 +1740,78 @@ select {
   }
 }
 
+/* Bars for what was measured. The forecast below has words only. */
+.history-content {
+  display: grid;
+  gap: 8px;
+}
+
+.history-chart {
+  display: block;
+  width: 100%;
+  height: 88px;
+  border-bottom: 2px solid var(--control);
+}
+
+.history-bar {
+  fill: var(--blue);
+}
+
+.history-gap {
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.history-ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.history-values {
+  summary {
+    min-height: 44px;
+    padding: 10px 0;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  ul {
+    padding: 0;
+    font-size: 0.875rem;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+    padding: 5px 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.snow-history {
+  .chip {
+    justify-self: start;
+  }
+
+  [aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  /* It stays in the page while it is empty, so a screen reader reads its next words. */
+  > [role='status']:empty {
+    margin-top: -8px;
+  }
+}
+
 /* A quiet base map: its green woods would change the colours of the snow. */
 .map:has(.leaflet-snow-pane canvas, .leaflet-weather-pane path[fill]) .leaflet-tile-pane {
   filter: grayscale(0.85) contrast(1.05) brightness(1.04);
@@ -3344,6 +3416,8 @@ legend {
   .tooltip,
   .snowfall,
   .detail-head,
+  .snow-history .chip,
+  .history-values:not([open]),
   .skip {
     display: none !important;
   }

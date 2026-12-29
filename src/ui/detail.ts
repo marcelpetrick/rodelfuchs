@@ -551,6 +551,8 @@ export function renderStation(
   now = new Date(),
   /** The forecast for the station, which loads by itself. */
   forecast: Child = null,
+  /** How the measured depth changed. */
+  history: Child = null,
 ): Child[] {
   const change = [station.change24hCm, station.change48hCm, station.change72hCm];
   const signed = (value: number | null): string => {
@@ -615,6 +617,7 @@ export function renderStation(
         icon('link', 14),
       ),
     ),
+    history,
     forecast,
   ];
 }

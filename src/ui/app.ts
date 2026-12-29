@@ -58,6 +58,7 @@ import {
   type Settings,
 } from './settings';
 import { settingsStore, type SettingsChange } from './settings-store';
+import { createSnowHistory } from './snow-history';
 import { createSnowMap } from './snow-map';
 import { renderToolbar, type ToolbarActions } from './toolbar';
 import { createWeatherMap, type WeatherMapData } from './weather-map';
@@ -309,6 +310,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     },
   });
   const snowMap = createSnowMap(map, { toggle: (on) => showLayer('snow', on), announce });
+  const snowHistory = createSnowHistory();
   /** True while the list is small only for the window of a point. */
   let madeRoom = false;
   const weatherMap = createWeatherMap(map, {
@@ -830,6 +832,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
 
   async function clearCache(): Promise<void> {
     weatherMap.forget();
+    snowHistory.forget();
     try {
       await client?.clearCache();
       announce(tr.t('sources.cleared'));
@@ -1120,7 +1123,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     } else if (station) {
       show(
         'station-detail',
-        renderStation(tr, station, closePlace, deps.now(), stationForecast(station)),
+        renderStation(
+          tr,
+          station,
+          closePlace,
+          deps.now(),
+          stationForecast(station),
+          snowHistory.station(station, tr, deps.now()),
+        ),
       );
     } else {
       search.label(tr);
@@ -1305,6 +1315,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       theme.dispose();
       snowMap.dispose();
       weatherMap.dispose();
+      snowHistory.dispose();
       map.map.remove();
     },
   };
