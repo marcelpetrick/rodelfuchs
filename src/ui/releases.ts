@@ -10,6 +10,25 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.16.0',
+    notes: {
+      de: [
+        'Lädt eine Quelle nicht, steht es jetzt oben in der Liste: welche Daten, warum, und wann es weitergeht',
+        'Vorschläge und Details zeigen zuerst Preis und Route, und ab 16 Uhr plant die Liste für morgen',
+        'Schneestationen zeigen die gemessene Schneehöhe der letzten Tage',
+        'Orte auch mit italienischem Namen finden, zum Beispiel Vipiteno. 29 Betriebsmeldungen sind neu geprüft',
+        'Handy: Schneekarte und Wetter machen Platz für die Karte. Ein Link verrät nie, wo du bist',
+      ],
+      en: [
+        'When a source does not load, the top of the list now says which data, why, and when it tries again',
+        'Suggestions and details show price and route first, and from 4 pm the list plans for tomorrow',
+        'Snow stations show the measured snow depth of the last days',
+        'Find places by their Italian name too, for example Vipiteno. 29 opening reports were checked again',
+        'Phone: the snow map and the weather make room for the map. A link never tells where you are',
+      ],
+    },
+  },
+  {
     version: '0.15.0',
     notes: {
       de: [
