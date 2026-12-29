@@ -38,7 +38,7 @@ A text without a translation shows in English. The element then has `lang="en"`,
 The search finds "Sterzing" also as "Vipiteno". The page still shows the usual name.
 
 1. Open [src/domain/place-names.ts](../src/domain/place-names.ts). Find the country of the place.
-2. Add a row: the usual German name, then the other names. Use only official names of towns, valleys and mountains.
+2. Add a row: the usual German name, then the other names. Use only official names of regions, towns, valleys and mountains.
 3. For a valley, add the towns whose entries do not name the valley.
 4. Leave a name out when you are not sure of it.
 5. Run `npx vitest run --config config/vite.config.ts tests/unit/domain/place-names.test.ts`. The change is complete when it passes.
