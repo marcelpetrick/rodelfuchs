@@ -27,7 +27,9 @@ _Deutsch: Die Rodelkarte für Familien südlich von München, mit Schneehöhen, 
 - 🔍 **Honest values.** `~` is an estimate, `?` is unknown, and old values say so.
 - 👨‍👩‍👧 **Made for families.** The price for your family where we know it, and filters for free places and small children.
 - 🌧️ **A plan for today.** Rain moves a place down. If nothing is confirmed, you see which websites are worth a look.
-- 🔎 **Find a place by its name**, also without accents.
+- 🔎 **Find a place by its name**, also without accents or by its Italian name.
+- 📈 **Measured snow of the last days** for many stations: is it growing or melting?
+- 📣 **It tells you when something fails.** You see which data does not load, why, and when the page tries again.
 - 📅 **The next days.** The details of a place show the forecast for up to six days.
 - 🌍 **Five languages**: German, English, French, Spanish and Italian. Light and dark, phone and desktop.
 
@@ -45,7 +47,7 @@ _The weather map with the temperature. It also shows rain and snow, new snow and
 
 ## Use it
 
-1. Open the map and look at the list "Wohin heute?" (where to go today).
+1. Open the map and look at the list "Wohin heute?" (where to go today). From 4 pm it plans for tomorrow.
 2. Tap a filter, a card or a marker to see the details.
 3. **Open the official website before you drive.** Only the operator knows if a run is open today.
 

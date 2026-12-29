@@ -10,8 +10,7 @@ phone (REQ-072). An earlier review (step P3 in the [plan](plan.md#steps)) left n
 starts new.
 
 **Severity:** high = can lead to a wrong trip or a dead end. Medium = costs time or hides something important.
-Low = small. No finding waits for the owner: numbers 41 and 47 were
-the last ones, fixed in v0.15.0.
+Low = small. One finding waits for the owner: number 58.
 
 File names without a folder are in `src/ui`; `main.css` is in `src/styles`, `texts.ts` in `src/i18n`.
 The line numbers belong to commit 5f2d9f8.
@@ -69,16 +68,48 @@ screen reader or a real phone. The numbers in brackets are the success criteria 
 The tests are in `tests/unit/ui/keyboard.test.ts`, `tests/unit/map/way-out.test.ts` and, with the mark REQ-055, in
 `tests/e2e/suite.test.ts`.
 
+## Usability review for v0.16.0
+
+On 29 December 2026 somebody in a fresh context walked through v0.15.0 with three visitors in mind (REQ-092): a parent
+with a small phone, a grandparent with 200 % text, and a guest with an Italian phone. Browser: Firefox 162, on the local
+build with the planned answers of the browser tests. The coordinator added number 64 and looked at the new page with
+live data in Chrome, on a phone and on a computer, in both themes.
+
+**Verdict:** honest and well built, but only partly easy to understand without help. It answered "what do we know?" before "where
+do we go, what does it cost, how do we get there?". Except number 58, all findings are fixed in v0.16.0.
+
+| No. | Finding                                                                                                                                                     | Severity | Answer                                                                                                          |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| 48  | Today and tomorrow are mixed: from 16:00 the suggestions show the rain of tomorrow, but the title says "Wohin heute?" and the cards show the weather of now | high     | `dayWindow` decides the day for title, opening and weather (D-133)                                              |
+| 49  | Italian names find nothing: "Vipiteno" does not find Sterzing                                                                                               | high     | the search knows the other official names (D-136). An unknown place leads to the form for a missing place       |
+| 50  | On a phone, the snow map and the weather share the map with a half open list                                                                                | medium   | the list gets small, and gets its size back when the layer goes off                                             |
+| 51  | The suggestions leave out a known price and the way                                                                                                         | medium   | each suggestion has the price and the button "Route planen"                                                     |
+| 52  | In the details, price, route and "Vergleichen" come after the snow, the tips and the weather                                                                | medium   | price and buttons stand directly below the name, the warning before the drive above the buttons                 |
+| 53  | "Kostenlos 9" leads to "zu prüfen: 246"                                                                                                                     | medium   | the head says "9 kostenlos, 237 ohne bekannten Preis"                                                           |
+| 54  | The signs in the bar of a phone mislead: "Filter" looks switched on, "Luftlinie" looks like full screen, the snowflake looks like the snow map              | medium   | "Filter" has its word and is solid only when a filter is on; a ruler; the snowflake is last in the menu (D-134) |
+| 55  | The menu stays open over the map after "Alle Ziele zeigen" and "Startansicht"                                                                               | medium   | it closes                                                                                                       |
+| 56  | "Auswahl löschen" and "Zurücksetzen" look the same but do different things                                                                                  | medium   | one button: "Alle Filter zurücksetzen"                                                                          |
+| 57  | With 200 % text the weather box is cut and the signs on the map stay small                                                                                  | medium   | the box grows, and the signs grow up to 1.25 times                                                              |
+| 58  | "Drucken" gives about 45 pages                                                                                                                              | medium   | waits for the owner ([plan](plan.md#open-for-the-owner)); REQ-086 asks for every card                           |
+| 59  | On a phone, the legend shows its switches first and the signs far below                                                                                     | low      | the signs come first; the title is "Zeichen und Ebenen"                                                         |
+| 60  | "1 Ziel vergleichen" opens a table with one place, and at 360 px the second place is nearly hidden                                                          | low      | the button asks for one more place; the first column is narrow                                                  |
+| 61  | The start point can be changed only in "Filter" and "Luftlinie"                                                                                             | low      | "Luftlinie ab …" above the list is a button                                                                     |
+| 62  | A card says twice that the opening is unknown; "beides" and "(Modell)" are hard to understand                                                               | low      | once; "Regen/Schnee"; "(Vorhersage)"                                                                            |
+| 63  | In "Über", versions and lists of software stand above the limits of the data                                                                                | low      | the limits stand directly below the introduction                                                                |
+| 64  | A download that fails is easy to miss                                                                                                                       | medium   | a notice at the top of the list and in the bar (REQ-091, D-131)                                                 |
+
+Not checked: a real phone (REQ-072) and a real screen reader.
+
 ## Accepted
 
-| No. | Finding                                                                                      | Evidence                                          | Severity | Answer                                                                                                           |
-| --- | -------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| 19  | Every picture says "Passend: 0" in the first lines                                           | [phone](img/phone.png)                            | medium   | accepted: the filter never gets weaker silently (REQ-042, D-018). The suggestions below it help                  |
-| 20  | The first map shows groups like "×36", not snow depths                                       | [desktop](img/desktop.png), `map-view.ts:326-337` | medium   | accepted: one depth for many places would be a guess ([vision](vision.md), section 16). The list names the depth |
-| 21  | A suggestion stands a second time in the list below                                          | `list.ts:414`, `list.ts:554-568`                  | low      | accepted: the list stays complete and in order, and its number stays right. The card adds price and weather      |
-| 22  | The snowflakes do not show the weather                                                       | `texts.ts:88`                                     | low      | accepted: wish of the owner (D-006). The tooltip says it, and a switch turns them off                            |
-| 23  | The first visit is always in German, also with a French browser                              | `settings.ts:54`                                  | low      | accepted: German first is a requirement (REQ-050, D-113). The menu has a flag                                    |
-| 24  | The edge of the quick filters is pale: 1.33 : 1 in the light theme, 1.93 : 1 in the dark one | `main.css:841`                                    | low      | accepted: word and symbol show the button, and both are easy to read                                             |
+| No. | Finding                                                                                      | Evidence                                          | Severity | Answer                                                                                                                                                    |
+| --- | -------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 19  | Every picture says "Passend: 0" in the first lines                                           | [phone](img/phone.png)                            | medium   | changed in v0.16.0: "341 Orte zu prüfen" (D-135). The filter itself never gets weaker silently (REQ-042, D-018)                                           |
+| 20  | The first map shows groups like "×36", not snow depths                                       | [desktop](img/desktop.png), `map-view.ts:326-337` | medium   | accepted: one depth for many places would be a guess ([vision](vision.md), section 16). The list names the depth                                          |
+| 21  | A suggestion stands a second time in the list below                                          | `list.ts:414`, `list.ts:554-568`                  | low      | accepted: the list stays complete and in order, and its number stays right. The card adds price and weather                                               |
+| 22  | The snowflakes do not show the weather                                                       | `texts.ts:88`                                     | low      | accepted: wish of the owner (D-006). The tooltip says it, and a switch turns them off. Since v0.16.0 the switch is in the menu and says "Schmuck" (D-134) |
+| 23  | The first visit is always in German, also with a French browser                              | `settings.ts:54`                                  | low      | accepted: German first is a requirement (REQ-050, D-113). Since v0.16.0 one line offers the language of the browser (D-136)                               |
+| 24  | The edge of the quick filters is pale: 1.33 : 1 in the light theme, 1.93 : 1 in the dark one | `main.css:841`                                    | low      | accepted: word and symbol show the button, and both are easy to read                                                                                      |
 
 ## Fixed before this review
 
