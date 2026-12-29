@@ -585,6 +585,7 @@ const texts = {
   'search.found.one': 'Lugares encontrados: {count}',
   'search.nothing': 'Ningún lugar encontrado para «{text}».',
   'search.paper': 'Búsqueda: {text}',
+  'search.otherName': '{name} también se llama {other}',
   'detail.days': 'Los próximos días (modelo)',
   'detail.dayRange': 'de {min} a {max}',
   'detail.daySnow': '{cm} cm de nieve nueva',

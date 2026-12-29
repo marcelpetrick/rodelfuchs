@@ -17,6 +17,8 @@ export type OriginPreset = 'munich' | 'trudering';
 
 export interface Settings {
   lang: UiLang;
+  /** False after the visitor closed the line that offers the language of the browser. */
+  languageOffer: boolean;
   theme: ThemeChoice;
   /** null = never chosen: on, unless the system asks for reduced motion. */
   snowfall: boolean | null;
@@ -55,6 +57,7 @@ export const THEME_KEY = 'rodelfuchs.theme';
 export function defaultSettings(): Settings {
   return {
     lang: 'de',
+    languageOffer: true,
     theme: 'system',
     snowfall: null,
     family: structuredClone(DEFAULT_FAMILY),
@@ -111,6 +114,7 @@ export function sanitize(input: unknown): Settings {
   const favourites = input['favourites'];
   return {
     lang: oneOf(input['lang'], LANGS, base.lang),
+    languageOffer: bool(input['languageOffer'], base.languageOffer),
     theme: oneOf(input['theme'], ['system', 'light', 'dark'], base.theme),
     snowfall: oneOf(input['snowfall'], [true, false, null], null),
     family: {
@@ -172,6 +176,11 @@ export function storedSettings(): Raw {
 export function choseStations(): boolean {
   const { layers } = storedSettings();
   return isObject(layers) && typeof layers['stations'] === 'boolean';
+}
+
+/** True when the visitor once chose a language on this device. */
+export function choseLanguage(): boolean {
+  return LANGS.some((lang) => lang === storedSettings()['lang']);
 }
 
 export function loadSettings(): Settings {

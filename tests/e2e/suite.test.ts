@@ -1890,6 +1890,77 @@ test('the search works with the keyboard alone (REQ-013)', async () => {
   assert.deepEqual(browser.errors, []);
 });
 
+test('the search finds a place by its Italian name, and offers a form when it finds none (REQ-092)', async () => {
+  await browser.resize(360, 780);
+  await open();
+  await settled();
+  await (await visible('search')).click();
+  await pressKey(...'vipiteno');
+  await onlyCardsWith(/Sterzing heißt auch Vipiteno/);
+  await press('searchClear');
+  await pressKey(...'xyzdorf');
+  const link = await visible('searchMissing');
+  assert.doesNotMatch((await link.getAttribute('href')) ?? '', /xyz/i);
+  assert.ok((await link.getRect()).height >= 44);
+  assert.deepEqual(await cutWords(), []);
+  assert.deepEqual(browser.errors, []);
+});
+
+for (const [lang, width] of [
+  ['it', 360],
+  ['fr', 360],
+  ['es', 320],
+  ['en', 1440],
+] as const) {
+  test(`a browser in ${lang} gets one line that offers it at ${width} px (REQ-092)`, async () => {
+    const stop = await browser.beforePage(`() => {
+      Object.defineProperty(Navigator.prototype, 'languages', {
+        get: () => ['${lang}'], configurable: true });
+    }`);
+    /** The first suggestion or card, from the upper edge of the window. */
+    const first = (): Promise<number> =>
+      browser.driver.executeScript(
+        'return document.querySelector(".answer, .card").getBoundingClientRect().top',
+      );
+    try {
+      await browser.resize(width, width < 700 ? 780 : 900);
+      await open();
+      await settled();
+      const line = await visible('languageOffer');
+      assert.equal(await language(), 'de');
+      assert.equal(await line.getAttribute('lang'), lang);
+      assert.equal(await focused(), 'BODY');
+      for (const id of ['languageOfferSwitch', 'languageOfferClose'] as const) {
+        const box = await (await visible(id)).getRect();
+        assert.ok(box.height >= 44 && box.width >= 44, `${id}: ${box.width} x ${box.height}`);
+        assert.ok(box.x >= 0 && box.x + box.width <= width, id);
+      }
+      const { height } = await line.getRect();
+      assert.ok(height <= 72, `The line is ${height} px high`);
+      assert.deepEqual(await cutWords(), []);
+      assert.deepEqual(await axeFindings(), []);
+      const before = await first();
+      assert.ok(before < (width < 700 ? 780 : 900), `The first place starts at ${before} px`);
+      await press('languageOfferClose');
+      await until('the line is gone', async () => (await all(css('languageOffer'))).length === 0);
+      // On a phone the map gives the room, not the list.
+      if (width < 700) assert.ok(Math.abs((await first()) - before) <= 1);
+      await browser.driver.get('about:blank');
+      await open();
+      assert.equal((await all(css('languageOffer'))).length, 0, 'It came back');
+      await browser.driver.executeScript('localStorage.clear()');
+      await browser.driver.get('about:blank');
+      await open();
+      await press('languageOfferSwitch');
+      await until(`the page is ${lang}`, async () => (await language()) === lang);
+      assert.equal((await all(css('languageOffer'))).length, 0);
+      assert.deepEqual(browser.errors, []);
+    } finally {
+      await stop();
+    }
+  });
+}
+
 // The page with the keyboard only (REQ-055)
 
 const LANGUAGES_OF_PAGE = ['de', 'en', 'fr', 'es', 'it'];

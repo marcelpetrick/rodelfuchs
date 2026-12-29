@@ -29,6 +29,11 @@ export function polyfill(): void {
   })) as unknown as typeof window.matchMedia;
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { value: 800, configurable: true });
   Object.defineProperty(HTMLElement.prototype, 'clientHeight', { value: 600, configurable: true });
+  // The visitor of the tests has a German browser, so the page offers no other language.
+  Object.defineProperty(Navigator.prototype, 'languages', {
+    get: () => ['de-DE', 'de'],
+    configurable: true,
+  });
   Element.prototype.getAnimations = () => [];
   HTMLCanvasElement.prototype.getContext = () => null;
   const dialog = HTMLDialogElement.prototype;

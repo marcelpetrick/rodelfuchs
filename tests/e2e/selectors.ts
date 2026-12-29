@@ -11,6 +11,8 @@ export const TEST_IDS = {
   search: 'search',
   /** Empties the field. In view only while there is a text. */
   searchClear: 'search-clear',
+  /** The form for a missing place. In view only when the search found nothing. */
+  searchMissing: 'search-missing',
   /** Adds the next cards. In view only while there are more. */
   listMore: 'list-more',
   /** Says that something is wrong. Hidden while all is well. */
@@ -34,6 +36,10 @@ export const TEST_IDS = {
   langFr: 'lang-fr',
   langEs: 'lang-es',
   langIt: 'lang-it',
+  /** One line in the language of the browser. Not there for a German browser. */
+  languageOffer: 'language-offer',
+  languageOfferSwitch: 'language-offer-switch',
+  languageOfferClose: 'language-offer-close',
   /** Opens the other tools on a phone. */
   menu: 'menu',
   more: 'more',

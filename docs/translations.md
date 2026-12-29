@@ -1,7 +1,7 @@
 # Translations
 
 This page explains how to change a text in five languages. The page speaks German, English, French, Spanish and Italian.
-German is the default for everybody, whatever language the browser prefers.
+German is the default for everybody. When the browser prefers one of the other four languages, one line in that language offers it. The line stays until the visitor switches or closes it.
 
 ## Where the texts are
 
@@ -13,6 +13,8 @@ German is the default for everybody, whatever language the browser prefers.
 | Page, Italian               | [src/i18n/it.ts](../src/i18n/it.ts)                | when somebody chooses it   |
 | Places, German and English  | [destinations.json](../registry/destinations.json) | always                     |
 | Places, the other languages | [registry/i18n](../registry/i18n)                  | together with the language |
+| Offer of another language   | [language-offer.ts](../src/ui/language-offer.ts)   | always                     |
+| Other names for the search  | [place-names.ts](../src/domain/place-names.ts)     | always                     |
 | Release notes               | [src/ui/releases.ts](../src/ui/releases.ts)        | German and English only    |
 
 A text without a translation shows in English. The element then has `lang="en"`, so a screen reader reads it correctly.
@@ -30,6 +32,16 @@ A text without a translation shows in English. The element then has `lang="en"`,
 2. In each file of `registry/i18n`, the **German text is the key**. When the German text changes, change the key too.
 3. Remove keys that no place uses any more.
 4. Run the same test. It names each missing and each left-over text, and it compares the digits.
+
+## Add another name of a place
+
+The search finds "Sterzing" also as "Vipiteno". The page still shows the usual name.
+
+1. Open [src/domain/place-names.ts](../src/domain/place-names.ts). Find the country of the place.
+2. Add a row: the usual German name, then the other names. Use only official names of towns, valleys and mountains.
+3. For a valley, add the towns whose entries do not name the valley.
+4. Leave a name out when you are not sure of it.
+5. Run `npx vitest run --config config/vite.config.ts tests/unit/domain/place-names.test.ts`. The change is complete when it passes.
 
 ## Rules
 

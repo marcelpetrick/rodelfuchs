@@ -36,6 +36,7 @@ import { entryOf, type Entry } from './history-entry';
 import { renderAbout, renderHelp } from './info';
 import { isByKeyboard, watchInput } from './input';
 import { closeLanguageMenuOutside } from './language-menu';
+import { offeredLanguage, renderLanguageOffer } from './language-offer';
 import { renderLegend } from './legend';
 import {
   CARDS_PER_STEP,
@@ -49,6 +50,7 @@ import {
 import { installMenu, isMenuOpen, setMenu } from './menu';
 import { report } from './report';
 import {
+  choseLanguage,
   choseStations,
   decodeUrl,
   encodeUrl,
@@ -119,6 +121,10 @@ export interface App {
 const VERY_LOW = 'screen and (max-width: 56.24em) and (max-height: 300px)';
 const isVeryLow = (): boolean => window.matchMedia(VERY_LOW).matches;
 
+/** The language that the address names; null = none. */
+const languageOfAddress = (): string | null =>
+  new URLSearchParams(location.hash.slice(1)).get('lang');
+
 export function startApp(root: HTMLElement, deps: AppDeps): App {
   const url = decodeUrl(location.hash, loadSettings());
   const settings: Settings = url.settings;
@@ -128,6 +134,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let shared = own ? own.shared : url.view !== null;
   if (shared) settings.onlyFavourites = false;
   const wide = (): boolean => window.matchMedia('(min-width: 56.25em)').matches;
+  // The page writes "de" into its own address. After a reload that is no wish of the visitor.
+  const linked = languageOfAddress();
+  const isWished = linked !== null && !(own && !own.shared && linked === 'de');
+  const offered =
+    isWished || choseLanguage() || !settings.languageOffer
+      ? null
+      : offeredLanguage(navigator.languages);
   // On a phone the station circles cover the places. A saved choice or a shared link wins.
   if (!wide() && url.view === null && !choseStations()) {
     settings.layers.stations = false;
@@ -256,11 +269,24 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (!wide() && sheet.state === 'full') sheet.set('half');
     return mapBox;
   });
+  // A row of its own above the map: the list at the lower edge of a phone stays where it is.
+  const offer =
+    offered &&
+    renderLanguageOffer(offered, {
+      accept: (lang) => toolbarActions.language(lang),
+      close: () => {
+        settings.languageOffer = false;
+        save({ languageOffer: false });
+        endOffer();
+      },
+    });
+  const main = h('main', {}, panel, mapBox, overlay);
   root.replaceChildren(
     skip,
     skipToMap,
     header,
-    h('main', {}, panel, mapBox, overlay),
+    ...(offer ? [offer] : []),
+    main,
     live,
     sourceNotice.spoken,
   );
@@ -412,6 +438,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     writeUrl();
   }
 
+  /** Takes the offer of another language away. The map gets its room. */
+  function endOffer(): void {
+    if (!offer?.isConnected) return;
+    const hadFocus = offer.contains(document.activeElement);
+    offer.remove();
+    if (hadFocus) restoreFocus(header, 'lang-switch');
+    map.resize();
+  }
+
   /** Zooms to a place and remembers the view before. */
   function zoomTo(point: LatLon): void {
     const before = viewToTell();
@@ -441,6 +476,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     // The start point of another link is not the choice of this visitor.
     const chosen = loadSettings();
     const next = decodeUrl(location.hash, { ...settings, origin: chosen.origin });
+    if (own === null && languageOfAddress() !== null) endOffer();
     if (own?.link !== link) {
       link = own?.link ?? link + 1;
       shared = own?.shared ?? true;
@@ -994,6 +1030,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       void setLanguage(lang, () => {
         picked = lang;
         save({ lang });
+        endOffer();
       });
     },
     refresh: () => void refresh(),

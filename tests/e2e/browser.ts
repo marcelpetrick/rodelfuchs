@@ -109,6 +109,8 @@ function startChrome(program: string, service: string, proxy: string | null): Pr
   const options = new chrome.Options();
   options.setChromeBinaryPath(program);
   options.addArguments('--headless=new', '--mute-audio', '--no-first-run', '--lang=de-DE');
+  // Without this the page could offer the language of the machine.
+  options.setUserPreferences({ 'intl.accept_languages': 'de-DE,de' });
   if (proxy !== null) options.addArguments(`--proxy-server=http://${proxy}`);
   // Pictures of the map may load slowly. The tests wait for what they need.
   options.setPageLoadStrategy('eager');

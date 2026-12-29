@@ -21,6 +21,8 @@
   --radius: 16px;
   --toolbar: 64px;
   --sheet: 0px;
+  /* The line that offers another language, while it is there. */
+  --offer: 0px;
   font-family:
     system-ui,
     -apple-system,
@@ -151,6 +153,42 @@ h2:focus-visible,
   grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
+}
+
+/* The offer of another language has a row of its own above the map. */
+#app:has(> .language-offer) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+:root:has(.language-offer) {
+  --offer: 3.5rem;
+}
+
+.language-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left));
+  background: var(--ice);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+  line-height: 1.3;
+
+  /* On a phone the words take two lines beside the buttons. Large letters take a line of their own. */
+  p {
+    flex: 1 1 8rem;
+  }
+
+  @media (min-width: 56.25em) {
+    p {
+      flex: none;
+    }
+  }
+
+  @media (max-width: 56.24em) {
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
 }
 
 main {
@@ -3165,7 +3203,7 @@ legend {
 @media (max-width: 56.24em) {
   .weather-key {
     overflow: hidden auto;
-    max-height: calc(100dvh - var(--toolbar) - var(--sheet) - 112px);
+    max-height: calc(100dvh - var(--toolbar) - var(--offer) - var(--sheet) - 112px);
   }
 }
 
@@ -3200,7 +3238,7 @@ legend {
     width: min(420px, 100vw - 80px);
     gap: 3px 12px;
     align-items: center;
-    max-height: max(36px, calc(100dvh - var(--toolbar) - var(--sheet) - 112px));
+    max-height: max(36px, calc(100dvh - var(--toolbar) - var(--offer) - var(--sheet) - 112px));
     padding-block: 3px;
 
     > input {
@@ -3376,7 +3414,7 @@ legend {
   .snow-key {
     width: 234px;
     overflow: hidden auto;
-    max-height: calc(100dvh - var(--toolbar) - var(--sheet) - 78px);
+    max-height: calc(100dvh - var(--toolbar) - var(--offer) - var(--sheet) - 78px);
   }
 }
 
@@ -3532,6 +3570,7 @@ legend {
   }
 
   .toolbar,
+  .language-offer,
   .map,
   .map-overlay,
   .sheet-handle,

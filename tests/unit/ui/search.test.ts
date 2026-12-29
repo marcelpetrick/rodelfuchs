@@ -211,6 +211,84 @@ describe('REQ-013: the search', () => {
   });
 });
 
+describe('REQ-092: other names and missing places', () => {
+  const south = (id: string, name: string, region: string): Trip =>
+    trip({
+      destination: destination({ id, name, region, country: 'IT' }),
+      reasons: ['snow-not-confirmed'],
+    });
+  const show = (...trips: Trip[]): void => {
+    run({
+      loadRegistry: () => trips.map((entry) => entry.destination),
+      buildTrips: () => trips,
+      sortTrips: (entries) => [...entries],
+    });
+  };
+  const notes = (): (string | null)[] => all('other-name').map((note) => note.textContent);
+
+  it('finds a place by its Italian name and says why, in the suggestion and on the card', () => {
+    show(south('a', 'Rosskopf (Sterzing)', 'Südtirol'), south('b', 'Rodelbahn', 'Ahrntal'));
+    const onMap = watchMap();
+    expect(notes()).toEqual([]);
+    search('Vipiteno');
+    expect(names()).toEqual(['Rosskopf (Sterzing)']);
+    expect(onMap()).toEqual(['Rosskopf (Sterzing)']);
+    expect(status()).toBe('1 Ort gefunden');
+    expect(notes()).toEqual(['Sterzing heißt auch Vipiteno', 'Sterzing heißt auch Vipiteno']);
+    expect(byId('answer').contains(all('other-name')[0] as Node)).toBe(true);
+    expect(byId('card').contains(all('other-name')[1] as Node)).toBe(true);
+    // The word is visible on the card, so there is nothing to explain.
+    search('sterzing');
+    expect([names().length, notes()]).toEqual([1, []]);
+    search('valle aurina');
+    expect(names()).toEqual(['Rodelbahn']);
+    expect(localStorage.getItem(SETTINGS_KEY) ?? '').not.toContain('aurina');
+    expect(location.href).not.toContain('aurina');
+  });
+
+  it('offers the form for a missing place, without the typed word', () => {
+    run();
+    expect(all('search-missing')).toHaveLength(0);
+    search('Xyzdorf');
+    const link = byId<HTMLAnchorElement>('search-missing');
+    expect(link.textContent).toContain('Fehlenden Ort melden');
+    expect(link.href).not.toMatch(/xyz/i);
+    expect([link.target, link.rel]).toEqual(['_blank', 'noopener']);
+    click('about');
+    // One form, two links to it.
+    expect(link.href).toBe(
+      document.querySelector<HTMLAnchorElement>('[data-testid="about-missing"]')?.href,
+    );
+    click('dialog-close');
+    search('oberjoch');
+    expect(all('search-missing')).toHaveLength(0);
+  });
+
+  it('does not offer the form while places may still come, or when a filter hides the place', () => {
+    run({ loadRegistry, buildTrips: realTrips });
+    page.emit({ loading: true });
+    search('xyz');
+    expect(all('search-missing')).toHaveLength(0);
+    page.emit({ loading: false });
+    expect(all('search-missing')).toHaveLength(1);
+    click('quick-official');
+    search('luitpold');
+    expect(names()).toEqual([]);
+    expect(all('search-missing')).toHaveLength(0);
+  });
+
+  it('does not offer it when no place is loaded at all, or without a search', () => {
+    show();
+    search('xyz');
+    expect(all('search-missing')).toHaveLength(0);
+    page.app.dispose();
+    run();
+    click('only-favourites');
+    expect(names()).toEqual([]);
+    expect(all('search-missing')).toHaveLength(0);
+  });
+});
+
 describe('REQ-013: the search and the rest of the page', () => {
   it('says how many places the filters hide', () => {
     run({ loadRegistry, buildTrips: realTrips });

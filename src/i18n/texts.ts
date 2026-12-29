@@ -914,6 +914,7 @@ export const TEXTS = {
   'search.found.one': ['{count} Ort gefunden', '{count} place found'],
   'search.nothing': ['Kein Ort gefunden für „{text}“.', 'No place found for “{text}”.'],
   'search.paper': ['Suche: {text}', 'Search: {text}'],
+  'search.otherName': ['{name} heißt auch {other}', '{name} is also called {other}'],
 
   // The next days
   'detail.days': ['Die nächsten Tage (Modell)', 'The next days (model)'],

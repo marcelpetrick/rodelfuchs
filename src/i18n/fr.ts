@@ -590,6 +590,7 @@ const texts = {
   'search.found.one': 'Sites trouvés : {count}',
   'search.nothing': 'Aucun site trouvé pour « {text} ».',
   'search.paper': 'Recherche : {text}',
+  'search.otherName': '{name} s’appelle aussi {other}',
   'detail.days': 'Les prochains jours (modèle)',
   'detail.dayRange': 'de {min} à {max}',
   'detail.daySnow': '{cm} cm de neige fraîche',

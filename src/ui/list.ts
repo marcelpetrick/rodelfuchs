@@ -9,6 +9,7 @@ import {
   WEATHER_MAX_AGE_HOURS,
 } from '../domain';
 import { dayRain, dayWindow, ENOUGH_SNOW_CM, RAINY_DAY_MM, sortTrips } from '../domain/sort';
+import { otherNameFor } from '../domain/place-names';
 import { matchesSearch } from '../domain/text';
 import { munichHour } from '../domain/time';
 import type { Translator } from '../i18n';
@@ -55,6 +56,9 @@ export interface ListModel {
   now: Date;
 }
 
+/** The form for a missing place. "About" links to it too. */
+const MISSING_PLACE_URL =
+  'https://github.com/marcelpetrick/rodelfuchs/issues/new?template=missing-place.yml';
 /** An older forecast shows the time when it was loaded. */
 const FORECAST_NEW_MS = 3_600_000;
 const MAX_ANSWERS = 3;
@@ -200,6 +204,20 @@ function priceFact(tr: Translator, trip: Trip, now: Date): HTMLElement {
   );
 }
 
+/** Says why the search found this place, when the card does not show the searched word. */
+function otherNameNote({ tr, search }: ListModel, { destination }: Trip): HTMLElement | null {
+  const { country, name, region } = destination;
+  const found = otherNameFor(search?.words ?? [], country, name, region);
+  return (
+    found &&
+    h(
+      'p',
+      { class: 'muted', attrs: { 'data-testid': 'other-name' } },
+      tr.t('search.otherName', { name: found.name, other: found.other }),
+    )
+  );
+}
+
 function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElement {
   const { tr, now } = model;
   const { destination, snow, status } = trip;
@@ -223,6 +241,7 @@ function answerRow(model: ListModel, trip: Trip, actions: ListActions): HTMLElem
       },
       destination.name,
     ),
+    otherNameNote(model, trip),
     h(
       'p',
       {},
@@ -380,6 +399,7 @@ function card(
           { class: 'muted' },
           `${destination.region} · ${tr.t('distance.result', { km: kmText(tr, trip.distanceKm) })}`,
         ),
+        otherNameNote(model, trip),
       ),
       starButton(tr, trip, model.settings, () => actions.favourite(destination.id)),
     ),
@@ -407,12 +427,13 @@ function card(
   );
 }
 
-function mascot(text: string): HTMLElement {
+function mascot(text: string, link: HTMLElement | null): HTMLElement {
   return h(
     'div',
     { class: 'empty' },
     h('img', { attrs: { src: './mascot.svg', alt: '', width: 96, height: 96 } }),
     h('p', {}, text),
+    link,
   );
 }
 
@@ -560,7 +581,9 @@ export function createSearch(actions: { type(now: boolean): void; focus(): void 
 }
 
 const isFound = ({ destination }: Trip, words: string[]): boolean =>
-  words.length === 0 || matchesSearch(words, destination.name, destination.region);
+  words.length === 0 ||
+  matchesSearch(words, destination.name, destination.region) ||
+  otherNameFor(words, destination.country, destination.name, destination.region) !== null;
 
 /** The places of the list and of the map, and how many the choice of the visitor hides. */
 export function chooseTrips(
@@ -701,8 +724,15 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
     ),
   );
 
-  if (trips.length === 0)
-    return [head, tools, mascot(whyEmpty({ ...model, search: { text: searched, words } }))];
+  if (trips.length === 0) {
+    const isMissing = isSearch && hidden === 0 && model.trips.length > 0 && !model.loading;
+    const why = whyEmpty({ ...model, search: { text: searched, words } });
+    const attrs = { 'data-testid': 'search-missing', 'data-focus': 'search-missing' };
+    const link = isMissing
+      ? externalLink(MISSING_PLACE_URL, { class: 'button', attrs }, tr.t('about.missingPlace'))
+      : null;
+    return [head, tools, mascot(why, link)];
+  }
 
   let room = 0;
   const waiting: (() => HTMLElement)[] = [];
