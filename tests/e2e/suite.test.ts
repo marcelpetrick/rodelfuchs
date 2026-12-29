@@ -2056,7 +2056,8 @@ test('a small phone has room for the language, a failed source and the compariso
        return ['#list-title', arguments[0]].map((name) => {
          const e = document.querySelector(name);
          const box = e.getBoundingClientRect();
-         const hit = document.elementFromPoint(box.left + box.width / 2, box.top + 12);
+         // The touch area of the handle reaches a little into the list.
+         const hit = document.elementFromPoint(box.left + box.width / 2, box.top + 24);
          return { name, seen: box.height > 0 && e.contains(hit),
            box: box.top + ' to ' + box.bottom + ', list ' + frame.top + ' to ' + frame.bottom };
        });`,
