@@ -22,6 +22,21 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.15.0 (2026-12-28)
+
+| Check                                  | Result                                                                                                                                                                                                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CI on `main`                           | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52411245941); the last [run of the pull request](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52410420543) too. Its first run was red: at 320 px the header was too wide with the wide font |
+| Release workflow                       | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52412031988)                                                                                                                                                                                            |
+| `version.json`                         | 0.15.0, commit 41df66b                                                                                                                                                                                                                                                   |
+| Release page                           | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.15.0); all checksums are right                                                                                                                                       |
+| Live check, Chrome 159 and Firefox 162 | all good, 693 records                                                                                                                                                                                                                                                    |
+| Pictures of the public page            | 1440 x 900 px and 360 x 225 px look right. The weather was missing in the first one, because the service refused after many checks; the page said so                                                                                                                     |
+| Review in a fresh context              | three rounds: eight findings (four medium), five (two medium), one low. All fixed                                                                                                                                                                                        |
+| The forecast against real weather      | not checked                                                                                                                                                                                                                                                              |
+| Mutation tests                         | deferred by the owner                                                                                                                                                                                                                                                    |
+| Real phone, screen reader              | not checked, needs the owner                                                                                                                                                                                                                                             |
+
 ### v0.14.0 (2026-12-28)
 
 | Check                                               | Result                                                                                                                                                                                 |

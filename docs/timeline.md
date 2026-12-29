@@ -3,6 +3,13 @@
 This page shows how RodelFuchs grew. Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.15.0
+
+2026-12-28 23:58 UTC. "Favourites only" also applies to the map. In very low windows and at a high zoom the page scrolls, and
+nothing covers the map.
+
+![The map of v0.15.0 on a wide screen](img/timeline/v0.15.0.png)
+
 ## v0.14.0
 
 2026-12-28 17:47 UTC. The findings of a review of the whole code are fixed: old forecasts no longer pass the snow filters,

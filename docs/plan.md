@@ -4,7 +4,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-29. **v0.14.0 is public** ([proof](release-checklist.md#v0140-2026-12-28)). P17 closes the open questions about the page and becomes v0.15.0. What only a person can do is in [Open for the owner](#open-for-the-owner).
+Status: 2026-12-29. **v0.15.0 is public** ([proof](release-checklist.md#v0150-2026-12-28)): the last open questions of the page (P17). No step is running. What only a person can do is in [Open for the owner](#open-for-the-owner).
 
 What happened on 2026-12-26:
 
@@ -32,7 +32,7 @@ Wish of the owner, 2026-12-28: get everything done and finished. Three questions
 
 Also: typescript-eslint 8.79.0. TypeScript 7 waits, because the linter supports only versions below 6.1.
 
-A review in a fresh context found eight more faults. Three were in the new low layout, and three were older: a station lost its forecast without a connection, a station that loaded late took over the list, and "show all places" could zoom in instead of out. All are fixed with tests.
+A review in a fresh context found eight more faults. Three were in the new low layout, and three were older: a station lost its forecast without a connection, a station that loaded late took over the list, and "show all places" could zoom in instead of out. Two more rounds followed. All findings are fixed.
 
 Not done: moving the windows for sources, filters and the comparison out of `app.ts`. It changes nothing for visitors.
 
