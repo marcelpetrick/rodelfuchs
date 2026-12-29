@@ -27,6 +27,18 @@ export function toggleMenu(menu: HTMLElement): void {
 }
 
 /**
+ * Closes the open menu. A focus inside goes to the button of the menu: a real popover would give it
+ * back to a button that a redraw has replaced.
+ */
+export function closeMenu(header: HTMLElement): void {
+  const menu = header.querySelector<HTMLElement>('.more');
+  if (!menu || !isMenuOpen(menu)) return;
+  const inside = menu.contains(document.activeElement);
+  setMenu(menu, false);
+  if (inside) header.querySelector<HTMLElement>('[popovertarget]')?.focus();
+}
+
+/**
  * Closes the menu when the focus goes on to something else. Without popovers, Escape and a press
  * beside the menu close it too, as a real popover does on its own. Returns the function that ends
  * this.
@@ -62,14 +74,9 @@ export function installMenu(header: HTMLElement): () => void {
     'keydown',
     (event) => {
       // The language list inside the menu has used this Escape already.
-      if (event.defaultPrevented) return;
-      // Also for a real popover: it gives the focus back to a button that a redraw has replaced.
-      const menu = header.querySelector<HTMLElement>('.more');
-      if (event.key !== 'Escape' || !menu || !isMenuOpen(menu)) return;
+      if (event.defaultPrevented || event.key !== 'Escape') return;
       if (document.querySelector('dialog[open]')) return;
-      const inside = menu.contains(document.activeElement);
-      setMenu(menu, false);
-      if (inside) header.querySelector<HTMLElement>('[popovertarget]')?.focus();
+      closeMenu(header);
     },
     { signal },
   );

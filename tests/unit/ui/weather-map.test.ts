@@ -102,6 +102,14 @@ async function switchOn(): Promise<void> {
   click('weather-map');
   await later();
 }
+/** A link shows the layer without touching the list. A switch makes the list small. */
+async function openWithLink(): Promise<Harness> {
+  history.replaceState(null, '', '#map=9/47.5/11.5&layers=dw');
+  const harness = run();
+  await later();
+  return harness;
+}
+const sheet = (): string | undefined => document.body.dataset['sheet'];
 async function tap(): Promise<string> {
   page?.app.map.map.fire('click', { latlng: { lat: 47.6, lng: 11.7 } });
   await later();
@@ -659,6 +667,91 @@ describe('download of the grid', () => {
   });
 });
 
+describe('the list of a phone beside a coloured layer', () => {
+  it.each(['weather-map', 'snow-map', 'layer-weather', 'layer-snow'])(
+    'gets small with %s, and gets its size back',
+    async (id) => {
+      run();
+      click(id);
+      expect(sheet()).toBe('peek');
+      click(id);
+      expect(sheet()).toBe('half');
+      click('sheet-handle');
+      expect(sheet()).toBe('full');
+      click(id);
+      expect(sheet()).toBe('peek');
+      click(id);
+      expect(sheet()).toBe('full');
+      await later();
+    },
+  );
+
+  it('stays small from one layer to the other', () => {
+    run();
+    click('snow-map');
+    click('weather-map');
+    expect(sheet()).toBe('peek');
+    click('weather-map');
+    expect(sheet()).toBe('half');
+  });
+
+  it('keeps the size that somebody has chosen since then', () => {
+    run();
+    click('weather-map');
+    // Half, full, small.
+    for (let step = 0; step < 3; step += 1) click('sheet-handle');
+    expect(sheet()).toBe('peek');
+    click('weather-map');
+    expect(sheet()).toBe('peek');
+    click('sheet-handle');
+    click('weather-map');
+    click('sheet-handle');
+    click('weather-map');
+    expect(sheet()).toBe('half');
+  });
+
+  it('stays small when it was small before', () => {
+    run();
+    click('sheet-handle');
+    click('sheet-handle');
+    click('weather-map');
+    click('weather-map');
+    expect(sheet()).toBe('peek');
+  });
+
+  it('is small also when the switch closes the window of a point', async () => {
+    await openWithLink();
+    await tap();
+    click('snow-map');
+    await later();
+    expect(sheet()).toBe('peek');
+    click('snow-map');
+    expect(sheet()).toBe('half');
+  });
+
+  it('is as before after the distance tool and the layer', () => {
+    run();
+    click('weather-map');
+    click('distance-tool');
+    click('distance-tool');
+    expect(sheet()).toBe('peek');
+    click('weather-map');
+    expect(sheet()).toBe('half');
+  });
+
+  it('does not change with a link or on a wide screen', async () => {
+    await openWithLink();
+    expect(sheet()).toBe('half');
+    page?.app.dispose();
+    media.set('(min-width: 56.25em)', true);
+    history.replaceState(null, '', '#');
+    localStorage.clear();
+    run();
+    click('weather-map');
+    expect(sheet()).toBe('half');
+  });
+});
+
 describe('forecast of a point', () => {
   it('asks only for the tapped point and shows the hour and the day', async () => {
     run();
@@ -727,8 +820,7 @@ describe('forecast of a point', () => {
   });
 
   it('gives the window the room of the list on a phone, and gives it back', async () => {
-    run();
-    await switchOn();
+    await openWithLink();
     await tap();
     expect(document.body.dataset['sheet']).toBe('peek');
     page?.app.map.closePopup();
@@ -757,9 +849,7 @@ describe('forecast of a point', () => {
   });
 
   it('gives the room back only after the click, and not between two windows', async () => {
-    const { app } = run();
-    const sheet = (): string | undefined => document.body.dataset['sheet'];
-    await switchOn();
+    const { app } = await openWithLink();
     await tap();
     // Leaflet closes the window before it reads the place of the click.
     app.map.closePopup();
@@ -774,6 +864,8 @@ describe('forecast of a point', () => {
     click('weather-map');
     expect(sheet()).toBe('half');
     await switchOn();
+    // Somebody opens the list again beside the weather.
+    click('sheet-handle');
     await tap();
     app.map.closePopup();
     app.dispose();
@@ -782,8 +874,7 @@ describe('forecast of a point', () => {
   });
 
   it('leaves the list small when somebody dragged it up and down again', async () => {
-    run();
-    await switchOn();
+    await openWithLink();
     await tap();
     const handle = byId('sheet-handle');
     // A finger that drags makes no click at its end.
@@ -807,8 +898,7 @@ describe('forecast of a point', () => {
   });
 
   it('leaves the list small when somebody made it small while a window was open', async () => {
-    run();
-    await switchOn();
+    await openWithLink();
     await tap();
     // Half, full, small.
     for (let step = 0; step < 3; step += 1) click('sheet-handle');

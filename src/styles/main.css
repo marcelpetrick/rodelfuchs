@@ -23,6 +23,8 @@
   --sheet: 0px;
   /* The line that offers another language, while it is there. */
   --offer: 0px;
+  /* One pixel of a sign on the map. It grows a little with the text: two signs stand close. */
+  --mark: clamp(1px, 0.0625rem, 1.25px);
   font-family:
     system-ui,
     -apple-system,
@@ -347,9 +349,15 @@ main {
     color: var(--blue);
   }
 
+  /* An outline makes it easy to find. It is solid only while a filter is on. */
   &[data-testid='filters-open'] {
-    background: var(--fox);
-    color: var(--fox-ink);
+    border-color: var(--fox);
+    color: var(--fox);
+
+    &:has(> .filter-count) {
+      background: var(--fox);
+      color: var(--fox-ink);
+    }
   }
 }
 
@@ -436,8 +444,7 @@ main {
 
 /* The secondary tools show only their icon in the bar; the name stays for screen readers. */
 @media (min-width: 56.25em) {
-  .more .tool:not(.lang-switch) > span,
-  .tool[data-testid='snowfall-switch'] > span {
+  .more .tool:not(.lang-switch) > span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1084,13 +1091,13 @@ select {
   position: absolute;
   top: 1px;
   right: 1px;
-  min-width: 16px;
+  min-width: 1rem;
   padding: 0 4px;
   border-radius: 999px;
   background: var(--paper);
   color: var(--ink);
   font-size: 0.6875rem;
-  line-height: 16px;
+  line-height: 1rem;
 }
 
 @media (min-width: 56.25em) {
@@ -1465,8 +1472,13 @@ select {
   grid-template-rows: auto auto minmax(46px, 1fr);
 }
 
-/* The snow map has up to six lines of sources, and they stay in view below its colours. */
 @media (min-width: 56.25em) {
+  /* Beside the list and the zoom buttons. Long words take a second line. */
+  .map-overlay {
+    max-width: calc(100% - 462px);
+  }
+
+  /* The snow map has up to six lines of sources, and they stay in view below its colours. */
   .map-overlay:has(.legend[open]):has(.snow-key:not([hidden])) {
     max-height: calc(100% - 120px);
   }
@@ -1482,7 +1494,7 @@ select {
 
 .legend,
 .distance-panel {
-  width: 280px;
+  width: 17.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper);
@@ -1493,18 +1505,31 @@ select {
 .legend {
   min-height: 0;
   overflow: hidden auto;
+  /* The title stays above the control with the focus. */
+  scroll-padding-top: 46px;
 
   &:not([open]) {
     width: auto;
+    min-width: min-content;
   }
 
+  /* Nothing shows through at its lower corners. */
+  &[open] summary {
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  /* It closes the legend, so it stays in view while the rest scrolls. */
   summary {
+    position: sticky;
+    z-index: 1;
+    top: 0;
     display: flex;
     align-items: center;
     gap: 8px;
     min-height: 44px;
     padding: 0 14px;
     border-radius: var(--radius);
+    background: var(--paper);
     font-weight: 700;
     cursor: pointer;
     list-style: none;
@@ -1528,6 +1553,7 @@ select {
   display: grid;
   gap: 6px;
   padding: 0 14px 14px;
+  overflow-wrap: anywhere;
 
   > p {
     display: flex;
@@ -1573,12 +1599,24 @@ select {
   }
 }
 
+/* The map is narrow here, and the title of the legend is long. */
+@media (min-width: 56.25em) and (max-width: 62.5em) {
+  .map-overlay {
+    column-gap: 6px;
+  }
+
+  .snow-button,
+  .legend:not([open]) summary {
+    padding-inline: 10px;
+  }
+}
+
 .snow-key,
 .weather-key {
   display: grid;
   gap: 4px;
   /* The zoom buttons stay free. */
-  width: min(280px, 100vw - 80px);
+  width: min(17.5rem, 100vw - 80px);
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -1698,13 +1736,14 @@ select {
 }
 
 .weather-quick {
-  display: grid;
-  /* A long word like "Aujourd’hui" takes room from the others. */
-  grid-template-columns: repeat(3, minmax(min-content, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 
   .chip {
-    min-width: 0;
+    /* A long word like "Aujourd’hui" takes room from the others. Large words take a new line. */
+    flex: 1 1 0;
+    min-width: min-content;
     justify-content: center;
     padding: 2px 4px;
     font-size: 0.75rem;
@@ -1845,7 +1884,8 @@ select {
     border-radius: 6px;
     background: var(--paper);
     color: var(--ink);
-    font-size: 0.6875rem;
+    /* A field does not grow with the text. The window of a point has the same numbers in large. */
+    font-size: min(0.6875rem, 11px);
     font-weight: 700;
     white-space: nowrap;
   }
@@ -2007,8 +2047,8 @@ select {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-width: 52px;
-  height: 26px;
+  min-width: 3.25rem;
+  height: 1.625rem;
   font-weight: 700;
 }
 
@@ -2024,10 +2064,10 @@ select {
 
 .sample-station,
 .sample-cluster {
-  width: 28px;
-  min-width: 28px;
-  height: 28px;
-  margin-inline: 12px;
+  width: 1.75rem;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  margin-inline: 0.75rem;
   border-radius: 50%;
 }
 
@@ -2181,19 +2221,21 @@ select {
 
 .station-dot {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: calc(34 * var(--mark));
+  height: calc(34 * var(--mark));
   place-items: center;
   border: 2px solid #ffffff;
   border-radius: 50%;
   box-shadow: 0 0 0 1px #3f5a78;
-  font-size: 12px;
+  font-size: calc(12 * var(--mark));
   font-weight: 700;
 }
 
 .station,
 .cluster {
   display: grid;
+  /* A sign that is larger than its touch area stays in the middle of it. */
+  place-content: center;
   place-items: center;
 }
 
@@ -2219,14 +2261,14 @@ select {
   display: flex;
   align-items: center;
   gap: 5px;
-  height: 32px;
+  height: calc(32 * var(--mark));
   padding: 0 14px 0 8px;
   border: 2px solid var(--fox);
   border-radius: 9px;
   background: var(--paper);
   box-shadow: 0 2px 8px rgb(20 45 80 / 0.3);
   color: var(--ink);
-  font-size: 13px;
+  font-size: calc(13 * var(--mark));
   font-weight: 700;
   white-space: nowrap;
 
@@ -2313,20 +2355,20 @@ select {
 .cluster > span {
   position: relative;
   display: flex;
-  width: 38px;
-  height: 38px;
+  width: calc(38 * var(--mark));
+  height: calc(38 * var(--mark));
   align-items: center;
   justify-content: center;
   gap: 4px;
   background: var(--paper);
   box-shadow: 0 2px 8px rgb(20 45 80 / 0.3);
-  font-size: 13px;
+  font-size: calc(13 * var(--mark));
   font-weight: 700;
 }
 
 .cluster-destination > span {
-  width: 54px;
-  height: 34px;
+  width: calc(54 * var(--mark));
+  height: calc(34 * var(--mark));
   border: 2px solid var(--fox);
   border-radius: 9px;
   outline: 3px solid color-mix(in srgb, var(--fox) 35%, transparent);
@@ -3031,12 +3073,17 @@ legend {
     padding: 0;
   }
 
-  .tools > .tool > span {
+  .tools > .tool:not([data-testid='filters-open']) > span {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  .tools > .tool[data-testid='filters-open'] {
+    gap: 6px;
+    padding-inline: 8px;
   }
 
   .menu-button {
@@ -3069,6 +3116,7 @@ legend {
     .tool {
       justify-content: start;
       padding: 0 12px;
+      text-align: start;
     }
 
     .lang-switch {
@@ -3153,6 +3201,12 @@ legend {
     max-width: 62px;
     font-size: 0.6875rem;
   }
+
+  .tools > .tool[data-testid='filters-open'] {
+    gap: 4px;
+    padding-inline: 6px;
+    font-size: 0.8125rem;
+  }
 }
 
 /* The words alone fit beside the zoom buttons, also with a wide font. */
@@ -3234,8 +3288,8 @@ legend {
 /* A phone held sideways: the hour, the view and the slider share the first line, the rest scrolls. */
 @media (max-width: 56.24em) and (max-height: 480px) {
   .weather-key {
-    grid-template-columns: auto minmax(96px, 150px) minmax(60px, 1fr);
-    width: min(420px, 100vw - 80px);
+    grid-template-columns: auto minmax(6rem, 9.375rem) minmax(60px, 1fr);
+    width: min(35rem, 100vw - 80px);
     gap: 3px 12px;
     align-items: center;
     max-height: max(36px, calc(100dvh - var(--toolbar) - var(--offer) - var(--sheet) - 112px));
@@ -3250,6 +3304,11 @@ legend {
     }
 
     .weather-status > :first-child {
+      display: none;
+    }
+
+    /* The legend explains the signs. */
+    .weather-signs:not([hidden]) {
       display: none;
     }
 
@@ -3314,7 +3373,7 @@ legend {
 /* The note about the pictures needs up to two lines below the slider. */
 @media (max-width: 56.24em) and (min-height: 300.02px) {
   .map-overlay:has(.map-note:not([hidden])) .weather-key {
-    max-height: max(36px, calc(100dvh - var(--toolbar) - var(--sheet) - 162px));
+    max-height: max(36px, calc(100dvh - var(--toolbar) - var(--offer) - var(--sheet) - 162px));
   }
 }
 
@@ -3401,6 +3460,15 @@ legend {
     display: flex;
   }
 
+  /* Beside both zoom buttons. */
+  .map-overlay {
+    max-width: calc(100% - 120px);
+  }
+
+  .weather-key {
+    width: min(35rem, 100vw - 120px);
+  }
+
   .map:has(.leaflet-snow-pane canvas) .leaflet-control-attribution {
     max-width: calc(100vw - 254px);
     line-height: 1.15;
@@ -3415,6 +3483,23 @@ legend {
     width: 234px;
     overflow: hidden auto;
     max-height: calc(100dvh - var(--toolbar) - var(--offer) - var(--sheet) - 78px);
+  }
+}
+
+/*
+ * The same window with a small list, for example a screen of 1366 x 768 with 200 % zoom: the list
+ * keeps only its title, so all of the weather is in view. A message or the comparison needs more.
+ */
+@media screen and (min-width: 480px) and (min-width: 20em) and (max-width: 56.24em) and (min-height: 300.02px) and (max-height: 389px) {
+  body[data-sheet='peek']:has(.weather-key:not([hidden])):not(
+      :has(:is(.compare-bar, .banner):not([hidden]))
+    ) {
+    --sheet: 64px;
+  }
+
+  /* The credits need only one line here. */
+  body[data-sheet='peek'] .weather-key {
+    max-height: calc(100dvh - var(--toolbar) - var(--offer) - var(--sheet) - 92px);
   }
 }
 
@@ -3637,6 +3722,60 @@ legend {
 
   .progress b {
     font-size: 0.5rem;
+  }
+}
+
+/* Large text on a narrow window: less stands side by side. 19.9em are 318 px with the usual size. */
+@media (max-width: 19.9em) {
+  .tools > .tool[data-testid='filters-open'] {
+    padding-inline: 0;
+
+    > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* The snow map takes a row, the weather and the legend share the next one. */
+  .map-overlay {
+    grid-template-columns: auto auto;
+  }
+
+  .snow-button[data-testid='snow-map'] {
+    grid-column: 1 / -1;
+  }
+
+  .map-overlay:has(.legend[open]) {
+    grid-template-rows: auto auto minmax(46px, 1fr);
+  }
+
+  .weather-key {
+    max-height: max(44px, 100dvh - var(--toolbar) - var(--offer) - var(--sheet) - 178px);
+  }
+
+  .weather-view {
+    grid-column: 1 / -1;
+  }
+
+  /* The legend explains the signs. */
+  .weather-signs:not([hidden]) {
+    display: none;
+  }
+
+  .snow-scale {
+    grid-template-columns: repeat(auto-fill, minmax(2.75em, 1fr));
+  }
+
+  .scale {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .leaflet-container .leaflet-control-attribution {
+    font-size: 0.625rem;
+    line-height: 1.25;
   }
 }
 

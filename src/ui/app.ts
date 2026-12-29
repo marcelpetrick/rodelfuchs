@@ -169,6 +169,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   let measuring = false;
   /** The sheet before the distance tool made room for the map. */
   let sheetBefore: SheetState | null = null;
+  /** The sheet before the snow map or the weather made room; null = there is nothing to give back. */
+  let sheetBeforeLayer: SheetState | null = null;
   /** The control that opened the place gets the focus back. */
   let returnFocus = '';
   /** The marker that a key opened, when the list has no card for it. */
@@ -385,9 +387,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
       }
     },
   });
-  // Somebody has chosen a size now, so closing the window must not change it.
+  // Somebody has chosen a size now, so closing the window or the layer must not change it.
   for (const type of ['click', 'pointerup']) {
-    handle.addEventListener(type, () => (madeRoom = false));
+    handle.addEventListener(type, () => {
+      madeRoom = false;
+      sheetBeforeLayer = null;
+    });
   }
   legendBox.before(snowMap.button, weatherMap.button);
   overlay.append(snowMap.key, weatherMap.key, mapNote);
@@ -576,6 +581,14 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
 
   /** The two coloured layers would hide each other, so switching one on switches the other off. */
   function showLayer(layer: 'snow' | 'weather', on: boolean): void {
+    // They first give back the room that they took.
+    snowMap.closePopup();
+    weatherMap.closePopup();
+    // The colours need the map, so the list makes room for them on a phone.
+    if (on && !wide() && sheet.state !== 'peek') {
+      sheetBeforeLayer = sheet.state;
+      sheet.set('peek');
+    }
     const change = on ? { snow: false, weather: false, [layer]: true } : { [layer]: false };
     settings.layers = { ...settings.layers, ...change };
     save({ layers: change });
@@ -588,6 +601,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (layer === 'snow' && on && map.view().zoom < MIN_SNOW_ZOOM)
       map.focus(map.view(), MIN_SNOW_ZOOM);
     renderLayers();
+    if (on) return;
+    if (sheetBeforeLayer && sheet.state === 'peek') sheet.set(sheetBeforeLayer);
+    sheetBeforeLayer = null;
   }
 
   /** Each search starts with the first cards. Without one the list is as long as before. */

@@ -4,7 +4,7 @@
 export const ICONS = {
   sled: 'M3 9h15M5 9v6M10 9v6M15 9v6M2 15h16c3 0 4-2 4-5',
   filter: 'M4 6h16M7 12h10M10 18h4',
-  ruler: 'M4 20 20 4M4 20v-5M4 20h5M20 4v5M20 4h-5',
+  ruler: 'M2 8h20v8H2ZM6 8v3M10 8v4M14 8v3M18 8v4',
   flake: 'M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5',
   menu: 'M4 7h16M4 12h16M4 17h16',
   refresh: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7',

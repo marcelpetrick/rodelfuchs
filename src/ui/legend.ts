@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The legend of the map: the switches of the layers and the meaning of every sign.
+// The legend of the map: the meaning of every sign, and below it the switches of the layers.
 import type { Layers } from '../contract/types';
 import type { Translator } from '../i18n';
 import { h, icon, type Child } from './dom';
@@ -39,27 +39,7 @@ export function renderLegend(
     h(
       'div',
       { class: 'legend-body' },
-      h('h3', {}, tr.t('layers.title')),
-      layer('destinations', 'layer-destinations'),
-      layer('stations', 'layer-stations'),
-      layer('empty', 'layer-empty'),
-      toggle(
-        tr.t('layers.snow'),
-        layers.snow,
-        'layer-snow',
-        (on) => change('snow', on),
-        tr.t('snowmap.tip'),
-      ),
-      snow,
-      toggle(
-        tr.t('layers.weather'),
-        layers.weather,
-        'layer-weather',
-        (on) => change('weather', on),
-        tr.t('weathermap.tip'),
-      ),
-      weather,
-      h('h3', {}, tr.t('legend.title')),
+      h('h3', {}, tr.t('legend.signs')),
       h('p', {}, sample('sample-place', icon('sled', 14), '35'), tr.t('legend.destination')),
       h(
         'p',
@@ -103,6 +83,26 @@ export function renderLegend(
           h('span', { class: `depth-${index}` }, index === 5 ? `${from}+` : String(from)),
         ),
       ),
+      h('h3', {}, tr.t('layers.title')),
+      layer('destinations', 'layer-destinations'),
+      layer('stations', 'layer-stations'),
+      layer('empty', 'layer-empty'),
+      toggle(
+        tr.t('layers.snow'),
+        layers.snow,
+        'layer-snow',
+        (on) => change('snow', on),
+        tr.t('snowmap.tip'),
+      ),
+      snow,
+      toggle(
+        tr.t('layers.weather'),
+        layers.weather,
+        'layer-weather',
+        (on) => change('weather', on),
+        tr.t('weathermap.tip'),
+      ),
+      weather,
     ),
   );
 }

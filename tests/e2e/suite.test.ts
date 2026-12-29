@@ -1589,6 +1589,11 @@ async function useControls(hand: Hand): Promise<void> {
   const layer = css('layerDestinations');
   await use('the legend', title);
   await until('the legend opens', legendIsOpen);
+  // The signs come first. The switches are below them, and the title stays in view.
+  await browser.driver.executeScript(
+    "document.querySelector(arguments[0]).scrollIntoView({ block: 'nearest' })",
+    layer,
+  );
   await use('the switch of the places', layer, Key.SPACE);
   await until('the places are gone', async () => (await placesOnMap()).count === 0);
   await use('the switch of the places', layer, Key.SPACE);
@@ -1981,6 +1986,47 @@ const focusIsFree = (): Promise<boolean> =>
   );
 const sheetState = (): Promise<string> =>
   browser.driver.executeScript('return document.body.dataset.sheet');
+
+test('a phone makes room for the weather, and a command for the map closes the menu (REQ-092)', async () => {
+  await browser.resize(390, 844);
+  await openBetweenStations('-');
+  await press('weatherMap');
+  await until('the list is small', async () => (await sheetState()) === 'peek');
+  await press('weatherMap');
+  await until('the list is back', async () => (await sheetState()) === 'half');
+  for (const id of ['fit', 'home'] as const) {
+    await press('menu');
+    await press(id);
+    await until(`the menu closes after ${id}`, async () => {
+      const [menu] = await all(css('more'));
+      return (await menu?.isDisplayed()) === false;
+    });
+  }
+  assert.deepEqual(browser.errors, []);
+});
+
+test('all of the weather is in view on a screen of 1366 x 768 with 200 % zoom (REQ-092)', async () => {
+  // The browser gives the page half of the pixels then.
+  await browser.resize(683, 384);
+  for (const lang of LANGUAGES_OF_PAGE) {
+    await openBetweenStations('-', lang);
+    await until(`the page is ${lang}`, async () => (await language()) === lang);
+    await press('weatherMap');
+    await fieldsAppear();
+    await atRest();
+    const hidden = await browser.driver.executeScript<number>(
+      `const key = document.querySelector(arguments[0]);
+       return Math.max(key.scrollHeight - key.clientHeight, key.getBoundingClientRect().bottom
+         - document.querySelector('.panel').getBoundingClientRect().top);`,
+      css('weatherKey'),
+    );
+    assert.ok(hidden <= 0, `${lang}: ${hidden} px of the weather are hidden`);
+    assert.deepEqual(await overlaps(), [], lang);
+    assert.deepEqual(await cutWords(), [], lang);
+    // The visitor keeps this choice, and the next language starts without it.
+    await press('weatherMap');
+  }
+});
 
 test('Escape in the phone menu leads back to its button without an error (REQ-055)', async () => {
   await browser.resize(390, 844);

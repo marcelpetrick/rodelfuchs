@@ -479,6 +479,31 @@ describe('the menu of a phone', () => {
     }
   });
 
+  it.each(['fit', 'home'])('closes after "%s", because the map shows the answer', (id) => {
+    run();
+    showMenu('.more.is-open { display: grid; }');
+    click('menu');
+    byId(id).focus();
+    click(id);
+    expect(isOpen()).toBe(false);
+    expect(active()).toBe(byId('menu'));
+    // In some browsers a press gives a button no focus. Then none moves.
+    click('menu');
+    active().blur();
+    click(id);
+    expect(isOpen()).toBe(false);
+    expect(active()).toBe(document.body);
+  });
+
+  it.each(['fit', 'home'])('leaves the focus on "%s" in the bar of a wide screen', (id) => {
+    media.set(WIDE, true);
+    run();
+    showMenu();
+    byId(id).focus();
+    click(id);
+    expect(active()).toBe(byId(id));
+  });
+
   it('closes with Escape and leaves a focus elsewhere alone', () => {
     run();
     click('menu');

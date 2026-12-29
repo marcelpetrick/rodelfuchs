@@ -85,7 +85,7 @@ export const TEXTS = {
   'theme.system': ['automatisch', 'automatic'],
   'theme.light': ['hell', 'light'],
   'theme.dark': ['dunkel', 'dark'],
-  'tool.snowfall': ['Schneeflocken', 'Snowflakes'],
+  'tool.snowfall': ['Flocken zeigen (Schmuck)', 'Show snowflakes (decoration)'],
   'tool.snowfall.tip': [
     'Schneeflocken als Schmuck ein- oder ausschalten. Sie zeigen kein Wetter.',
     'Turn the decorative snowflakes on or off. They do not show the weather.',
@@ -462,8 +462,12 @@ export const TEXTS = {
   'marker.munich': ['München, Marienplatz', 'Munich, Marienplatz'],
   'marker.origin': ['Startpunkt: {name}', 'Start: {name}'],
 
-  'legend.title': ['Legende', 'Legend'],
-  'legend.tip': ['Was die Zeichen auf der Karte bedeuten', 'What the signs on the map mean'],
+  'legend.title': ['Zeichen und Ebenen', 'Signs and layers'],
+  'legend.tip': [
+    'Was die Zeichen auf der Karte bedeuten, und welche Ebenen sie zeigt',
+    'What the signs on the map mean, and which layers it shows',
+  ],
+  'legend.signs': ['Zeichen auf der Karte', 'Signs on the map'],
   'legend.destination': ['Rodelplatz mit Schneehöhe', 'Sledding place with snow depth'],
   'legend.station': ['Messstation, Schneehöhe in cm', 'Snow station, depth in cm'],
   'legend.estimate': [

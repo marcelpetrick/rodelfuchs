@@ -44,7 +44,7 @@ const texts = {
   'theme.system': 'auto',
   'theme.light': 'clair',
   'theme.dark': 'sombre',
-  'tool.snowfall': 'Flocons',
+  'tool.snowfall': 'Montrer les flocons (décor)',
   'tool.snowfall.tip':
     'Afficher ou cacher les flocons. C’est un décor, ils n’indiquent pas la météo.',
   'tool.menu': 'Menu',
@@ -294,8 +294,9 @@ const texts = {
   'marker.munich': 'Munich, Marienplatz',
   'marker.origin': 'Départ : {name}',
 
-  'legend.title': 'Légende',
-  'legend.tip': 'Ce que veulent dire les signes sur la carte',
+  'legend.title': 'Signes et couches',
+  'legend.tip': 'Ce que veulent dire les signes sur la carte, et quelles couches elle montre',
+  'legend.signs': 'Signes sur la carte',
   'legend.destination': 'Site de luge avec hauteur de neige',
   'legend.station': 'Station, hauteur de neige en cm',
   'legend.estimate': '~ estimé, pas mesuré sur la pente',

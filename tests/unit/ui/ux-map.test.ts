@@ -61,6 +61,32 @@ describe('the legend and the menu', () => {
     expect(byId('more').querySelector('button')?.dataset['testid']).toBe('help');
   });
 
+  it('explains the signs first and has the switches of the layers below', () => {
+    page = start();
+    expect(byId('legend').querySelector('summary')?.textContent).toBe('Zeichen und Ebenen');
+    const parts = [...byId('legend').querySelectorAll('h3, .scale, .legend-body > .toggle input')];
+    expect(
+      parts.map((part) => (part as HTMLElement).dataset['testid'] ?? part.textContent),
+    ).toEqual([
+      'Zeichen auf der Karte',
+      '012050100200+',
+      'Ebenen der Karte',
+      'layer-destinations',
+      'layer-stations',
+      'layer-empty',
+      'layer-snow',
+      'layer-weather',
+    ]);
+  });
+
+  it('has the snowflakes as the last tool of the menu, with words that call them decoration', () => {
+    page = start();
+    expect(byId('more').lastElementChild).toBe(byId('snowfall-switch'));
+    expect(byId('snowfall-switch').textContent).toBe('Flocken zeigen (Schmuck)');
+    expect(byId('snowfall-switch').getAttribute('role')).toBe('switch');
+    expect(document.querySelectorAll('.tools > .tool')).toHaveLength(3);
+  });
+
   it('explains the sign of a match and the dashed edge', () => {
     page = start();
     const lines = [...byId('legend').querySelectorAll('.legend-body > p')];
@@ -156,6 +182,18 @@ describe('style rules', () => {
     ['the edge of a message', /\.toast \{[^}]*border: 1px solid light-dark\(/],
     ['the edge of a tooltip', /\.tooltip \{[^}]*border: 1px solid light-dark\(/],
     ['a quiet 0 cm in the dark', /\.depth-0 \{ background: light-dark\(#ffffff, /],
+    [
+      'a filter button that is solid only with a filter',
+      /&\[data-testid='filters-open'\] \{ border-color: var\(--fox\); color: var\(--fox\); &:has\(> \.filter-count\) \{ background: var\(--fox\)/,
+    ],
+    [
+      'the word "Filter" on a phone',
+      /\.tools > \.tool:not\(\[data-testid='filters-open'\]\) > span/,
+    ],
+    ['a title of the legend that stays', /\.legend \{.*?summary \{ position: sticky/],
+    ['a weather box that grows with the text', /\.weather-key \{[^}]*width: min\(17\.5rem, /],
+    ['shortcuts that wrap', /\.weather-quick \{ display: flex; flex-wrap: wrap/],
+    ['signs that grow with the text', /\.place-sign \{[^}]*font-size: calc\(13 \* var\(--mark\)\)/],
   ])('has %s', (_name, rule) => {
     expect(css).toMatch(rule);
   });

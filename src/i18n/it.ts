@@ -44,7 +44,7 @@ const texts = {
   'theme.system': 'automatico',
   'theme.light': 'chiaro',
   'theme.dark': 'scuro',
-  'tool.snowfall': 'Fiocchi di neve',
+  'tool.snowfall': 'Mostra fiocchi (decorazione)',
   'tool.snowfall.tip':
     'Mostra o nascondi i fiocchi. Sono una decorazione, non indicano il tempo che fa.',
   'tool.menu': 'Menu',
@@ -293,8 +293,9 @@ const texts = {
   'marker.munich': 'Monaco di Baviera, Marienplatz',
   'marker.origin': 'Partenza: {name}',
 
-  'legend.title': 'Legenda',
-  'legend.tip': 'Che cosa significano i segni sulla mappa',
+  'legend.title': 'Segni e livelli',
+  'legend.tip': 'Che cosa significano i segni sulla mappa e quali livelli mostra',
+  'legend.signs': 'Segni sulla mappa',
   'legend.destination': 'Posto per slittini con altezza neve',
   'legend.station': 'Stazione, altezza neve in cm',
   'legend.estimate': '~ stimato, non misurato sul pendio',

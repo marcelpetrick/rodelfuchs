@@ -6,7 +6,7 @@ import { h, icon, redraw } from './dom';
 import { countFilters } from './filters';
 import type { IconName } from './icons';
 import { isLanguageMenuOpen, renderLanguageMenu } from './language-menu';
-import { isMenuOpen, setMenu, toggleMenu } from './menu';
+import { closeMenu, isMenuOpen, setMenu, toggleMenu } from './menu';
 import type { ThemeChoice } from './settings';
 
 export interface ToolbarState {
@@ -101,6 +101,11 @@ export function renderToolbar(
     : [h('b', count, progress), h('small', {}, updated)];
   const active = countFilters(filters);
   const look = THEMES[theme];
+  /** The map shows the answer, so the menu must not lie on it. */
+  const onMap = (action: () => void) => (): void => {
+    closeMenu(header);
+    action();
+  };
   const wasOpen = isMenuOpen(header.querySelector<HTMLElement>('.more'));
   const more = h(
     'div',
@@ -116,11 +121,16 @@ export function renderToolbar(
       () => actions.theme(look.next),
       { 'data-theme-choice': theme },
     ),
-    tool('fit', tr.t('tool.fit'), 'tool.fit.tip', 'fit', actions.fit),
-    tool('home', tr.t('tool.home'), 'tool.home.tip', 'home', actions.home),
+    tool('fit', tr.t('tool.fit'), 'tool.fit.tip', 'fit', onMap(actions.fit)),
+    tool('home', tr.t('tool.home'), 'tool.home.tip', 'home', onMap(actions.home)),
     tool('share', tr.t('tool.share'), 'tool.share.tip', 'share', actions.share),
     tool('print', tr.t('tool.print'), 'tool.print.tip', 'print', () => window.print()),
     tool('info', tr.t('tool.about'), 'tool.about.tip', 'about', actions.about),
+    // The last one, because it is only decoration (D-006) and no tool for the snow.
+    tool('flake', tr.t('tool.snowfall'), 'tool.snowfall.tip', 'snowfall-switch', actions.snowfall, {
+      role: 'switch',
+      'aria-checked': String(snowing),
+    }),
   );
   const filterTool = tool(
     'filter',
@@ -177,14 +187,6 @@ export function renderToolbar(
         actions.measure,
         { 'aria-pressed': String(measuring) },
         'is-main',
-      ),
-      tool(
-        'flake',
-        tr.t('tool.snowfall'),
-        'tool.snowfall.tip',
-        'snowfall-switch',
-        actions.snowfall,
-        { role: 'switch', 'aria-checked': String(snowing) },
       ),
       tool(
         'menu',
