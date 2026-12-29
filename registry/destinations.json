@@ -61,12 +61,12 @@
         "value": "open",
         "sourceUrl": "https://mondscheinrodeln.de/",
         "observedAt": null,
-        "fetchedAt": "2026-12-27T13:44:00+01:00",
-        "validUntil": "2026-12-27T23:59:59+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Am 27.12. offen, durchgängig fahrbar und bis 22:30 Uhr beleuchtet.",
-          "en": "Open on 27 December, the whole run is usable and lit until 22:30."
+          "de": "Am 29.12. offen: ganze Strecke fahrbar, weiter unten stellenweise sulzig, kurz vor dem Ende einzelne steinige Stellen. Bis 22:30 Uhr beleuchtet.",
+          "en": "Open on 29 December: the whole run was usable, slushy in places lower down, with a few stony spots near the end. Lit until 22:30."
         }
       },
       "tariffs": {
@@ -188,14 +188,14 @@
       },
       "status": {
         "value": "closed",
-        "sourceUrl": "https://www.wallbergbahn.de/de/infos-zur-rodelbahn.html",
-        "observedAt": null,
-        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "sourceUrl": "https://www.wallbergbahn.de/de/pistenstatus.html",
+        "observedAt": "2026-12-29T11:00:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Zu wenig Naturschnee. Die Meldung trägt kein Datum.",
-          "en": "Not enough natural snow. The notice has no date."
+          "de": "Am 29.12. um 11 Uhr als geschlossen gemeldet: zu wenig Naturschnee.",
+          "en": "Reported as closed on 29 December at 11:00: not enough natural snow."
         }
       },
       "tariffs": {
@@ -429,12 +429,12 @@
         "value": "partial",
         "sourceUrl": "https://www.hornbahn-hindelang.de/winter/rodelbahn-allgaeu.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:02:18+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Bahnen ins Tal sind wegen des Wetters gesperrt. Offen ist nur die 50 m lange Kinderrodelbahn an der Bergstation. Die Meldung trägt kein Datum.",
-          "en": "The runs to the valley are closed because of the weather. Only the 50 m children’s run at the top station is open. The notice has no date."
+          "de": "Am 29.12. waren beide Bahnen ins Tal wegen des Wetters gesperrt. Nutzbar war nur die 50 m lange Kinderrodelbahn an der Bergstation.",
+          "en": "On 29 December both runs to the valley were closed because of the weather. Only the 50 m children’s run at the top station was usable."
         }
       },
       "tariffs": {
@@ -611,13 +611,13 @@
       "status": {
         "value": "closed",
         "sourceUrl": "https://www.go-ofterschwang.de/home.html",
-        "observedAt": "2026-12-24T16:50:00+01:00",
-        "fetchedAt": "2026-12-24T22:59:32+01:00",
+        "observedAt": "2026-12-29T06:59:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Der Betreiber zeigt die Rodelbahn als geschlossen.",
-          "en": "The operator shows the sled run as closed."
+          "de": "Am 29.12. um 6:59 Uhr als geschlossen gemeldet.",
+          "en": "Reported as closed on 29 December at 6:59."
         }
       },
       "tariffs": {
@@ -744,12 +744,12 @@
         "value": "open",
         "sourceUrl": "https://www.kuehtai.info/winter/abseits-der-pisten/rodeln/",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T22:56:51+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Offen ist die Ersatzrodelbahn. Die Meldung trägt kein Datum. Das Graf-Ferdinand-Haus ist seit 30.11.2026 vorerst zu.",
-          "en": "The replacement run is open. The report has no date. The Graf-Ferdinand-Haus has been closed since 30 November 2026."
+          "de": "Am 29.12. zeigte die Seite die 1,4 km lange Bahn als offen. Zum Schnee stand dort nichts.",
+          "en": "On 29 December the page showed the 1.4 km run as open. It said nothing about the snow."
         }
       },
       "tariffs": {
@@ -767,8 +767,8 @@
       "webcamUrl": "https://www.kuehtai.info/winter/webcams-wetter/",
       "openingHours": null,
       "hints": {
-        "de": "Der Punkt auf der Karte zeigt den Fuß der normalen Bahn. Die genaue Lage der Ersatzbahn ist nicht geprüft.",
-        "en": "The point on the map shows the foot of the regular run. The exact place of the replacement run is not checked."
+        "de": "Der Punkt auf der Karte zeigt den Fuß der Bahn. Laut Betreiber ist sie jeden Abend beleuchtet.",
+        "en": "The point on the map shows the foot of the run. The operator says it is lit every evening."
       },
       "category": "official",
       "smallChildrenUrl": null,
@@ -833,12 +833,12 @@
         "value": "open",
         "sourceUrl": "https://zugspitze.de/anlagen",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:12:54+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Der Familienrodelhang war als offen gemeldet. Die Meldung trägt kein Datum.",
-          "en": "The family sled hill was reported open. The report has no date."
+          "de": "Am 29.12. zeigte die Seite den Familienrodelhang und die Bahnen am Gletscher als offen, den Schneespielplatz als geschlossen.",
+          "en": "On 29 December the page showed the family sled hill and the glacier runs as open, and the snow playground as closed."
         }
       },
       "tariffs": {
@@ -918,13 +918,13 @@
       "status": {
         "value": "open",
         "sourceUrl": "https://www.ladurns.it/de/rodeln",
-        "observedAt": "2026-12-24T22:02:11+01:00",
-        "fetchedAt": "2026-12-24T23:02:18+01:00",
+        "observedAt": "2026-12-29T12:03:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Der Betreiber zeigte die Bahn am 24.12. um 22:02 Uhr als offen.",
-          "en": "The operator showed the run as open on 24 December at 22:02."
+          "de": "Der Betreiber zeigte die 6,5 km lange Bahn am 29.12. um 12:03 Uhr als offen.",
+          "en": "The operator showed the 6.5 km run as open on 29 December at 12:03."
         }
       },
       "tariffs": {
@@ -1473,12 +1473,12 @@
         "value": "closed",
         "sourceUrl": "https://www.der-blomberg.de/",
         "observedAt": null,
-        "fetchedAt": "2026-12-25T19:21:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Zu warm und zu wenig Schnee, die Seilbahn steht wegen des Wetters. Die Meldung trägt kein Datum, gelesen am 25.12.",
-          "en": "Too warm and not enough snow, and the cable car stands still because of the weather. The notice has no date, read on 25 December."
+          "de": "Am 29.12. war die Winterrodelbahn zu, weil es zu warm war. Auch alle Schlittenlifte waren geschlossen. Die Seilbahn fuhr laut Seite von 9 bis 16 Uhr.",
+          "en": "On 29 December the winter run was closed because it was too warm. All sled lifts were closed too. The page said that the cable car ran from 9:00 to 16:00."
         }
       },
       "tariffs": {
@@ -1561,8 +1561,8 @@
       },
       "webcamUrl": null,
       "openingHours": {
-        "de": "Bergbahn in den Weihnachtsferien laut Stadt München täglich 9 bis 16 Uhr",
-        "en": "Lift during the Christmas holidays 9:00 to 16:00 daily, says the city of Munich"
+        "de": "Bergbahn 9 bis 16 Uhr",
+        "en": "Lift 9:00 to 16:00"
       },
       "hints": {
         "de": "Steigt an der Mittelstation aus: Der Weg von der Bergstation bis dorthin ist keine freigegebene Rodelbahn.",
@@ -1634,15 +1634,15 @@
         }
       },
       "status": {
-        "value": "closed",
-        "sourceUrl": "https://www.hochschwarzeck.info/de/startseite",
-        "observedAt": null,
-        "fetchedAt": "2026-12-24T23:04:56+01:00",
+        "value": "open",
+        "sourceUrl": "https://www.hochschwarzeck.info/de/skigebiet/pistenbedingungen",
+        "observedAt": "2026-12-29T08:00:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Bahn geschlossen, Sessellift wegen Sturm zu. Die Meldung gilt für „heute“ und trägt kein Datum.",
-          "en": "Run closed, chairlift stopped because of the storm. The notice says “today” and has no date."
+          "de": "Am 29.12. um 8 Uhr als offen gemeldet: in gutem Zustand, fester Altschnee.",
+          "en": "Reported as open on 29 December at 8:00: in good condition, firm old snow."
         }
       },
       "tariffs": {
@@ -1819,13 +1819,13 @@
       "status": {
         "value": "closed",
         "sourceUrl": "https://www.breitenbergbahn.de/de",
-        "observedAt": "2026-12-24T08:09:34+01:00",
-        "fetchedAt": "2026-12-24T23:04:56+01:00",
+        "observedAt": "2026-12-29T09:03:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Zu wenig Schnee. Dazu standen die Bahnen am 24.12. wegen Sturm.",
-          "en": "Not enough snow. The lifts also stood still on 24 December because of the storm."
+          "de": "Am 29.12. um 9:03 Uhr als geschlossen gemeldet: zu wenig Schnee. Beide Lifte fuhren.",
+          "en": "Reported as closed on 29 December at 9:03: not enough snow. Both lifts were running."
         }
       },
       "tariffs": {
@@ -1842,8 +1842,8 @@
       },
       "webcamUrl": null,
       "openingHours": {
-        "de": "Bahn über Nacht von 17 bis 9 Uhr gesperrt",
-        "en": "Run closed overnight from 17:00 to 9:00"
+        "de": "Bergbahn 9 bis 16:30 Uhr, letzte Bergfahrt 16:15 Uhr. Rodelbahn über Nacht von 17 bis 9 Uhr gesperrt",
+        "en": "Lift 9:00 to 16:30, last ride up 16:15. Run closed overnight from 17:00 to 9:00"
       },
       "hints": {
         "de": "Letzte sinnvolle Auffahrt gegen 14:30 Uhr. Ein Bus bringt euch vom Ziel zurück; er ist im Ticket enthalten.",
@@ -1898,27 +1898,30 @@
         "evidence": "trail-report"
       },
       "snow": {
-        "value": null,
-        "sourceUrl": "https://www.nesselwang.de/rodeln-im-allgaeu.html",
+        "value": {
+          "depthCm": 30,
+          "location": "Bergstation Alpspitze, Nesselwang"
+        },
+        "sourceUrl": "https://www.nesselwang.de/preise-und-oeffnungszeiten-alpspitzbahn.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:12:54+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
-        "evidence": "unknown",
+        "evidence": "resort",
         "notes": {
-          "de": "Kein Schneebericht für diese Bahn gefunden.",
-          "en": "No snow report found for this run."
+          "de": "Am 29.12. nannte die Seite 30 cm für die Bergstation. Eine Uhrzeit nannte sie nicht.",
+          "en": "On 29 December the page gave 30 cm for the top station. It gave no time of day."
         }
       },
       "status": {
-        "value": null,
-        "sourceUrl": "https://www.nesselwang.de/rodeln-im-allgaeu.html",
+        "value": "open",
+        "sourceUrl": "https://www.nesselwang.de/preise-und-oeffnungszeiten-alpspitzbahn.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-27T13:44:00+01:00",
-        "validUntil": null,
-        "evidence": "unknown",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
+        "evidence": "trail-report",
         "notes": {
-          "de": "Die Schließung endete am 25.12. Ob der Rodelhang offen ist, nennt die Seite nicht. Bitte vor der Fahrt prüfen.",
-          "en": "The closure ended on 25 December. The page does not say whether the sledding hill is open. Please check before you drive."
+          "de": "Am 29.12. meldete die Seite den Rodelhang an der Bergstation als offen. Eine Uhrzeit nannte sie nicht.",
+          "en": "On 29 December the page reported the sledding hill at the top station as open. It gave no time of day."
         }
       },
       "tariffs": {
@@ -2213,13 +2216,13 @@
       "status": {
         "value": "open",
         "sourceUrl": "https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/",
-        "observedAt": "2026-12-25T19:15:00+01:00",
-        "fetchedAt": "2026-12-25T19:21:00+01:00",
+        "observedAt": "2026-12-29T12:15:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Der Betreiber zeigte am 25.12. um 19:15 Uhr beide langen Bahnen als offen. Die eigene Bahn zur Pinnisalm war geschlossen.",
-          "en": "The operator showed both long runs as open on 25 December at 19:15. The separate run at the hut Pinnisalm was closed."
+          "de": "Der Betreiber zeigte am 29.12. um 12:15 Uhr beide langen Bahnen als offen.",
+          "en": "The operator showed both long runs as open on 29 December at 12:15."
         }
       },
       "tariffs": {
@@ -2287,8 +2290,8 @@
       },
       "webcamUrl": "https://www.stubai.at/skigebiete/elferbahnen/elfer-live/webcam/",
       "openingHours": {
-        "de": "Bergbahn 9 bis 16 Uhr",
-        "en": "Lift 9:00 to 16:00"
+        "de": "Bergbahn 9 bis 16 Uhr. Nachtrodeln bei genug Schnee mittwochs und freitags, in den Ferien auch montags, 19:30 bis 21 Uhr",
+        "en": "Lift 9:00 to 16:00. Night sledding when there is enough snow on Wednesdays and Fridays, in the holidays also on Mondays, 19:30 to 21:00"
       },
       "hints": {
         "de": "Zwei lange Bahnen ab der Bergstation: eine nach Neustift, eine durch das Pinnistal nach Neder. Die Bahn nach Neustift wird beschneit.",
@@ -2355,15 +2358,15 @@
         }
       },
       "status": {
-        "value": "closed",
+        "value": "open",
         "sourceUrl": "https://www.stubai.at/skigebiete/elferbahnen/elfer-live/geoeffnete-anlagen/",
-        "observedAt": "2026-12-25T19:15:00+01:00",
-        "fetchedAt": "2026-12-25T19:21:00+01:00",
+        "observedAt": "2026-12-29T12:15:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Der Betreiber zeigte die Bahn am 25.12. um 19:15 Uhr als geschlossen.",
-          "en": "The operator showed the run as closed on 25 December at 19:15."
+          "de": "Der Betreiber zeigte die Bahn am 29.12. um 12:15 Uhr als offen. Der Winterwanderweg zur Hütte war gesperrt.",
+          "en": "The operator showed the run as open on 29 December at 12:15. The winter footpath to the hut was closed."
         }
       },
       "tariffs": {
@@ -2381,8 +2384,8 @@
       "webcamUrl": null,
       "openingHours": null,
       "hints": {
-        "de": "Der Punkt zeigt die Issenangeralm. Bis dorthin müsst ihr erst von Neder heraufgehen oder mit der Elferbahn und dem Rodel kommen. Dieser Weg ist in Zeit und Preis nicht enthalten.",
-        "en": "The point shows the hut Issenangeralm. First you walk up there from Neder, or come by the Elfer lift and sled. That way is not included in time and price."
+        "de": "Der Punkt zeigt die Issenangeralm. Bis dorthin müsst ihr erst von Neder heraufgehen oder mit der Elferbahn und dem Rodel kommen. Dieser Weg ist in Zeit und Preis nicht enthalten. Der Winterwanderweg zur Hütte war am 29.12. gesperrt.",
+        "en": "The point shows the hut Issenangeralm. First you walk up there from Neder, or come by the Elfer lift and sled. That way is not included in time and price. The winter footpath to the hut was closed on 29 December."
       },
       "category": "official",
       "smallChildrenUrl": null,
@@ -2448,12 +2451,12 @@
         "value": "open",
         "sourceUrl": "https://www.stubai.at/interaktive-karte/tour/rodelbahn-brandstattalm-4/",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Meldung trägt kein Datum.",
-          "en": "The report has no date."
+          "de": "Am 29.12. zeigte die Seite die Bahn als offen.",
+          "en": "On 29 December the page showed the run as open."
         }
       },
       "tariffs": {
@@ -2541,13 +2544,13 @@
       "status": {
         "value": "open",
         "sourceUrl": "https://www.stubai.at/skigebiete/serlesbahnen/",
-        "observedAt": "2026-12-27T07:38:00+01:00",
-        "fetchedAt": "2026-12-27T13:44:00+01:00",
+        "observedAt": "2026-12-29T08:34:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Am 27.12. um 7:38 Uhr als offen gemeldet.",
-          "en": "Reported as open on 27 December at 7:38."
+          "de": "Am 29.12. um 8:34 Uhr als offen gemeldet.",
+          "en": "Reported as open on 29 December at 8:34."
         }
       },
       "tariffs": {
@@ -2675,12 +2678,12 @@
         "value": "open",
         "sourceUrl": "https://www.muttereralm.at/winter/rodeln",
         "observedAt": null,
-        "fetchedAt": "2026-12-27T13:44:00+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Laut Betreiber ist die Familienrodelbahn seit dem 26.12. offen. Die Meldung trägt kein Datum.",
-          "en": "The operator says the family run has been open since 26 December. The report has no date."
+          "de": "Am 29.12. war die Familienrodelbahn laut Betreiber offen, und zwar seit dem 26.12. Zur Sportrodelbahn gab es keine Meldung.",
+          "en": "On 29 December the family run was open, says the operator, and had been since 26 December. There was no report on the sport run."
         }
       },
       "tariffs": {
@@ -2696,7 +2699,10 @@
         }
       },
       "webcamUrl": null,
-      "openingHours": null,
+      "openingHours": {
+        "de": "Bergbahn täglich 9 bis 16 Uhr",
+        "en": "Lift daily 9:00 to 16:00"
+      },
       "hints": {
         "de": "Die zweite Bahn, die Sportrodelbahn, ist mit etwa 4,7 km länger und schwieriger.",
         "en": "The second run, the sport run, is longer at about 4.7 km and harder."
@@ -2765,12 +2771,12 @@
         "value": "closed",
         "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-nahe-der-hinterhornalm.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Meldung trägt kein Datum.",
-          "en": "The report has no date."
+          "de": "Am 29.12. zeigte die Seite die Bahn als geschlossen, ohne einen Grund zu nennen.",
+          "en": "On 29 December the page showed the run as closed, without giving a reason."
         }
       },
       "tariffs": {
@@ -2856,15 +2862,15 @@
         }
       },
       "status": {
-        "value": "closed",
+        "value": "open",
         "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-st-magdalena-im-halltal.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Meldung trägt kein Datum.",
-          "en": "The report has no date."
+          "de": "Am 29.12. zeigte die Seite die Bahn als offen.",
+          "en": "On 29 December the page showed the run as open."
         }
       },
       "tariffs": {
@@ -2942,12 +2948,12 @@
         "value": "closed",
         "sourceUrl": "https://www.hall-wattens.at/de/tours/rodelbahn-kreuztaxen.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:11:58+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Meldung trägt kein Datum.",
-          "en": "The report has no date."
+          "de": "Am 29.12. zeigte die Seite die Bahn als geschlossen, ohne einen Grund zu nennen.",
+          "en": "On 29 December the page showed the run as closed, without giving a reason."
         }
       },
       "tariffs": {
@@ -3029,12 +3035,12 @@
         "value": "open",
         "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-spieljoch",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Meldung trägt kein Datum.",
-          "en": "The report has no date."
+          "de": "Am 29.12. zeigte die Seite die Bahn als offen, täglich von 8:30 bis 16:30 Uhr.",
+          "en": "On 29 December the page showed the run as open, daily from 8:30 to 16:30."
         }
       },
       "tariffs": {
@@ -3186,12 +3192,12 @@
         "value": "open",
         "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hochfuegen-v2rqm5tx",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Meldung trägt kein Datum.",
-          "en": "The report has no date."
+          "de": "Am 29.12. zeigte die Seite die Bahn als offen, täglich beleuchtet und kostenlos.",
+          "en": "On 29 December the page showed the run as open, lit daily and free of charge."
         }
       },
       "tariffs": {
@@ -3276,12 +3282,12 @@
         "value": "closed",
         "sourceUrl": "https://www.zillertal.at/dein-winter/abseits-der-piste/rodeln/rodelbahn-hoellensteinhuette-1-740-m",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Meldung trägt kein Datum.",
-          "en": "The report has no date."
+          "de": "Am 29.12. zeigte die Seite die Bahn als geschlossen, ohne einen Grund zu nennen.",
+          "en": "On 29 December the page showed the run as closed, without giving a reason."
         }
       },
       "tariffs": {
@@ -3364,15 +3370,15 @@
         }
       },
       "status": {
-        "value": "open",
+        "value": "partial",
         "sourceUrl": "https://www.karwendel-bergbahn.at/winter-preise.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:14:47+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Meldung trägt kein Datum.",
-          "en": "The report has no date."
+          "de": "Am 29.12. war die Naturrodelbahn laut Seite nur zum Teil offen. Welcher Teil, stand dort nicht.",
+          "en": "On 29 December the page said that the natural run was only partly open. It did not say which part."
         }
       },
       "tariffs": {
@@ -3494,12 +3500,12 @@
         "value": "open",
         "sourceUrl": "https://www.wilderkaiser.info/de/tours/rodelbahn-hexenritt.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Meldung trägt kein Datum.",
-          "en": "The report has no date."
+          "de": "Am 29.12. zeigte die Seite die Bahn als offen.",
+          "en": "On 29 December the page showed the run as open."
         }
       },
       "tariffs": {
@@ -3593,8 +3599,8 @@
       "webcamUrl": null,
       "openingHours": null,
       "hints": {
-        "de": "Die leichtere Mondrodelbahn daneben hat nur abends offen, Mittwoch bis Samstag; am 24.12. war sie geschlossen gemeldet.",
-        "en": "The easier moon run (Mondrodelbahn) next to it opens only in the evening, Wednesday to Saturday; it was reported closed on 24 December."
+        "de": "Die leichtere Mondrodelbahn daneben hat nur abends offen, Mittwoch bis Samstag 18:30 bis 22:30 Uhr; am 29.12. war sie als offen gemeldet.",
+        "en": "The easier moon run (Mondrodelbahn) next to it opens only in the evening, Wednesday to Saturday 18:30 to 22:30; it was reported open on 29 December."
       },
       "category": "official",
       "smallChildrenUrl": null,
@@ -3664,12 +3670,12 @@
         "value": "open",
         "sourceUrl": "https://www.wilderkaiser.info/de/tours/rodelbahn-astberg-richtung-going.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:08:00+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Meldung trägt kein Datum.",
-          "en": "The report has no date."
+          "de": "Am 29.12. war die Bahn nach Going laut Seite offen, die Bahn nach Ellmau geschlossen.",
+          "en": "On 29 December the page showed the run to Going as open and the run to Ellmau as closed."
         }
       },
       "tariffs": {
@@ -3834,12 +3840,12 @@
         "value": "open",
         "sourceUrl": "https://www.kitzbueheler-alpen.com/de/bri/infra/a-z/rodelbahn-gaisberg-in-kirchberg.html",
         "observedAt": null,
-        "fetchedAt": "2026-12-24T23:11:58+01:00",
-        "validUntil": null,
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
+        "validUntil": "2026-12-29T23:59:59+01:00",
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Seite schreibt „heute geöffnet“, aber ohne Datum.",
-          "en": "The page says “open today”, but without a date."
+          "de": "Am 29.12. zeigte die Seite die Bahn als offen, von 9 bis 15:30 Uhr und von 18 bis 20:30 Uhr.",
+          "en": "On 29 December the page showed the run as open, from 9:00 to 15:30 and from 18:00 to 20:30."
         }
       },
       "tariffs": {
@@ -3856,8 +3862,8 @@
       },
       "webcamUrl": null,
       "openingHours": {
-        "de": "Laut Plan bis 7.3.2027 täglich 9 bis 15:30 Uhr",
-        "en": "Planned daily 9:00 to 15:30 until 7 March 2027"
+        "de": "Laut Plan bis 7.3.2027 täglich 9 bis 15:30 Uhr, vom 25.12. bis 6.1. täglich auch 18 bis 20:30 Uhr",
+        "en": "Planned daily 9:00 to 15:30 until 7 March 2027, from 25 December to 6 January also daily 18:00 to 20:30"
       },
       "hints": null,
       "category": "official",
@@ -4114,8 +4120,8 @@
       },
       "webcamUrl": null,
       "openingHours": {
-        "de": "Kabinenbahn 8:30 bis 17 Uhr",
-        "en": "Cable car 8:30 to 17:00"
+        "de": "Kabinenbahn 8:30 bis 17 Uhr. Nachtrodeln vom 1.1. bis 26.2.2027 freitags bis Mitternacht, letzte Bergfahrt 22 Uhr",
+        "en": "Cable car 8:30 to 17:00. Night sledding on Fridays from 1 January to 26 February 2027 until midnight, last ride up 22:00"
       },
       "hints": {
         "de": "Pflicht für alle Rodler: Helm und Haftpflichtversicherung. Sehr lange Bahn mit Beschneiung.",
@@ -5931,15 +5937,15 @@
         }
       },
       "status": {
-        "value": null,
-        "sourceUrl": "https://www.lenggries.de/touren/rodelbahn-am-milchhaeusl",
-        "observedAt": null,
-        "fetchedAt": "2026-12-25T01:50:00+01:00",
+        "value": "closed",
+        "sourceUrl": "https://www.lenggries.de/aktiv/winter/schneebericht",
+        "observedAt": "2026-12-29T08:13:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
-        "evidence": "unknown",
+        "evidence": "trail-report",
         "notes": {
-          "de": "Wir haben keine Meldung gefunden, ob die Bahn offen ist. Bitte vor der Fahrt nachfragen.",
-          "en": "We found no report whether the run is open. Please ask before you drive."
+          "de": "Am 29.12. um 8:13 Uhr als geschlossen gemeldet.",
+          "en": "Reported as closed on 29 December at 8:13."
         }
       },
       "tariffs": {
@@ -6136,15 +6142,15 @@
         }
       },
       "status": {
-        "value": null,
-        "sourceUrl": "https://www.aschau.de/rodeln-aschau-sachrang",
-        "observedAt": null,
-        "fetchedAt": "2026-12-25T01:50:00+01:00",
+        "value": "closed",
+        "sourceUrl": "https://www.aschau.de/schneebericht-sachrang",
+        "observedAt": "2026-12-28T10:20:00+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
-        "evidence": "unknown",
+        "evidence": "trail-report",
         "notes": {
-          "de": "Wir haben keine Meldung gefunden, ob die Bahn offen ist. Bitte vor der Fahrt nachfragen.",
-          "en": "We found no report whether the run is open. Please ask before you drive."
+          "de": "Am 28.12. um 10:20 Uhr war die Naturrodelbahn am Aufstieg zum Geigelstein als geschlossen gemeldet.",
+          "en": "On 28 December at 10:20 the natural run at the Geigelstein ascent was reported as closed."
         }
       },
       "tariffs": {
@@ -6342,14 +6348,14 @@
       },
       "status": {
         "value": "closed",
-        "sourceUrl": "https://www.grainau.de/en/rodeln/",
+        "sourceUrl": "https://www.grainau.de/rodeln/",
         "observedAt": "2026-12-10T00:00:00+01:00",
-        "fetchedAt": "2026-12-25T01:45:16+01:00",
+        "fetchedAt": "2026-12-29T12:26:00+01:00",
         "validUntil": null,
         "evidence": "trail-report",
         "notes": {
-          "de": "Die Gemeinde meldet den Hang als geschlossen, Stand 10. Dezember 2026. Eine Uhrzeit nennt sie nicht.",
-          "en": "The municipality reports the hill as closed, as of 10 December 2026. It gives no time of day."
+          "de": "Die Gemeinde meldete den Hang am 10.12. als geschlossen, ohne Uhrzeit. Am 29.12. war diese Meldung 19 Tage alt.",
+          "en": "The municipality reported the hill as closed on 10 December, without a time of day. On 29 December this notice was 19 days old."
         }
       },
       "tariffs": {

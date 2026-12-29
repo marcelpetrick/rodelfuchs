@@ -55,6 +55,24 @@ describe('registry file', () => {
     }
   });
 
+  it('REQ-024: ends an open report without a time on the day it was read', () => {
+    const open = places.filter(
+      ({ status }) => status.value === 'open' || status.value === 'partial',
+    );
+    expect(open.length).toBeGreaterThan(0);
+    const endless = open.filter(({ status: { observedAt, fetchedAt, validUntil } }) => {
+      return observedAt === null && validUntil !== `${fetchedAt.slice(0, 10)}T23:59:59+01:00`;
+    });
+    expect(endless.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('REQ-024: says in a status note nothing that is wrong the day after', () => {
+    const wrong = places.filter(({ status: { notes } }) =>
+      /\b(heute|today|tomorrow)\b/i.test(`${notes?.de} ${notes?.en}`),
+    );
+    expect(wrong.map(({ id }) => id)).toEqual([]);
+  });
+
   it('gives each local tip a source and never a status', () => {
     const tips = places.filter(({ category }) => category === 'local-tip');
     expect(tips.length).toBeGreaterThanOrEqual(13);
