@@ -203,7 +203,7 @@ describe('list', () => {
     );
     expect(table).toContain('tr > :first-child { min-width: 0;');
     // 302 px in a window of 360 px: 2 x 92 px for the places leave 118 px for the names.
-    expect(table).toMatch(/@media \(max-width: 480px\) \{[^{}]*th, td \{ min-width: 92px;/);
+    expect(table).toMatch(/@media \(max-width: 480px\) \{[^{}]*th, td \{ min-width: 84px;/);
   });
 
   it('shows the fox while the data loads', () => {

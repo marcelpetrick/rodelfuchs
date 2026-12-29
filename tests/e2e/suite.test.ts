@@ -216,16 +216,20 @@ test('on a phone the price and the route come first, and two places fit side by 
   const height = await browser.driver.executeScript<number>(
     `return document.querySelector('.panel-body').clientHeight`,
   );
+  let first = '';
   for (const index of [0, 1]) {
-    await until('a card opens', () =>
-      browser.driver.executeScript<boolean>(
-        `const card = document.querySelectorAll(arguments[0] + ' .card-open')[arguments[1]];
-         card?.click();
-         return Boolean(card);`,
+    // The order can change while data arrives, so the second place is named by its id.
+    const id = await until('a card opens', () =>
+      browser.driver.executeScript<string | null>(
+        `const card = [...document.querySelectorAll(arguments[0])]
+           .find(({ dataset }) => dataset.id !== arguments[1]);
+         card?.querySelector('.card-open').click();
+         return card?.dataset.id ?? null;`,
         css('card'),
-        index,
+        first,
       ),
     );
+    first ||= id;
     await visible('detail');
     const [price, route] = await browser.driver.executeScript<number[]>(
       `const list = document.querySelector('.panel-body');
@@ -253,13 +257,11 @@ test('on a phone the price and the route come first, and two places fit side by 
   }
   await press('compareOpen');
   await visible('compareDialog');
-  const [room, scrolls] = await browser.driver.executeScript<number[]>(
-    `const box = document.querySelector('.table-scroll');
-     const second = box.querySelectorAll('thead th')[1].getBoundingClientRect();
-     return [box.getBoundingClientRect().right - second.left,
-       document.documentElement.scrollWidth - innerWidth];`,
+  const [hidden, scrolls] = await browser.driver.executeScript<number[]>(
+    `const { scrollWidth, clientWidth } = document.querySelector('.table-scroll');
+     return [scrollWidth - clientWidth, document.documentElement.scrollWidth - innerWidth];`,
   );
-  assert.ok((room ?? 0) >= 95, `Only ${room} px of the second place are in view`);
+  assert.equal(hidden, 0, `${hidden} px of the two places are not in view`);
   assert.ok((scrolls ?? 1) <= 0, 'The page scrolls sideways');
   assert.deepEqual(browser.errors, []);
   await browser.resize(390, 844);

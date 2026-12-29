@@ -2833,9 +2833,9 @@ legend {
     /* A long name like "Maximiliansanlagen" must not push the second place out of view. */
     th,
     td {
-      min-width: 92px;
-      padding-inline: 6px 4px;
-      font-size: 0.8125rem;
+      min-width: 84px;
+      padding-inline: 6px 2px;
+      font-size: 0.75rem;
       hyphens: auto;
       overflow-wrap: anywhere;
     }
@@ -2845,6 +2845,13 @@ legend {
       padding-inline: 0 4px;
       overflow-wrap: normal;
       font-size: 0.75rem;
+    }
+
+    /* The sign stands above the words, so "unbekannt" fits in one line. */
+    .status {
+      display: grid;
+      justify-items: start;
+      gap: 2px;
     }
   }
 }
