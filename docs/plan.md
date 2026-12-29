@@ -34,7 +34,7 @@ Wish of the owner, 2026-12-29: finish what is left, run the maintenance pass, up
 | Notice when a source or the map pictures do not load (D-131) | REQ-091     | Tests in five languages, two browser tests                                      |
 | The own position stays out of the address (D-132)            | REQ-013     | Each way to a map view is tested with three positions                           |
 | Opening reports of 29 December                               | REQ-024     | Each report was read on the page of its source                                  |
-| Usability review, and its findings built (D-133 to D-136)    | REQ-092     | Each finding of high or medium severity is fixed, or the reason is written down |
+| Usability review, and its findings built (D-133 to D-137)    | REQ-092     | Each finding of high or medium severity is fixed, or the reason is written down |
 
 Risks: the history shares the limit of GeoSphere (240 requests an hour) with the normal refresh, so it loads only for a station that somebody opens. Two tasks change `app.ts`; their parts do not overlap, and the combined checks run after the merge.
 
