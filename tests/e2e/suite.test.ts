@@ -491,6 +491,45 @@ for (const fault of ['http-500', 'cut', 'malformed'] as const) {
   });
 }
 
+test('the page says which source does not load, on a small phone too', async () => {
+  upstream.faults.set('wiski.tirol.gv.at', 'http-500');
+  await browser.resize(320, 568);
+  await open();
+  await until('the notice names the data', async () => /Tirol/.test(await textOf('sourceNotice')));
+  await until('the bar says so', async () => /1 Quelle/.test(await textOf('sources')));
+  for (const id of ['sourceNoticeRetry', 'sourceNoticeDetails'] as const) {
+    const isInView = await browser.driver.executeScript<boolean>(
+      `const box = arguments[0].getBoundingClientRect();
+       return document.elementFromPoint(box.x + box.width / 2, box.bottom - 4) === arguments[0];`,
+      await visible(id),
+    );
+    assert.ok(isInView, `${id} is not in view`);
+  }
+  const [width, content] = await browser.driver.executeScript<number[]>(
+    'return [innerWidth, document.documentElement.scrollWidth]',
+  );
+  assert.ok((content ?? 0) <= (width ?? 0), `${content} px in ${width} px`);
+  upstream.faults.clear();
+  await press('sourceNoticeRetry');
+  await until('the notice is gone', async () => {
+    const [notice] = await all(css('sourceNotice'));
+    return (await notice?.isDisplayed()) === false;
+  });
+});
+
+test('the page says that the pictures of the map do not load', async () => {
+  upstream.faults.set('tile.openstreetmap.org', 'http-500');
+  await open();
+  await until('the map says so', async () => /Karte/.test(await textOf('mapNote')));
+  upstream.faults.clear();
+  await openSources();
+  await press('refresh');
+  await until('the pictures are back', async () => {
+    const [note] = await all(css('mapNote'));
+    return (await note?.isDisplayed()) === false;
+  });
+});
+
 test('the page keeps its data when the network goes away', async () => {
   await open();
   await openSources();

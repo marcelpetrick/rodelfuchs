@@ -38,6 +38,12 @@ export const TEST_IDS = {
   /** For example "5/6 Quellen geladen". */
   progress: 'progress',
   sourcePanel: 'source-panel',
+  /** Says which data does not load, why, and what shows instead. */
+  sourceNotice: 'source-notice',
+  sourceNoticeRetry: 'source-notice-retry',
+  sourceNoticeDetails: 'source-notice-details',
+  /** The pictures of the map do not load. */
+  mapNote: 'map-note',
   /** One source in the panel, with the class state-ok, state-error and so on. */
   sourceRow: 'source',
   /** Has the class worker-worker or worker-main-thread and the number of messages as text. */
