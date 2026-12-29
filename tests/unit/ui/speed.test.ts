@@ -7,6 +7,7 @@ import { munichHour } from '../../../src/domain/time';
 import { createTranslator } from '../../../src/i18n';
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -23,6 +24,7 @@ it('creates each number format once', () => {
 });
 
 it('creates each time format once', () => {
+  vi.setSystemTime('2026-12-25T06:30:00Z');
   const create = vi.spyOn(Intl, 'DateTimeFormat');
   const tr = createTranslator('en');
   for (let i = 0; i < 50; i += 1) {
@@ -31,6 +33,13 @@ it('creates each time format once', () => {
     munichHour('2026-12-25T06:30:00Z');
   }
   expect(create.mock.calls.length).toBeLessThanOrEqual(2);
+});
+
+it('creates the time format with a year once', () => {
+  const create = vi.spyOn(Intl, 'DateTimeFormat');
+  const tr = createTranslator('en');
+  for (let i = 0; i < 50; i += 1) tr.dateTime('2025-12-25T06:30:00Z');
+  expect(create.mock.calls.length).toBeLessThanOrEqual(3);
 });
 
 it('adds up the rain of a forecast once for each day window', () => {

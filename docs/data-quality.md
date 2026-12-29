@@ -185,6 +185,12 @@ An old value is marked:
 
 A value is also old when its `validUntil` has passed. A status or snow value without `observedAt` is always old, because nobody knows its age. A time more than 15 minutes in the future is an error and does not count as fresh.
 
+Some sources name only the day of a report. Then `observedAt` in the registry is only this day, for example `2026-12-10`. The page shows the day and no time. The age counts from the first minute of the day in Munich, so the report never looks newer than it is.
+
+A time from another year is shown with its year. On 1 January a value of 31 December has its year.
+
+The page looks at the clock once a minute while it is visible, and when somebody comes back to it. So it loads and draws again within about a minute after the computer woke up, when the last download is 15 minutes old. An old forecast also never says "snowing": the cards use the same limit of 1 hour as the filter.
+
 ## Status
 
 | Last report                | Fresh             | Old                                 |

@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Filters, ReasonCode, Trip } from '../contract/types';
-import { DEFAULT_FILTERS, isExcluded, isTariffFresh, MIN_RECOMMENDATIONS } from '../domain';
+import {
+  DEFAULT_FILTERS,
+  isExcluded,
+  isFresh,
+  isTariffFresh,
+  MIN_RECOMMENDATIONS,
+  WEATHER_MAX_AGE_HOURS,
+} from '../domain';
 import { dayRain, ENOUGH_SNOW_CM, RAINY_DAY_MM, sortTrips } from '../domain/sort';
 import { matchesSearch } from '../domain/text';
 import type { Translator } from '../i18n';
@@ -255,17 +262,19 @@ function quickAnswer(model: ListModel, answers: Trip[], actions: ListActions): H
   );
 }
 
-function weatherLine(tr: Translator, trip: Trip): Child[] {
+function weatherLine(tr: Translator, trip: Trip, now: Date): Child[] {
   const { weather } = trip;
   if (!weather) return [tr.t('card.noWeather')];
   const view = weatherView(weather.current.weatherCode);
   const temperature = weather.current.temperatureC;
   const fresh = weather.freshSnow24hCm;
+  // The same rule as in the filter "snowing now" (D-126).
+  const isSnowing = weather.snowingNow && isFresh(weather.fetchedAt, now, WEATHER_MAX_AGE_HOURS);
   return [
     icon(view.icon, 16),
     [
       temperature === null ? null : tr.temperature(temperature),
-      weather.snowingNow ? tr.t('card.snowing') : tr.t(view.key),
+      isSnowing ? tr.t('card.snowing') : tr.t(view.key),
       fresh !== null && fresh >= 1 && tr.t('card.fresh', { cm: tr.number(fresh) }),
     ]
       .filter(Boolean)
@@ -340,7 +349,7 @@ function card(
             !isTariffFresh(destination, model.now) &&
             h('span', { class: 'stale' }, tr.t('time.stale')),
         ),
-        h('span', { class: 'fact' }, ...weatherLine(tr, trip)),
+        h('span', { class: 'fact' }, ...weatherLine(tr, trip, model.now)),
         forecastTime(tr, trip, model.now),
       ),
     ),

@@ -7,6 +7,7 @@ import { SETTINGS_KEY } from '../../../src/ui/settings';
 import {
   destination,
   FixtureClient,
+  NOW,
   observation,
   source,
   station,
@@ -64,7 +65,7 @@ const back = (): void => {
 const isList = (): boolean => all('list').length === 1;
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ now: NOW });
   polyfill();
   media.clear();
   media.set('(prefers-reduced-motion: reduce)', true);
@@ -211,6 +212,15 @@ describe('cards', () => {
     ]);
     expect(cardText('old')).toContain('Vorhersage geladen: 25.12., 06:20');
     expect(cardText('new')).not.toContain('Vorhersage geladen');
+  });
+
+  it('REQ-024: say "snowing" only from a forecast that the filter accepts', () => {
+    show([
+      place('old', { weather: weather({ fetchedAt: '2026-12-25T05:29:00Z' }) }),
+      place('new', { weather: weather({ fetchedAt: '2026-12-25T05:30:00Z' }) }),
+    ]);
+    expect(cardText('new')).toContain('es schneit (Modell)');
+    expect(cardText('old')).not.toContain('es schneit');
   });
 
   it('say once what is true for all, and keep the differences', () => {

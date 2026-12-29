@@ -27,7 +27,10 @@ export interface Translator {
   number(value: number, digits?: number): string;
   euro(cents: number): string;
   temperature(celsius: number): string;
-  /** Day and time in Munich, for example "24.12., 21:40". */
+  /**
+   * Day and time in Munich, for example "24.12., 21:40", with the year when it is not the current
+   * one. A day without a time of day stays a day: "24.12.2026".
+   */
   dateTime(iso: string): string;
   day(iso: string): string;
   /** The short name of the day in Munich, for example "Sa". */
@@ -75,6 +78,23 @@ export function createTranslator(lang: UiLang): Translator {
   );
   /** Only the forecast on the map needs it, so it is made at its first use. */
   let weekday: ((iso: string) => string) | undefined;
+  const shortTime = {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  } as const;
+  const thisYear = times(shortTime);
+  /** Rare, so it is made at its first use. */
+  let otherYear: ((iso: string) => string) | undefined;
+  const day = times({ day: '2-digit', month: '2-digit', year: 'numeric' });
+  /** Every language of the page ends a day with its year. */
+  const yearOf = (iso: string): string => day(iso).slice(-4);
+  const dateTime = (iso: string): string => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return day(iso);
+    if (yearOf(iso) === yearOf(new Date().toISOString())) return thisYear(iso);
+    return (otherYear ??= times({ ...shortTime, year: 'numeric' }))(iso);
+  };
   const number = (value: number, digits = 0): string => numbers(digits).format(value);
   return {
     lang,
@@ -93,8 +113,8 @@ export function createTranslator(lang: UiLang): Translator {
     euro: (cents) => euros(cents % 100 === 0 ? 0 : 2).format(cents / 100),
     // "+ 0" turns a negative zero into a plain zero.
     temperature: (celsius) => `${number(Math.round(celsius) + 0).replace('-', '−')} °C`,
-    dateTime: times({ day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
-    day: times({ day: '2-digit', month: '2-digit', year: 'numeric' }),
+    dateTime,
+    day,
     weekday: (iso) => (weekday ??= times({ weekday: 'short' }))(iso),
   };
 }

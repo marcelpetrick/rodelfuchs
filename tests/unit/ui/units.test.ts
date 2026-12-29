@@ -51,6 +51,10 @@ const en = createTranslator('en');
 const text = (parts: (Node | string | false | null | undefined)[]): string =>
   h('div', {}, ...parts).textContent ?? '';
 
+// The texts leave out the year only while it is the current one.
+beforeEach(() => void vi.setSystemTime(NOW));
+afterEach(() => void vi.useRealTimers());
+
 describe('texts', () => {
   it('has both languages with the same placeholders', () => {
     for (const [key, [german, english]] of Object.entries(TEXTS)) {
@@ -366,6 +370,12 @@ describe('detail', () => {
         actions,
       ),
     );
+
+  it('REQ-024: shows only the day of a report without a time of day', () => {
+    const status = observation('closed' as const, { observedAt: '2026-12-10' });
+    const line = detail({ destination: destination({ status }) }).textContent;
+    expect(line).toContain('Stand 10.12.2026 Quelle');
+  });
 
   it('shows evidence, time, price lines, weather and rain', () => {
     const page = detail({}).textContent ?? '';

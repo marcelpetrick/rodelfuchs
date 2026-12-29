@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import registryFile from '../../registry/destinations.json';
 import type { UiLang } from '../../src/contract/types';
 import { STATUS_NOTES } from '../../src/data/providers/odh';
@@ -91,6 +91,8 @@ describe('languages', () => {
 
 describe('translator', () => {
   beforeAll(() => Promise.all(LANGS.map(loadLanguage)));
+  beforeEach(() => void vi.setSystemTime('2026-12-25T06:30:00Z'));
+  afterEach(() => void vi.useRealTimers());
   const plain = (text: string): string => text.replace(/\s/gu, ' ');
 
   it.each([
@@ -110,6 +112,32 @@ describe('translator', () => {
       expect(tr.day('nonsense')).toBe(PACKS[lang as 'fr'].texts['time.unknown']);
     },
   );
+
+  it.each([
+    ['de', '31.12., 21:40', '31.12.2026, 21:40', '01.01., 00:30'],
+    ['en', '31/12, 21:40', '31/12/2026, 21:40', '01/01, 00:30'],
+    ['fr', '31/12 21:40', '31/12/2026 21:40', '01/01 00:30'],
+    ['es', '31/12, 21:40', '31/12/2026, 21:40', '1/1, 00:30'],
+    ['it', '31/12, 21:40', '31/12/2026, 21:40', '01/01, 00:30'],
+  ] as [UiLang, ...string[]][])(
+    'REQ-024: names the year in %s when it is not the current one in Munich',
+    (lang, short, long, newYear) => {
+      // The page keeps one translator over midnight.
+      const tr = createTranslator(lang);
+      const time = (iso: string): string => plain(tr.dateTime(iso));
+      vi.setSystemTime('2026-12-31T22:59:00Z');
+      expect(time('2026-12-31T20:40:00Z')).toBe(short);
+      // In Munich the new year starts one hour before it does in UTC.
+      vi.setSystemTime('2026-12-31T23:30:00Z');
+      expect(time('2026-12-31T20:40:00Z')).toBe(long);
+      expect(time('2026-12-31T23:30:00Z')).toBe(newYear);
+      expect(time('nonsense')).toBe(tr.t('time.unknown'));
+    },
+  );
+
+  it('REQ-024: gives a day without a time of day as a day', () => {
+    expect(createTranslator('de').dateTime('2026-12-10')).toBe('10.12.2026');
+  });
 
   it('gives a remark in the language of the page, else in English and says so', () => {
     const known = { de: 'Preis nicht gefunden.', en: 'Price not found.' };

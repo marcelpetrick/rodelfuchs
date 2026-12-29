@@ -48,6 +48,12 @@ const isoTime: Check = (value) =>
   typeof value === 'string' &&
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(value) &&
   !Number.isNaN(Date.parse(value));
+/** A day that exists: JavaScript turns 30 February into 2 March. */
+const isoDay: Check = (value) =>
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(value)) &&
+  new Date(value).toISOString().startsWith(value);
 const localised = shape({ de: text, en: text });
 
 /** The Alps and the land around them, a little larger than the project region. */
@@ -62,7 +68,8 @@ const observation = (value: Check): Check =>
   shape({
     value: nullable(value),
     sourceUrl: webUrl,
-    observedAt: nullable(isoTime),
+    // Some sources name only the day of a report.
+    observedAt: nullable((time) => isoTime(time) || isoDay(time)),
     fetchedAt: isoTime,
     validUntil: nullable(isoTime),
     evidence: oneOf('direct', 'trail-report', 'station', 'resort', 'model', 'unknown'),

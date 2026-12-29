@@ -19,6 +19,12 @@ function latest(sources: SourceState[]): string | null {
   );
 }
 
+/**
+ * So often a visible page looks at the clock. A sleeping computer stops the timers but not the
+ * clock, and no event says that it woke up.
+ */
+const CLOCK_CHECK_MS = 60_000;
+
 export function createClient(createWorker: () => Worker): DataClient {
   const listeners = new Set<(snapshot: Snapshot) => void>();
   const pending = new Map<number, { request: Request; resolve: () => void }>();
@@ -172,8 +178,14 @@ export function createClient(createWorker: () => Worker): DataClient {
   function schedule(): void {
     clearTimeout(refreshTimer);
     if (disposed || document.hidden) return;
-    const wait = Math.max(0, lastRun + LIMITS.refreshMs - Date.now());
-    refreshTimer = setTimeout(() => void run(), wait);
+    const now = Date.now();
+    // After the clock was set back, the wait starts again: it is never longer than one pause.
+    lastRun = Math.min(lastRun, now);
+    const wait = Math.max(0, lastRun + LIMITS.refreshMs - now);
+    refreshTimer =
+      wait > CLOCK_CHECK_MS
+        ? setTimeout(schedule, CLOCK_CHECK_MS)
+        : setTimeout(() => void run(), wait);
   }
 
   /** The service counts by the minute: after "limit reached" one more try is worth it. */
@@ -230,6 +242,8 @@ export function createClient(createWorker: () => Worker): DataClient {
       },
       options,
     );
+    window.addEventListener('focus', schedule, options);
+    window.addEventListener('pageshow', schedule, options);
     window.addEventListener(
       'online',
       () => {
@@ -260,7 +274,9 @@ export function createClient(createWorker: () => Worker): DataClient {
     },
 
     async refresh() {
-      if (!started || disposed || Date.now() - lastManual < LIMITS.cooldownMs) return false;
+      // Without the sign: a clock that was set back must not lock the button for hours.
+      const pause = Math.abs(Date.now() - lastManual);
+      if (!started || disposed || pause < LIMITS.cooldownMs) return false;
       lastManual = Date.now();
       await run();
       return true;

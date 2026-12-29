@@ -9,6 +9,7 @@ import {
   loadRegistry,
   sortTrips,
 } from '../../../src/domain';
+import { timeOf } from '../../../src/domain/freshness';
 import { destinationErrors, parseRegistry } from '../../../src/domain/registry';
 import { similarNames } from '../../../src/domain/text';
 import { distanceKm } from '../../../src/domain/geo';
@@ -50,7 +51,7 @@ describe('registry file', () => {
       const observations = [place.status, place.snow, place.tariffs, place.ownSledAllowed];
       for (const { observedAt, fetchedAt } of observations) {
         // A source cannot report after the page was read.
-        expect(Date.parse(observedAt ?? fetchedAt)).toBeLessThanOrEqual(Date.parse(fetchedAt));
+        expect(timeOf(observedAt ?? fetchedAt)).toBeLessThanOrEqual(Date.parse(fetchedAt));
       }
     }
   });
@@ -126,12 +127,21 @@ describe('parseRegistry', () => {
     ['status', { status: observation('offen') }],
     ['status', { status: observation('open', { observedAt: '24.12.2026' }) }],
     ['status', { status: observation('open', { observedAt: '2026-13-24T10:00Z' }) }],
+    ['status', { status: observation('open', { observedAt: '2026-02-30' }) }],
+    ['status', { status: observation('open', { observedAt: '2026-13-01' }) }],
+    ['status', { status: observation('open', { observedAt: '2026-12' }) }],
+    ['status', { status: observation('open', { fetchedAt: '2026-12-10' }) }],
     ['tariffs', { tariffs: observation(5) }],
     ['tariffs', { tariffs: observation([{ ...tariff('parking', 5), amountCents: 4.5 }]) }],
     ['tariffs', { tariffs: observation([{ ...tariff('entry', 5), unit: 'family' }]) }],
     ['colour', { colour: 'red' }],
   ])('finds a wrong %s', (field, change) => {
     expect(destinationErrors({ ...good, ...change })).toEqual([field]);
+  });
+
+  it('REQ-024: accepts a report that names only its day', () => {
+    const status = observation('closed', { observedAt: '2026-12-10' });
+    expect(destinationErrors({ ...good, status })).toEqual([]);
   });
 
   it('accepts a family ticket with its limits', () => {

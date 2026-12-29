@@ -11,6 +11,7 @@ import {
   buildTrips,
   destination,
   FixtureClient,
+  NOW,
   observation,
   source,
   station,
@@ -58,7 +59,7 @@ function runMap(deps: Parameters<typeof start>[0] = {}): Harness {
 beforeEach(async () => {
   // Without its file a language would show English texts.
   await Promise.all(LANGS.map(loadLanguage));
-  vi.useFakeTimers();
+  vi.useFakeTimers({ now: NOW });
   polyfill();
   media.clear();
   localStorage.clear();

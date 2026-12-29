@@ -230,6 +230,63 @@ describe('refresh', () => {
     expect(worker.requests).toHaveLength(0);
   });
 
+  it('REQ-029: loads soon after the computer woke up without an event', async () => {
+    const { worker, snapshots, last } = await running();
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    const drawn = snapshots.length;
+    // The timers slept with the computer: only the clock has moved.
+    vi.setSystemTime(START + 180 * MINUTE);
+    await vi.advanceTimersByTimeAsync(MINUTE + 1);
+    expect(worker.requests.map(({ type }) => type)).toEqual(['load']);
+    // The page draws at once, so an old value does not wait for the answer to look old.
+    expect(snapshots.length).toBeGreaterThan(drawn);
+    expect(last().loading).toBe(true);
+    // The next looks at the clock start no second run beside this one.
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    expect(worker.requests).toHaveLength(1);
+  });
+
+  it.each(['focus', 'pageshow'])('REQ-029: loads on "%s" when the time is over', async (type) => {
+    const { worker, client } = await running();
+    const tell = async (): Promise<void> => {
+      window.dispatchEvent(new Event(type));
+      await vi.advanceTimersByTimeAsync(0);
+    };
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    vi.setSystemTime(START + 15 * MINUTE - 1);
+    await tell();
+    expect(worker.requests).toHaveLength(0);
+    vi.setSystemTime(START + 15 * MINUTE);
+    await tell();
+    await tell();
+    expect(worker.requests).toHaveLength(1);
+    client.dispose();
+    await tell();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('REQ-029: goes on when the clock was set back', async () => {
+    const { worker } = await running();
+    vi.setSystemTime(START - 180 * MINUTE);
+    setHidden(true);
+    setHidden(false);
+    await vi.advanceTimersByTimeAsync(15 * MINUTE - 1);
+    expect(worker.requests).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(worker.requests).toHaveLength(1);
+  });
+
+  it('REQ-029: allows a manual refresh after the clock was set back', async () => {
+    const { worker, client } = await running();
+    const first = client.refresh();
+    worker.finishAll();
+    await first;
+    vi.setSystemTime(START - 180 * MINUTE);
+    const second = client.refresh();
+    worker.finishAll();
+    expect(await second).toBe(true);
+  });
+
   it('allows a manual refresh once per minute', async () => {
     const { worker, client } = await running();
     const first = client.refresh();

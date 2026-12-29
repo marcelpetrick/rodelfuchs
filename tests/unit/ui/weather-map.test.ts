@@ -113,7 +113,7 @@ function slide(value: number): void {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ now: NOW });
   polyfill();
   localStorage.clear();
   history.replaceState(null, '', '#');

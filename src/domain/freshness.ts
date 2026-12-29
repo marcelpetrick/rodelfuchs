@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Destination, Observation, Status } from '../contract/types';
+import { munichHour } from './time';
 
 /** An opening status counts as current for this many hours. */
 export const STATUS_MAX_AGE_HOURS = 6;
@@ -17,11 +18,17 @@ const HOUR_MS = 3_600_000;
 /** Clocks differ a little. A time further in the future is an error, not fresh data. */
 const CLOCK_TOLERANCE_MS = HOUR_MS / 4;
 
-/** Milliseconds of an ISO time; null when it is missing or not a date. */
+/**
+ * Milliseconds of an ISO time; null when it is missing or not a date.
+ * A day without a time of day counts from its first minute in Munich, so it never looks newer.
+ */
 export function timeOf(iso: string | null): number | null {
   if (iso === null) return null;
   const time = Date.parse(iso);
-  return Number.isNaN(time) ? null : time;
+  if (Number.isNaN(time)) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return time;
+  // JavaScript starts such a day at midnight UTC. In Munich it is 1 or 2 o'clock then.
+  return time - Number(munichHour(new Date(time)).slice(11)) * HOUR_MS;
 }
 
 /** True when the time is known, not in the future and not older than the limit. */

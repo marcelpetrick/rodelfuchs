@@ -61,6 +61,21 @@ describe('freshness', () => {
     expect(timeOf('soon')).toBeNull();
     expect(timeOf('1970-01-01T01:00:00+01:00')).toBe(0);
   });
+  it.each([
+    ['2026-12-10', '2026-12-10T00:00:00+01:00'],
+    ['2026-07-01', '2026-07-01T00:00:00+02:00'],
+    // The clocks change later on these days.
+    ['2026-03-29', '2026-03-29T00:00:00+01:00'],
+    ['2026-10-25', '2026-10-25T00:00:00+02:00'],
+  ])('REQ-024: takes the day %s from its first minute in Munich', (day, start) => {
+    expect(timeOf(day)).toBe(Date.parse(start));
+  });
+  it('REQ-024: a report with only a day never looks newer than it can be', () => {
+    const today = observation('open' as const, { observedAt: '2026-12-25' });
+    const at = (time: string) => effectiveStatus(today, new Date(time), true).status;
+    expect(at('2026-12-25T06:00:00+01:00')).toBe('open');
+    expect(at('2026-12-25T06:01:00+01:00')).toBe('unknown');
+  });
   it('includes the limit and rejects the future', () => {
     expect(isFresh(hoursAgo(6), NOW, 6)).toBe(true);
     expect(isFresh(hoursAgo(6.01), NOW, 6)).toBe(false);

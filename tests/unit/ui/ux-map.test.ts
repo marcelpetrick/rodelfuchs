@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTranslator } from '../../../src/i18n';
 import { clusterIcon, destinationIcon } from '../../../src/map/markers';
 import { ICONS } from '../../../src/ui/icons';
-import { source, trip } from '../../fixtures/ui/fixture';
+import { NOW, source, trip } from '../../fixtures/ui/fixture';
 import { byId, click, media, polyfill, start, type Harness } from './setup';
 
 const LOADED = [source(), source({ id: 'b' })];
@@ -13,7 +13,7 @@ const css = readFileSync('src/styles/main.css', 'utf8').replace(/\s+/g, ' ');
 let page: Harness | null = null;
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ now: NOW });
   polyfill();
   media.clear();
   localStorage.clear();

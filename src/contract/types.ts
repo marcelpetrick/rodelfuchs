@@ -24,7 +24,10 @@ export interface Place extends LatLon {
 export interface Observation<T> {
   value: T | null;
   sourceUrl: string;
-  /** ISO 8601 with offset; null when the source gives no time. */
+  /**
+   * ISO 8601 with offset; null when the source gives no time. A curated value whose source names
+   * only the day has only the day, for example "2026-12-10".
+   */
   observedAt: string | null;
   /** ISO 8601. For curated values: the day a person checked the source. */
   fetchedAt: string;
