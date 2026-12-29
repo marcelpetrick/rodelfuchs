@@ -528,6 +528,7 @@ const texts = {
     'Tab passe à l’élément suivant. Les flèches déplacent la carte, + et − changent le zoom. Entrée ouvre un site, Échap ferme une fenêtre. Quand la carte de neige ou la météo est active, Entrée sur la carte montre la valeur en son centre. Quand la mesure à vol d’oiseau est active, Entrée mesure jusqu’à ce centre.',
 
   'compare.title': 'Comparaison',
+  'compare.temperature': 'Température actuelle',
   'compare.link': 'En savoir plus',
   'compare.open': 'Comparer ({count})',
   'compare.full': 'Tu peux comparer quatre sites au maximum.',
@@ -560,7 +561,7 @@ const texts = {
   'card.higher': '{m} m plus haut',
   'card.lower': '{m} m plus bas',
   'card.sameHeight': 'même altitude',
-  'list.allEstimated': 'Aujourd’hui, toutes les hauteurs de neige sont estimées.',
+  'list.allEstimated': 'Toutes les hauteurs de neige sont estimées.',
   'list.forAll': 'Valable pour tous : {reasons}',
   'list.free': 'Gratuit',
   'list.priceUnknown': 'Prix inconnu, à vérifier',

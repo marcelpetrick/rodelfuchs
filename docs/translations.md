@@ -1,7 +1,7 @@
 # Translations
 
 This page explains how to change a text in five languages. The page speaks German, English, French, Spanish and Italian.
-German is the default for everybody. When the browser prefers one of the other four languages, one line in that language offers it. The line stays until the visitor switches or closes it.
+German is the default for everybody. When the browser prefers one of the other four languages, one line in that language offers it. The line stays until the visitor switches or closes it. A shared link keeps its language and shows no offer.
 
 ## Where the texts are
 

@@ -202,8 +202,8 @@ describe('list', () => {
       css.indexOf('/* Small things on top */'),
     );
     expect(table).toContain('tr > :first-child { min-width: 0;');
-    // 302 px in a window of 360 px: up to 100 px for the names of the rows and 2 x 100 px.
-    expect(table).toMatch(/@media \(max-width: 480px\) \{ th, td \{ min-width: 100px;/);
+    // 302 px in a window of 360 px: 2 x 92 px for the places leave 118 px for the names.
+    expect(table).toMatch(/@media \(max-width: 480px\) \{[^{}]*th, td \{ min-width: 92px;/);
   });
 
   it('shows the fox while the data loads', () => {

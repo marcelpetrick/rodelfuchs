@@ -13,6 +13,7 @@ import type {
   UiLang,
 } from '../contract/types';
 import { DEFAULT_FAMILY, DEFAULT_FILTERS, MUNICH, type TripContext } from '../domain';
+import { dayWindow } from '../domain/sort';
 import { searchWords } from '../domain/text';
 import { createTranslator, type TextKey, type Translator } from '../i18n';
 import { LANGUAGES } from '../i18n/languages';
@@ -21,7 +22,16 @@ import { MapView } from '../map/map-view';
 import { MIN_SNOW_ZOOM } from '../map/tiles';
 import { renderDetail, renderStation } from './detail';
 import { openDialog } from './dialog';
-import { h, hiddenText, icon, mustFollow, replaceContent, restoreFocus, type Child } from './dom';
+import {
+  h,
+  hiddenText,
+  icon,
+  isSeen,
+  mustFollow,
+  replaceContent,
+  restoreFocus,
+  type Child,
+} from './dom';
 import {
   createSnowfall,
   createTheme,
@@ -96,6 +106,8 @@ const SAME_VIEW_DEG = 0.004;
 const PLACE_ZOOM = 11;
 /** The room for a distance on two lines. */
 const DISTANCE_PX = 60;
+/** So often the page looks whether the day of the list is over. A sleeping computer has no event. */
+const DAY_CHECK_MS = 60_000;
 
 /** A new button under a pressed finger would lose the tap. */
 const isPressed = (): boolean =>
@@ -167,10 +179,13 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   /** Counts the choices of the start point. A late position belongs to an older one. */
   let originChoice = 0;
   let measuring = false;
-  /** The sheet before the distance tool made room for the map. */
+  /**
+   * The sheet before the distance tool, the snow map or the weather made room for the map; null =
+   * there is nothing to give back.
+   */
   let sheetBefore: SheetState | null = null;
-  /** The sheet before the snow map or the weather made room; null = there is nothing to give back. */
-  let sheetBeforeLayer: SheetState | null = null;
+  /** True while a layer is on that somebody switched on here. A link asks for no room (D-137). */
+  let layerNeedsRoom = false;
   /** The control that opened the place gets the focus back. */
   let returnFocus = '';
   /** The marker that a key opened, when the list has no card for it. */
@@ -391,7 +406,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
   for (const type of ['click', 'pointerup']) {
     handle.addEventListener(type, () => {
       madeRoom = false;
-      sheetBeforeLayer = null;
+      sheetBefore = null;
     });
   }
   legendBox.before(snowMap.button, weatherMap.button);
@@ -489,6 +504,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
         lang: settings.lang,
         onlyFavourites: !shared && chosen.onlyFavourites,
       });
+      layerNeedsRoom = false;
       if (origin !== 'me') origin = settings.origin;
       search.empty();
       setWords([]);
@@ -579,16 +595,27 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     writeUrl();
   }
 
+  /** On a phone the list gets small, so that the map is in view. */
+  function makeRoom(): void {
+    if (wide() || sheet.state === 'peek') return;
+    sheetBefore = sheet.state;
+    sheet.set('peek');
+  }
+
+  /** The list gets its size back when neither the distance tool nor a layer needs the map. */
+  function giveRoomBack(): void {
+    if (measuring || layerNeedsRoom) return;
+    if (sheetBefore && sheet.state === 'peek') sheet.set(sheetBefore);
+    sheetBefore = null;
+  }
+
   /** The two coloured layers would hide each other, so switching one on switches the other off. */
   function showLayer(layer: 'snow' | 'weather', on: boolean): void {
     // They first give back the room that they took.
     snowMap.closePopup();
     weatherMap.closePopup();
-    // The colours need the map, so the list makes room for them on a phone.
-    if (on && !wide() && sheet.state !== 'peek') {
-      sheetBeforeLayer = sheet.state;
-      sheet.set('peek');
-    }
+    layerNeedsRoom = on;
+    if (on) makeRoom();
     const change = on ? { snow: false, weather: false, [layer]: true } : { [layer]: false };
     settings.layers = { ...settings.layers, ...change };
     save({ layers: change });
@@ -601,9 +628,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     if (layer === 'snow' && on && map.view().zoom < MIN_SNOW_ZOOM)
       map.focus(map.view(), MIN_SNOW_ZOOM);
     renderLayers();
-    if (on) return;
-    if (sheetBeforeLayer && sheet.state === 'peek') sheet.set(sheetBeforeLayer);
-    sheetBeforeLayer = null;
+    if (!on) giveRoomBack();
   }
 
   /** Each search starts with the first cards. Without one the list is as long as before. */
@@ -686,17 +711,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     // They first give back the room that they took.
     snowMap.closePopup();
     weatherMap.closePopup();
-    // The line needs the map, so the list makes room for it on a phone.
-    if (on && !wide()) {
-      if (!measuring) sheetBefore = sheet.state;
-      sheet.set('peek');
-    }
+    if (on) makeRoom();
     const inBox = distanceBox.contains(document.activeElement);
     measuring = on;
     if (!on) {
       target = null;
-      if (sheetBefore && sheet.state === 'peek') sheet.set(sheetBefore);
-      sheetBefore = null;
+      giveRoomBack();
     }
     renderHeader();
     renderDistance();
@@ -1430,6 +1450,27 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     timer = 0;
     onSnapshot(latest);
   };
+  const dayOfList = (): string => {
+    const { day, start } = dayWindow(deps.now());
+    return `${day} ${start}`;
+  };
+  let drawnDay = dayOfList();
+  /** At 16:00 and at midnight the list speaks of another day. New data may come much later. */
+  const followDay = (): void => {
+    const day = dayOfList();
+    // A pressed button waits for the next look at the clock.
+    if (day === drawnDay || isPressed()) return;
+    drawnDay = day;
+    const cards = body.scrollTop > 0 ? body.querySelectorAll<HTMLElement>('.card') : [];
+    const read = [...cards].find(isSeen);
+    const top = read?.getBoundingClientRect().top ?? 0;
+    onSnapshot(latest);
+    // A line more above the cards, or another order, must not move the card that somebody reads.
+    const again =
+      read && body.querySelector(`.card[data-id="${CSS.escape(read.dataset['id'] as string)}"]`);
+    if (again) body.scrollTop += again.getBoundingClientRect().top - top;
+  };
+  const dayTimer = window.setInterval(followDay, DAY_CHECK_MS);
   try {
     client = deps.createClient();
     unsubscribe = client.subscribe((next) => {
@@ -1451,6 +1492,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): App {
     map,
     dispose() {
       window.clearTimeout(timer);
+      window.clearInterval(dayTimer);
       window.clearTimeout(toastTimer);
       window.clearTimeout(revealTimer);
       wanted = null;

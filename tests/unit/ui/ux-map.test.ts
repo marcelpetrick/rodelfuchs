@@ -221,7 +221,10 @@ describe('style rules', () => {
     ],
     ['a title of the legend that stays', /\.legend \{.*?summary \{ position: sticky/],
     ['a weather box that grows with the text', /\.weather-key \{[^}]*width: min\(17\.5rem, /],
-    ['shortcuts that wrap', /\.weather-quick \{ display: flex; flex-wrap: wrap/],
+    [
+      'shortcuts that wrap when the words are large',
+      /\.weather-quick \{ display: grid; [^@]*grid-template-columns: repeat\(3, minmax\(min-content, 1fr\)\);[^@]*@media \(max-width: 19\.9em\) \{ display: flex; flex-wrap: wrap; \}/,
+    ],
     ['signs that grow with the text', /\.place-sign \{[^}]*font-size: calc\(13 \* var\(--mark\)\)/],
   ])('has %s', (_name, rule) => {
     expect(css).toMatch(rule);

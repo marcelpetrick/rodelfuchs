@@ -819,6 +819,7 @@ export const TEXTS = {
   ],
 
   'compare.title': ['Vergleich', 'Compare'],
+  'compare.temperature': ['Temperatur jetzt', 'Temperature now'],
   'compare.link': ['Mehr dazu', 'More'],
   'compare.open': ['{count} Ziele vergleichen', 'Compare {count} places'],
   'compare.full': [
@@ -863,10 +864,7 @@ export const TEXTS = {
   'card.higher': ['{m} m höher', '{m} m higher'],
   'card.lower': ['{m} m tiefer', '{m} m lower'],
   'card.sameHeight': ['gleiche Höhe', 'same height'],
-  'list.allEstimated': [
-    'Alle Schneehöhen sind heute geschätzt.',
-    'All snow depths are estimates today.',
-  ],
+  'list.allEstimated': ['Alle Schneehöhen sind geschätzt.', 'All snow depths are estimates.'],
   'list.forAll': ['Gilt für alle: {reasons}', 'True for all: {reasons}'],
   'list.free': ['Kostenlos', 'Free'],
   'list.priceUnknown': ['Preis unbekannt, bitte prüfen', 'Price unknown, please check'],

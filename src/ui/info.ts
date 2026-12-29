@@ -327,7 +327,7 @@ export function renderCompare(tr: Translator, trips: Trip[], now = new Date()): 
             ),
           ),
           row(tr.t('tool.distance'), (trip) => `${kmText(tr, trip.distanceKm)} km`),
-          row(tr.t('station.temperature'), (trip) => {
+          row(tr.t('compare.temperature'), (trip) => {
             if (!trip.weather) return tr.t('card.noWeather');
             const { temperatureC, weatherCode } = trip.weather.current;
             const word = tr.t(weatherView(weatherCode).key);

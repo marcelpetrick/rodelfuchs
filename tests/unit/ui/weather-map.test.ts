@@ -739,6 +739,79 @@ describe('the list of a phone beside a coloured layer', () => {
     expect(sheet()).toBe('half');
   });
 
+  it.each([
+    ['distance-tool', 'weather-map'],
+    ['weather-map', 'distance-tool'],
+    ['distance-tool', 'snow-map'],
+    ['snow-map', 'distance-tool'],
+  ])('stays small until neither %s nor %s needs the map', (first, second) => {
+    run();
+    for (const size of ['half', 'full']) {
+      if (size === 'full') click('sheet-handle');
+      for (const [off, last] of [
+        [first, second],
+        [second, first],
+      ] as const) {
+        expect(sheet()).toBe(size);
+        click(first);
+        click(second);
+        expect(sheet()).toBe('peek');
+        click(off);
+        expect(sheet()).toBe('peek');
+        click(last);
+        expect(sheet()).toBe(size);
+      }
+    }
+  });
+
+  it.each([
+    ['snow-map', 'weather-map'],
+    ['weather-map', 'snow-map'],
+  ])('stays small from %s to %s, also while somebody measures', (first, second) => {
+    run();
+    for (const id of [first, second, 'distance-tool', first, first]) {
+      click(id);
+      expect(sheet()).toBe('peek');
+    }
+    click('distance-tool');
+    expect(sheet()).toBe('half');
+  });
+
+  it('takes the size that somebody has chosen between two tools', () => {
+    run();
+    click('weather-map');
+    click('sheet-handle');
+    click('sheet-handle');
+    expect(sheet()).toBe('full');
+    click('distance-tool');
+    click('distance-tool');
+    // The weather is still on.
+    expect(sheet()).toBe('peek');
+    click('weather-map');
+    expect(sheet()).toBe('full');
+  });
+
+  it('stays small when somebody made it small while measuring', () => {
+    run();
+    click('distance-tool');
+    // Half, full, small.
+    for (let step = 0; step < 3; step += 1) click('sheet-handle');
+    click('distance-tool');
+    expect(sheet()).toBe('peek');
+  });
+
+  it('gets its size back after a pasted link has switched the layer off', async () => {
+    run();
+    click('weather-map');
+    history.replaceState(null, '', '#map=9/47.5/11.5&layers=d');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await later();
+    expect(pressed()).toBe('false');
+    click('distance-tool');
+    click('distance-tool');
+    expect(sheet()).toBe('half');
+  });
+
   it('does not change with a link or on a wide screen', async () => {
     await openWithLink();
     expect(sheet()).toBe('half');

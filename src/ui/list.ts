@@ -856,7 +856,19 @@ export function renderList(model: ListModel, actions: ListActions): HTMLElement[
         ),
       ),
     pass.length > 0
-      ? group(tr.t('list.pass'), pass, 'group-pass', new Set())
+      ? group(
+          tr.t('list.pass'),
+          pass,
+          'group-pass',
+          new Set(),
+          // The status on a card is the last report. It says nothing about tomorrow.
+          dayWindow(model.now).day === 'tomorrow' &&
+            h(
+              'p',
+              { class: 'muted' },
+              tr.t('answer.missing', { facts: tr.t('answer.status.tomorrow') }),
+            ),
+        )
       : (!lowSnow || answers.length > 0) && quickAnswer(model, answers, actions),
     pass.length === 0 && tools,
     checkGroup(tr.t('list.free'), free, 'group-free', hint),

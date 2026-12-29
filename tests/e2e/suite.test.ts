@@ -2009,6 +2009,94 @@ test('a phone makes room for the weather, and a command for the map closes the m
   assert.deepEqual(browser.errors, []);
 });
 
+test('a small phone has room for the language, a failed source and the comparison together (REQ-092)', async () => {
+  const stop = await browser.beforePage(`() => {
+    Object.defineProperty(Navigator.prototype, 'languages', {
+      get: () => ['it-IT', 'it'], configurable: true });
+  }`);
+  const click = (selector: string): Promise<boolean> =>
+    until(`${selector} takes a click`, () =>
+      browser.driver.executeScript<boolean>(
+        `const e = document.querySelector(arguments[0]);
+         e?.click();
+         return Boolean(e);`,
+        selector,
+      ),
+    );
+  /** The height of the map between the upper bars and the list. */
+  const freeMap = (): Promise<number> =>
+    browser.driver.executeScript(
+      `const top = (name) => document.querySelector(name).getBoundingClientRect().top;
+       return top('.panel') - top(arguments[0]);`,
+      css('map'),
+    );
+  try {
+    upstream.faults.set('wiski.tirol.gv.at', 'http-500');
+    await browser.resize(320, 568);
+    await open();
+    await until('the notice names the data', async () =>
+      /Tirol/.test(await textOf('sourceNotice')),
+    );
+    await click(`${css('card')} .card-open`);
+    await visible('detail');
+    await click(css('compareToggle'));
+    await press('detail');
+    await visible('card');
+    await visible('languageOffer');
+    await visible('compareOpen');
+    assert.match(await textOf('compareOpen'), /Noch ein Ziel wählen/);
+
+    // The way back leads to the card. The notice and the title stand at the start of the list.
+    const heads = await browser.driver.executeScript<
+      { name: string; seen: boolean; box: string }[]
+    >(
+      `const list = document.querySelector('.panel-body');
+       list.scrollTop = 0;
+       const frame = list.getBoundingClientRect();
+       return ['#list-title', arguments[0]].map((name) => {
+         const e = document.querySelector(name);
+         const box = e.getBoundingClientRect();
+         const hit = document.elementFromPoint(box.left + box.width / 2, box.top + 12);
+         return { name, seen: box.height > 0 && e.contains(hit),
+           box: box.top + ' to ' + box.bottom + ', list ' + frame.top + ' to ' + frame.bottom };
+       });`,
+      css('sourceNotice'),
+    );
+    assert.ok(
+      heads.some(({ seen }) => seen),
+      `Neither the title nor the notice is in view: ${JSON.stringify(heads)}`,
+    );
+
+    const wide = await browser.driver.executeScript<string[]>(
+      `const pageWidth = Math.max(
+         document.documentElement.scrollWidth, document.body.scrollWidth);
+       return [
+         ...(pageWidth > innerWidth ? ['page: ' + pageWidth] : []),
+         ...arguments[0].flatMap((name) => {
+           const { left, right } = document.querySelector(name).getBoundingClientRect();
+           return left < -1 || right > innerWidth + 1 ? [name + ': ' + left + ' to ' + right] : [];
+         }),
+       ];`,
+      ['.toolbar', '.panel', '.compare-bar', css('languageOffer'), css('sourceNotice')],
+    );
+    assert.deepEqual(wide, [], 'Wider than the window');
+    assert.deepEqual(await cutWords(), []);
+
+    const room = await freeMap();
+    if (room < 60) {
+      // Half, full, small.
+      for (let taps = 0; taps < 2; taps += 1) await click('.sheet-handle');
+      assert.equal(await sheetState(), 'peek');
+      await until(
+        `the small list frees the map, which had ${room} px`,
+        async () => (await freeMap()) >= 60,
+      );
+    }
+  } finally {
+    await stop();
+  }
+});
+
 test('all of the weather is in view on a screen of 1366 x 768 with 200 % zoom (REQ-092)', async () => {
   // The browser gives the page half of the pixels then.
   await browser.resize(683, 384);

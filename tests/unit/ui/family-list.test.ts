@@ -5,6 +5,7 @@ import type { Destination, PriceResult, Trip, Weather } from '../../../src/contr
 import { createTranslator, loadLanguage } from '../../../src/i18n';
 import { LANGS } from '../../../src/i18n/languages';
 import { directionsUrl } from '../../../src/ui/format';
+import { renderCompare } from '../../../src/ui/info';
 import {
   destination,
   FixtureClient,
@@ -101,6 +102,19 @@ describe('REQ-092: the list speaks of one day', () => {
     expect(text('answer')).toContain('Es fehlt: Betrieb morgen');
   });
 
+  it('and says above the matching places that nobody knows the opening of tomorrow', () => {
+    const trips = [place('a', { status: 'open', reasons: [] }), place('b')];
+    show(trips);
+    expect(text('group-pass')).not.toContain('Es fehlt');
+    page?.app.dispose();
+    show(trips, EVENING);
+    const said = byId('group-pass').querySelector('h3 + p');
+    expect(plain(said?.textContent)).toBe('Es fehlt: Betrieb morgen');
+    expect(said?.nextElementSibling?.className).toBe('cards');
+    // Once for the group. The other places have their own reasons.
+    expect(text('group-check')).not.toContain('Es fehlt');
+  });
+
   it('and says "unknown" when nobody forecasts tomorrow', () => {
     show(
       [
@@ -119,6 +133,100 @@ describe('REQ-092: the list speaks of one day', () => {
     expect(noWeather).toContain('Wetter unbekannt');
     expect(noValues).toContain('morgen: unbekannt (Vorhersage)');
     expect(dry).toContain('morgen: −6 °C bis 2 °C · bewölkt (Vorhersage)');
+  });
+});
+
+describe('REQ-092: a page that stays open', () => {
+  const MINUTE = 60_000;
+  let now = NOW;
+  let trips: Trip[] = [];
+  const open = (time: string): void => {
+    now = new Date(time);
+    trips = ['a', 'b', 'c'].map((id) => place(id));
+    page = start({
+      loadRegistry: () => trips.map((entry) => entry.destination),
+      buildTrips: () => trips,
+      now: () => now,
+    });
+  };
+  const goOn = (time: string): void => {
+    now = new Date(time);
+    vi.advanceTimersByTime(MINUTE);
+  };
+  const cardOf = (id: string): HTMLElement | null =>
+    document.querySelector(`.card[data-id="${id}"]`);
+  const list = (): HTMLElement => document.querySelector('.panel-body') as HTMLElement;
+  /** jsdom has no layout. The list is 500 px high, and each card stands where "tops" says. */
+  const layout = (tops: () => Record<string, number>): void => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const isList = this.matches('.panel-body');
+      const top = isList ? 0 : (tops()[this.getAttribute('data-id') ?? ''] ?? -1000);
+      const height = isList ? 500 : 100;
+      return { top, height, bottom: top + height, left: 0, right: 0, width: 0 } as DOMRect;
+    });
+  };
+  afterEach(() => void vi.restoreAllMocks());
+
+  it.each([
+    ['at 16:00', '2026-12-25T14:59:30Z', '2026-12-25T15:00:10Z', 'Wohin morgen?'],
+    ['at midnight', '2026-12-25T22:59:30Z', '2026-12-25T23:00:10Z', 'Wohin heute?'],
+    ['after a night of sleep', '2026-12-25T09:00:00Z', '2026-12-26T09:00:00Z', 'Wohin heute?'],
+  ])('draws the new day %s and keeps the focus', (_when, before, after, expected) => {
+    open(before);
+    const search = byId('search');
+    const old = cardOf('b');
+    old?.querySelector<HTMLElement>('.card-open')?.focus();
+    list().scrollTop = 120;
+    goOn(after);
+    expect(title()).toBe(expected);
+    expect(cardOf('b')).not.toBe(old);
+    expect(focused()).toBe('card-b');
+    expect(document.activeElement?.isConnected).toBe(true);
+    expect(list().scrollTop).toBe(120);
+    expect(byId('search')).toBe(search);
+  });
+
+  it('draws nothing while the day stays the same, and nothing after its end', () => {
+    open('2026-12-25T13:59:30Z');
+    const old = cardOf('b');
+    goOn('2026-12-25T14:00:30Z');
+    goOn('2026-12-25T14:59:00Z');
+    expect(cardOf('b')).toBe(old);
+    page?.app.dispose();
+    page = null;
+    goOn('2026-12-25T15:00:10Z');
+    expect(cardOf('b')).toBe(old);
+  });
+
+  it('waits while a finger presses a button', () => {
+    open('2026-12-25T14:59:30Z');
+    const old = cardOf('b');
+    const real = document.querySelector.bind(document);
+    const pressed = vi
+      .spyOn(document, 'querySelector')
+      .mockImplementation((query: string) => (query.includes(':active') ? old : real(query)));
+    goOn('2026-12-25T15:00:10Z');
+    expect(cardOf('b')).toBe(old);
+    pressed.mockRestore();
+    goOn('2026-12-25T15:01:10Z');
+    expect(title()).toBe('Wohin morgen?');
+  });
+
+  it.each([
+    ['one line lower', ['a', 'b', 'c'], 150],
+    ['gone', ['a', 'c'], 120],
+  ])('keeps the card that somebody reads in its place when it is %s', (_where, left, expected) => {
+    open('2026-12-25T14:59:30Z');
+    list().scrollTop = 120;
+    layout(() =>
+      title() === 'Wohin heute?' ? { a: -150, b: 40, c: 140 } : { a: -120, b: 70, c: 170 },
+    );
+    trips = left.map((id) => place(id));
+    goOn('2026-12-25T15:00:10Z');
+    expect(title()).toBe('Wohin morgen?');
+    expect(list().scrollTop).toBe(expected);
   });
 });
 
@@ -270,5 +378,26 @@ describe('REQ-092: the words', () => {
     expect(tr.t('answer.status.today')).not.toBe(tr.t('answer.status.tomorrow'));
     expect(tr.t('weathermap.bothShort')).toContain('/');
     expect(tr.t('origin.trudering')).not.toBe('Trudering');
+  });
+
+  it.each([
+    ['de', 'Temperatur jetzt', 'Noch ein Ziel wählen', 'Alle Schneehöhen sind geschätzt.'],
+    ['en', 'Temperature now', 'Choose one more place', 'All snow depths are estimates.'],
+    [
+      'fr',
+      'Température actuelle',
+      'Choisis encore un site',
+      'Toutes les hauteurs de neige sont estimées.',
+    ],
+    ['es', 'Temperatura ahora', 'Elige un lugar más', 'Todas las alturas de nieve son estimadas.'],
+    ['it', 'Temperatura adesso', 'Scegli ancora un posto', 'Tutte le altezze neve sono stimate.'],
+  ] as const)('are clear about the day and about one more place in %s', (lang, now, more, all) => {
+    const tr = createTranslator(lang);
+    const table = document.createElement('div');
+    table.append(...renderCompare(tr, [trip()], EVENING).filter((part) => part instanceof Node));
+    const rows = [...table.querySelectorAll('th[scope="row"]')].map((cell) => cell.textContent);
+    expect(rows).toContain(now);
+    expect(tr.t('compare.open', { count: 1 })).toBe(more);
+    expect(tr.t('list.allEstimated')).toBe(all);
   });
 });

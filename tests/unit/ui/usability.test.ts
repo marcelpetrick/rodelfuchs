@@ -229,7 +229,7 @@ describe('cards', () => {
       place('b', { reasons: ['snow-not-confirmed', 'status-unknown', 'own-sled-unknown'] }),
       place('c', { snow: snow(null), reasons: ['snow-unknown', 'status-unknown'] }),
     ]);
-    expect(text('group-check')).toContain('Alle Schneehöhen sind heute geschätzt.');
+    expect(text('group-check')).toContain('Alle Schneehöhen sind geschätzt.');
     expect(text('group-check')).toContain('Gilt für alle: unbekannt, ob offen');
     const chips = [...document.querySelectorAll('.reasons li')].map((chip) => chip.textContent);
     expect(chips).toEqual(['eigener Schlitten: unklar', 'Schneehöhe unbekannt']);
