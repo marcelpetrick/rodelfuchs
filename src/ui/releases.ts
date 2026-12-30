@@ -10,6 +10,17 @@ export interface Release {
 /** Newest version first. */
 export const RELEASES: Release[] = [
   {
+    version: '0.16.2',
+    notes: {
+      de: [
+        'Obere Firstalm: Ob eigene Schlitten erlaubt sind, sagt die Quelle nicht. Jetzt steht dort „unbekannt“',
+      ],
+      en: [
+        'Obere Firstalm: the source does not say whether own sleds are allowed. The page now says "unknown"',
+      ],
+    },
+  },
+  {
     version: '0.16.1',
     notes: {
       de: ['Der Link zur Rodelbahn Bacheralm führt wieder zur richtigen Seite'],
