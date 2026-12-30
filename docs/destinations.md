@@ -13,7 +13,7 @@ This page lists every checked place and local tip in [registry/destinations.json
 | Status with a time from the source       | 11                                                                                               |
 | Prices found, or sledding confirmed free | 22                                                                                               |
 | Of these, with a known parking price     | 9                                                                                                |
-| Statement on own sleds found             | 28                                                                                               |
+| Statement on own sleds found             | 27                                                                                               |
 | Statement on families found              | 47                                                                                               |
 | Snow depth found                         | 2 (Zugspitze: value of the ski area, not of the sled hill; Alpspitze: value for the top station) |
 
@@ -42,7 +42,7 @@ No operator page gave a snow depth measured on a sled run.
 | [Luitpoldhügel (München)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                            | `luitpoldhuegel`         | München, DE           | walk   | ?       | 537    | unknown | –                | yes      | yes    | free, parking ? |
 | [Monopteros (Englischer Garten)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                     | `monopteros`             | München, DE           | walk   | ?       | 515    | unknown | –                | yes      | yes    | free, parking ? |
 | [Olympiaberg (München)](https://www.muenchen.de/freizeit/rodeln-schlittenfahren)                                              | `olympiaberg`            | München, DE           | walk   | ?       | 543    | unknown | –                | yes      | yes    | free, parking ? |
-| [Obere Firstalm (Spitzingsee)](https://mondscheinrodeln.de/)                                                                  | `obere-firstalm`         | Schliersee, DE        | walk   | 2.5 km  | 1122   | open    | –                | yes      | yes    | yes             |
+| [Obere Firstalm (Spitzingsee)](https://mondscheinrodeln.de/)                                                                  | `obere-firstalm`         | Schliersee, DE        | walk   | 2.5 km  | 1122   | open    | –                | ?        | yes    | yes             |
 | [Am Sibli (Sutten, Rottach-Egern)](https://www.tegernsee.com/touren/rodelbahn-am-sibli)                                       | `siblialm-sutten`        | Tegernsee, DE         | walk   | 1.1 km  | 959    | unknown | –                | ?        | yes    | ?               |
 | [Aueralm (Bad Wiessee)](https://www.tegernsee.com/touren/rodelbahn-aueralm)                                                   | `aueralm`                | Tegernsee, DE         | walk   | 4.3 km  | 871    | unknown | –                | ?        | ?      | ?               |
 | [Buchsteinhütte (Kreuth)](https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn)                           | `buchsteinhuette`        | Tegernsee, DE         | walk   | 5.8 km  | 850    | unknown | –                | ?        | yes    | ?               |
@@ -135,7 +135,7 @@ Each link shows the page and the time (CET) at which it was read. A time without
 - `luitpoldhuegel`: [status, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08; [price](https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html) read 23:41
 - `monopteros`: [status, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08; [price](https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html) read 23:41
 - `olympiaberg`: [status, own sled, family](https://www.muenchen.de/freizeit/rodeln-schlittenfahren) read 23:08; [price](https://www.in-muenchen.de/stadtleben/schlittenfahren-rodeln.html) read 23:41
-- `obere-firstalm`: [status](https://mondscheinrodeln.de/) read 29 December 12:26; [price](https://www.spitzingsee-schliersee.de/parkplatz-spitzingsattel/) read 22:56; [own sled, family](https://www.tegernsee-schliersee.de/a-rodelbahn) read 22:56
+- `obere-firstalm`: [status](https://mondscheinrodeln.de/) read 29 December 12:26; [price](https://www.spitzingsee-schliersee.de/parkplatz-spitzingsattel/) read 22:56; [family](https://www.tegernsee-schliersee.de/a-rodelbahn) read 22:56; the same page on 30 December 12:27 names only the rental, so "own sled" is unknown
 - `siblialm-sutten`: [status, price, family](https://www.tegernsee.com/touren/rodelbahn-am-sibli) read 23:20
 - `aueralm`: [status, price](https://www.tegernsee.com/touren/rodelbahn-aueralm) read 23:20
 - `buchsteinhuette`: [status, price, family](https://www.tegernsee.com/touren/rodelbahn-buchsteinhuette-schwarzentenn) read 23:20

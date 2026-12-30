@@ -26,15 +26,15 @@
       "difficulty": "moderate",
       "minAge": null,
       "ownSledAllowed": {
-        "value": true,
+        "value": null,
         "sourceUrl": "https://www.tegernsee-schliersee.de/a-rodelbahn",
-        "observedAt": "2026-12-23T16:36:00+01:00",
-        "fetchedAt": "2026-12-24T22:56:51+01:00",
+        "observedAt": null,
+        "fetchedAt": "2026-12-30T12:27:00+01:00",
         "validUntil": null,
-        "evidence": "trail-report",
+        "evidence": "unknown",
         "notes": {
-          "de": "Die Seite nennt den Verleih als Zusatz; eigene Schlitten sind der Normalfall.",
-          "en": "The page offers rental as an extra; own sleds are the normal case."
+          "de": "Die Seite sagt nichts zu eigenen Schlitten.",
+          "en": "The page does not say anything about own sleds."
         }
       },
       "familySuitable": {
