@@ -154,13 +154,12 @@ Holes that we looked for, and the answers:
 
 ## Open for the owner
 
-| What                                                                                            | Why                                                 | More                                                                     |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
-| Switch on private vulnerability reporting, Dependabot alerts, and protection of `main` and `v*` | They were off at the last check                     | [Security review](security-review.md#open-needs-the-owner)               |
-| Send two emails: to Land Tirol and to four operators                                            | Their terms ask for it                              | [Licences](licences.md#state-on-25-december-2026-0200-cet), no. 7 and 12 |
-| Open the page on a real phone                                                                   | All checks so far used a small window on a computer | REQ-072                                                                  |
-| Find native speakers for French, Spanish and Italian                                            | Nobody has read these texts yet                     | [Translations](translations.md#sentences-to-check-with-a-native-speaker) |
-| Print every card or stop at 60? A full list is about 45 pages                                   | Today every card is printed, as REQ-086 says        | [Requirements](requirements.md)                                          |
+| What                                                              | Why                                                             | More                                                                     |
+| ----------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Send the five mails: one to Land Tirol, one to each of four sites | The terms of Land Tirol ask for it; four imprints limit the use | [Mails](mails.md): why, addresses and texts                              |
+| Open the page on a real phone                                     | All checks so far used a small window on a computer             | REQ-072                                                                  |
+| Find native speakers for French, Spanish and Italian              | Nobody has read these texts yet                                 | [Translations](translations.md#sentences-to-check-with-a-native-speaker) |
+| Print every card or stop at 60? A full list is about 45 pages     | Today every card is printed, as REQ-086 says                    | [Requirements](requirements.md)                                          |
 
 ## Risks
 
@@ -175,52 +174,54 @@ Holes that we looked for, and the answers:
 
 Every wish of the owner, with the step that handles it.
 
-| Date       | Wish                                                                                                             | Step         |
-| ---------- | ---------------------------------------------------------------------------------------------------------------- | ------------ |
-| 2026-12-24 | Usable page by 08:00 on 2026-12-25                                                                               | P2           |
-| 2026-12-24 | Many GitHub releases                                                                                             | P2, P4       |
-| 2026-12-24 | Review of design and usability                                                                                   | P3           |
-| 2026-12-24 | Overview map of where to go sledding                                                                             | P1-B         |
-| 2026-12-24 | Fitting, pretty look; snowfall animation with an off switch                                                      | P1-B         |
-| 2026-12-24 | Links between page, SBOM, used components, releases and Pages deploys                                            | P1-B, P1-D   |
-| 2026-12-24 | Proof that the web workers work                                                                                  | P1-A, P1-D   |
-| 2026-12-24 | Tool: straight-line distance in km from the centre of Munich                                                     | P1-B, P1-C   |
-| 2026-12-24 | Map can be zoomed and panned; layout for phone and desktop                                                       | P1-B         |
-| 2026-12-24 | Dark and light mode                                                                                              | P1-B         |
-| 2026-12-24 | Modern web technologies                                                                                          | P1-B         |
-| 2026-12-24 | Check the GitHub Pages site in a real browser                                                                    | P2, P3       |
-| 2026-12-24 | GPL v3 licence; SBOM in SPDX format                                                                              | P1-D, P2     |
-| 2026-12-24 | Watch GitHub issues every 5 minutes; handle requests of the owner                                                | P2 to P5     |
-| 2026-12-24 | Filters: free or paid; official run or local tip. Web research for hills that locals recommend                   | P4           |
-| 2026-12-24 | Filters for small children and for places with several recommendations; fresh, pretty filter design              | P4           |
-| 2026-12-24 | Only free and usable sources, no copyright breach; rights check of every source before v0.1.0                    | P2, P3       |
-| 2026-12-24 | Tidy root folder: vision moved to docs, tool settings move to `config/`                                          | P2           |
-| 2026-12-24 | Review the whole code and fix the findings                                                                       | P3, P4       |
-| 2026-12-25 | More official and unofficial sledding places and hills on the map                                                | P4           |
-| 2026-12-25 | Review the current state, fix all bugs                                                                           | P3, P4       |
-| 2026-12-25 | Check the security                                                                                               | P3, P4       |
-| 2026-12-25 | Maintenance pass                                                                                                 | P5           |
-| 2026-12-25 | SBOM on the release page as SPDX and also as CycloneDX                                                           | P6           |
-| 2026-12-25 | Performance review with profiling; fix the bottlenecks                                                           | P7           |
-| 2026-12-25 | Review the whole code and the architecture; fix all findings                                                     | P7           |
-| 2026-12-25 | Five languages (German first, English, French, Spanish, Italian); a menu with a flag; review of the translations | P8           |
-| 2026-12-25 | Documents that "pop", crisp and nice to read                                                                     | P9           |
-| 2026-12-25 | GitHub description, topics and link to the page                                                                  | P5           |
-| 2026-12-25 | Second review of the whole code; fix all findings                                                                | P7           |
-| 2026-12-25 | Look for new facts about the places and new weather data                                                         | P4           |
-| 2026-12-25 | A snow map: the calculated snow depth between the stations                                                       | P10          |
-| 2026-12-26 | Run the maintenance pass: dependencies, documents, badges, pipeline                                              | P12          |
-| 2026-12-26 | Weather on the map: rain is a problem, snow is fun; as a layer with a time slider and for each station (issue 4) | P11          |
-| 2026-12-26 | Up to eight subagents at once; later the same day: at most four                                                  | P13          |
-| 2026-12-26 | Fix all open points; finish issue 4, comment on it and close it with a pull request                              | P13          |
-| 2026-12-26 | Review each branch before the merge; run the maintenance pass from time to time, without mutation tests          | P13          |
-| 2026-12-27 | Up to eight subagents at once again; plan ahead                                                                  | P14          |
-| 2026-12-28 | Finish the features of the weather map, then publish a release                                                   | P15          |
-| 2026-12-28 | Review all the code and the architecture, fix everything, update the documents, publish a release                | P16          |
-| 2026-12-28 | Get everything done and finished; free the disk space of this project                                            | P17          |
-| 2026-12-29 | Finish what is left with up to eight subagents for this project, run the maintenance pass, publish a release     | P18          |
-| 2026-12-29 | Review the whole user interface: is it intuitive? Build what the review finds                                    | P18, REQ-092 |
-| 2026-12-29 | Say it on the page when a source does not load: "we want to be informed"                                         | P18, REQ-091 |
+| Date       | Wish                                                                                                                         | Step         |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 2026-12-24 | Usable page by 08:00 on 2026-12-25                                                                                           | P2           |
+| 2026-12-24 | Many GitHub releases                                                                                                         | P2, P4       |
+| 2026-12-24 | Review of design and usability                                                                                               | P3           |
+| 2026-12-24 | Overview map of where to go sledding                                                                                         | P1-B         |
+| 2026-12-24 | Fitting, pretty look; snowfall animation with an off switch                                                                  | P1-B         |
+| 2026-12-24 | Links between page, SBOM, used components, releases and Pages deploys                                                        | P1-B, P1-D   |
+| 2026-12-24 | Proof that the web workers work                                                                                              | P1-A, P1-D   |
+| 2026-12-24 | Tool: straight-line distance in km from the centre of Munich                                                                 | P1-B, P1-C   |
+| 2026-12-24 | Map can be zoomed and panned; layout for phone and desktop                                                                   | P1-B         |
+| 2026-12-24 | Dark and light mode                                                                                                          | P1-B         |
+| 2026-12-24 | Modern web technologies                                                                                                      | P1-B         |
+| 2026-12-24 | Check the GitHub Pages site in a real browser                                                                                | P2, P3       |
+| 2026-12-24 | GPL v3 licence; SBOM in SPDX format                                                                                          | P1-D, P2     |
+| 2026-12-24 | Watch GitHub issues every 5 minutes; handle requests of the owner                                                            | P2 to P5     |
+| 2026-12-24 | Filters: free or paid; official run or local tip. Web research for hills that locals recommend                               | P4           |
+| 2026-12-24 | Filters for small children and for places with several recommendations; fresh, pretty filter design                          | P4           |
+| 2026-12-24 | Only free and usable sources, no copyright breach; rights check of every source before v0.1.0                                | P2, P3       |
+| 2026-12-24 | Tidy root folder: vision moved to docs, tool settings move to `config/`                                                      | P2           |
+| 2026-12-24 | Review the whole code and fix the findings                                                                                   | P3, P4       |
+| 2026-12-25 | More official and unofficial sledding places and hills on the map                                                            | P4           |
+| 2026-12-25 | Review the current state, fix all bugs                                                                                       | P3, P4       |
+| 2026-12-25 | Check the security                                                                                                           | P3, P4       |
+| 2026-12-25 | Maintenance pass                                                                                                             | P5           |
+| 2026-12-25 | SBOM on the release page as SPDX and also as CycloneDX                                                                       | P6           |
+| 2026-12-25 | Performance review with profiling; fix the bottlenecks                                                                       | P7           |
+| 2026-12-25 | Review the whole code and the architecture; fix all findings                                                                 | P7           |
+| 2026-12-25 | Five languages (German first, English, French, Spanish, Italian); a menu with a flag; review of the translations             | P8           |
+| 2026-12-25 | Documents that "pop", crisp and nice to read                                                                                 | P9           |
+| 2026-12-25 | GitHub description, topics and link to the page                                                                              | P5           |
+| 2026-12-25 | Second review of the whole code; fix all findings                                                                            | P7           |
+| 2026-12-25 | Look for new facts about the places and new weather data                                                                     | P4           |
+| 2026-12-25 | A snow map: the calculated snow depth between the stations                                                                   | P10          |
+| 2026-12-26 | Run the maintenance pass: dependencies, documents, badges, pipeline                                                          | P12          |
+| 2026-12-26 | Weather on the map: rain is a problem, snow is fun; as a layer with a time slider and for each station (issue 4)             | P11          |
+| 2026-12-26 | Up to eight subagents at once; later the same day: at most four                                                              | P13          |
+| 2026-12-26 | Fix all open points; finish issue 4, comment on it and close it with a pull request                                          | P13          |
+| 2026-12-26 | Review each branch before the merge; run the maintenance pass from time to time, without mutation tests                      | P13          |
+| 2026-12-27 | Up to eight subagents at once again; plan ahead                                                                              | P14          |
+| 2026-12-28 | Finish the features of the weather map, then publish a release                                                               | P15          |
+| 2026-12-28 | Review all the code and the architecture, fix everything, update the documents, publish a release                            | P16          |
+| 2026-12-28 | Get everything done and finished; free the disk space of this project                                                        | P17          |
+| 2026-12-29 | Finish what is left with up to eight subagents for this project, run the maintenance pass, publish a release                 | P18          |
+| 2026-12-29 | Review the whole user interface: is it intuitive? Build what the review finds                                                | P18, REQ-092 |
+| 2026-12-29 | Say it on the page when a source does not load: "we want to be informed"                                                     | P18, REQ-091 |
+| 2026-12-30 | Switch on the security settings on GitHub; never run mutation tests, they take too long; do the rest of the maintenance pass | P19, D-138   |
+| 2026-12-30 | Prepare the mails with their addresses, say why they are needed, and keep them as a document                                 | P19          |
 
 ## Steps
 
@@ -248,6 +249,7 @@ Every wish of the owner, with the step that handles it.
 | P16  | Review of the whole code, the documents and the pipeline                                 | all                                       | done   |
 | P17  | Last open questions of the page: favourites on the map, very low windows, ended closures | all                                       | done   |
 | P18  | Snow history, notice for failed sources, usability, privacy, maintenance                 | all                                       | done   |
+| P19  | Security settings on GitHub, mails to the data owners, first alert fixed (v0.16.1)       | `docs`, settings                          | done   |
 
 ## Decisions
 

@@ -62,15 +62,17 @@ As of 29 December 2026, for v0.16.0. How to report a problem: [SECURITY.md](../.
 | Single points                   | The page does not store these forecasts any more and removes the old ones at the next start. The forecasts of the checked places stay for offline use: the page loads them for every visitor                                                                                                                                                                          |
 | Tests                           | `tests/unit/ui/position.test.ts` runs each way for three positions and compares the address, the history, the storage and the copied link. `tests/unit/data/engine.test.ts` checks the stored forecasts                                                                                                                                                               |
 
-## Open, needs the owner
+## Settings on GitHub
 
-Checked again on 29 December 2026: private reporting is off, and `main` is not protected. The other settings were not checked again.
+Switched on by order of the owner on 30 December 2026 (D-138) and read back from GitHub:
 
-| Setting on GitHub                         | State | Why                                          |
-| ----------------------------------------- | ----- | -------------------------------------------- |
-| Private vulnerability reporting           | off   | SECURITY.md links to it                      |
-| Dependabot alerts and security updates    | off   | tells us about new problems between releases |
-| Protection of `main` and of the tags `v*` | off   | a stolen token could push a release          |
+| Setting on GitHub                         | State | What it does                                                                                                                            |
+| ----------------------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Private vulnerability reporting           | on    | SECURITY.md links to it                                                                                                                 |
+| Dependabot alerts and security updates    | on    | tells us about new problems between releases and opens a pull request with the fix                                                      |
+| Protection of `main` and of the tags `v*` | on    | nobody can delete `main` or rewrite its history, and nobody can move or delete a release tag. Normal pushes and new tags work as before |
+
+The first alert came at once: a medium one in `minimatch` 11.0.22 ([GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr)). Only the lint tools use it; it is not on the public page. v0.16.1 has 11.0.31.
 
 ## Maintenance pass
 

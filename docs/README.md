@@ -31,6 +31,7 @@ This page shows which document answers your question.
 - [Source audit](source-audit.md): each data source with its limits and checks.
 - [Destinations](destinations.md): each place with its sources and gaps.
 - [Licences](licences.md): the rights of data, map, places and libraries.
+- [Mails](mails.md): ready mails to the owners of the data, and why we send them.
 - [Pictures](assets.md): where the drawings come from.
 
 ### Code
