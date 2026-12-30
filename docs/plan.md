@@ -20,6 +20,17 @@ What happened on 2026-12-26:
 4. Done on 2026-12-26: v0.8.0 and v0.8.1 were reviewed in a fresh context. Three findings of medium severity: covered zoom buttons at 360 to 389 px, a hidden slider on a phone held sideways, and no check that the wide font is in use. All are fixed in P13.
 5. The commits c95d37c and 969e786 name REQ-062, which does not fit. The right reference is D-118 for the first and D-115 for the second.
 
+## P19: security settings, mails and corrections
+
+Wishes of the owner, 2026-12-30: switch on what Dependabot offers, prepare the mails, do the rest of the maintenance pass without mutation tests.
+
+| Task                                                                             | Requirement      | Done when                                                        |
+| -------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------- |
+| Alerts, security updates, private reports, protection of `main` and `v*` (D-138) | REQ-058          | GitHub shows each setting as on, and the first alert is fixed    |
+| Five [mails](mails.md) with reason, address and text                             | REQ-058          | A review in a fresh context compared each fact with the registry |
+| The moved page of Bacheralm, and "own sled" at the Obere Firstalm set to unknown | REQ-081, REQ-024 | The page of each source was read again                           |
+| The changelog starts at the last published release                               | REQ-066          | A tag without a release does not hide a change                   |
+
 ## P18: snow history and maintenance
 
 Wish of the owner, 2026-12-29: finish what is left, run the maintenance pass, update the documents, publish a release. Nothing was lost by the restart of the computer: v0.15.0 was public and every branch was merged.

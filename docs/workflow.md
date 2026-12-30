@@ -60,7 +60,9 @@ The narrow sizes are set inside the desktop browser. This is not a test on a rea
 2. Settings → Environments → `github-pages` → Deployment branches and tags: add the **tag** rule `v*`.
    The release deploys from a tag. Keep the rule for `main`: the rollback deploys from there.
    Without the right rule the deploy job stops with a message about environment protection rules.
-3. Settings → Code security: switch on private vulnerability reporting.
+3. Settings → Code security: switch on private vulnerability reporting, Dependabot alerts and security updates.
+4. Settings → Rules → Rulesets: for `main`, block deletion and force pushes. For the tags `v*`, block deletion, updates
+   and force pushes (D-138).
 
 Step 2 is done when the page of the environment lists `main` and `v*`.
 
@@ -70,7 +72,8 @@ Step 2 is done when the page of the environment lists `main` and `v*`.
 2. Add the entry of the version at the top of `src/ui/releases.ts`.
 3. Run `./localPipeline.sh`.
 4. Commit as `chore(release): <version>` and push `main`. Wait until CI is green.
-5. Tag and push: `git tag v<version>`, then `git push origin v<version>`.
+5. Check that `cat VERSION` shows the same version: a pushed tag stays for good (D-138).
+   Tag and push: `git tag v<version>`, then `git push origin v<version>`.
 6. Watch the workflow "Release". It builds once, runs the three parts, publishes the release, deploys the
    same files and checks the public page.
 7. Follow the [release checklist](release-checklist.md) and add the entry to the [timeline](timeline.md).
@@ -82,7 +85,7 @@ The release is complete when the job "Check the public page" is green and the re
 
 | Job                                  | What to do                                                                                                     |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Build once: tag and `VERSION` differ | Fix `VERSION`, commit, and use the next version. Do not move a public tag                                      |
+| Build once: tag and `VERSION` differ | Fix `VERSION`, commit, and use the next version. A pushed `v*` tag cannot be moved or deleted (D-138)          |
 | checks, e2e-chrome, e2e-firefox      | Find the cause first. For a network fault use "Re-run failed jobs". For a bug, fix it and use the next version |
 | GitHub release                       | "Re-run failed jobs". It updates the same release                                                              |
 | GitHub Pages                         | Check "Set up GitHub once", then "Re-run failed jobs"                                                          |

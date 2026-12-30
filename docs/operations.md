@@ -54,8 +54,10 @@ This check is not part of CI, because CI must not depend on other people's serve
 
 ## Regular work
 
-| When            | What                                                                                      |
-| --------------- | ----------------------------------------------------------------------------------------- |
-| Each week       | Look at the Dependabot pull requests; merge when CI is green                              |
-| Each week       | Check the curated places again and renew their dates ([destinations.md](destinations.md)) |
-| Start of season | Check all prices and opening times                                                        |
+| When                     | What                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Each week                | Look at the Dependabot pull requests; merge when CI is green                                                 |
+| Each week                | Check the curated places again and renew their dates ([destinations.md](destinations.md))                    |
+| At each Dependabot alert | Read it. Merge the fix when CI is green, or write down why it waits                                          |
+| Each month               | Compare `.nvmrc` and `scripts/install-tool.sh` with the newest stable versions. Dependabot does not see them |
+| Start of season          | Check all prices and opening times                                                                           |

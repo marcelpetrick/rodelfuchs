@@ -13,7 +13,7 @@ export const RELEASES: Release[] = [
     version: '0.16.1',
     notes: {
       de: ['Der Link zur Rodelbahn Bacheralm führt wieder zur richtigen Seite'],
-      en: ['The link of the Bacheralm sled run leads to the right page again'],
+      en: ['The link to the Bacheralm sled run opens the right page again'],
     },
   },
   {

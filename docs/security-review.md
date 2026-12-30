@@ -1,7 +1,7 @@
 # Security review
 
 This page shows what we checked for security, what is open and what the limits are.
-As of 29 December 2026, for v0.16.0. How to report a problem: [SECURITY.md](../.github/SECURITY.md).
+As of 30 December 2026, for v0.16.1. How to report a problem: [SECURITY.md](../.github/SECURITY.md).
 
 - 27 December 2026: check of the whole project. Its findings are fixed in v0.11.0. The table shows its results.
 - 29 December 2026: check of the own position and of what the browser stores. Its two findings are fixed in v0.16.0, see [below](#change-for-the-own-position-v0160). We also looked again for `innerHTML`, `eval` and `document.write` in `src` and at the commits of the actions. We did not repeat the other rows.
@@ -80,6 +80,7 @@ Mutation tests: deferred by the owner ([D-005](decisions.md)). All other steps o
 
 ## Limits
 
+- The protection of `main` and `v*` stops only deleting and rewriting. Somebody with a stolen token that may write can still push a commit and a new tag, and so publish a release.
 - A policy in a meta tag counts for the page, not for a web worker: a worker needs the policy as a header, and GitHub Pages cannot send one. The worker runs only our own code from our own address and reads the five data servers.
 - GitHub Pages cannot send headers. So there is no protection against framing (`frame-ancestors`). The page has no login and no action that a frame could misuse.
 - Also without the weather layer, Open-Meteo gets the position of a run from OpenStreetMap that somebody opens, and of up to 25 of them on the visible part of the map. The page says so.
