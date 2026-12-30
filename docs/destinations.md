@@ -195,6 +195,7 @@ The format is in [schemas/destinations.schema.json](../schemas/destinations.sche
 
 - Read on 25 December 2026 from the Overpass API: objects with `piste:type=sled` and a name, and hills with a name like "Rodelhügel".
 - Left out: private or closed runs, summer runs, short pieces of road, and places that are in the checked list.
+- Changed by hand since then: the link of Bacheralm on 30 December 2026, because the operator moved the page. One other link was removed on 27 December, because its page was gone.
 - We checked none of these runs. The page says so, and shows no status and no price.
 - To move a run to the checked list, add it to `destinations.json` with its sources. The page then leaves out the entry from OpenStreetMap by itself.
 
