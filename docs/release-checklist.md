@@ -22,6 +22,20 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.16.2 (2026-12-30)
+
+| Check                                  | Result                                                                                                                                                                                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CI on `main`                           | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52746175951). The [run before it](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52743281382) was red in Firefox: a test held a button that the page had drawn again. The test is fixed |
+| Release workflow                       | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52747044068), all seven jobs. Its log says that the changelog starts at v0.16.1, from the published releases                                                                                      |
+| `version.json`                         | 0.16.2, commit 51364c8                                                                                                                                                                                                                                             |
+| Release page                           | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.16.2); all checksums are right                                                                                                                                 |
+| Live check, Chrome 159 and Firefox 162 | all good, 691 records                                                                                                                                                                                                                                              |
+| Pictures of the public page            | 1440 px, light: right. The Obere Firstalm is no longer the first suggestion: the filter "own sled allowed" is on at the start, and the answer is unknown now                                                                                                       |
+| Review                                 | the changelog script was written by one person and read by another; no further review                                                                                                                                                                              |
+| Mutation tests                         | not run, by decision of the owner (D-005)                                                                                                                                                                                                                          |
+| Real phone, screen reader              | not checked, needs the owner                                                                                                                                                                                                                                       |
+
 ### v0.16.1 (2026-12-30)
 
 | Check                                  | Result                                                                                                                             |
