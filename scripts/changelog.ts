@@ -18,16 +18,72 @@ const SECTIONS: [string, string][] = [
 const OTHER = 'Other changes';
 const BREAKING = 'Incompatible changes';
 
-/** Newest tag vX.Y.Z that is not the current one; null for the first release. */
-export function previousTag(tags: string[], current: string): string | null {
+const VERSION_TAG = /^v\d+\.\d+\.\d+$/;
+
+/** Above 0 when tag a is the higher version. */
+function compareTags(a: string, b: string): number {
   const parts = (tag: string): number[] => tag.slice(1).split('.').map(Number);
-  const older = tags
-    .filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag) && tag !== current)
-    .sort((a, b) => {
-      const [x, y] = [parts(a), parts(b)];
-      return (y[0] ?? 0) - (x[0] ?? 0) || (y[1] ?? 0) - (x[1] ?? 0) || (y[2] ?? 0) - (x[2] ?? 0);
-    });
-  return older[0] ?? null;
+  const [x, y] = [parts(a), parts(b)];
+  return (x[0] ?? 0) - (y[0] ?? 0) || (x[1] ?? 0) - (y[1] ?? 0) || (x[2] ?? 0) - (y[2] ?? 0);
+}
+
+/** Newest tag vX.Y.Z below the current one; null for the first release. */
+export function previousTag(tags: string[], current: string): string | null {
+  if (!VERSION_TAG.test(current)) throw new Error(`Not a version tag: "${current}"`);
+  const lower = tags
+    .filter((tag) => VERSION_TAG.test(tag) && compareTags(tag, current) < 0)
+    .sort(compareTags);
+  return lower.at(-1) ?? null;
+}
+
+interface Release {
+  tagName: string;
+  isDraft: boolean;
+  isPrerelease: boolean;
+}
+
+function isRelease(value: unknown): value is Release {
+  if (typeof value !== 'object' || value === null) return false;
+  const { tagName, isDraft, isPrerelease } = value as Record<string, unknown>;
+  return (
+    typeof tagName === 'string' && typeof isDraft === 'boolean' && typeof isPrerelease === 'boolean'
+  );
+}
+
+/**
+ * The tags with a public release, without drafts and prereleases.
+ * Reads the output of gh release list --json tagName,isDraft,isPrerelease
+ */
+export function publishedTags(list: string): string[] {
+  let releases: unknown;
+  try {
+    releases = JSON.parse(list);
+  } catch (cause) {
+    throw new Error('The list of releases is not JSON', { cause });
+  }
+  if (!Array.isArray(releases) || !releases.every(isRelease)) {
+    throw new Error('The list of releases has an unknown form');
+  }
+  return releases
+    .filter((release) => !release.isDraft && !release.isPrerelease)
+    .map((release) => release.tagName);
+}
+
+/**
+ * The tags that a changelog can start at, and in words where they come from.
+ * Only a computer outside the release workflow may do without the list of releases.
+ */
+export function startTags(
+  list: string | null,
+  gitTags: string[],
+  inWorkflow: boolean,
+): { tags: string[]; source: string } {
+  if (list !== null) return { tags: publishedTags(list), source: 'published releases' };
+  if (inWorkflow) throw new Error('RELEASE_LIST must name the file with the list of releases');
+  return {
+    tags: gitTags,
+    source: 'git tags, because RELEASE_LIST is not set; a tag can be without a published release',
+  };
 }
 
 /** Reads the output of git log --format=%H%x1f%s%x1f%b%x1e */

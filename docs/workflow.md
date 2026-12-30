@@ -78,18 +78,33 @@ Step 2 is done when the page of the environment lists `main` and `v*`.
    same files and checks the public page.
 7. Follow the [release checklist](release-checklist.md) and add the entry to the [timeline](timeline.md).
 
+The changelog starts at the newest lower version with a published release. It ignores drafts, prereleases and tags
+whose release failed. The job "Build once" reads the list of releases from GitHub and stops when it cannot read it (D-139).
+
+To write the same files by hand, build the page first. Then run:
+
+```bash
+mkdir -p artifacts
+gh release list --limit 1000 --json tagName,isDraft,isPrerelease > artifacts/releases.json
+RELEASE_LIST=artifacts/releases.json node scripts/release-files.ts
+```
+
+Without network or token, leave out the `gh` line and `RELEASE_LIST`. The script then uses the git tags. The line
+`Changelog of v<version> starts at ...` names the start and where it comes from.
+
 The release is complete when the job "Check the public page" is green and the release page lists
 `rodelfuchs-<version>.zip`, `SHA256SUMS`, `sbom.spdx.json`, `sbom.cdx.json` and `CHANGELOG.md`.
 
 ## When a release job fails
 
-| Job                                  | What to do                                                                                                     |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Build once: tag and `VERSION` differ | Fix `VERSION`, commit, and use the next version. A pushed `v*` tag cannot be moved or deleted (D-138)          |
-| checks, e2e-chrome, e2e-firefox      | Find the cause first. For a network fault use "Re-run failed jobs". For a bug, fix it and use the next version |
-| GitHub release                       | "Re-run failed jobs". It updates the same release                                                              |
-| GitHub Pages                         | Check "Set up GitHub once", then "Re-run failed jobs"                                                          |
-| Check the public page                | Open the page. The new version can take some minutes; then "Re-run failed jobs"                                |
+| Job                                       | What to do                                                                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Build once: tag and `VERSION` differ      | Fix `VERSION`, commit, and use the next version. A pushed `v*` tag cannot be moved or deleted (D-138)          |
+| Build once: "Read the published releases" | "Re-run failed jobs". The changelog needs this list                                                            |
+| checks, e2e-chrome, e2e-firefox           | Find the cause first. For a network fault use "Re-run failed jobs". For a bug, fix it and use the next version |
+| GitHub release                            | "Re-run failed jobs". It updates the same release                                                              |
+| GitHub Pages                              | Check "Set up GitHub once", then "Re-run failed jobs"                                                          |
+| Check the public page                     | Open the page. The new version can take some minutes; then "Re-run failed jobs"                                |
 
 - "Re-run failed jobs" works for 7 days. Then GitHub deletes the built files.
 - **Never use "Re-run all jobs".** It uploads the page a second time, and the Pages job stops when it finds two copies.

@@ -1,9 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { parseLog, previousTag, renderChangelog } from '#scripts/changelog';
+import {
+  parseLog,
+  previousTag,
+  publishedTags,
+  renderChangelog,
+  startTags,
+} from '#scripts/changelog';
 import { isCompatible, licenceProblems } from '#scripts/licences';
 import { hasSpdxHeader, needsSpdxHeader, topReleaseVersion } from '#scripts/source-rules';
+
+/** One entry as "gh release list --json tagName,isDraft,isPrerelease" writes it. */
+const release = (tagName: string, isDraft = false, isPrerelease = false) => ({
+  tagName,
+  isDraft,
+  isPrerelease,
+});
 
 describe('changelog', () => {
   it('finds the previous tag by number, not by text', () => {
@@ -12,6 +25,63 @@ describe('changelog', () => {
 
   it('knows that the first release has no previous tag', () => {
     expect(previousTag(['v0.1.0', ''], 'v0.1.0')).toBeNull();
+  });
+
+  it('never starts at a higher version, such as a wrong tag', () => {
+    expect(previousTag(['v0.16.1', 'v17.0.0'], 'v0.17.0')).toBe('v0.16.1');
+  });
+
+  it('finds the version before an old tag that is released again', () => {
+    expect(previousTag(['v0.3.0', 'v0.2.0', 'v0.1.0'], 'v0.2.0')).toBe('v0.1.0');
+  });
+
+  it('ignores names that are not exactly a version tag', () => {
+    const names = ['--output=x', 'v0.1.1;id', 'v0.1.2\n', 'v0.1.３', 'v0.1.4-rc.1', 'v0.1.0'];
+    expect(previousTag(names, 'v0.2.0')).toBe('v0.1.0');
+  });
+
+  it('refuses a current tag that is not a version', () => {
+    expect(() => previousTag(['v0.1.0'], 'v0.2.0-rc.1')).toThrow('v0.2.0-rc.1');
+  });
+
+  it('starts at the last published release, not at a tag whose release failed', () => {
+    const list = JSON.stringify([
+      release('v0.19.0', false, true),
+      release('v0.18.0', true),
+      release('v0.16.1'),
+      release('v0.16.0'),
+    ]);
+    const { tags, source } = startTags(list, ['v0.17.0', 'v0.16.1'], true);
+    expect(previousTag(tags, 'v0.20.0')).toBe('v0.16.1');
+    expect(source).toBe('published releases');
+  });
+
+  it('accepts a list without any release', () => {
+    expect(publishedTags('[]')).toEqual([]);
+  });
+
+  it.each([
+    '',
+    'HTTP 403',
+    'null',
+    '{"message":"Not Found"}',
+    '[null]',
+    '["v0.1.0"]',
+    '[{"tagName":"v0.1.0","isDraft":false}]',
+    '[{"tagName":"v0.1.0","isPrerelease":false}]',
+    '[{"tagName":1,"isDraft":false,"isPrerelease":false}]',
+  ])('refuses the unreadable list "%s"', (list) => {
+    expect(() => publishedTags(list)).toThrow('list of releases');
+  });
+
+  it('stops in the release workflow when the list is missing', () => {
+    expect(() => startTags(null, ['v0.1.0'], true)).toThrow('RELEASE_LIST');
+  });
+
+  it('uses the git tags on a computer without the list and says so', () => {
+    const { tags, source } = startTags(null, ['v0.1.0'], false);
+    expect(tags).toEqual(['v0.1.0']);
+    expect(source).toContain('git tags, because RELEASE_LIST is not set');
   });
 
   it('groups commits and links them', () => {

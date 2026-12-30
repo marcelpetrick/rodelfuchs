@@ -2,10 +2,20 @@
 // Writes the files of a GitHub release from a finished dist/:
 // the zip, the SBOM (SPDX and CycloneDX), CHANGELOG.md, SHA256SUMS and the release text.
 // Usage: node scripts/release-files.ts [output directory]
+// RELEASE_LIST  file with the output of gh release list --json tagName,isDraft,isPrerelease.
+//               The changelog starts at the last published release in it. The release workflow
+//               needs it. Without it, a local run uses the git tags.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { PAGE, parseLog, previousTag, renderChangelog, REPOSITORY } from '#scripts/changelog';
+import {
+  PAGE,
+  parseLog,
+  previousTag,
+  renderChangelog,
+  REPOSITORY,
+  startTags,
+} from '#scripts/changelog';
 import { SBOM_FILES } from '#scripts/sbom';
 
 const output = process.argv[2] ?? 'artifacts/release';
@@ -34,7 +44,14 @@ rmSync(`${output}/stage`, { recursive: true });
 const sboms = Object.values(SBOM_FILES);
 for (const name of sboms) copyFileSync(`dist/${name}`, `${output}/${name}`);
 
-const before = previousTag(git('tag', '--merged', 'HEAD').split('\n'), tag);
+const listFile = process.env['RELEASE_LIST'] ?? '';
+const { tags, source } = startTags(
+  listFile === '' ? null : readFileSync(listFile, 'utf8'),
+  git('tag', '--merged', 'HEAD').split('\n'),
+  process.env['GITHUB_ACTIONS'] === 'true',
+);
+const before = previousTag(tags, tag);
+console.log(`Changelog of ${tag} starts at ${before ?? 'the first commit'} (from: ${source}).`);
 const range = before === null ? 'HEAD' : `${before}..HEAD`;
 const commits = parseLog(git('log', '--no-merges', '--format=%H%x1f%s%x1f%b%x1e', range));
 const changes = renderChangelog(commits);
