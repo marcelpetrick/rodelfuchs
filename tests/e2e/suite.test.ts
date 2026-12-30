@@ -1237,7 +1237,15 @@ test('a snow station shows its measured history, apart from the forecast', async
   assert.equal(asked().length, 1);
   assert.deepEqual(await axeFindings(), []);
   await browser.resize(320, 640);
-  await browser.driver.executeScript('arguments[0].click()', await visible('stationHistoryMonth'));
+  // Found and pressed in one step: the page can draw the button again in between.
+  await until('the button for 30 days takes a click', () =>
+    browser.driver.executeScript<boolean>(
+      `const button = document.querySelector(arguments[0]);
+       button?.click();
+       return Boolean(button);`,
+      css('stationHistoryMonth'),
+    ),
+  );
   await until('30 days are there', async () => (await bars('bar')) > 20);
   assert.equal(asked().length, 2);
   const [width, content] = await browser.driver.executeScript<number[]>(
@@ -1811,7 +1819,7 @@ test('the search fits on a small phone in five languages and finds a place (REQ-
     await until(`the page is ${lang}`, async () => (await language()) === lang);
     await settled();
     await until('the field takes the focus', async () => {
-      await (await visible('search')).click();
+      await press('search');
       return (await focused()) === TEST_IDS.search;
     });
     await until('the list has the whole phone', async () =>
@@ -1912,7 +1920,7 @@ test('the search finds a place by its Italian name, and offers a form when it fi
   await browser.resize(360, 780);
   await open();
   await settled();
-  await (await visible('search')).click();
+  await press('search');
   await pressKey(...'vipiteno');
   await onlyCardsWith(/Sterzing heißt auch Vipiteno/);
   await press('searchClear');
