@@ -4,7 +4,7 @@ This page shows what runs now, what comes next and what waits for the owner.
 
 ## Now
 
-Status: 2026-12-29. **v0.16.0 is public** ([proof](release-checklist.md#v0160-2026-12-29)): snow history, a notice for failed sources and the usability review (P18). What only a person can do is in [Open for the owner](#open-for-the-owner).
+Status: 2026-12-29. **v0.16.1 is public** ([proof](release-checklist.md#v0161-2026-12-30)): security settings on GitHub, five mails ready to send, first alert fixed (P19). What only a person can do is in [Open for the owner](#open-for-the-owner).
 
 What happened on 2026-12-26:
 

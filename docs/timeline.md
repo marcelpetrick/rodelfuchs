@@ -3,6 +3,12 @@
 This page shows how RodelFuchs grew. Each public version gets an entry: version, UTC time and a picture of the deployed page
 (`docs/img/timeline/v<version>.png`). The newest entry is at the top.
 
+## v0.16.1
+
+2026-12-30 11:27 UTC. The link to the Bacheralm sled run opens the right page again. A tool for checking the code got a security fix.
+
+![The map of v0.16.1 on a wide screen](img/timeline/v0.16.1.png)
+
 ## v0.16.0
 
 2026-12-29 13:36 UTC. The page says it when a source does not load. A place shows its price and the way there first, and from 16:00

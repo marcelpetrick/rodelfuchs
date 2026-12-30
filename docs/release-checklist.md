@@ -22,6 +22,21 @@ did not check something. Never write a result that you did not see.
 
 ## Results
 
+### v0.16.1 (2026-12-30)
+
+| Check                                  | Result                                                                                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| CI on `main`                           | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52738355102)                                                      |
+| Release workflow                       | [green](https://github.com/marcelpetrick/rodelfuchs/actions/runs/52739241190), all seven jobs                                      |
+| `version.json`                         | 0.16.1, commit 383aef5                                                                                                             |
+| Release page                           | [zip, checksums, both SBOMs, changelog](https://github.com/marcelpetrick/rodelfuchs/releases/tag/v0.16.1); all checksums are right |
+| Live check, Chrome 159 and Firefox 162 | all good, 691 records                                                                                                              |
+| Pictures of the public page            | 1440 px, light: right. The other sizes were not checked again, the layout did not change                                           |
+| Dependabot                             | alert 1 (`minimatch`) is fixed, no other alert, no open pull request                                                               |
+| Review in a fresh context              | after the release, two reviews: the mails (one high, six medium) and the rest (two medium). The findings are fixed on `main`       |
+| Mutation tests                         | not run, by decision of the owner (D-005)                                                                                          |
+| Real phone, screen reader              | not checked, needs the owner                                                                                                       |
+
 ### v0.16.0 (2026-12-29)
 
 | Check                                              | Result                                                                                                                                                                                                                                                                                                                                             |
