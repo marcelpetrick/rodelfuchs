@@ -3,7 +3,21 @@ import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { connect } from 'node:net';
 import { test } from 'node:test';
-import { startBarrier, startUpstream } from '#e2e/servers';
+import { listen, startBarrier, startUpstream, stop } from '#e2e/servers';
+
+test('a server never gets the port of an earlier one, whose settings the browser still has', async () => {
+  const first = await listen(() => undefined);
+  await stop(first.server);
+  // The system may hand out the same port again.
+  const offers = [first.port, 0];
+  const second = await listen(
+    () => undefined,
+    () => offers.shift() ?? 0,
+  );
+  await stop(second.server);
+  assert.equal(offers.length, 0);
+  assert.notEqual(second.port, first.port);
+});
 
 test('the barrier survives a browser that drops its connection', async () => {
   const barrier = await startBarrier();

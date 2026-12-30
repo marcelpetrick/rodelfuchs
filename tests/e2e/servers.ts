@@ -29,13 +29,27 @@ const TYPES: Record<string, string> = {
 };
 const REWRITTEN = new Set(['.html', '.js', '.json', '.webmanifest']);
 
-async function listen(handler: RequestListener): Promise<{ server: Server; port: number }> {
-  const server = createServer(handler);
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return { server, port: (server.address() as AddressInfo).port };
+/** The ports of this run. The browser keeps the settings of a page for each address. */
+const usedPorts = new Set<number>();
+
+/** Never on a port that this run used before: a test would find the settings of an earlier one. */
+export async function listen(
+  handler: RequestListener,
+  pick = (): number => 0,
+): Promise<{ server: Server; port: number }> {
+  for (;;) {
+    const server = createServer(handler);
+    await new Promise<void>((resolve) => server.listen(pick(), '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+    if (!usedPorts.has(port)) {
+      usedPorts.add(port);
+      return { server, port };
+    }
+    await stop(server);
+  }
 }
 
-function stop(server: Server): Promise<void> {
+export function stop(server: Server): Promise<void> {
   return new Promise((resolve) => {
     server.close(() => resolve());
     server.closeAllConnections();
